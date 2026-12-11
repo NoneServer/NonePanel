@@ -24,7 +24,7 @@ return [
         ['label' => 'DNSSEC', 'route' => 'dns.dnssec'],
         ['label' => 'İkincil DNS', 'route' => 'dns.secondary'],
         ['label' => 'Ters DNS (PTR)', 'route' => 'dns.ptr'],
-        'Cloudflare entegrasyonu',
+        ['label' => 'Cloudflare', 'route' => 'dns.cloudflare'],
     ]],
     ['key' => 'ips', 'label' => 'IP adresleri', 'icon' => 'server', 'route' => 'ips.index'],
     ['key' => 'php', 'label' => 'PHP', 'icon' => 'code', 'children' => [

@@ -75,6 +75,7 @@ func serve(args []string) {
 	ops.StartAutoban(ctx)
 	ops.StartGeo(ctx)
 	ops.StartBackup(ctx)
+	ops.StartCloudflare(ctx)
 	if err := server.New(cfg, al).Run(ctx); err != nil {
 		log.Fatal(err)
 	}

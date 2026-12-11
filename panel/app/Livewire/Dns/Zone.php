@@ -47,6 +47,23 @@ class Zone extends Component
         }
     }
 
+    /** Cloudflare turuncu bulut (proxy) aç/kapa (karar #88) */
+    public function toggleProxy(NoneCore $core, string $name, string $type): void
+    {
+        $cfz = $this->data['cloudflare'] ?? null;
+        if (! $cfz) {
+            return;
+        }
+        $on = ! in_array($name.'|'.$type, $cfz['proxied'] ?? [], true);
+        try {
+            $core->call('cf.proxy.set', ['zone' => $this->zone, 'name' => $name, 'type' => $type, 'proxied' => $on], timeout: 120);
+            $this->dispatch('toast', type: 'ok', message: $on ? __(':n Cloudflare proxy\'si açıldı.', ['n' => $name]) : __(':n Cloudflare proxy\'si kapatıldı.', ['n' => $name]));
+        } catch (NoneCoreException $e) {
+            $this->dispatch('toast', type: 'error', message: $e->getMessage());
+        }
+        $this->load($core);
+    }
+
     /** alan adının internette nereyi gösterdiği (sayfa açılınca, arka planda) */
     public function runCheck(NoneCore $core): void
     {

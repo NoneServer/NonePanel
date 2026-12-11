@@ -1,7 +1,7 @@
 @php
     $err = fn ($k) => $errors->has($k) ? '<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">'.e($errors->first($k)).'</p>' : '';
     $srcName = ['ssh' => __('SSH / SFTP'), 'panel' => __('Panel girişi')];
-    $skip = ['yerel adres' => __('yerel adres'), 'sunucunun kendi adresi' => __('sunucunun kendi adresi'), 'beyaz listede' => __('beyaz listede')];
+    $skip = ['yerel adres' => __('yerel adres'), 'sunucunun kendi adresi' => __('sunucunun kendi adresi'), 'beyaz listede' => __('beyaz listede'), 'Cloudflare adresi' => __('Cloudflare adresi')];
     $dur = function (int $m) { return $m >= 1440 && $m % 1440 === 0 ? __(':n gün', ['n' => $m / 1440]) : ($m >= 60 && $m % 60 === 0 ? __(':n saat', ['n' => $m / 60]) : __(':n dakika', ['n' => $m])); };
 @endphp
 <div class="flex flex-col gap-6">

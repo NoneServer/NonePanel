@@ -499,3 +499,23 @@
 498	enter the secret for the new client ID as well
 499	too many pending connections; try again in a few minutes
 500	complete the connection with your account first
+501	%s is not connected to Cloudflare
+502	%s is not in this Cloudflare account
+503	%s is already connected to Cloudflare
+504	could not get the Cloudflare IP list
+505	Cloudflare returned an unexpected response (HTTP %d)
+506	no Cloudflare account found; give the token account read and zone create permissions, or add the zone in the Cloudflare dashboard
+507	the Cloudflare proxy can only be enabled on A, AAAA and CNAME records
+508	could not create the zone in Cloudflare: %v
+509	could not connect to Cloudflare: %v
+510	Cloudflare: %s
+511	the token could not be verified: %v
+512	this token is used by zone %s; disconnect it first
+513	this token is already added: %s
+514	the Cloudflare token for this zone was removed
+515	unsupported setting: %s
+516	invalid API token (create one under Cloudflare → Profile → API Tokens)
+517	invalid name
+518	invalid value: %s
+519	could not read the local DNS zone: %v
+520	Cloudflare address

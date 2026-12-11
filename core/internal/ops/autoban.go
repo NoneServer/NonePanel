@@ -146,6 +146,9 @@ func exemptIP(a netip.Addr) string {
 			return "sunucunun kendi adresi"
 		}
 	}
+	if cfEdge(a) {
+		return "Cloudflare adresi"
+	}
 	for _, x := range loadFw().Allow {
 		if pf, err := parseNet(x.Net); err == nil && pf.Contains(a) {
 			return "beyaz listede"

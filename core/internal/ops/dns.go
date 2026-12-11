@@ -164,6 +164,11 @@ func pdns(ctx context.Context, method, path string, body, out any) error {
 		}
 		return &pdnsErr{Status: res.StatusCode, Msg: e.Error}
 	}
+	if method != "GET" {
+		if z := cfZoneFromPath(path); z != "" {
+			cfSyncSoon(z) // Cloudflare'e bağlıysa değişikliği it (karar #88)
+		}
+	}
 	if out != nil && len(raw) > 0 {
 		if s, ok := out.(*string); ok {
 			*s = string(raw)
@@ -551,7 +556,11 @@ func dnsZoneGet(ctx context.Context, raw json.RawMessage) (any, *Error) {
 		return out[i].Name < out[j].Name
 	})
 	states, _ := allStates()
-	return map[string]any{"zone": zone, "serial": z.Serial, "dnssec": z.DNSSEC, "kind": z.Kind, "reverse": isReverseZone(zone), "account": domainOwner(states, zone), "rrsets": out}, nil
+	var cfo any
+	if cz := loadCF().Zones[zone]; cz != nil {
+		cfo = map[string]any{"status": cz.Status, "proxied": cz.Proxied, "ns": cz.NS}
+	}
+	return map[string]any{"zone": zone, "serial": z.Serial, "dnssec": z.DNSSEC, "kind": z.Kind, "reverse": isReverseZone(zone), "account": domainOwner(states, zone), "rrsets": out, "cloudflare": cfo}, nil
 }
 
 // zoneRRSets şablondan bölgenin ilk kayıt kümelerini üretir (SOA + NS + şablon)

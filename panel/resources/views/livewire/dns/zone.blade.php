@@ -32,6 +32,16 @@
     @endif
 
     @if ($data)
+      @if ($cfz = $data['cloudflare'] ?? null)
+        <section class="np-card flex flex-wrap items-start gap-3 !py-4" style="border-color:{{ $cfz['status'] === 'active' ? 'var(--border)' : 'var(--warning)' }}">
+            <span style="color:{{ $cfz['status'] === 'active' ? 'var(--success)' : 'var(--warning)' }}"><x-icon name="globe" :size="18" /></span>
+            <div class="min-w-0 flex-1 text-sm">
+                <div class="font-semibold">{{ $cfz['status'] === 'active' ? __('Bu bölge Cloudflare\'e eşitleniyor ve Cloudflare etkin') : __('Bu bölge Cloudflare\'e eşitleniyor; Cloudflare alan adını henüz etkinleştirmedi') }}</div>
+                <div class="np-muted">{{ __('Buradaki her değişiklik birkaç saniye içinde Cloudflare\'e gönderilir. A, AAAA ve CNAME kayıtlarında turuncu bulutla trafiği Cloudflare üzerinden geçirebilirsin.') }}@if ($cfz['status'] !== 'active') {{ __('Alan adı firmasında nameserver olarak şunları yaz') }}: <span class="font-mono">{{ implode(', ', $cfz['ns'] ?? []) }}</span>@endif</div>
+            </div>
+            <a href="{{ route('dns.cloudflare') }}" wire:navigate class="np-btn !py-2 text-[13px]">{{ __('Cloudflare ayarları') }}</a>
+        </section>
+      @else
         <section class="np-card flex flex-wrap items-start gap-3 !py-4" wire:init="runCheck">
             @if (! $chk)
                 <span class="np-muted"><x-icon name="refresh" :size="18" /></span><div class="text-sm np-muted">{{ __('Alan adının internette hangi nameserver\'ları gösterdiği denetleniyor…') }}</div>
@@ -50,6 +60,7 @@
                 <button type="button" wire:click="runCheck" class="np-btn !py-2 text-[13px]">{{ __('Yeniden denetle') }}</button>
             @endif
         </section>
+      @endif
 
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="relative w-full max-w-[420px]">
@@ -68,7 +79,11 @@
                     @forelse ($rows as $r)
                         <tr wire:key="rr-{{ $r['fqdn'] }}-{{ $r['type'] }}" style="border-bottom:1px solid var(--border)">
                             <td class="px-5 py-3 align-top font-mono font-semibold">{{ $r['name'] }}</td>
-                            <td class="px-3 py-3 align-top"><span class="np-badge" style="background:var(--surface-2)">{{ $r['type'] }}</span></td>
+                            <td class="px-3 py-3 align-top"><span class="np-badge" style="background:var(--surface-2)">{{ $r['type'] }}</span>
+                                @if (($data['cloudflare'] ?? null) && in_array($r['type'], ['A', 'AAAA', 'CNAME'], true))
+                                    @php $px = in_array($r['name'].'|'.$r['type'], $data['cloudflare']['proxied'] ?? [], true); @endphp
+                                    <button type="button" wire:click="toggleProxy('{{ $r['name'] }}', '{{ $r['type'] }}')" wire:loading.attr="disabled" class="mt-1.5 flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold" style="background:{{ $px ? '#f38020' : 'var(--surface-2)' }};color:{{ $px ? '#fff' : 'inherit' }}" aria-pressed="{{ $px ? 'true' : 'false' }}" title="{{ $px ? __('Trafik Cloudflare üzerinden geçiyor (tıkla: kapat)') : __('Yalnızca DNS (tıkla: Cloudflare proxy\'sini aç)') }}">{{ $px ? __('Proxy') : __('Yalnızca DNS') }}</button>
+                                @endif</td>
                             <td class="px-3 py-3 align-top font-mono text-[13px] np-muted">{{ $r['ttl'] }}</td>
                             <td class="px-3 py-3 align-top font-mono text-[13px]">@foreach ($r['records'] as $v)<div class="break-all">{{ $v }}</div>@endforeach</td>
                             <td class="px-5 py-3 align-top">

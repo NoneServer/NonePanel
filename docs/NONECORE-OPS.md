@@ -113,3 +113,17 @@ ve `/etc/passwd`'da zaten var olan her ad.
 | `backup.dest.run` | `id`, `accounts[]?` | arka planda |
 | `backup.dest.snapshots` | `id`, `account?` | anlık görüntüler (tür, hesap, sunucu adı, boyut) |
 | `backup.dest.restore` | `id`, `snapshot`, `what` (all/files/db), `path?`, `db?` | arka planda |
+
+### Cloudflare (karar #88)
+
+| Op | Parametreler | Açıklama |
+|---|---|---|
+| `cf.status` | — | anahtarlar (son 4 karakter), bağlı bölgeler (durum, NS, proxy listesi, son eşitleme/hata), gerçek IP |
+| `cf.token.add` / `.remove` | `label`, `token` / `id` | ekleme bölge listesiyle doğrulanır; kullanımdaki anahtar silinmez |
+| `cf.zones` | `token_id` | Cloudflare bölgeleri + yerel bölgelerle eşleşme |
+| `cf.link` / `cf.unlink` | `zone`, `token_id`, `create?` / `zone` | bağlarken ilk eşitleme yapılır |
+| `cf.sync` | `zone` | durum + NS tazelenir, eşitlenir |
+| `cf.proxy.set` | `zone`, `name` (göreli), `type`, `proxied` | |
+| `cf.settings.get` / `.set` | `zone` (+ `key`, `value`) | ssl, always_use_https, automatic_https_rewrites, min_tls_version, development_mode |
+| `cf.purge` | `zone` | tüm önbellek |
+| `cf.realip.set` | `enabled` | nginx real_ip + ülke engellemede Cloudflare uçları |

@@ -347,7 +347,7 @@ func mergeRanges(r []geoRange) []geoRange {
 	return out
 }
 
-func renderGeo(s GeoSettings, v4, v6 []geoRange, ports []int) string {
+func renderGeo(s GeoSettings, v4, v6 []geoRange, ports []int, cf4, cf6 []string) string {
 	var b strings.Builder
 	b.WriteString("# NonePanel tarafından üretildi — /etc/nonepanel/geo.json'dan; elle düzenlemeyin\n")
 	b.WriteString("destroy table inet nonepanel_geo\n")
@@ -371,6 +371,13 @@ func renderGeo(s GeoSettings, v4, v6 []geoRange, ports []int) string {
 	b.WriteString("        ct state established,related accept\n")
 	b.WriteString("        ip saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16, 127.0.0.0/8 } accept\n")
 	b.WriteString("        ip6 saddr { fc00::/7, fe80::/10, ::1 } accept\n")
+	// Cloudflare arkasındaki siteler: uç sunucular hangi ülkeden gelirse gelsin 80/443'e ulaşabilmeli (karar #88)
+	if len(cf4) > 0 {
+		fmt.Fprintf(&b, "        ip saddr { %s } tcp dport { 80, 443 } accept\n", strings.Join(cf4, ", "))
+	}
+	if len(cf6) > 0 {
+		fmt.Fprintf(&b, "        ip6 saddr { %s } tcp dport { 80, 443 } accept\n", strings.Join(cf6, ", "))
+	}
 	op := ""
 	if s.Mode == "allow" {
 		op = "!= "
@@ -409,7 +416,11 @@ func applyGeo(ctx context.Context, s GeoSettings) error {
 			return fmt.Errorf("ülke veritabanı okunamadı: %v", err)
 		}
 	}
-	if err := writeFileAtomic(geoNftFile, []byte(renderGeo(s, v4, v6, geoAdminPorts(ctx))), 0o600); err != nil {
+	var cf4, cf6 []string
+	if loadCF().RealIP {
+		cf4, cf6 = cfRanges()
+	}
+	if err := writeFileAtomic(geoNftFile, []byte(renderGeo(s, v4, v6, geoAdminPorts(ctx), cf4, cf6)), 0o600); err != nil {
 		return err
 	}
 	return run(ctx, "/usr/sbin/nft", "-f", geoNftFile)
