@@ -4,6 +4,7 @@ use App\Livewire\Accounts;
 use App\Livewire\Dashboard;
 use App\Livewire\Mysql;
 use App\Livewire\Security;
+use App\Livewire\Dns;
 use App\Livewire\Php;
 use App\Livewire\Server;
 use App\Livewire\TwoFactorSetup;
@@ -48,6 +49,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/guvenlik/kara-liste', Security\Lists::class)->defaults('kind', 'block')->name('security.block');
         Route::get('/guvenlik/beyaz-liste', Security\Lists::class)->defaults('kind', 'allow')->name('security.allow');
         Route::get('/guvenlik/ssh', Security\Ssh::class)->name('security.ssh');
+        Route::get('/dns', Dns\Zones::class)->name('dns.zones');
+        Route::get('/dns/bolge/{zone}', Dns\Zone::class)->where('zone', '[a-z0-9.-]+')->name('dns.zone');
+        Route::get('/dns/nameserver', Dns\Settings::class)->defaults('tab', 'ns')->name('dns.nameservers');
+        Route::get('/dns/sablon', Dns\Settings::class)->defaults('tab', 'template')->name('dns.templates');
         Route::post('/veritabanlari/phpmyadmin/ac', [\App\Http\Controllers\PhpMyAdminController::class, 'open'])->middleware('throttle:20,1')->name('mysql.phpmyadmin.open');
         Route::get('/sunucu/guc', Server\Power::class)->name('server.power');
         Route::get('/sunucu/saat', Server\Time::class)->name('server.time');

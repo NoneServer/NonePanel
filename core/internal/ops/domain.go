@@ -462,6 +462,11 @@ func domainAdd(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	if err := saveState(s); err != nil {
 		return nil, Errf("internal", "%v", err)
 	}
+	if nd.Kind == "addon" {
+		dnsAutoCreate(ctx, nd.Name, s.IP)
+	} else {
+		dnsSubRecord(ctx, nd.Name, s.IP, true)
+	}
 	return map[string]any{"username": s.Username, "domain": domainInfos(s)[len(s.Domains)], "existing_dir": !created}, nil
 }
 
@@ -525,6 +530,11 @@ func domainRemove(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	}
 	certDir, _, _ := certPaths(s.Username, p.Name)
 	_ = os.RemoveAll(certDir)
+	if removed.Kind == "addon" {
+		dnsAutoDelete(ctx, removed.Name)
+	} else {
+		dnsSubRecord(ctx, removed.Name, "", false)
+	}
 	res := map[string]any{"username": s.Username, "removed": p.Name}
 	if p.DeleteFiles {
 		rm := removed.relRoot()

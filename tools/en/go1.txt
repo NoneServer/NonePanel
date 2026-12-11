@@ -353,3 +353,43 @@
 352	unsupported key type: %s
 353	at most 50 keys can be added
 354	don't enter a source for an anywhere permission
+355	%s has a CNAME; no other record can be added to the same name
+356	%s has other records (%s); a CNAME must be the only record for its name
+357	there's no DNS zone for %s
+358	a DNS zone for %s already exists
+359	the %s record's value is empty
+360	the %s record's value must be a single domain name
+361	enter between 1 and 6 nameservers
+362	the CAA flag must be 0–255 and the tag issue, issuewild or iodef
+363	a CAA value can't contain quotes or backslashes
+364	a CAA record must be "flag tag value" (e.g. 0 issue letsencrypt.org)
+365	the DNS server rejected the record: %v
+366	the DNS server isn't installed
+367	couldn't connect to the DNS server: %v
+368	an MX record must be "priority server" (e.g. 10 mail.example.com)
+369	the MX priority must be between 0 and 65535
+370	an SRV record must be "priority weight port target" (e.g. 10 5 5060 sip.example.com)
+371	SRV priority, weight and port must be between 0 and 65535
+372	the TTL must be between 60 and 604800 seconds
+373	a CNAME can't be added to the domain itself (@); use an A record
+374	the same nameserver is listed twice: %s
+375	a name can have only one CNAME
+376	a record set can have at most 100 values
+377	the zone was deleted but couldn't be recreated (backup: %s): %v
+378	the zone's own NS records are managed in DNS → Nameserver settings
+379	unsupported record type: %s
+380	enter a valid IPv4 address (e.g. 203.0.113.10)
+381	enter a valid IPv6 address (e.g. 2001:db8::1)
+382	enter a valid email address
+383	invalid IP: %s
+384	invalid domain name: %s
+385	invalid record name: %s
+386	the record name is too long
+387	the record value must be a single line
+388	the record value is too long
+389	a nameserver must be a full domain name (e.g. ns1.example.com): %s
+390	no nameservers are set
+391	couldn't find the server's IP address
+392	template %s %s: %v
+393	unsupported record type in the template: %s
+394	the template can have at most 50 records

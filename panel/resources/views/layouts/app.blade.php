@@ -7,7 +7,7 @@
 <body class="min-h-screen font-sans antialiased">
 <div class="flex min-h-screen flex-wrap">
     <aside class="hidden flex-col gap-6 border-r px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[248px] lg:flex-none lg:overflow-y-auto np-scroll" style="background:var(--side);border-color:var(--border)"
-        x-data="{ open: @js(collect(config('menu'))->first(fn ($i) => collect($i['children'] ?? [])->contains(fn ($c) => is_array($c) && isset($c['route']) && request()->routeIs($c['route'])))['key'] ?? null) }">
+        x-data="{ open: @js(collect(config('menu'))->first(fn ($i) => collect($i['children'] ?? [])->contains(fn ($c) => is_array($c) && isset($c['route']) && (request()->routeIs($c['route']) || request()->routeIs(\Illuminate\Support\Str::before($c['route'], '.').'.*'))))['key'] ?? null) }">
         <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-2" wire:navigate>
             <x-logo />
             <div class="leading-tight">

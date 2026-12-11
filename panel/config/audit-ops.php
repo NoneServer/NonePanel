@@ -5,7 +5,7 @@ return [
     'areas' => [
         'account.' => 'Hesaplar', 'db.' => 'Veritabanları', 'php.' => 'PHP', 'ssl.' => 'SSL', 'ip.' => 'IP adresleri',
         'service.' => 'Servisler', 'system.' => 'Sunucu', 'cron.' => 'Zamanlanmış görevler', 'quarantine.' => 'Karantina',
-        'fw.' => 'Güvenlik duvarı', 'ssh.' => 'SSH', 'mysql.' => 'MySQL',
+        'fw.' => 'Güvenlik duvarı', 'dns.' => 'DNS', 'ssh.' => 'SSH', 'mysql.' => 'MySQL',
     ],
     'ops' => [
         'account.create' => 'Hesap oluşturma', 'account.delete' => 'Hesap silme', 'account.suspend' => 'Hesap askıya alma',
@@ -23,6 +23,8 @@ return [
         'ssh.set' => 'SSH ayarı değiştirme', 'ssh.confirm' => 'SSH ayarını onaylama', 'ssh.revert' => 'SSH ayarını geri alma',
         'ssh.keys.add' => 'Root SSH anahtarı ekleme', 'ssh.keys.generate' => 'Root SSH anahtarı üretme', 'ssh.keys.remove' => 'Root SSH anahtarı silme',
         'mysql.pma.token' => 'phpMyAdmin girişi',
+        'dns.zone.create' => 'DNS bölgesi oluşturma', 'dns.zone.delete' => 'DNS bölgesi silme', 'dns.zone.reset' => 'DNS bölgesini şablondan kurma',
+        'dns.rrset.set' => 'DNS kaydı değiştirme', 'dns.settings.set' => 'DNS ayarları',
         'system.power' => 'Güç (yeniden başlat / kapat)', 'system.time.set' => 'Saat ayarı', 'system.hostname.set' => 'Sunucu adı değiştirme',
         'system.updates.apply' => 'Sistem güncellemesi', 'system.reconcile.fix' => 'Tutarlılık onarımı',
         'cron.add' => 'Zamanlanmış görev ekleme', 'cron.remove' => 'Zamanlanmış görev silme', 'cron.toggle' => 'Zamanlanmış görev aç/kapat',

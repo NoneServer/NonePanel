@@ -781,6 +781,8 @@ func accountCreate(rctx context.Context, raw json.RawMessage) (any, *Error) {
 		return fail("hesap kaydı", err)
 	}
 	_ = syncProtected(ctx)
+	// 11. DNS bölgesi (ayar açıksa; hata hesabı durdurmaz)
+	dnsAutoCreate(ctx, st.Domain, st.IP)
 	return st, nil
 }
 
@@ -1074,6 +1076,13 @@ func accountDelete(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	}
 	note(applyNft(ctx, nil, u))
 	_ = syncProtected(ctx)
+	// 6. DNS bölgeleri (yedeklenip kaldırılır)
+	dnsAutoDelete(ctx, s.Domain)
+	for _, d := range s.Domains {
+		if d.Kind == "addon" {
+			dnsAutoDelete(ctx, d.Name)
+		}
+	}
 	return map[string]any{"username": u, "deleted": true, "quarantine": moved, "db_backups": dbBackups, "warnings": warn}, nil
 }
 

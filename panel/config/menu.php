@@ -17,7 +17,12 @@ return [
         ['label' => 'SSL sertifikaları', 'route' => 'domains.ssl'],
         ['label' => 'Web sunucusu kuralları', 'route' => 'domains.rules'],
     ]],
-    ['key' => 'dns', 'label' => 'DNS', 'icon' => 'dns', 'children' => ['DNS bölgeleri', 'Kayıt şablonları', 'Cloudflare entegrasyonu', 'Nameserver ayarları', 'DNSSEC', 'İkincil DNS', 'Ters DNS (PTR)']],
+    ['key' => 'dns', 'label' => 'DNS', 'icon' => 'dns', 'children' => [
+        ['label' => 'DNS bölgeleri', 'route' => 'dns.zones'],
+        ['label' => 'Kayıt şablonları', 'route' => 'dns.templates'],
+        ['label' => 'Nameserver ayarları', 'route' => 'dns.nameservers'],
+        'Cloudflare entegrasyonu', 'DNSSEC', 'İkincil DNS', 'Ters DNS (PTR)',
+    ]],
     ['key' => 'ips', 'label' => 'IP adresleri', 'icon' => 'server', 'route' => 'ips.index'],
     ['key' => 'php', 'label' => 'PHP', 'icon' => 'code', 'children' => [
         ['label' => 'Sürümler', 'route' => 'php.versions'],

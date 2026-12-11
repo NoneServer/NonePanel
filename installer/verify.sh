@@ -11,13 +11,14 @@ chk()  { if eval "$2" >/dev/null 2>&1; then ok "$1"; else bad "$1"; fi; }
 sec()  { printf '\n%s%s%s\n' "$B" "$1" "$N"; }
 
 sec "Servisler"
-for u in nonecore nginx mariadb php84-php-fpm firewalld chronyd sshd; do
+for u in nonecore nginx mariadb php84-php-fpm pdns firewalld chronyd sshd; do
   chk "$u çalışıyor ve açılışta başlıyor" "systemctl is-active -q $u && systemctl is-enabled -q $u"
 done
 chk "panel zamanlayıcısı (nonepanel-scheduler.timer)" "systemctl is-active -q nonepanel-scheduler.timer && systemctl is-enabled -q nonepanel-scheduler.timer"
 chk "nonepanel-nft.service açılışta (hesap ağ kuralları)" "systemctl is-enabled -q nonepanel-nft.service"
 chk "nonepanel-accounts.target" "systemctl cat nonepanel-accounts.target"
 chk "hesap PHP-FPM şablonu (nonepanel-fpm@.service)" "systemctl cat nonepanel-fpm@.service"
+chk "DNS yönetim API'si yalnızca 127.0.0.1:8081" "curl -fs -H \"X-API-Key: $(cat /etc/nonepanel/pdns-api.key 2>/dev/null)\" http://127.0.0.1:8081/api/v1/servers/localhost && ! ss -ltn | grep -E '(0\.0\.0\.0|\[::\]|\*):8081 '"
 
 sec "NoneCore"
 chk "socket yanıt veriyor" "curl -sf --max-time 5 --unix-socket /run/nonecore/nonecore.sock http://nc/v1/op -d '{\"op\":\"system.info\",\"request_id\":\"$(cat /proc/sys/kernel/random/uuid)\",\"params\":{}}' | grep -q '\"ok\":true'"

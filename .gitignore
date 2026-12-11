@@ -30,3 +30,6 @@
 /tools/i18n_wrap.py
 /tools/i18n_wrap2.py
 /tools/i18n_php.py
+
+# gofmt -w geçici dosyaları
+*.go.[0-9]*

@@ -55,6 +55,8 @@ Serbest komut çalıştırma, dosya yolu alma veya shell string'i kabul etme **y
 
 **Güvenlik duvarı ve SSH (uygulandı, karar #76):** `fw.status` (servisler, portlar ve korunanlar, kara/beyaz liste, SSH portları, panel portu, ssh_rate), `fw.port.add` (port ya da aralık, proto tcp·udp, source isteğe bağlı → rich rule, note), `fw.port.remove`, `fw.block.add` (entries ≤500, note, hours 0 = kalıcı, client_ip), `fw.block.remove` (net), `fw.allow.add` (entries, note, client_ip), `fw.allow.remove`, `fw.guard.set` (ssh_rate 0 ya da 3–120). `ssh.status`, `ssh.set` (port, root_login yes·prohibit-password·no, password_auth → 3 dakikalık deneme), `ssh.confirm`, `ssh.revert`, `ssh.keys.list`, `ssh.keys.add` (public_key, comment), `ssh.keys.generate` (comment → openssh, ppk, public; yalnızca yanıtta), `ssh.keys.remove` (fingerprint). Arka planda (30 sn): süresi dolan kara liste kayıtları, onaylanmamış SSH değişikliği. Dosyalar: `/etc/nonepanel/firewall.json`, `/etc/nonepanel/ssh.json`, `/etc/nonepanel/nft/guard.nft`, `/etc/ssh/sshd_config.d/00-nonepanel.conf`.
 
+**DNS (uygulandı, karar #81):** `dns.status` (kurulu, çalışıyor, sürüm, ayarlar, sunucu IP'si), `dns.settings.set` (nameservers [{name, ip}], hostmaster, default_ttl, auto_zone, template [{name, type, content, ttl}]), `dns.zone.list`, `dns.zone.get` (zone → rrsets: name, fqdn, type, ttl, records, raw, editable), `dns.zone.create` (zone, ip?), `dns.zone.delete` (yedekler), `dns.zone.reset` (şablondan, yedekler), `dns.rrset.set` (zone, name, type, ttl, records — boş = sil), `dns.check` (zone → public_ns, our_ns, delegated, public_ips). Kancalar: account.create / account.delete / domain.add / domain.remove.
+
 ## Planlanan işlemler (Faz 1)
 
 | Op | Açıklama |
