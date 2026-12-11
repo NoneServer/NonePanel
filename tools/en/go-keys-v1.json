@@ -397,5 +397,8 @@
  "%s bu sunucunun adresi değil",
  "%s bu sunucunun kendi adresi",
  "aynı IP iki kez yazılmış: %s",
- "en fazla 6 ikincil sunucu eklenebilir"
+ "en fazla 6 ikincil sunucu eklenebilir",
+ "deneme sayısı 2–100, pencere 1–1440 dakika, engel süresi 5 dakika–1 yıl olmalı",
+ "desteklenmeyen kaynak",
+ "PHP %s bilgisi okunamadı: %s"
 ]

@@ -42,6 +42,20 @@ class ScanAlerts extends Command
             }
         }
 
+        // 1a. Otomatik engelleme: son bir saatte engellenen IP'ler (saatte en fazla bir bildirim)
+        try {
+            $ev = collect($core->call('autoban.status', ['since' => now()->subHour()->toIso8601String()], timeout: 30)['events'] ?? [])
+                ->filter(fn ($e) => empty($e['skipped']));
+            if ($ev->isNotEmpty()) {
+                $hour = now()->format('Y-m-d-H');
+                $n += (int) Alerts::raise('ip_banned', "banned:{$hour}",
+                    Alerts::tr(':n IP adresi otomatik engellendi', ['n' => $ev->pluck('ip')->unique()->count()]),
+                    Alerts::tr('Son bir saatte art arda yanlış parola deneyen adresler: :list', ['list' => $ev->pluck('ip')->unique()->take(10)->implode(', ')]),
+                    route('security.autoban'));
+            }
+        } catch (NoneCoreException) {
+        }
+
         // 1b. SSL: yenilenemeyen ya da bitmek üzere olan sertifikalar
         try {
             foreach ($core->call('ssl.status', timeout: 30)['accounts'] ?? [] as $r) {

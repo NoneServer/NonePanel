@@ -72,6 +72,7 @@ func serve(args []string) {
 	ops.StartHousekeeping(ctx)
 	ops.StartPmaCleaner(ctx)
 	ops.StartFirewallJanitor(ctx)
+	ops.StartAutoban(ctx)
 	if err := server.New(cfg, al).Run(ctx); err != nil {
 		log.Fatal(err)
 	}

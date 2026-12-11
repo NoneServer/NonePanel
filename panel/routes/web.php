@@ -30,6 +30,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/php/surumler', Php\Versions::class)->name('php.versions');
         Route::get('/php/eklentiler', Php\Extensions::class)->name('php.extensions');
         Route::get('/php/ayarlar', Php\Ini::class)->name('php.ini');
+        Route::get('/php/bilgi', Php\Info::class)->name('php.info');
         Route::get('/alan-adlari', \App\Livewire\Domains\Index::class)->name('domains.index');
         Route::get('/alan-adlari/alt-alan-adlari', \App\Livewire\Domains\Index::class)->name('domains.subs')->defaults('tab', 'subs');
         Route::get('/alan-adlari/yonlendirmeler', \App\Livewire\Domains\Redirects::class)->name('domains.redirects');
@@ -49,6 +50,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/guvenlik/kara-liste', Security\Lists::class)->defaults('kind', 'block')->name('security.block');
         Route::get('/guvenlik/beyaz-liste', Security\Lists::class)->defaults('kind', 'allow')->name('security.allow');
         Route::get('/guvenlik/ssh', Security\Ssh::class)->name('security.ssh');
+        Route::get('/guvenlik/otomatik-engelleme', Security\Autoban::class)->name('security.autoban');
         Route::get('/dns', Dns\Zones::class)->name('dns.zones');
         Route::get('/dns/bolge/{zone}', Dns\Zone::class)->where('zone', '[a-z0-9.-]+')->name('dns.zone');
         Route::get('/dns/nameserver', Dns\Settings::class)->defaults('tab', 'ns')->name('dns.nameservers');

@@ -31,6 +31,7 @@ return [
         ['label' => 'Sürümler', 'route' => 'php.versions'],
         ['label' => 'Eklentiler', 'route' => 'php.extensions'],
         ['label' => 'php.ini ayarları', 'route' => 'php.ini'],
+        ['label' => 'PHP bilgisi (phpinfo)', 'route' => 'php.info'],
     ]],
     ['key' => 'mysql', 'label' => 'MySQL / MariaDB', 'icon' => 'db', 'children' => [
         ['label' => 'Veritabanları', 'route' => 'mysql.databases'],
@@ -44,6 +45,7 @@ return [
         ['label' => 'Güvenlik duvarı', 'route' => 'security.firewall'],
         ['label' => 'Kara liste', 'route' => 'security.block'],
         ['label' => 'Beyaz liste', 'route' => 'security.allow'],
+        ['label' => 'Otomatik engelleme', 'route' => 'security.autoban'],
         ['label' => 'SSH ayarları', 'route' => 'security.ssh'],
     ]],
     ['key' => 'services', 'label' => 'Servisler', 'icon' => 'cog', 'children' => [

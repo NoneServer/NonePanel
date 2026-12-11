@@ -397,3 +397,6 @@
 396	%s is this server's own address
 397	the same IP is listed twice: %s
 398	at most 6 secondary servers can be added
+399	attempts must be 2–100, the window 1–1440 minutes and the ban 5 minutes–1 year
+400	unsupported source
+401	couldn't read PHP %s information: %s

@@ -1,0 +1,434 @@
+package ops
+
+// Otomatik IP engelleme (karar #83) — fail2ban / cPHulk karşılığı, NoneCore içinde.
+// Kaynaklar: SSH/SFTP (journal: sshd, sshd-session) ve panel girişi (panel guard.report ile bildirir).
+// Bir IP, kaynağın penceresi içinde sınırı aşan sayıda başarısız deneme yaparsa kara listeye süreli
+// eklenir (karar #76 altyapısı: ipset + nonepanel_guard, açık bağlantılar da kesilir). Tekrar edenin
+// süresi her seferinde iki katına çıkar (üst sınır ayarlı). Beyaz liste, sunucunun kendi adresleri ve
+// loopback hiçbir zaman engellenmez.
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/netip"
+	"os"
+	"regexp"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+
+	"noneserver.com/nonecore/internal/execx"
+)
+
+var (
+	guardFileCfg    = "/etc/nonepanel/autoban.json"
+	guardEventsFile = "/var/lib/nonepanel/autoban-events.json"
+	guardStateFile  = "/var/lib/nonepanel/autoban-state.json"
+	guardCursor     = "/var/lib/nonepanel/autoban-ssh.cursor"
+	guardMu         sync.Mutex
+	// OpenSSH 9.x: "Failed password for [invalid user ]X from IP port N ssh2", "Invalid user X from IP port N",
+	// "maximum authentication attempts exceeded for X from IP port N ssh2 [preauth]"
+	reSSHFail = regexp.MustCompile(`(?:Failed (?:password|keyboard-interactive/pam) for (?:invalid user )?(\S*) from|Invalid user (\S*) from|maximum authentication attempts exceeded for (?:invalid user )?(\S*) from) ([0-9a-fA-F:.]+) port`)
+	hits      = map[string][]time.Time{} // kaynak|ip → deneme zamanları (bellekte; yeniden başlatmada sıfırlanır)
+)
+
+type AutobanRule struct {
+	Max       int `json:"max"`        // pencere içinde en fazla başarısız deneme
+	WindowMin int `json:"window_min"` // dakika
+	BanMin    int `json:"ban_min"`    // ilk engel süresi (dakika)
+}
+
+type AutobanSettings struct {
+	Enabled   bool                   `json:"enabled"`
+	Rules     map[string]AutobanRule `json:"rules"`       // ssh, panel
+	Escalate  bool                   `json:"escalate"`    // tekrar edende süre ikiye katlanır
+	MaxBanMin int                    `json:"max_ban_min"` // üst sınır (dakika)
+	Saved     bool                   `json:"saved"`
+}
+
+type AutobanEvent struct {
+	At      time.Time `json:"at"`
+	IP      string    `json:"ip"`
+	Source  string    `json:"source"`
+	Count   int       `json:"count"`
+	BanMin  int       `json:"ban_min"`
+	Users   []string  `json:"users,omitempty"`
+	Repeat  int       `json:"repeat"`            // bu IP'nin kaçıncı engeli
+	Skipped string    `json:"skipped,omitempty"` // engellenmedi: neden
+}
+
+type autobanState struct {
+	Offences map[string]int       `json:"offences"` // ip → engel sayısı
+	Last     map[string]time.Time `json:"last"`     // ip → son engel
+}
+
+var autobanSources = map[string]string{"ssh": "SSH / SFTP", "panel": "Panel girişi"}
+
+func init() {
+	register(Op{Name: "autoban.status", ReadOnly: true, Run: autobanStatus})
+	register(Op{Name: "autoban.settings.set", Run: autobanSettingsSet})
+	register(Op{Name: "autoban.report", Run: autobanReport})
+}
+
+func loadAutoban() AutobanSettings {
+	s := AutobanSettings{}
+	if b, err := os.ReadFile(guardFileCfg); err == nil {
+		_ = json.Unmarshal(b, &s)
+	}
+	if !s.Saved {
+		s = AutobanSettings{Enabled: true, Escalate: true, MaxBanMin: 7 * 24 * 60, Rules: map[string]AutobanRule{}}
+	}
+	def := map[string]AutobanRule{"ssh": {Max: 5, WindowMin: 10, BanMin: 60}, "panel": {Max: 10, WindowMin: 15, BanMin: 60}}
+	if s.Rules == nil {
+		s.Rules = map[string]AutobanRule{}
+	}
+	for k, v := range def {
+		if _, ok := s.Rules[k]; !ok {
+			s.Rules[k] = v
+		}
+	}
+	if s.MaxBanMin == 0 {
+		s.MaxBanMin = 7 * 24 * 60
+	}
+	return s
+}
+
+func loadAutobanState() autobanState {
+	st := autobanState{Offences: map[string]int{}, Last: map[string]time.Time{}}
+	if b, err := os.ReadFile(guardStateFile); err == nil {
+		_ = json.Unmarshal(b, &st)
+	}
+	if st.Offences == nil {
+		st.Offences = map[string]int{}
+	}
+	if st.Last == nil {
+		st.Last = map[string]time.Time{}
+	}
+	// 30 günden eski suçlar unutulur
+	for ip, t := range st.Last {
+		if time.Since(t) > 30*24*time.Hour {
+			delete(st.Last, ip)
+			delete(st.Offences, ip)
+		}
+	}
+	return st
+}
+
+func loadAutobanEvents() []AutobanEvent {
+	ev := []AutobanEvent{}
+	if b, err := os.ReadFile(guardEventsFile); err == nil {
+		_ = json.Unmarshal(b, &ev)
+	}
+	return ev
+}
+
+func addAutobanEvent(e AutobanEvent) {
+	ev := append(loadAutobanEvents(), e)
+	if len(ev) > 500 {
+		ev = ev[len(ev)-500:]
+	}
+	b, _ := json.MarshalIndent(ev, "", " ")
+	_ = os.MkdirAll("/var/lib/nonepanel", 0o750)
+	_ = writeFileAtomic(guardEventsFile, b, 0o600)
+}
+
+// exemptIP engellenmemesi gereken adres mi (loopback, sunucunun kendisi, beyaz liste)
+func exemptIP(a netip.Addr) string {
+	if a.IsLoopback() || a.IsUnspecified() || a.IsLinkLocalUnicast() {
+		return "yerel adres"
+	}
+	for _, o := range ownAddrs() {
+		if o == a {
+			return "sunucunun kendi adresi"
+		}
+	}
+	for _, x := range loadFw().Allow {
+		if pf, err := parseNet(x.Net); err == nil && pf.Contains(a) {
+			return "beyaz listede"
+		}
+	}
+	return ""
+}
+
+// recordFailure bir başarısız denemeyi sayar; sınır aşılırsa engeller. guardMu tutulurken çağrılır.
+func recordFailure(ctx context.Context, src, ipStr, user string, at time.Time) {
+	s := loadAutoban()
+	if !s.Enabled {
+		return
+	}
+	rule, ok := s.Rules[src]
+	if !ok || rule.Max <= 0 {
+		return
+	}
+	a, err := netip.ParseAddr(ipStr)
+	if err != nil {
+		return
+	}
+	a = a.Unmap()
+	key := src + "|" + a.String()
+	win := time.Duration(rule.WindowMin) * time.Minute
+	list := hits[key][:0]
+	for _, t := range hits[key] {
+		if at.Sub(t) < win {
+			list = append(list, t)
+		}
+	}
+	list = append(list, at)
+	hits[key] = list
+	if user != "" {
+		userNames[key] = appendUniq(userNames[key], user, 5)
+	}
+	if len(list) < rule.Max {
+		return
+	}
+	delete(hits, key)
+	users := userNames[key]
+	delete(userNames, key)
+	if why := exemptIP(a); why != "" {
+		addAutobanEvent(AutobanEvent{At: at.UTC(), IP: a.String(), Source: src, Count: len(list), Users: users, Skipped: why})
+		return
+	}
+	st := loadAutobanState()
+	n := st.Offences[a.String()] + 1
+	min := rule.BanMin
+	if s.Escalate {
+		for i := 1; i < n && min < s.MaxBanMin; i++ {
+			min *= 2
+		}
+	}
+	if min > s.MaxBanMin {
+		min = s.MaxBanMin
+	}
+	note := fmt.Sprintf("otomatik: %s, %d başarısız deneme", src, len(list))
+	if err := fwAutoBlock(ctx, a, min, note); err != nil {
+		addAutobanEvent(AutobanEvent{At: at.UTC(), IP: a.String(), Source: src, Count: len(list), Users: users, Skipped: err.Error()})
+		return
+	}
+	st.Offences[a.String()] = n
+	st.Last[a.String()] = time.Now().UTC()
+	b, _ := json.MarshalIndent(st, "", " ")
+	_ = writeFileAtomic(guardStateFile, b, 0o600)
+	addAutobanEvent(AutobanEvent{At: at.UTC(), IP: a.String(), Source: src, Count: len(list), BanMin: min, Users: users, Repeat: n})
+}
+
+var userNames = map[string][]string{} // kaynak|ip → denenen kullanıcı adları (en çok 5)
+
+func appendUniq(l []string, v string, max int) []string {
+	for _, x := range l {
+		if x == v {
+			return l
+		}
+	}
+	if len(l) >= max {
+		return l
+	}
+	return append(l, v)
+}
+
+// fwAutoBlock IP'yi kara listeye süreli ekler (zaten listedeyse süresini uzatır)
+func fwAutoBlock(ctx context.Context, a netip.Addr, minutes int, note string) error {
+	fwMu.Lock()
+	defer fwMu.Unlock()
+	if !fwActive(ctx) {
+		return errf("güvenlik duvarı (firewalld) çalışmıyor")
+	}
+	if err := fwEnsure(ctx); err != nil {
+		return err
+	}
+	c := loadFw()
+	pf := netip.PrefixFrom(a, a.BitLen())
+	s := netString(pf)
+	exp := time.Now().UTC().Add(time.Duration(minutes) * time.Minute)
+	for i, x := range c.Block {
+		xp, err := parseNet(x.Net)
+		if err != nil || !xp.Contains(a) {
+			continue
+		}
+		// zaten engelli: kalıcıysa dokunma, süreliyse uzat
+		if x.Expires != nil && x.Expires.Before(exp) && x.Net == s {
+			c.Block[i].Expires = &exp
+			return saveFw(c)
+		}
+		return nil
+	}
+	if err := fwRun(ctx, "--ipset="+ipsetFor(pf, true), "--add-entry="+pf.String()); err != nil && !strings.Contains(err.Error(), "ALREADY_ENABLED") {
+		return err
+	}
+	c.Block = append(c.Block, fwEntry{Net: s, Note: note, Added: time.Now().UTC(), Expires: &exp, Auto: true})
+	if err := saveFw(c); err != nil {
+		return err
+	}
+	return applyGuard(ctx, c)
+}
+
+// scanSSH journal'daki yeni sshd kayıtlarını okur (cursor dosyasıyla kaldığı yerden)
+func scanSSH(ctx context.Context) {
+	base := []string{"-t", "sshd", "-t", "sshd-session", "-o", "short-unix", "--no-pager", "-q"}
+	var out string
+	if _, err := os.Stat(guardCursor); err != nil {
+		// ilk çalışma: yalnızca son 2 dakika; imleç (--since ile --cursor-file birlikte kullanılamaz) elle yazılır
+		r, err := execx.Run(ctx, 20*time.Second, "/usr/bin/journalctl", append(base, "--since=-2min", "--show-cursor")...)
+		if err != nil {
+			return
+		}
+		out = r.Stdout
+		cur := ""
+		for _, l := range strings.Split(out, "\n") {
+			if c, ok := strings.CutPrefix(strings.TrimSpace(l), "-- cursor: "); ok {
+				cur = c
+			}
+		}
+		if cur == "" { // son 2 dakikada kayıt yok: son kaydın imleci (sayılmaz)
+			r2, err := execx.Run(ctx, 20*time.Second, "/usr/bin/journalctl", append(base, "-n", "1", "--show-cursor")...)
+			if err != nil {
+				return
+			}
+			for _, l := range strings.Split(r2.Stdout, "\n") {
+				if c, ok := strings.CutPrefix(strings.TrimSpace(l), "-- cursor: "); ok {
+					cur = c
+				}
+			}
+			out = ""
+		}
+		if cur == "" {
+			return
+		}
+		_ = writeFileAtomic(guardCursor, []byte(cur), 0o600)
+	} else {
+		r, err := execx.Run(ctx, 20*time.Second, "/usr/bin/journalctl", append(base, "--cursor-file="+guardCursor)...)
+		if err != nil {
+			return
+		}
+		out = r.Stdout
+	}
+	for _, line := range strings.Split(out, "\n") {
+		m := reSSHFail.FindStringSubmatch(line)
+		if m == nil {
+			continue
+		}
+		at := time.Now()
+		if f := strings.Fields(line); len(f) > 0 {
+			var sec, frac int64
+			if _, err := fmt.Sscanf(f[0], "%d.%d", &sec, &frac); err == nil && sec > 0 {
+				at = time.Unix(sec, 0)
+			}
+		}
+		user := m[1] + m[2] + m[3]
+		recordFailure(ctx, "ssh", m[4], user, at)
+	}
+}
+
+// StartAutoban SSH kayıtlarını 15 saniyede bir tarar
+func StartAutoban(ctx context.Context) {
+	go func() {
+		t := time.NewTicker(15 * time.Second)
+		defer t.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-t.C:
+			}
+			if !loadAutoban().Enabled {
+				continue
+			}
+			c, cancel := context.WithTimeout(ctx, 40*time.Second)
+			guardMu.Lock()
+			scanSSH(c)
+			guardMu.Unlock()
+			cancel()
+		}
+	}()
+}
+
+// ------------------------------------------------------------------ işlemler
+
+func autobanReport(rctx context.Context, raw json.RawMessage) (any, *Error) {
+	var p struct {
+		Source string `json:"source"` // panel
+		IP     string `json:"ip"`
+		User   string `json:"user"`
+	}
+	if e := decodeParams(raw, &p); e != nil {
+		return nil, e
+	}
+	if p.Source != "panel" {
+		return nil, Errf("invalid_params", "desteklenmeyen kaynak")
+	}
+	if _, err := netip.ParseAddr(p.IP); err != nil {
+		return nil, Errf("invalid_params", "geçersiz IP: %s", p.IP)
+	}
+	user := p.User
+	if len(user) > 80 {
+		user = user[:80]
+	}
+	ctx, cancel := detached(rctx)
+	defer cancel()
+	guardMu.Lock()
+	defer guardMu.Unlock()
+	recordFailure(ctx, p.Source, p.IP, cleanNote(user), time.Now())
+	return map[string]any{"recorded": true}, nil
+}
+
+func autobanStatus(ctx context.Context, raw json.RawMessage) (any, *Error) {
+	var p struct {
+		Since string `json:"since"` // RFC3339; boşsa tüm olaylar
+	}
+	if e := decodeParams(raw, &p); e != nil {
+		return nil, e
+	}
+	ev := loadAutobanEvents()
+	if p.Since != "" {
+		if t, err := time.Parse(time.RFC3339, p.Since); err == nil {
+			f := ev[:0]
+			for _, e := range ev {
+				if e.At.After(t) {
+					f = append(f, e)
+				}
+			}
+			ev = f
+		}
+	}
+	sort.SliceStable(ev, func(i, j int) bool { return ev[i].At.After(ev[j].At) })
+	if len(ev) > 200 {
+		ev = ev[:200]
+	}
+	active := 0
+	for _, b := range loadFw().Block {
+		if b.Auto && b.Expires != nil && time.Now().Before(*b.Expires) {
+			active++
+		}
+	}
+	guardMu.Lock()
+	watching := len(hits)
+	guardMu.Unlock()
+	return map[string]any{"settings": loadAutoban(), "sources": autobanSources, "events": ev, "active": active, "watching": watching}, nil
+}
+
+func autobanSettingsSet(rctx context.Context, raw json.RawMessage) (any, *Error) {
+	var p AutobanSettings
+	if e := decodeParams(raw, &p); e != nil {
+		return nil, e
+	}
+	for k, r := range p.Rules {
+		if _, ok := autobanSources[k]; !ok {
+			return nil, Errf("invalid_params", "desteklenmeyen kaynak")
+		}
+		if r.Max < 2 || r.Max > 100 || r.WindowMin < 1 || r.WindowMin > 1440 || r.BanMin < 5 || r.BanMin > 525600 {
+			return nil, Errf("invalid_params", "deneme sayısı 2–100, pencere 1–1440 dakika, engel süresi 5 dakika–1 yıl olmalı")
+		}
+	}
+	if p.MaxBanMin < 5 || p.MaxBanMin > 525600 {
+		return nil, Errf("invalid_params", "deneme sayısı 2–100, pencere 1–1440 dakika, engel süresi 5 dakika–1 yıl olmalı")
+	}
+	p.Saved = true
+	guardMu.Lock()
+	defer guardMu.Unlock()
+	b, _ := json.MarshalIndent(p, "", "  ")
+	if err := writeFileAtomic(guardFileCfg, b, 0o600); err != nil {
+		return nil, Errf("failed", "%v", err)
+	}
+	return loadAutoban(), nil
+}

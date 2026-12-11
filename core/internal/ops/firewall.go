@@ -49,6 +49,7 @@ type fwEntry struct {
 	Note    string     `json:"note,omitempty"`
 	Added   time.Time  `json:"added"`
 	Expires *time.Time `json:"expires,omitempty"`
+	Auto    bool       `json:"auto,omitempty"` // otomatik engelleme (karar #83)
 }
 
 type fwPort struct {

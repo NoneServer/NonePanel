@@ -26,6 +26,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, \App\Listeners\RecordLogin::class);
+        // başarısız giriş ve 2FA denemeleri → NoneCore otomatik engelleme (karar #83)
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Failed::class, \App\Listeners\ReportFailedLogin::class);
+        \Illuminate\Support\Facades\Event::listen(\Laravel\Fortify\Events\TwoFactorAuthenticationFailed::class, \App\Listeners\ReportFailedLogin::class);
 
         // Panel saatleri sunucunun saat dilimiyle gösterir (Sunucu işlemleri → Saat'te değişebilir)
         $tz = \Illuminate\Support\Facades\Cache::get('np.server_tz');
