@@ -520,3 +520,4 @@
 519	could not read the local DNS zone: %v
 520	Cloudflare address
 521	%d is the customer panel port; if closed, customers cannot reach the panel
+522	another backup job is running; try again in a few minutes

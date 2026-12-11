@@ -11,7 +11,13 @@
             <h1 class="text-[30px] font-bold tracking-[-0.6px]">{{ __('Veritabanları') }}</h1>
             <p class="mt-1.5 max-w-[720px] text-[15px] np-muted">{{ __('MariaDB veritabanların ve kullanıcıların. Adlar hesabının önekiyle başlar (:p…). Siteden bağlanırken sunucu adı localhost.', ['p' => $prefix]) }}</p>
         </div>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
+            @if ($pma)
+                <form method="POST" action="{{ route('u.pma.open') }}" target="_blank">
+                    @csrf
+                    <button type="submit" class="np-btn inline-flex items-center gap-2" @disabled(! $dbs)><x-icon name="external" :size="16" />phpMyAdmin</button>
+                </form>
+            @endif
             <button type="button" wire:click="open('user')" class="np-btn">{{ __('Kullanıcı ekle') }}</button>
             <button type="button" wire:click="open('create')" class="np-btn np-btn-primary inline-flex items-center gap-2"><x-icon name="plus" :size="16" />{{ __('Veritabanı oluştur') }}</button>
         </div>

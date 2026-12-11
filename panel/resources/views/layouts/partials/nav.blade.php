@@ -17,7 +17,7 @@
                 @endforeach
             </div>
         @else
-            @php $active = isset($item['route']) && request()->routeIs($item['route']); @endphp
+            @php $active = isset($item['route']) && request()->routeIs($item['route'], ...($item['also'] ?? [])); @endphp
             @php $badge = $item['key'] === 'updates' ? \Illuminate\Support\Facades\Cache::get('np.updates.total') : null; @endphp
             @if (isset($item['route']))
                 <a href="{{ route($item['route']) }}" @class(['is-active' => $active]) wire:navigate>

@@ -149,6 +149,6 @@ class Databases extends Component
     {
         $me = auth('customer')->user();
 
-        return view('livewire.customer.databases', ['limit' => (int) Features::effective($me, 'databases'), 'prefix' => $this->prefix()])->title(__('Veritabanları'));
+        return view('livewire.customer.databases', ['limit' => (int) Features::effective($me, 'databases'), 'prefix' => $this->prefix(), 'pma' => (bool) Features::effective($me, 'phpmyadmin')])->title(__('Veritabanları'));
     }
 }

@@ -100,6 +100,7 @@ type BackupJob struct {
 	Progress *Msg       `json:"progress,omitempty"`
 	Log      []logLine  `json:"log"`
 	Run      string     `json:"run,omitempty"`
+	Account  string     `json:"account,omitempty"` // müşteri işi: yalnızca bu hesap görebilir (karar #92)
 }
 
 type logLine struct {
@@ -205,15 +206,16 @@ func validBackupDir(d string) error {
 
 // ------------------------------------------------------------------ işler
 
-func newJob(kind string, title Msg) (*BackupJob, *Error) {
+func newJob(kind string, title Msg, account string) (*BackupJob, *Error) {
 	backupMu.Lock()
 	defer backupMu.Unlock()
 	if backupCur != nil {
-		return nil, Errf("busy", "başka bir yedekleme işi sürüyor: %s", backupCur.Title)
+		// başlık başka hesabın adını içerebilir; müşteri panelinde de görünür
+		return nil, Errf("busy", "başka bir yedekleme işi sürüyor; birkaç dakika sonra yeniden dene")
 	}
 	b := make([]byte, 4)
 	_, _ = rand.Read(b)
-	j := &BackupJob{ID: time.Now().Format("20060102150405") + "-" + hex.EncodeToString(b), Kind: kind, Title: title, Started: time.Now().UTC(), State: "running", Log: []logLine{}}
+	j := &BackupJob{ID: time.Now().Format("20060102150405") + "-" + hex.EncodeToString(b), Kind: kind, Title: title, Account: account, Started: time.Now().UTC(), State: "running", Log: []logLine{}}
 	backupCur = j
 	return j, nil
 }
@@ -678,7 +680,7 @@ func startBackup(manual bool, accounts []string) (*BackupJob, *Error) {
 	if manual {
 		title = newMsg("Elle yedek")
 	}
-	j, e := newJob("backup", title)
+	j, e := newJob("backup", title, "")
 	if e != nil {
 		return nil, e
 	}
@@ -1116,7 +1118,7 @@ func backupRestoreOp(rctx context.Context, raw json.RawMessage) (any, *Error) {
 		return nil, Errf("invalid_params", "geçersiz geri yükleme türü")
 	}
 	title := newMsg("%s geri yükleme (%s)", p.Account, p.Run)
-	j, e := newJob("restore", title)
+	j, e := newJob("restore", title, p.Account)
 	if e != nil {
 		return nil, e
 	}
@@ -1199,18 +1201,20 @@ func backupDeleteOp(rctx context.Context, raw json.RawMessage) (any, *Error) {
 
 func backupJobOp(ctx context.Context, raw json.RawMessage) (any, *Error) {
 	var p struct {
-		ID string `json:"id"`
+		ID    string  `json:"id"`
+		Owner *string `json:"owner"` // müşteri paneli: yalnızca kendi hesabının işi
 	}
 	if e := decodeParams(raw, &p); e != nil {
 		return nil, e
 	}
+	mine := func(j *BackupJob) bool { return p.Owner == nil || (*p.Owner != "" && j.Account == *p.Owner) }
 	backupMu.Lock()
 	defer backupMu.Unlock()
-	if backupCur != nil && backupCur.ID == p.ID {
+	if backupCur != nil && backupCur.ID == p.ID && mine(backupCur) {
 		return backupCur.view(ctx, false), nil
 	}
 	for _, j := range loadJobsLocked() {
-		if j.ID == p.ID {
+		if j.ID == p.ID && mine(j) {
 			return j.view(ctx, false), nil
 		}
 	}

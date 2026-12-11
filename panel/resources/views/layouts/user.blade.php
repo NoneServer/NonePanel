@@ -87,6 +87,7 @@
         <div class="mt-6 flex justify-end"><button type="button" x-on:click="window.location.reload()" class="np-btn np-btn-primary">{{ __('Yeniden giriş yap') }}</button></div>
     </div>
 </div>
+@if (session('np-toast'))@php $npt = session('np-toast'); $npt = is_array($npt) ? $npt : ['type' => 'ok', 'message' => $npt]; @endphp<div x-data x-init="$nextTick(() => $dispatch('toast', { type: @js($npt['type'] ?? 'ok'), message: @js($npt['message'] ?? '') }))"></div>@endif
 <style>[x-cloak]{display:none!important}</style>
 @livewireScripts
 </body>

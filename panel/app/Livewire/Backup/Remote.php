@@ -61,7 +61,7 @@ class Remote extends Component
         }
     }
 
-    private function defaults(): array
+    protected function defaults(): array
     {
         return ['name' => '', 'folder' => '', 'time' => '04:00', 'keep_daily' => 7, 'keep_weekly' => 4, 'keep_monthly' => 3,
             'all_accounts' => true, 'accounts' => [], 'server' => true, 'enabled' => true];
@@ -116,7 +116,7 @@ class Remote extends Component
         }
     }
 
-    private function params(): array
+    protected function params(): array
     {
         return [
             'name' => trim((string) $this->f['name']), 'time' => trim((string) $this->f['time']), 'enabled' => (bool) $this->f['enabled'],

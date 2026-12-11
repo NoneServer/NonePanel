@@ -11,16 +11,18 @@
     $scrim = 'fixed inset-0 z-50 flex items-end justify-center overflow-y-auto p-4 sm:items-start sm:pt-[6vh]';
     $copy = "navigator.clipboard.writeText(\$el.dataset.v).then(() => \$dispatch('toast', { type: 'ok', message: ".json_encode(__('Kopyalandı.'))." }))";
     $anyConfigured = ($oauth['configured']['gdrive'] ?? false) || ($oauth['configured']['onedrive'] ?? false);
+    $isUser = \App\Support\Panel::isUser(); // müşteri paneli (karar #92): yalnızca kendi hesabı, kendi bulut hesabı
 @endphp
 <div class="flex flex-col gap-6" @if ($running) wire:poll.3s="poll" @endif>
     <section class="np-rise flex flex-wrap items-start justify-between gap-4">
         <div>
-            <h1 class="text-[30px] font-bold tracking-[-0.6px]">{{ __('Dış yedekleme') }}</h1>
-            <p class="mt-1.5 max-w-[780px] text-[15px] np-muted">{{ __('Yedekleri Google Drive ya da OneDrive hesabına, sunucudan çıkmadan önce şifreleyerek gönder. Her seferinde yalnızca değişen kısım gider; sunucu tamamen giderse bile yedeğin bulutta durur.') }}</p>
+            @if ($isUser)<a href="{{ route('u.backups') }}" wire:navigate class="mb-2 inline-flex items-center gap-1 text-[13px] np-muted"><span class="inline-block" style="transform:rotate(180deg)"><x-icon name="chevron" :size="14" /></span>{{ __('Yedekler') }}</a>@endif
+            <h1 class="text-[30px] font-bold tracking-[-0.6px]">{{ $isUser ? __('Drive / OneDrive yedeğim') : __('Dış yedekleme') }}</h1>
+            <p class="mt-1.5 max-w-[780px] text-[15px] np-muted">{{ $isUser ? __('Hesabının dosyalarını ve veritabanlarını kendi Google Drive ya da OneDrive hesabına, sunucudan çıkmadan önce şifreleyerek gönder. Her seferinde yalnızca değişen kısım gider; yedek senin bulut alanında durur.') : __('Yedekleri Google Drive ya da OneDrive hesabına, sunucudan çıkmadan önce şifreleyerek gönder. Her seferinde yalnızca değişen kısım gider; sunucu tamamen giderse bile yedeğin bulutta durur.') }}</p>
         </div>
         <div class="flex gap-2">
-            <a href="{{ route('backup.apps') }}" wire:navigate class="np-btn inline-flex items-center">{{ __('Uygulama kayıtları') }}</a>
-            <button type="button" wire:click="openWizard" class="np-btn np-btn-primary inline-flex items-center gap-2"><x-icon name="plus" :size="16" />{{ __('Hedef ekle') }}</button>
+            @unless ($isUser)<a href="{{ route('backup.apps') }}" wire:navigate class="np-btn inline-flex items-center">{{ __('Uygulama kayıtları') }}</a>@endunless
+            <button type="button" wire:click="openWizard" class="np-btn np-btn-primary inline-flex items-center gap-2" @disabled($isUser && ! $anyConfigured)><x-icon name="plus" :size="16" />{{ __('Hedef ekle') }}</button>
         </div>
     </section>
 
@@ -28,7 +30,10 @@
         <div class="np-card flex items-center gap-3" role="alert" style="border-color:var(--accent)"><span style="color:var(--accent-text)"><x-icon name="alert" :size="22" /></span><div class="text-sm">{{ $error }}</div></div>
     @endif
 
-    @if (! $anyConfigured)
+    @if (! $anyConfigured && $isUser)
+        <div class="np-card flex items-center gap-3 !p-5" style="border-color:var(--warning)"><span style="color:var(--warning)"><x-icon name="alert" :size="22" /></span>
+            <div class="text-sm">{{ __('Hizmet sağlayıcın Google Drive / OneDrive bağlantısını henüz açmadı. Açıldığında buradan kendi hesabını bağlayabilirsin.') }}</div></div>
+    @elseif (! $anyConfigured)
         <div class="np-card flex flex-wrap items-center gap-4 !p-5" style="border-color:var(--warning)">
             <span style="color:var(--warning)"><x-icon name="alert" :size="22" /></span>
             <div class="min-w-0 flex-1 text-sm"><div class="font-semibold">{{ __('Önce uygulama kaydı gerekiyor') }}</div>
@@ -41,7 +46,7 @@
         <section class="np-card flex flex-wrap items-center gap-3 !p-5" style="border-color:var(--warning)" aria-live="polite">
             <span class="inline-block h-4 w-4 animate-spin rounded-full border-2" style="border-color:var(--warning);border-top-color:transparent"></span>
             <span class="font-semibold">{{ $running['title'] }}</span>@if ($running['progress'] ?? '')<span class="np-badge" style="background:var(--surface-2)">{{ $running['progress'] }}</span>@endif
-            <a href="{{ route('backup.index') }}" wire:navigate class="ml-auto text-[13px] underline">{{ __('Günlüğü göster') }}</a>
+            @unless ($isUser)<a href="{{ route('backup.index') }}" wire:navigate class="ml-auto text-[13px] underline">{{ __('Günlüğü göster') }}</a>@endunless
         </section>
     @endif
 
@@ -53,7 +58,7 @@
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2"><span class="text-[15px] font-bold">{{ $d['name'] }}</span>
                             <span class="np-badge" style="background:var(--surface-2)">{{ $pname[$d['provider']] ?? $d['provider'] }}</span>
-                            @if ($d['owner'] ?? '')<span class="np-badge" style="background:var(--surface-2)">{{ __('müşteri: :u', ['u' => $d['owner']]) }}</span>@endif
+                            @if (($d['owner'] ?? '') && ! $isUser)<span class="np-badge" style="background:var(--surface-2)">{{ __('müşteri: :u', ['u' => $d['owner']]) }}</span>@endif
                             @if (! $d['enabled'])<span class="np-badge" style="background:var(--surface-2)">{{ __('zamanlama kapalı') }}</span>@endif</div>
                         <div class="mt-0.5 text-[13px] np-muted">{{ $d['login'] ?: '—' }} · <span class="font-mono">{{ ($d['provider'] === 'gdrive' ? 'NonePanel/' : __('Uygulamalar').'/…/').$d['folder'] }}</span></div>
                     </div>
@@ -101,11 +106,11 @@
                             <button type="button" wire:click="choose('{{ $k }}')" @disabled(! $ok) wire:loading.attr="disabled" class="flex flex-col items-start gap-2 rounded-2xl border p-4 text-left transition-colors {{ $ok ? 'hover:border-[var(--accent)]' : 'opacity-60' }}" style="border-color:var(--border)">
                                 <span class="text-[15px] font-bold">{{ $pname[$k] }}</span>
                                 <span class="text-[13px] np-muted">{{ $desc }}</span>
-                                @if (! $ok)<span class="text-[12px] font-semibold" style="color:var(--warning)">{{ __('Önce uygulama kaydı gerekiyor') }}</span>@endif
+                                @if (! $ok)<span class="text-[12px] font-semibold" style="color:var(--warning)">{{ $isUser ? __('Şu an kullanılamıyor') : __('Önce uygulama kaydı gerekiyor') }}</span>@endif
                             </button>
                         @endforeach
                     </div>
-                    @if (! (($oauth['configured']['gdrive'] ?? false) && ($oauth['configured']['onedrive'] ?? false)))
+                    @if (! $isUser && ! (($oauth['configured']['gdrive'] ?? false) && ($oauth['configured']['onedrive'] ?? false)))
                         <p class="mt-3 text-[13px] np-muted">{!! \App\Support\Locale::html('Eksik olanı :link sayfasından tamamlayabilirsin.', ['link' => '<a href="'.route('backup.apps').'" class="underline">'.e(__('Uygulama kayıtları')).'</a>']) !!}</p>
                     @endif
                     {!! $err('wizard') !!}

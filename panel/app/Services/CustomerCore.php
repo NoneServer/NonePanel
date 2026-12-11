@@ -27,6 +27,7 @@ class CustomerCore extends NoneCore
         'db.user.password' => ['username', ['user', 'password']],
         'db.user.delete' => ['username', ['user']],
         'db.grant' => ['username', ['db', 'user', 'level']],
+        'mysql.pma.token' => ['username', []],      // yalnızca kendi hesabı; "all" asla
         'domain.list' => ['username', []],
         'domain.add' => ['username', ['name', 'kind', 'www', 'docroot']],
         'domain.set' => ['username', ['name', 'www', 'docroot']],
@@ -40,6 +41,30 @@ class CustomerCore extends NoneCore
         'dns.check' => ['zone', ['zone']],
         'dns.rrset.set' => ['zone', ['zone', 'name', 'type', 'ttl', 'records']],
         'dns.zone.reset' => ['zone', ['zone']],
+        // yedekler (karar #92): account/owner kapsamı hesap adını zorla yazar
+        'backup.status' => ['none', []],              // sonuç süzülür
+        'backup.runs' => ['account', []],
+        'backup.restore' => ['account', ['run', 'what', 'path', 'db']],
+        'backup.job' => ['owner', ['id']],
+        'backup.dest.list' => ['owner', []],
+        'backup.dest.auth.start' => ['owner', ['provider']],
+        'backup.dest.auth.poll' => ['owner', ['auth_id']],
+        'backup.dest.create' => ['owner', ['auth_id', 'folder', 'password', 'name', 'enabled', 'time', 'keep_daily', 'keep_weekly', 'keep_monthly']],
+        'backup.dest.update' => ['owner', ['id', 'name', 'enabled', 'time', 'keep_daily', 'keep_weekly', 'keep_monthly']],
+        'backup.dest.delete' => ['owner', ['id']],
+        'backup.dest.run' => ['owner', ['id']],
+        'backup.dest.snapshots' => ['owner', ['id']],
+        'backup.dest.restore' => ['owner', ['id', 'snapshot', 'what', 'path', 'db']],
+    ];
+
+    /** Paket özelliğine bağlı işlemler: özellik kapalıysa NoneCore'a hiç gitmez */
+    public const FEATURE = [
+        'mysql.pma.token' => 'phpmyadmin',
+        'backup.restore' => 'backup_restore',
+        'backup.dest.list' => 'backup_remote', 'backup.dest.auth.start' => 'backup_remote', 'backup.dest.auth.poll' => 'backup_remote',
+        'backup.dest.create' => 'backup_remote', 'backup.dest.update' => 'backup_remote', 'backup.dest.run' => 'backup_remote',
+        'backup.dest.snapshots' => 'backup_remote', 'backup.dest.restore' => 'backup_remote',
+        // backup.dest.delete bilerek yok: özellik kapatılsa da müşteri kendi bağlantısını kaldırabilmeli
     ];
 
     private ?array $zones = null;
@@ -60,19 +85,42 @@ class CustomerCore extends NoneCore
             throw new NoneCoreException('forbidden', __('Bu işlem müşteri panelinde yapılamaz.'));
         }
         [$scope, $allowed] = self::OPS[$op];
+        if (isset(self::FEATURE[$op]) && ! Features::effective(Auth::guard('customer')->user(), self::FEATURE[$op])) {
+            throw new NoneCoreException('forbidden', __('Bu özellik paketinde yok; hizmet sağlayıcınla görüş.'));
+        }
+        if (in_array($op, ['backup.runs', 'backup.restore'], true) && $this->backupExcluded()) {
+            throw new NoneCoreException('forbidden', __('Hesabın sunucu yedeklemesine dahil değil; hizmet sağlayıcınla görüş.'));
+        }
         $params = array_intersect_key($params, array_flip($allowed));
-        if ($scope === 'username') {
-            $params['username'] = $this->username();
+        if (in_array($scope, ['username', 'account', 'owner'], true)) {
+            $params[$scope] = $this->username();
         } elseif ($scope === 'zone' && ! in_array(mb_strtolower((string) ($params['zone'] ?? '')), $this->ownZones(), true)) {
             throw new NoneCoreException('forbidden', __('Bu DNS bölgesi hesabına ait değil.'));
         }
         $r = parent::call($op, $params, $requestId, $timeout);
+        if ($op === 'backup.status') {
+            $set = $r['settings'] ?? [];
+            $r = ['settings' => array_intersect_key($set, array_flip(['local', 'time', 'keep_daily', 'keep_weekly', 'keep_monthly', 'files', 'databases'])),
+                'excluded' => in_array($this->username(), $set['exclude'] ?? [], true)];
+        } elseif ($op === 'backup.runs') {
+            unset($r['dir']);
+        } elseif ($op === 'backup.dest.list') {
+            $r['oauth'] = ['configured' => $r['oauth']['configured'] ?? []];
+        }
         if ($op === 'account.list') {
             $me = $this->username();
             $r['accounts'] = array_values(array_filter($r['accounts'] ?? [], fn ($a) => ($a['username'] ?? '') === $me));
         }
 
         return $r;
+    }
+
+    private ?bool $excluded = null;
+
+    /** Yönetici bu hesabı sunucu yedeklemesinin dışında bıraktı mı (Yedekleme → Ayarlar → hariç hesaplar) */
+    public function backupExcluded(): bool
+    {
+        return $this->excluded ??= in_array($this->username(), parent::call('backup.status', [], null, 30)['settings']['exclude'] ?? [], true);
     }
 
     /** Hesabın DNS bölgeleri: birincil ve ek alan adları (alt alan adları üst bölgede) */

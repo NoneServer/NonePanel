@@ -313,14 +313,13 @@ func destAuthStart(rctx context.Context, raw json.RawMessage) (any, *Error) {
 
 func destAuthPoll(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	var p struct {
-		AuthID string `json:"auth_id"`
+		AuthID string  `json:"auth_id"`
+		Owner  *string `json:"owner"`
 	}
 	if e := decodeParams(raw, &p); e != nil {
 		return nil, e
 	}
-	authMu.Lock()
-	pa := pendingAuths[p.AuthID]
-	authMu.Unlock()
+	pa := ownedAuth(p.AuthID, p.Owner)
 	if pa == nil {
 		return nil, Errf("not_found", "bağlantı isteği bulunamadı; yeniden başlat")
 	}
@@ -443,6 +442,29 @@ func findDest(id string) (BackupDest, *Error) {
 		}
 	}
 	return BackupDest{}, Errf("not_found", "hedef bulunamadı")
+}
+
+// ownedDest hedefi bulur; owner verilmişse (müşteri paneli, karar #92) yalnızca o hesabın hedefi
+func ownedDest(id string, owner *string) (BackupDest, *Error) {
+	d, e := findDest(id)
+	if e != nil {
+		return d, e
+	}
+	if owner != nil && (*owner == "" || d.Owner != *owner) {
+		return BackupDest{}, Errf("not_found", "hedef bulunamadı")
+	}
+	return d, nil
+}
+
+// ownedAuth bekleyen bağlantı isteğini bulur; owner verilmişse yalnızca o hesabınki
+func ownedAuth(id string, owner *string) *pendingAuth {
+	authMu.Lock()
+	pa := pendingAuths[id]
+	authMu.Unlock()
+	if pa == nil || (owner != nil && (*owner == "" || pa.Owner != *owner)) {
+		return nil
+	}
+	return pa
 }
 
 func destDir(id string) string  { return filepath.Join(remoteDir, "dest-"+id) }
@@ -570,16 +592,15 @@ func (p *destParams) check(owner string) *Error {
 func destCreate(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	var p struct {
 		destParams
-		AuthID   string `json:"auth_id"`
-		Folder   string `json:"folder"`
-		Password string `json:"password"` // var olan bir depoya bağlanırken
+		AuthID   string  `json:"auth_id"`
+		Folder   string  `json:"folder"`
+		Password string  `json:"password"` // var olan bir depoya bağlanırken
+		Owner    *string `json:"owner"`
 	}
 	if e := decodeParams(raw, &p); e != nil {
 		return nil, e
 	}
-	authMu.Lock()
-	pa := pendingAuths[p.AuthID]
-	authMu.Unlock()
+	pa := ownedAuth(p.AuthID, p.Owner)
 	if pa == nil || pa.State != "ok" || pa.Token == nil {
 		return nil, Errf("invalid_params", "önce hesabınla bağlantıyı tamamla")
 	}
@@ -694,12 +715,13 @@ func destList(ctx context.Context, raw json.RawMessage) (any, *Error) {
 func destUpdate(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	var p struct {
 		destParams
-		ID string `json:"id"`
+		ID    string  `json:"id"`
+		Owner *string `json:"owner"`
 	}
 	if e := decodeParams(raw, &p); e != nil {
 		return nil, e
 	}
-	d, e := findDest(p.ID)
+	d, e := ownedDest(p.ID, p.Owner)
 	if e != nil {
 		return nil, e
 	}
@@ -716,12 +738,13 @@ func destUpdate(rctx context.Context, raw json.RawMessage) (any, *Error) {
 
 func destDelete(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	var p struct {
-		ID string `json:"id"`
+		ID    string  `json:"id"`
+		Owner *string `json:"owner"`
 	}
 	if e := decodeParams(raw, &p); e != nil {
 		return nil, e
 	}
-	d, e := findDest(p.ID)
+	d, e := ownedDest(p.ID, p.Owner)
 	if e != nil {
 		return nil, e
 	}
@@ -845,7 +868,7 @@ func startDestBackup(d BackupDest, manual bool, only []string) (*BackupJob, *Err
 		}
 		list = f
 	}
-	j, e := newJob("backup", title)
+	j, e := newJob("backup", title, d.Owner)
 	if e != nil {
 		return nil, e
 	}
@@ -979,11 +1002,12 @@ func destRunOp(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	var p struct {
 		ID       string   `json:"id"`
 		Accounts []string `json:"accounts"`
+		Owner    *string  `json:"owner"`
 	}
 	if e := decodeParams(raw, &p); e != nil {
 		return nil, e
 	}
-	d, e := findDest(p.ID)
+	d, e := ownedDest(p.ID, p.Owner)
 	if e != nil {
 		return nil, e
 	}
@@ -1026,13 +1050,14 @@ func listSnaps(ctx context.Context, d BackupDest, account string) ([]resticSnap,
 
 func destSnapshots(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	var p struct {
-		ID      string `json:"id"`
-		Account string `json:"account"`
+		ID      string  `json:"id"`
+		Account string  `json:"account"`
+		Owner   *string `json:"owner"`
 	}
 	if e := decodeParams(raw, &p); e != nil {
 		return nil, e
 	}
-	d, e := findDest(p.ID)
+	d, e := ownedDest(p.ID, p.Owner)
 	if e != nil {
 		return nil, e
 	}
@@ -1069,16 +1094,17 @@ func destSnapshots(rctx context.Context, raw json.RawMessage) (any, *Error) {
 
 func destRestoreOp(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	var p struct {
-		ID       string `json:"id"`
-		Snapshot string `json:"snapshot"`
-		What     string `json:"what"` // all | files | db
-		Path     string `json:"path"`
-		DB       string `json:"db"`
+		ID       string  `json:"id"`
+		Snapshot string  `json:"snapshot"`
+		What     string  `json:"what"` // all | files | db
+		Path     string  `json:"path"`
+		DB       string  `json:"db"`
+		Owner    *string `json:"owner"`
 	}
 	if e := decodeParams(raw, &p); e != nil {
 		return nil, e
 	}
-	d, e := findDest(p.ID)
+	d, e := ownedDest(p.ID, p.Owner)
 	if e != nil {
 		return nil, e
 	}
@@ -1151,7 +1177,7 @@ func destRestoreOp(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	default:
 		return nil, Errf("invalid_params", "geçersiz geri yükleme türü")
 	}
-	j, e := newJob("restore", newMsg("%s geri yükleme (%s, %s)", acct, d.Name, snap.Time.In(time.Local).Format("2006-01-02 15:04")))
+	j, e := newJob("restore", newMsg("%s geri yükleme (%s, %s)", acct, d.Name, snap.Time.In(time.Local).Format("2006-01-02 15:04")), acct)
 	if e != nil {
 		return nil, e
 	}

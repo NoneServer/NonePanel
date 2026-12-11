@@ -520,5 +520,6 @@
  "geçersiz değer: %s",
  "yerel DNS bölgesi okunamadı: %v",
  "Cloudflare adresi",
- "%d müşteri paneli portu; kapatılırsa müşteriler panele giremez"
+ "%d müşteri paneli portu; kapatılırsa müşteriler panele giremez",
+ "başka bir yedekleme işi sürüyor; birkaç dakika sonra yeniden dene"
 ]

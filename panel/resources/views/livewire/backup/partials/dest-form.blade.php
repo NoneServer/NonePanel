@@ -16,6 +16,7 @@
     <div class="flex flex-col gap-1.5"><label for="df-m" class="text-[12px] font-semibold np-muted">{{ __('Aylık kopya') }}</label><input id="df-m" type="number" min="0" max="36" wire:model="f.keep_monthly" class="np-input font-mono"></div>
 </div>
 <p class="-mt-2 text-[12px] np-muted">{{ __('Yalnızca değişen kısım gönderildiği için çok kopya tutmak bulutta az yer kaplar.') }}</p>
+@unless (\App\Support\Panel::isUser()) {{-- müşteri: yalnızca kendi hesabı (NoneCore zorlar) --}}
 <fieldset class="flex flex-col gap-2"><legend class="mb-1 text-sm font-semibold">{{ __('Neler gönderilsin') }}</legend>
     <label class="flex cursor-pointer items-center gap-3"><input type="radio" wire:model.live="f.all_accounts" value="1" @checked($f['all_accounts'])><span class="text-sm">{{ __('Sunucu yedeğine dahil tüm hesaplar') }}</span></label>
     <label class="flex cursor-pointer items-center gap-3"><input type="radio" wire:model.live="f.all_accounts" value="" @checked(! $f['all_accounts'])><span class="text-sm">{{ __('Seçtiğim hesaplar') }}</span></label>
@@ -28,3 +29,4 @@
     @endif
     <label class="flex cursor-pointer items-center gap-3"><input type="checkbox" wire:model="f.server"><span class="text-sm">{{ __('Sunucu ayarları (yeni sunucuya taşımak için)') }}</span></label>
 </fieldset>
+@endunless

@@ -3,6 +3,7 @@
 // Müşteri paneli rotaları (4644, karar #89). Tüm adlar "u." ile başlar (PanelGate yalnızca bunlara izin verir).
 
 use App\Http\Controllers\Customer\AuthController;
+use App\Http\Controllers\Customer\PhpMyAdminController as CustomerPma;
 use App\Livewire\Customer;
 use Illuminate\Support\Facades\Route;
 
@@ -16,6 +17,9 @@ Route::post('/dil', function (\Illuminate\Http\Request $r) {
     return back()->withCookie(cookie()->forever('np_locale', $l, null, null, true, true, false, 'lax'));
 })->middleware('throttle:30,1')->name('u.locale.set');
 
+// nginx auth_request (phpMyAdmin, karar #91): oturum yoksa 401, yönlendirme yok
+Route::get('/_np/pma-auth', [CustomerPma::class, 'auth'])->name('u.pma-auth');
+
 Route::middleware('customer')->group(function () {
     Route::post('/cikis', [AuthController::class, 'logout'])->name('u.logout');
     Route::get('/', Customer\Dashboard::class)->name('u.dashboard');
@@ -26,4 +30,8 @@ Route::middleware('customer')->group(function () {
     Route::get('/dns', Customer\Dns::class)->name('u.dns');
     Route::get('/dns/{zone}', Customer\DnsZone::class)->where('zone', '[a-z0-9.-]+')->name('u.dns.zone');
     Route::get('/php', Customer\Php::class)->name('u.php');
+    Route::get('/yedekler', Customer\Backups::class)->name('u.backups');
+    Route::get('/yedekler/bulut', Customer\BackupRemote::class)->name('u.backups.remote');
+    Route::get('/veritabanlari/phpmyadmin', [CustomerPma::class, 'back'])->name('u.pma');
+    Route::post('/veritabanlari/phpmyadmin/ac', [CustomerPma::class, 'open'])->middleware('throttle:20,1')->name('u.pma.open');
 });
