@@ -27,6 +27,9 @@ class Lists extends Component
 
     public const DURATIONS = [1 => '1 saat', 24 => '1 gün', 168 => '7 gün', 720 => '30 gün', 0 => 'Kalıcı'];
 
+    /** @var array<string,string> ağ → ülke kodu */
+    public array $countries = [];
+
     public function mount(NoneCore $core, string $kind = 'block'): void
     {
         $this->kind = $kind === 'allow' ? 'allow' : 'block';
@@ -38,6 +41,13 @@ class Lists extends Component
         try {
             $st = $core->call('fw.status', timeout: 60);
             $this->items = $st[$this->kind] ?? [];
+            $this->countries = [];
+            if ($this->items) {
+                try {
+                    $this->countries = $core->call('geo.lookup', ['ips' => array_slice(array_column($this->items, 'net'), 0, 1000)], timeout: 30);
+                } catch (NoneCoreException) {
+                }
+            }
             $this->error = ($st['active'] ?? false) ? null : __('Güvenlik duvarı (firewalld) çalışmıyor.');
         } catch (NoneCoreException $e) {
             $this->error = $e->getMessage();

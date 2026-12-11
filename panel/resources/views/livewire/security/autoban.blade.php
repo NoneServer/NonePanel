@@ -54,10 +54,10 @@
             <article wire:key="ev-{{ $e['ip'] }}-{{ $e['at'] }}" class="np-card flex flex-wrap items-center gap-4 !px-5 !py-3.5">
                 <span class="grid h-9 w-9 place-items-center rounded-xl" style="background:{{ ($e['skipped'] ?? '') ? 'var(--surface-2)' : 'var(--accent-soft)' }};color:{{ ($e['skipped'] ?? '') ? 'inherit' : 'var(--accent-text)' }}"><x-icon name="shield" :size="16" /></span>
                 <div class="min-w-0 flex-1">
-                    <div class="flex flex-wrap items-center gap-2"><span class="font-mono font-bold">{{ $e['ip'] }}</span><span class="np-badge" style="background:var(--surface-2)">{{ $srcName[$e['source']] ?? $e['source'] }}</span>
+                    <div class="flex flex-wrap items-center gap-2"><span class="font-mono font-bold">{{ $e['ip'] }}</span>@if ($e['country'] ?? '')<span class="np-badge" style="background:var(--surface-2)" title="{{ $e['country'] }}">{{ \App\Support\Country::name($e['country']) }}</span>@endif<span class="np-badge" style="background:var(--surface-2)">{{ $srcName[$e['source']] ?? $e['source'] }}</span>
                         @if ($e['skipped'] ?? '')<span class="np-badge" style="background:var(--surface-2)">{{ __('engellenmedi: :r', ['r' => $skip[$e['skipped']] ?? $e['skipped']]) }}</span>
                         @else<span class="np-badge np-badge-accent">{{ $dur($e['ban_min']) }}@if (($e['repeat'] ?? 0) > 1) · {{ __(':n. kez', ['n' => $e['repeat']]) }}@endif</span>@endif</div>
-                    <div class="mt-0.5 text-[13px] np-muted">{{ \Illuminate\Support\Carbon::parse($e['at'])->timezone(config('app.timezone'))->translatedFormat('j M H:i') }} · {{ __(':n başarısız deneme', ['n' => $e['count']]) }}@if ($e['users'] ?? []) · {{ __('denenen') }}: <span class="font-mono">{{ implode(', ', $e['users']) }}</span>@endif</div>
+                    <div class="mt-0.5 text-[13px] np-muted">{{ \Illuminate\Support\Carbon::parse($e['at'])->timezone(config('app.timezone'))->translatedFormat('j M H:i') }} · {{ __(':n başarısız deneme', ['n' => $e['count']]) }}@if ($e['host'] ?? '') · <span class="font-mono">{{ $e['host'] }}</span>@endif@if ($e['users'] ?? []) · {{ __('denenen') }}: <span class="font-mono">{{ implode(', ', $e['users']) }}</span>@endif</div>
                 </div>
                 @if ($still)<button type="button" wire:click="unban('{{ $e['ip'] }}')" wire:loading.attr="disabled" class="np-btn !py-2 text-[13px]">{{ __('Engeli kaldır') }}</button>@endif
             </article>

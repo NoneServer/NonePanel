@@ -400,5 +400,13 @@
  "en fazla 6 ikincil sunucu eklenebilir",
  "deneme sayısı 2–100, pencere 1–1440 dakika, engel süresi 5 dakika–1 yıl olmalı",
  "desteklenmeyen kaynak",
- "PHP %s bilgisi okunamadı: %s"
+ "PHP %s bilgisi okunamadı: %s",
+ "en az bir ülke seçin",
+ "en fazla 1000 adres",
+ "geçersiz kapsam",
+ "geçersiz mod",
+ "geçersiz ülke kodu: %s",
+ "veritabanında olmayan ülke: %s",
+ "ülke veritabanı indirilemedi: %v",
+ "şu an bağlı olduğunuz adres (%s, %s) bu ayarla engellenir; önce beyaz listeye ekleyin"
 ]

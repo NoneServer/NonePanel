@@ -78,3 +78,12 @@ ve `/etc/passwd`'da zaten var olan her ad.
 ## Açık sorular
 - NoneCore ↔ panel arasında ters bağlantı (node NAT arkasındaysa) gerekecek mi? → Faz 0'da basit tutuluyor: panel NoneCore'a bağlanır.
 - ~~ACME istemcisi~~ → Karar #15: NoneCore'a gömülü, `golang.org/x/crypto/acme`.
+
+### Ülke engelleme / GeoIP (karar #85)
+
+| Op | Parametreler | Açıklama |
+|---|---|---|
+| `geo.status` | `ip?` | ayarlar, veritabanı bilgisi (ay, satır, ülke → aralık sayısı), son indirme hatası, yönetim portları, düşürülen paket sayısı; `ip` verilirse `client_country`, `client_blocked` |
+| `geo.settings.set` | `mode` (off/deny/allow), `scope` (admin/all), `countries[]`, `auto_update`, `client_ip` | veritabanı yoksa indirir; yöneticinin adresi engellenecekse `lockout` |
+| `geo.update` | — | DB-IP Lite'ı şimdi indirir (ay değiştiyse kuralları yeniden yükler) |
+| `geo.lookup` | `ips[]` (≤1000, CIDR de olur) | adres → ülke kodu ("" = bilinmiyor/özel) |

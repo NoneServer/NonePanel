@@ -400,3 +400,11 @@
 399	attempts must be 2–100, the window 1–1440 minutes and the ban 5 minutes–1 year
 400	unsupported source
 401	couldn't read PHP %s information: %s
+402	select at least one country
+403	at most 1000 addresses
+404	invalid scope
+405	invalid mode
+406	invalid country code: %s
+407	country not in the database: %s
+408	country database could not be downloaded: %v
+409	the address you are connected from (%s, %s) would be blocked by this setting; add it to the allow list first

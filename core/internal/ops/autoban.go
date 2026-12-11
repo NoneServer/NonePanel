@@ -57,6 +57,8 @@ type AutobanEvent struct {
 	Users   []string  `json:"users,omitempty"`
 	Repeat  int       `json:"repeat"`            // bu IP'nin kaçıncı engeli
 	Skipped string    `json:"skipped,omitempty"` // engellenmedi: neden
+	Country string    `json:"country,omitempty"` // ISO kodu (karar #85)
+	Host    string    `json:"host,omitempty"`    // ters DNS adı
 }
 
 type autobanState struct {
@@ -186,8 +188,12 @@ func recordFailure(ctx context.Context, src, ipStr, user string, at time.Time) {
 	delete(hits, key)
 	users := userNames[key]
 	delete(userNames, key)
+	cc, host := geoCountry(a), ""
+	if !a.IsLoopback() && !a.IsPrivate() {
+		host = rdns(ctx, a)
+	}
 	if why := exemptIP(a); why != "" {
-		addAutobanEvent(AutobanEvent{At: at.UTC(), IP: a.String(), Source: src, Count: len(list), Users: users, Skipped: why})
+		addAutobanEvent(AutobanEvent{At: at.UTC(), IP: a.String(), Source: src, Count: len(list), Users: users, Skipped: why, Country: cc, Host: host})
 		return
 	}
 	st := loadAutobanState()
@@ -202,15 +208,22 @@ func recordFailure(ctx context.Context, src, ipStr, user string, at time.Time) {
 		min = s.MaxBanMin
 	}
 	note := fmt.Sprintf("otomatik: %s, %d başarısız deneme", src, len(list))
+	if cc != "" {
+		note += " · " + cc
+	}
+	if host != "" {
+		note += " · " + host
+	}
+	note = cleanNote(note)
 	if err := fwAutoBlock(ctx, a, min, note); err != nil {
-		addAutobanEvent(AutobanEvent{At: at.UTC(), IP: a.String(), Source: src, Count: len(list), Users: users, Skipped: err.Error()})
+		addAutobanEvent(AutobanEvent{At: at.UTC(), IP: a.String(), Source: src, Count: len(list), Users: users, Skipped: err.Error(), Country: cc, Host: host})
 		return
 	}
 	st.Offences[a.String()] = n
 	st.Last[a.String()] = time.Now().UTC()
 	b, _ := json.MarshalIndent(st, "", " ")
 	_ = writeFileAtomic(guardStateFile, b, 0o600)
-	addAutobanEvent(AutobanEvent{At: at.UTC(), IP: a.String(), Source: src, Count: len(list), BanMin: min, Users: users, Repeat: n})
+	addAutobanEvent(AutobanEvent{At: at.UTC(), IP: a.String(), Source: src, Count: len(list), BanMin: min, Users: users, Repeat: n, Country: cc, Host: host})
 }
 
 var userNames = map[string][]string{} // kaynak|ip → denenen kullanıcı adları (en çok 5)

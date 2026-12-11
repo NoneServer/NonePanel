@@ -31,7 +31,7 @@
             <article wire:key="ls-{{ $x['net'] }}" class="np-card np-rise flex flex-wrap items-center gap-4 !px-5 !py-4">
                 <span class="grid h-9 w-9 place-items-center rounded-xl" style="background:{{ $block ? 'var(--accent-soft)' : 'var(--success-soft)' }};color:{{ $block ? 'var(--accent-text)' : 'var(--success)' }}"><x-icon name="shield" :size="16" /></span>
                 <div class="min-w-0 flex-1">
-                    <div class="flex flex-wrap items-center gap-2"><span class="font-mono font-bold">{{ $x['net'] }}</span>@if ($x['auto'] ?? false)<span class="np-badge np-badge-accent">{{ __('otomatik') }}</span>@endif</div>
+                    <div class="flex flex-wrap items-center gap-2"><span class="font-mono font-bold">{{ $x['net'] }}</span>@if ($countries[$x['net']] ?? '')<span class="np-badge" style="background:var(--surface-2)">{{ \App\Support\Country::name($countries[$x['net']]) }}</span>@endif@if ($x['auto'] ?? false)<span class="np-badge np-badge-accent">{{ __('otomatik') }}</span>@endif</div>
                     <div class="mt-0.5 flex flex-wrap gap-x-3 text-[13px] np-muted">
                         @if ($x['note'] ?? '')<span>{{ $x['note'] }}</span>@endif
                         <span>{{ \Illuminate\Support\Carbon::parse($x['added'])->timezone(config('app.timezone'))->translatedFormat('j M Y H:i') }}</span>

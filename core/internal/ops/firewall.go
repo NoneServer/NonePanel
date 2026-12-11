@@ -720,7 +720,8 @@ func renderGuard(c fwConfig, ports []int, dbAny bool) string {
 	// kara liste burada da düşer: firewalld açık bağlantıları (established) bölgeye bakmadan kabul eder,
 	// bu zincir ondan önce çalıştığı için engellenen adresin açık oturumları da hemen kesilir
 	b.WriteString("        iif \"lo\" accept\n        ip saddr @block4 counter drop\n        ip6 saddr @block6 counter drop\n")
-	b.WriteString("        ip saddr @allow4 accept\n        ip6 saddr @allow6 accept\n")
+	// beyaz liste işaretlenir: ülke engelleme tablosu (geoip.go) işaretli paketlere dokunmaz
+	fmt.Fprintf(&b, "        ip saddr @allow4 meta mark set meta mark | %[1]s accept\n        ip6 saddr @allow6 meta mark set meta mark | %[1]s accept\n", geoAllowMark)
 	if c.SSHRate > 0 && len(ports) > 0 {
 		burst := c.SSHRate
 		if burst > 20 {

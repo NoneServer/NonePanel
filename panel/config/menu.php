@@ -46,6 +46,7 @@ return [
         ['label' => 'Kara liste', 'route' => 'security.block'],
         ['label' => 'Beyaz liste', 'route' => 'security.allow'],
         ['label' => 'Otomatik engelleme', 'route' => 'security.autoban'],
+        ['label' => 'Ülke engelleme', 'route' => 'security.geo'],
         ['label' => 'SSH ayarları', 'route' => 'security.ssh'],
     ]],
     ['key' => 'services', 'label' => 'Servisler', 'icon' => 'cog', 'children' => [
