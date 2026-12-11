@@ -25,6 +25,7 @@ return [
         'mysql.pma.token' => 'phpMyAdmin girişi',
         'dns.zone.create' => 'DNS bölgesi oluşturma', 'dns.zone.delete' => 'DNS bölgesi silme', 'dns.zone.reset' => 'DNS bölgesini şablondan kurma',
         'dns.rrset.set' => 'DNS kaydı değiştirme', 'dns.settings.set' => 'DNS ayarları',
+        'dns.dnssec.set' => 'DNSSEC aç/kapat', 'dns.secondary.set' => 'İkincil DNS sunucuları', 'dns.ptr.set' => 'Ters DNS kaydı',
         'system.power' => 'Güç (yeniden başlat / kapat)', 'system.time.set' => 'Saat ayarı', 'system.hostname.set' => 'Sunucu adı değiştirme',
         'system.updates.apply' => 'Sistem güncellemesi', 'system.reconcile.fix' => 'Tutarlılık onarımı',
         'cron.add' => 'Zamanlanmış görev ekleme', 'cron.remove' => 'Zamanlanmış görev silme', 'cron.toggle' => 'Zamanlanmış görev aç/kapat',

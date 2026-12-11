@@ -53,6 +53,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/dns/bolge/{zone}', Dns\Zone::class)->where('zone', '[a-z0-9.-]+')->name('dns.zone');
         Route::get('/dns/nameserver', Dns\Settings::class)->defaults('tab', 'ns')->name('dns.nameservers');
         Route::get('/dns/sablon', Dns\Settings::class)->defaults('tab', 'template')->name('dns.templates');
+        Route::get('/dns/dnssec', Dns\Dnssec::class)->name('dns.dnssec');
+        Route::get('/dns/ikincil', Dns\Secondary::class)->name('dns.secondary');
+        Route::get('/dns/ters', Dns\Ptr::class)->name('dns.ptr');
         Route::post('/veritabanlari/phpmyadmin/ac', [\App\Http\Controllers\PhpMyAdminController::class, 'open'])->middleware('throttle:20,1')->name('mysql.phpmyadmin.open');
         Route::get('/sunucu/guc', Server\Power::class)->name('server.power');
         Route::get('/sunucu/saat', Server\Time::class)->name('server.time');

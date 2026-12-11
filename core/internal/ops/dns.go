@@ -51,12 +51,13 @@ type TplRecord struct {
 }
 
 type DNSSettings struct {
-	Nameservers []NameServer `json:"nameservers"`
-	Hostmaster  string       `json:"hostmaster"` // e-posta; boşsa hostmaster@<bölge>
-	DefaultTTL  int          `json:"default_ttl"`
-	AutoZone    bool         `json:"auto_zone"`
-	Template    []TplRecord  `json:"template"`
-	Saved       bool         `json:"saved"`
+	Nameservers []NameServer   `json:"nameservers"`
+	Hostmaster  string         `json:"hostmaster"` // e-posta; boşsa hostmaster@<bölge>
+	DefaultTTL  int            `json:"default_ttl"`
+	AutoZone    bool           `json:"auto_zone"`
+	Template    []TplRecord    `json:"template"`
+	Secondaries []SecondaryDNS `json:"secondaries"` // dns.secondary.set ile yönetilir
+	Saved       bool           `json:"saved"`
 }
 
 func init() {
@@ -103,6 +104,9 @@ func loadDNS() DNSSettings {
 	}
 	if s.Template == nil {
 		s.Template = []TplRecord{}
+	}
+	if s.Secondaries == nil {
+		s.Secondaries = []SecondaryDNS{}
 	}
 	return s
 }
@@ -457,6 +461,7 @@ func dnsSettingsSet(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	}
 	dnsMu.Lock()
 	defer dnsMu.Unlock()
+	p.Secondaries = loadDNS().Secondaries // ikincil sunucular bu işlemle değişmez
 	if err := saveDNS(p); err != nil {
 		return nil, Errf("failed", "%v", err)
 	}
@@ -546,7 +551,7 @@ func dnsZoneGet(ctx context.Context, raw json.RawMessage) (any, *Error) {
 		return out[i].Name < out[j].Name
 	})
 	states, _ := allStates()
-	return map[string]any{"zone": zone, "serial": z.Serial, "dnssec": z.DNSSEC, "account": domainOwner(states, zone), "rrsets": out}, nil
+	return map[string]any{"zone": zone, "serial": z.Serial, "dnssec": z.DNSSEC, "kind": z.Kind, "reverse": isReverseZone(zone), "account": domainOwner(states, zone), "rrsets": out}, nil
 }
 
 // zoneRRSets şablondan bölgenin ilk kayıt kümelerini üretir (SOA + NS + şablon)
@@ -569,7 +574,11 @@ func zoneRRSets(zone, ip string, s DNSSettings) ([]pdnsRRSet, error) {
 	sets = append(sets, ns)
 	idx := map[string]int{}
 	ip6 := ""
-	for _, t := range s.Template {
+	tpl := s.Template
+	if isReverseZone(zone) {
+		tpl = nil // ters bölgeye yalnızca SOA + NS; PTR kayıtları ayrıca
+	}
+	for _, t := range tpl {
 		if strings.Contains(t.Content, "{ip6}") && ip6 == "" {
 			continue // sunucunun IPv6 adresi yoksa AAAA şablon satırı atlanır
 		}
@@ -603,12 +612,15 @@ func createZone(ctx context.Context, zone, ip string) error {
 	if err != nil {
 		return err
 	}
-	body := map[string]any{"name": zone + ".", "kind": "Native", "soa_edit_api": "DEFAULT", "nameservers": []string{}, "rrsets": sets}
+	body := map[string]any{"name": zone + ".", "kind": "Native", "soa_edit_api": "DEFAULT", "api_rectify": true, "nameservers": []string{}, "rrsets": sets}
 	if err := pdns(ctx, "POST", "/zones", body, nil); err != nil {
 		if pe, ok := err.(*pdnsErr); ok && pe.Status == 409 {
 			return errf("%s için DNS bölgesi zaten var", zone)
 		}
 		return err
+	}
+	if len(s.Secondaries) > 0 {
+		_ = applySecondaries(ctx, zone, s.Secondaries)
 	}
 	return nil
 }

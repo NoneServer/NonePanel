@@ -21,7 +21,10 @@ return [
         ['label' => 'DNS bölgeleri', 'route' => 'dns.zones'],
         ['label' => 'Kayıt şablonları', 'route' => 'dns.templates'],
         ['label' => 'Nameserver ayarları', 'route' => 'dns.nameservers'],
-        'Cloudflare entegrasyonu', 'DNSSEC', 'İkincil DNS', 'Ters DNS (PTR)',
+        ['label' => 'DNSSEC', 'route' => 'dns.dnssec'],
+        ['label' => 'İkincil DNS', 'route' => 'dns.secondary'],
+        ['label' => 'Ters DNS (PTR)', 'route' => 'dns.ptr'],
+        'Cloudflare entegrasyonu',
     ]],
     ['key' => 'ips', 'label' => 'IP adresleri', 'icon' => 'server', 'route' => 'ips.index'],
     ['key' => 'php', 'label' => 'PHP', 'icon' => 'code', 'children' => [

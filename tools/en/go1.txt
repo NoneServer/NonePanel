@@ -393,3 +393,7 @@
 392	template %s %s: %v
 393	unsupported record type in the template: %s
 394	the template can have at most 50 records
+395	%s isn't an address of this server
+396	%s is this server's own address
+397	the same IP is listed twice: %s
+398	at most 6 secondary servers can be added

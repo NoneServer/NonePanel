@@ -38,8 +38,11 @@ gsqlite3-database=$DB
 gsqlite3-dnssec=yes
 local-address=0.0.0.0, ::
 local-port=53
-# yalnızca yetkili sunucu; bölge aktarımı ikincil DNS ayarlanınca açılır
-disable-axfr=yes
+# yalnızca yetkili sunucu. Bölge aktarımı (AXFR) yalnızca bölge başına izin verilen ikincil
+# sunuculara (ALLOW-AXFR-FROM, panelde DNS → İkincil DNS); genel izin yalnızca yerel
+disable-axfr=no
+allow-axfr-ips=127.0.0.1,::1
+primary=yes
 default-ttl=3600
 # sürüm bilgisi ve üreticinin güvenlik yoklaması kapalı
 version-string=anonymous

@@ -39,8 +39,11 @@ lines += [f'\t{q(k)}: {q(gm[k])},' for k in sorted(gm)]
 lines.append('}')
 gp = os.path.join(root, '..', 'core', 'internal', 'ops', 'catalog_en.go')
 open(gp, 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
-print(len(gm), 'Go çevirisi →', gp, '(gofmt -w ile hizala)')
+print(len(gm), 'Go çevirisi →', gp, '(gofmt ile hizalandı)')
 import shutil, subprocess
 g = shutil.which('gofmt') or os.path.expanduser('~/go/bin/gofmt')
 if os.path.exists(g):
-    subprocess.run([g, '-w', gp], check=False)
+    # gofmt -w geçici dosya bırakabiliyor (silme izni olmayan klasörlerde); çıktıyı kendimiz yazalım
+    r = subprocess.run([g, gp], capture_output=True, text=True, check=False)
+    if r.returncode == 0 and r.stdout:
+        open(gp, 'w', encoding='utf-8').write(r.stdout)

@@ -393,5 +393,9 @@
  "sunucunun IP adresi bulunamadı",
  "şablon %s %s: %v",
  "şablonda desteklenmeyen kayıt türü: %s",
- "şablonda en fazla 50 kayıt olabilir"
+ "şablonda en fazla 50 kayıt olabilir",
+ "%s bu sunucunun adresi değil",
+ "%s bu sunucunun kendi adresi",
+ "aynı IP iki kez yazılmış: %s",
+ "en fazla 6 ikincil sunucu eklenebilir"
 ]
