@@ -1229,5 +1229,14 @@
  "Geçersiz yükleme.": "Invalid upload.",
  "Yükleme bulunamadı; yeniden başlat.": "Upload not found; start again.",
  "Yükleme sırası bozuldu; yeniden başlat.": "The upload got out of order; start again.",
- "Müşteri panelinden dosya düzenleme, yükleme, indirme, arşivleme ve arşiv açma (hesabın kendi izinleriyle).": "Edit, upload, download, compress and extract files from the customer panel (with the account's own permissions)."
+ "Müşteri panelinden dosya düzenleme, yükleme, indirme, arşivleme ve arşiv açma (hesabın kendi izinleriyle).": "Edit, upload, download, compress and extract files from the customer panel (with the account's own permissions).",
+ "Hesabının kabuğu. Yalnızca kendi klasörünü görürsün; php, git gibi sunucudaki araçları kullanabilirsin. 30 dakika işlem yapılmazsa oturum kapanır.": "Your account's shell. You only see your own folder; you can use server tools such as php and git. The session closes after 30 minutes of inactivity.",
+ "Bir hesabın kabuğu (o hesabın kullanıcısı olarak, kendi klasörüne kapalı) ya da sunucunun root kabuğu. 30 dakika işlem yapılmazsa oturum kapanır.": "An account's shell (as that account's user, confined to its folder) or the server's root shell. The session closes after 30 minutes of inactivity.",
+ "Sunucu (root) kabuğu": "Server (root) shell",
+ "Bağlan düğmesine bas; kabuk burada açılır.": "Press Connect; the shell opens here.",
+ "Kabuk kafeste çalışır: diğer hesaplar ve sunucu dosyaları görünmez, sistem dosyaları değiştirilemez; bellek, işlem ve süre sınırlıdır. Yazdıkların kaydedilmez.": "The shell runs in a jail: other accounts and server files are hidden, system files cannot be changed; memory, processes and time are limited. What you type is not recorded.",
+ "Hesap kabukları kafeste çalışır (diğer hesaplar görünmez, sistem salt okunur, kaynak sınırlı). Root kabuğu tam yetkilidir; açılması audit kaydına yazılır, yazdıkların kaydedilmez.": "Account shells run in a jail (other accounts hidden, system read-only, resources limited). The root shell has full privileges; opening it is written to the audit log, what you type is not recorded.",
+ "Root kabuğu sunucunun tamamında yetkilidir. Devam etmek için kimlik doğrulama uygulamandaki kodu gir.": "The root shell has full control of the server. Enter the code from your authenticator app to continue.",
+ "Doğrula ve aç": "Verify and open",
+ "Önce bir hesap seç.": "Choose an account first."
 }

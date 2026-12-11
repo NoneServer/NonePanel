@@ -74,7 +74,7 @@ return [
         ['label' => 'E-posta şablonları', 'route' => 'notifications.templates'],
     ]],
     ['key' => 'files', 'label' => 'Dosya yöneticisi', 'icon' => 'folder', 'route' => 'files.index'],
-    ['key' => 'terminal', 'label' => 'Terminal', 'icon' => 'terminal'],
+    ['key' => 'terminal', 'label' => 'Terminal', 'icon' => 'terminal', 'route' => 'terminal.index'],
     ['key' => 'updates', 'label' => 'Güncellemeler', 'icon' => 'refresh', 'route' => 'updates.index'],
     ['key' => 'audit', 'label' => 'Audit kayıtları', 'icon' => 'list', 'route' => 'audit.index'],
     ['key' => 'appearance', 'label' => 'Görünüm', 'icon' => 'palette'],

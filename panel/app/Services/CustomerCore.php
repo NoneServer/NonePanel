@@ -55,6 +55,8 @@ class CustomerCore extends NoneCore
         'files.compress' => ['username', ['paths', 'to', 'format']],
         'files.upload' => ['username', ['path', 'name', 'spool', 'overwrite']],
         'files.download' => ['username', ['path']],
+        // web terminali (karar #94): panel her zaman "user", root kabuğu asla
+        'term.open' => ['username', ['cols', 'rows']],
         // yedekler (karar #92): account/owner kapsamı hesap adını zorla yazar
         'backup.status' => ['none', []],              // sonuç süzülür
         'backup.runs' => ['account', []],
@@ -78,6 +80,7 @@ class CustomerCore extends NoneCore
         'files.mkdir' => 'file_manager', 'files.rename' => 'file_manager', 'files.copy' => 'file_manager', 'files.delete' => 'file_manager',
         'files.chmod' => 'file_manager', 'files.extract' => 'file_manager', 'files.compress' => 'file_manager', 'files.upload' => 'file_manager',
         'files.download' => 'file_manager',
+        'term.open' => 'terminal',
         'backup.restore' => 'backup_restore',
         'backup.dest.list' => 'backup_remote', 'backup.dest.auth.start' => 'backup_remote', 'backup.dest.auth.poll' => 'backup_remote',
         'backup.dest.create' => 'backup_remote', 'backup.dest.update' => 'backup_remote', 'backup.dest.run' => 'backup_remote',
@@ -110,6 +113,9 @@ class CustomerCore extends NoneCore
             throw new NoneCoreException('forbidden', __('Hesabın sunucu yedeklemesine dahil değil; hizmet sağlayıcınla görüş.'));
         }
         $params = array_intersect_key($params, array_flip($allowed));
+        if ($op === 'term.open') {
+            $params['panel'] = 'user';
+        }
         if (in_array($scope, ['username', 'account', 'owner'], true)) {
             $params[$scope] = $this->username();
         } elseif ($scope === 'zone' && ! in_array(mb_strtolower((string) ($params['zone'] ?? '')), $this->ownZones(), true)) {

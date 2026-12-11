@@ -46,3 +46,6 @@ function npApplyTheme() {
 }
 document.addEventListener('livewire:navigating', (e) => e.detail?.onSwap?.(npApplyTheme));
 document.addEventListener('livewire:navigated', npApplyTheme);
+
+// Web terminali yalnızca gerektiğinde yüklenir (ayrı parça)
+window.npTerminal = () => import('./terminal.js');

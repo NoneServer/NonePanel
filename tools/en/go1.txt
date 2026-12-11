@@ -555,3 +555,10 @@
 554	at most 1000 items can be selected in one operation
 555	the uploaded file was not found; upload it again
 556	too many items (at most 200,000 per operation)
+557	The terminal was closed after 30 minutes of inactivity.
+558	at most %d terminals can be open at once for this account
+559	invalid panel
+560	the account is suspended; a terminal cannot be opened
+561	the server terminal can only be opened from the admin panel
+562	too many terminals are open on the server; close one and try again
+563	username or root is required (not both)

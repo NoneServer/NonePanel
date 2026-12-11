@@ -6,3 +6,5 @@
 (typeattributeset port_type (nonecore_port_t))
 (allow httpd_t nonecore_port_t (tcp_socket (name_connect)))
 (portcon tcp 7443 (system_u object_r nonecore_port_t ((s0) (s0))))
+; Web terminali (karar #94): nginx yalnızca 127.0.0.1:7444'e (NoneCore terminal sunucusu) bağlanabilir
+(portcon tcp 7444 (system_u object_r nonecore_port_t ((s0) (s0))))

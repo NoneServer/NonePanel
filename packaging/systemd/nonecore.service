@@ -25,7 +25,8 @@ ProtectClock=yes
 ProtectHostname=yes
 LockPersonality=yes
 RestrictRealtime=yes
-RestrictNamespaces=yes
+# web terminali kafesi (bubblewrap, karar #94) için ad alanları; kullanıcı ve ağ ad alanı yine kapalı
+RestrictNamespaces=mnt pid ipc uts cgroup
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK AF_PACKET
 SystemCallArchitectures=native
 LimitNOFILE=65536

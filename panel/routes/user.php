@@ -31,6 +31,7 @@ Route::middleware('customer')->group(function () {
     Route::get('/dns/{zone}', Customer\DnsZone::class)->where('zone', '[a-z0-9.-]+')->name('u.dns.zone');
     Route::get('/php', Customer\Php::class)->name('u.php');
     Route::get('/dosyalar', Customer\Files::class)->name('u.files');
+    Route::get('/terminal', Customer\Terminal::class)->name('u.terminal');
     Route::post('/dosyalar/yukle', [\App\Http\Controllers\FileTransferController::class, 'upload'])->middleware('throttle:900,1')->name('u.files.upload');
     Route::get('/dosyalar/indir/{token}', [\App\Http\Controllers\FileTransferController::class, 'download'])->where('token', '[a-f0-9]{32}')->name('u.files.download');
     Route::get('/yedekler', Customer\Backups::class)->name('u.backups');

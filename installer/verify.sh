@@ -45,6 +45,9 @@ chk "443 tanımsız SNI reddediliyor" "! curl -sk --max-time 5 --resolve np-veri
 chk "ACME doğrulama klasörü" "test -d /var/lib/nonepanel/acme-challenge && ls -Zd /var/lib/nonepanel/acme-challenge | grep -q httpd_sys_content_t"
 chk "sertifika klasörü cert_t" "ls -Zd /etc/nonepanel/ssl | grep -q cert_t"
 chk "vhost klasörü dahil" "grep -q /etc/nginx/nonepanel/vhosts /etc/nginx/conf.d/nonepanel-vhosts.conf"
+chk "web terminali: bubblewrap kurulu" "test -x /usr/bin/bwrap"
+chk "web terminali: NoneCore 127.0.0.1:7444'te" "ss -ltn | grep -q '127.0.0.1:7444'"
+chk "web terminali: panellerde yönlendirme" "test -f /etc/nginx/nonepanel/panel.d/terminal.conf -a -f /etc/nginx/nonepanel/user.d/terminal.conf"
 
 sec "Güvenlik"
 chk "SELinux enforcing" "[ \"\$(getenforce)\" = Enforcing ]"

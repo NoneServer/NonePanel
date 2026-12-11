@@ -17,7 +17,7 @@ UPORT=${NONEPANEL_USER_PORT:-4644} # müşteri paneli (karar #89)
 
 log "paketler"
 rpm -q remi-release >/dev/null 2>&1 || dnf -y -q install https://rpms.remirepo.net/enterprise/remi-release-10.rpm
-dnf -y -q install nginx mariadb-server git unzip nodejs npm policycoreutils-python-utils \
+dnf -y -q install nginx mariadb-server git unzip nodejs npm bubblewrap policycoreutils-python-utils \
   php${PHPV}-php-fpm php${PHPV}-php-cli php${PHPV}-php-mysqlnd php${PHPV}-php-mbstring php${PHPV}-php-xml \
   php${PHPV}-php-intl php${PHPV}-php-zip php${PHPV}-php-bcmath php${PHPV}-php-gd php${PHPV}-php-sodium \
   php${PHPV}-php-opcache php${PHPV}-php-process php${PHPV}-php-pdo >/dev/null
@@ -167,6 +167,38 @@ sed -e "s|listen $PORT ssl;|listen $UPORT ssl;|" -e "s|listen \[::\]:$PORT ssl;|
 install -d -m 0755 /etc/nginx/nonepanel/user.d
 nginx -t -q
 systemctl enable --now nginx >/dev/null 2>&1; systemctl reload nginx
+
+log "web terminali (karar #94): nginx → 127.0.0.1:7444 (NoneCore), her panel kendi adıyla"
+install -d -m 0755 /etc/nginx/nonepanel/panel.d /etc/nginx/nonepanel/user.d
+for P in panel user; do
+  NAME=root; [ "$P" = user ] && NAME=user
+  cat > /etc/nginx/nonepanel/$P.d/terminal.conf <<NGX
+# NonePanel: web terminali — tek kullanımlık anahtarla (NoneCore term.open), yalnızca WebSocket
+location ^~ /_np/term/ {
+    proxy_pass http://127.0.0.1:7444;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade \$http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host 127.0.0.1;
+    proxy_set_header X-NP-Panel $NAME;
+    proxy_set_header X-NP-Host \$http_host;
+    proxy_read_timeout 1h;
+    proxy_send_timeout 1h;
+    proxy_buffering off;
+}
+NGX
+done
+# terminal oturumlarının toplam sınırı (her oturumun kendi sınırı ayrıca birim özelliklerinde)
+cat > /etc/systemd/system/nonepanel-term.slice <<'SL'
+[Unit]
+Description=NonePanel web terminali oturumları
+[Slice]
+MemoryMax=4G
+TasksMax=1024
+CPUQuota=200%
+SL
+systemctl daemon-reload
+nginx -t -q && systemctl reload nginx
 
 log "SELinux"
 install -D -m 0644 "$(dirname "$0")/../../packaging/selinux/nonepanel.cil" /usr/share/nonepanel/selinux/nonepanel.cil 2>/dev/null || true

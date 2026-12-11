@@ -21,6 +21,7 @@ import (
 	"noneserver.com/nonecore/internal/config"
 	"noneserver.com/nonecore/internal/fm"
 	"noneserver.com/nonecore/internal/ops"
+	"noneserver.com/nonecore/internal/ptyhost"
 	"noneserver.com/nonecore/internal/server"
 )
 
@@ -36,6 +37,8 @@ func main() {
 		call(os.Args[2:])
 	case "fm":
 		fm.Main() // dosya yöneticisi işçisi (karar #93): yalnızca hesap kullanıcısı olarak
+	case "pty":
+		ptyhost.Main(os.Args[2:]) // web terminali kabuk tarafı (karar #94): kafesli birimin içinde
 	case "version", "-v", "--version":
 		fmt.Println("nonecore", ops.Version)
 	default:
@@ -79,6 +82,7 @@ func serve(args []string) {
 	ops.StartGeo(ctx)
 	ops.StartBackup(ctx)
 	ops.StartCloudflare(ctx)
+	ops.StartTerminal(ctx)
 	if err := server.New(cfg, al).Run(ctx); err != nil {
 		log.Fatal(err)
 	}

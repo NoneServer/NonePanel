@@ -555,5 +555,12 @@
  "sunucuda boş alan kalmadı",
  "tek işlemde en fazla 1000 öğe seçilebilir",
  "yüklenen dosya bulunamadı; yeniden yükle",
- "çok fazla öğe (tek işlemde en fazla 200.000)"
+ "çok fazla öğe (tek işlemde en fazla 200.000)",
+ "30 dakika işlem yapılmadığı için terminal kapatıldı.",
+ "bu hesapta en fazla %d terminal aynı anda açık olabilir",
+ "geçersiz panel",
+ "hesap askıda; terminal açılamaz",
+ "sunucu terminali yalnızca yönetici panelinden açılır",
+ "sunucuda çok fazla açık terminal var; birini kapatıp yeniden dene",
+ "username ya da root gerekli (ikisi birden değil)"
 ]

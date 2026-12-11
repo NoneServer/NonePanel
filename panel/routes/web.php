@@ -55,6 +55,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/veritabanlari/ayarlar', Mysql\Settings::class)->name('mysql.settings');
         Route::get('/veritabanlari/phpmyadmin', Mysql\PhpMyAdmin::class)->name('mysql.phpmyadmin');
         Route::get('/dosya-yoneticisi', \App\Livewire\Files\Manager::class)->name('files.index');
+        Route::get('/terminal', \App\Livewire\Terminal\Console::class)->name('terminal.index');
         Route::post('/dosya-yoneticisi/yukle', [\App\Http\Controllers\FileTransferController::class, 'upload'])->middleware('throttle:900,1')->name('files.upload');
         Route::get('/dosya-yoneticisi/indir/{token}', [\App\Http\Controllers\FileTransferController::class, 'download'])->where('token', '[a-f0-9]{32}')->name('files.download');
         Route::get('/guvenlik/guvenlik-duvari', Security\Firewall::class)->name('security.firewall');
