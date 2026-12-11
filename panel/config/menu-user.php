@@ -10,7 +10,7 @@ return [
     ]],
     ['key' => 'databases', 'label' => 'Veritabanları', 'icon' => 'db', 'route' => 'u.databases'],
     ['key' => 'php', 'label' => 'PHP', 'icon' => 'code', 'route' => 'u.php'],
-    ['key' => 'files', 'label' => 'Dosya yöneticisi', 'icon' => 'folder'],
+    ['key' => 'files', 'label' => 'Dosya yöneticisi', 'icon' => 'folder', 'route' => 'u.files'],
     ['key' => 'terminal', 'label' => 'Terminal', 'icon' => 'terminal'],
     ['key' => 'backups', 'label' => 'Yedekler', 'icon' => 'box', 'route' => 'u.backups', 'also' => ['u.backups.*']],
     ['key' => 'mail', 'label' => 'E-posta', 'icon' => 'mail'],

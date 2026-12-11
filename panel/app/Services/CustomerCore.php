@@ -41,6 +41,20 @@ class CustomerCore extends NoneCore
         'dns.check' => ['zone', ['zone']],
         'dns.rrset.set' => ['zone', ['zone', 'name', 'type', 'ttl', 'records']],
         'dns.zone.reset' => ['zone', ['zone']],
+        // dosya yöneticisi (karar #93): işlemler NoneCore'da hesap kullanıcısı olarak yapılır
+        'files.list' => ['username', ['path']],
+        'files.stat' => ['username', ['path']],
+        'files.read' => ['username', ['path']],
+        'files.write' => ['username', ['path', 'content', 'mtime', 'new']],
+        'files.mkdir' => ['username', ['path']],
+        'files.rename' => ['username', ['path', 'to']],
+        'files.copy' => ['username', ['path', 'to']],
+        'files.delete' => ['username', ['paths']],
+        'files.chmod' => ['username', ['path', 'mode']],
+        'files.extract' => ['username', ['path', 'to', 'overwrite']],
+        'files.compress' => ['username', ['paths', 'to', 'format']],
+        'files.upload' => ['username', ['path', 'name', 'spool', 'overwrite']],
+        'files.download' => ['username', ['path']],
         // yedekler (karar #92): account/owner kapsamı hesap adını zorla yazar
         'backup.status' => ['none', []],              // sonuç süzülür
         'backup.runs' => ['account', []],
@@ -60,6 +74,10 @@ class CustomerCore extends NoneCore
     /** Paket özelliğine bağlı işlemler: özellik kapalıysa NoneCore'a hiç gitmez */
     public const FEATURE = [
         'mysql.pma.token' => 'phpmyadmin',
+        'files.list' => 'file_manager', 'files.stat' => 'file_manager', 'files.read' => 'file_manager', 'files.write' => 'file_manager',
+        'files.mkdir' => 'file_manager', 'files.rename' => 'file_manager', 'files.copy' => 'file_manager', 'files.delete' => 'file_manager',
+        'files.chmod' => 'file_manager', 'files.extract' => 'file_manager', 'files.compress' => 'file_manager', 'files.upload' => 'file_manager',
+        'files.download' => 'file_manager',
         'backup.restore' => 'backup_restore',
         'backup.dest.list' => 'backup_remote', 'backup.dest.auth.start' => 'backup_remote', 'backup.dest.auth.poll' => 'backup_remote',
         'backup.dest.create' => 'backup_remote', 'backup.dest.update' => 'backup_remote', 'backup.dest.run' => 'backup_remote',

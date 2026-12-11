@@ -521,3 +521,37 @@
 520	Cloudflare address
 521	%d is the customer panel port; if closed, customers cannot reach the panel
 522	another backup job is running; try again in a few minutes
+523	this action is not possible on the home folder
+524	cannot go outside the home folder: %s
+525	the archive could not be read: %s
+526	a folder cannot be moved or copied into itself: %s
+527	an item with this name already exists: %s
+528	this is not a text file; you can download and open it: %s
+529	not found: %s
+530	unsupported archive type (zip, tar, tar.gz): %s
+531	your disk quota is full; free up space and try again
+532	not a file: %s
+533	the file is too large for the editor (max 2 MB); download it to edit: %s
+534	the file is too large to save from the editor (max 2 MB)
+535	the file is too large to download here (max 4 GB); use SFTP
+536	the file operation could not be started: %v
+537	unexpected response from the file operation
+538	the file was changed elsewhere while you were editing: %s
+539	permission denied: %s
+540	invalid name: %s
+541	invalid archive format
+542	invalid request
+543	invalid permissions: %s (e.g. 644, 755)
+544	invalid upload
+545	the account's user ID is invalid
+546	the operation failed
+547	the operation failed: %s
+548	the folder is not empty: %s
+549	not a folder: %s
+550	the folder structure is too deep: %s
+551	panel user not found
+552	this action is not possible on a symbolic link: %s
+553	the server is out of disk space
+554	at most 1000 items can be selected in one operation
+555	the uploaded file was not found; upload it again
+556	too many items (at most 200,000 per operation)

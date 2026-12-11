@@ -7,7 +7,7 @@ return [
     'Erişim' => [
         'sftp' => ['SFTP erişimi', 'Dosyaları SFTP ile yükleme. Hesap yalnızca kendi klasörünü görür.', 'bool', true, 'now'],
         'ftp' => ['FTP erişimi', 'FTPS ile dosya yükleme (sunucuda FTP açıksa).', 'bool', true, 'later'],
-        'file_manager' => ['Dosya yöneticisi', 'Kullanıcı panelinden dosya düzenleme, yükleme, arşiv açma.', 'bool', true, 'panel'],
+        'file_manager' => ['Dosya yöneticisi', 'Müşteri panelinden dosya düzenleme, yükleme, indirme, arşivleme ve arşiv açma (hesabın kendi izinleriyle).', 'bool', true, 'panel'],
         'phpmyadmin' => ['phpMyAdmin', 'Müşteri panelinden tek tıkla, yalnızca kendi veritabanlarıyla phpMyAdmin. Kapalıyken veritabanlarına yalnızca kendi kullanıcı adı ve parolasıyla bağlanılır.', 'bool', true, 'panel'],
         'backup_restore' => ['Yedekten geri yükleme', 'Müşteri, sunucu yedeklerinden kendi hesabının dosyalarını ve veritabanlarını kendisi geri yükleyebilir. Hesabın yedeklemeye dahil olup olmadığı Yedekleme → Ayarlar\'dan belirlenir.', 'bool', true, 'panel'],
         'backup_remote' => ['Kendi Drive / OneDrive yedeği', 'Müşteri kendi Google Drive ya da OneDrive hesabını bağlayıp hesabını oraya şifreli olarak yedekler (bulut alanı müşterinin).', 'bool', true, 'panel'],

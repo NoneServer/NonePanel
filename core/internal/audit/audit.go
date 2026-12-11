@@ -48,7 +48,7 @@ func (l *Logger) Write(e Entry) {
 	_ = l.f.Sync()
 }
 
-var secretWords = []string{"password", "passwd", "secret", "token", "key", "private"}
+var secretWords = []string{"password", "passwd", "secret", "token", "key", "private", "content"} // content: dosya yöneticisinde kaydedilen dosya (ör. wp-config.php)
 
 // Mask, anahtar adında gizli bir kelime geçen tüm değerleri "***" yapar (iç içe yapılar dahil).
 func Mask(raw json.RawMessage) json.RawMessage {

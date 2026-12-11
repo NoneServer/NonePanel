@@ -19,6 +19,7 @@ import (
 	"noneserver.com/nonecore/internal/audit"
 	"noneserver.com/nonecore/internal/client"
 	"noneserver.com/nonecore/internal/config"
+	"noneserver.com/nonecore/internal/fm"
 	"noneserver.com/nonecore/internal/ops"
 	"noneserver.com/nonecore/internal/server"
 )
@@ -33,6 +34,8 @@ func main() {
 		serve(os.Args[2:])
 	case "call":
 		call(os.Args[2:])
+	case "fm":
+		fm.Main() // dosya yöneticisi işçisi (karar #93): yalnızca hesap kullanıcısı olarak
 	case "version", "-v", "--version":
 		fmt.Println("nonecore", ops.Version)
 	default:
