@@ -1,0 +1,257 @@
+1040	domain
+1041	username
+1042	expiry date
+1043	grace period
+1044	A system user with this name already exists on the server.
+1045	The account was created but the IP couldn't be assigned (it stayed on the main IP): 
+1046	The account was created but the package features couldn't be applied: 
+1047	:domain is ready.
+1048	· dedicated
+1049	Package features saved.
+1050	Applied to :applied accounts.
+1051	Couldn't apply: 
+1052	Select at least one PHP version or choose "From package".
+1053	:username's features were saved and applied.
+1054	Saved, but couldn't apply to the server: 
+1055	enforced now
+1056	with the user panel (Phase 2)
+1057	comes with its module
+1058	:u suspended. The site is down; SFTP and outbound connections are blocked.
+1059	:u is active again.
+1060	grace period
+1061	package limits
+1062	:u: :what applied.
+1063	:u saved.
+1064	The new expiry date must be after today.
+1065	:u: new expiry 
+1066	Type the username exactly to confirm.
+1067	:u deleted. Its files are kept in quarantine.
+1068	Deletion finished with warnings: 
+1069	:username was suspended because its term expired; it has been reopened.
+1070	package name
+1071	disk
+1072	file count
+1073	process limit
+1074	disk I/O priority
+1075	Select at least one PHP version or tick "All installed versions".
+1076	Package updated.
+1077	Package created.
+1078	Applied to :ok accounts.
+1079	Couldn't apply to these accounts: 
+1080	:accounts_count accounts use the :name package; move them to another package first.
+1081	:s deleted.
+1082	Invalid verification code.
+1083	A directory URL is required for a custom ACME server.
+1084	directory URL
+1085	SSL settings saved.
+1086	Save an email address in the SSL settings above first.
+1087	Certificate issued for :d, valid until :t.
+1088	certificate
+1089	private key
+1090	intermediate certificates
+1091	Certificate uploaded.
+1092	Certificate removed; the site is served over HTTP only.
+1093	No certificate
+1094	Certificate file missing
+1095	Expired
+1096	Renewal failed
+1097	Valid · :n days
+1098	:addr added to the pool.
+1099	prefix
+1100	interface
+1101	verification code
+1102	:address was already on the server; added to the pool.
+1103	Removed from the pool, warning: 
+1104	:target removed.
+1105	IP settings saved.
+1106	A dedicated IP can be assigned to only one account.
+1107	Account assignments updated.
+1108	Account not found.
+1109	The database limit for :domain is reached (:count/:limit). You can raise it in Account features.
+1110	Lowercase letters, digits and _ (up to 32 characters).
+1111	account
+1112	:db created.
+1113	user
+1114	Select at least one privilege, or choose "Revoke access".
+1115	Access revoked.
+1116	Privileges updated.
+1117	Type the database name exactly to confirm.
+1118	:mdb deleted. The backup taken before deletion is in quarantine.
+1119	Package operation finished.
+1120	Package operation failed. Details: System logs.
+1121	:s enabled.
+1122	:s disabled.
+1123	Sites using PHP :version were reloaded.
+1124	Installing: 
+1125	Removing: 
+1126	The file can't exceed 512 KB.
+1127	No changes.
+1128	php.ini saved; sites using PHP :version were reloaded. The previous version was backed up.
+1129	Backup restored. The version before restoring was backed up too.
+1130	:n settings saved; sites using PHP :v were reloaded.
+1131	:key restored to default.
+1132	Resources
+1133	Memory limit
+1134	The most memory one PHP request can use (e.g. 256M). The account's RAM limit still applies.
+1135	Max execution time
+1136	Seconds. 0 means unlimited; not recommended.
+1137	Input parsing time
+1138	Seconds. -1 = same as max_execution_time.
+1139	Max form fields
+1140	Can be raised for large forms and WooCommerce variations.
+1141	Socket timeout
+1142	Seconds. For requests to external services.
+1143	File uploads
+1144	Max file size
+1145	Largest size of a single file (e.g. 64M).
+1146	Max request size
+1147	Must be greater than or equal to the file size.
+1148	Files per request
+1149	Number of files that can be uploaded in one request.
+1150	Errors
+1151	Display errors on screen
+1152	Should be off on live sites; errors are written to the account's logs/php-error.log.
+1153	Log errors
+1154	Recommended to keep on.
+1155	Cache (OPcache)
+1156	Keeps compiled code in memory; makes sites noticeably faster.
+1157	OPcache memory
+1158	MB. Raise it if there are many sites.
+1159	Max cached files
+1160	20000+ for large applications (Magento, Laravel).
+1161	Watch file changes
+1162	If off, code changes aren't seen until PHP reloads.
+1163	Revalidation interval
+1164	Realpath cache
+1165	e.g. 4M
+1166	Default time zone for PHP date functions.
+1167	Session lifetime
+1168	Seconds. A user's session may be deleted after this long without activity.
+1169	Open files by URL
+1170	Needed for uses like file_get_contents("https://…").
+1171	Short open tag (<?)
+1172	Only turn on for old code.
+1173	Output compression
+1174	Usually left off because nginx already compresses.
+1175	PHP :version operation failed. Details: Server tools → System logs.
+1176	Select an installed version.
+1177	:n accounts moved to PHP :to.
+1178	Couldn't move: 
+1179	New accounts will use PHP :v by default.
+1180	Type the version exactly to confirm.
+1181	The default version can't be removed; make another version the default first.
+1182	Installing PHP :v. It may take a few minutes; you can leave the page.
+1183	Updating PHP :v.
+1184	Removing PHP :v.
+1185	Every hour on the hour
+1186	Every day at 00:00
+1187	Every Sunday at 00:00
+1188	On the 1st of every month at 00:00
+1189	Every year on 1 January at 00:00
+1190	Every minute
+1191	Every :n minutes
+1192	Every day at 
+1193	Every weekday at 
+1194	On day :dom of every month at 
+1195	The command must be a single line without %; if needed, put the command in a script file.
+1196	Pick a day between 1 and 28 so it runs every month.
+1197	cron expression
+1198	command
+1199	label
+1200	time
+1201	day of month
+1202	Task added.
+1203	Task paused.
+1204	Task enabled.
+1205	Task deleted.
+1206	Monday
+1207	Tuesday
+1208	Wednesday
+1209	Thursday
+1210	Friday
+1211	Saturday
+1212	Sunday
+1213	Enter a full name with at least three parts (e.g. server1.example.com). Don't use the domain itself (example.com).
+1214	server name
+1215	That's already the server name.
+1216	The server name is now :hostname.
+1217	Whole system
+1218	Kernel
+1219	Errors and above
+1220	Warnings and above
+1221	Notices
+1222	Info
+1223	All (including debug)
+1224	7 days
+1225	Scheduled action canceled.
+1226	The message can only contain letters, digits, spaces and . , : ! ? ( ) -
+1227	The time must be at least 1 minute and at most 31 days ahead.
+1228	rebooting
+1229	shutting down
+1230	The server is :verb. The connection will drop shortly.
+1231	Action scheduled: 
+1232	An operating system update is in progress. Waiting for it to finish is recommended; to continue anyway, tick the box.
+1233	retention period
+1234	Items in quarantine will be deleted after :retention days.
+1235	Automatic deletion turned off.
+1236	Permanently deleted.
+1237	:n issues fixed. 
+1238	Couldn't fix: 
+1239	:n issues fixed.
+1240	Nothing left to fix.
+1241	Time zone is now :tz.
+1242	Enter at least one NTP server or choose the default pool.
+1243	At most 8 servers.
+1244	:n NTP servers saved; syncing takes a few seconds.
+1245	Switched back to the distribution's default NTP pool.
+1246	Clock synchronized.
+1247	No expiry
+1248	Monthly
+1249	Yearly
+1250	Custom date
+1251	Account term expiring
+1252	Account term expired
+1253	Server disk filling up
+1254	Service not running
+1255	Account's PHP version not installed
+1256	SSL certificate expiring
+1257	SSL renewal failed
+1258	Server doesn't match the records
+1259	Security update available
+1260	Reboot required
+1261	This email was sent by NonePanel on the {sunucu} server.
+1262	Sent at
+1263	Administrator notification
+1264	All events such as disk, service and account term (those enabled in Notifications → Email settings).
+1265	Panel administrators
+1266	Event title
+1267	Event description
+1268	critical / warning / info
+1269	Event type
+1270	Open in panel
+1271	Customer: term expiring
+1272	15, 7, 3 and 1 days before the account term ends and on the expiry day (if customer notifications are on).
+1273	The account's email address
+1274	The account's domain
+1275	"in 7 days" or "today"
+1276	{alan_adi}: your hosting is about to expire
+1277	Test email
+1278	Sent to test the SMTP settings.
+1279	The signed-in administrator
+1280	[{sunucu}] NonePanel test email
+1281	{mesaj}\n\nLevel: {seviye}
+1282	Hello,\n\nYour hosting for {alan_adi} expires {kalan} ({bitis_tarihi}). Please renew it to avoid interruption.\n\nBest regards.
+1283	This is a test email.\n\nNonePanel notifications will arrive at this address.
+1284	scheduler
+1285	Couldn't connect to NoneCore.
+1286	NoneCore returned an unexpected response.
+1289	Your session has expired; please sign in again.
+1290	Domains
+1291	Subdomains
+1292	Redirects
+1293	Web server rules
+1294	Remote access
+1295	Settings and performance profiles
+1296	Process list
+1297	Components
+1298	FTP settings

@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Account;
+use App\Models\Package;
+
+/** Hesap özellikleri: tanımlar, paket/hesap değerleri, uygulanabilenlerin NoneCore'a aktarılması (karar #24) */
+class Features
+{
+    /** NoneCore'da şu an uygulanan anahtarlar → account.access parametresi */
+    public const ENFORCED = ['sftp' => 'sftp', 'outbound_db' => 'outbound_db'];
+
+    /** anahtar → [ad, açıklama, tür, varsayılan, durum, grup] */
+    public static function all(): array
+    {
+        $out = [];
+        foreach (config('features') as $group => $items) {
+            foreach ($items as $k => $d) {
+                $out[$k] = [...$d, $group];
+            }
+        }
+
+        return $out;
+    }
+
+    public static function packageValue(?Package $p, string $key): mixed
+    {
+        if ($key === 'php_versions') {
+            return $p?->php_versions; // null = tüm kurulu sürümler
+        }
+
+        return $p?->features[$key] ?? self::all()[$key][3];
+    }
+
+    /** Hesabın etkin değeri: hesap ezmesi > paket > varsayılan */
+    public static function effective(Account $a, string $key): mixed
+    {
+        $ov = $a->features ?? [];
+
+        return array_key_exists($key, $ov) ? $ov[$key] : self::packageValue($a->package, $key);
+    }
+
+    public static function normalize(string $key, mixed $v): mixed
+    {
+        return match (self::all()[$key][2]) {
+            'bool' => (bool) $v,
+            'int' => max(-1, min(100000, (int) $v)),
+            'php' => $v === null ? null : array_values(array_filter((array) $v, fn ($x) => preg_match('/^\d\.\d$/', $x))),
+        };
+    }
+
+    /** Uygulanan özellikleri sunucuya aktarır (SFTP, dış veritabanı) */
+    public static function apply(NoneCore $core, Account $a): void
+    {
+        $params = ['username' => $a->username];
+        foreach (self::ENFORCED as $key => $param) {
+            $params[$param] = (bool) self::effective($a, $key);
+        }
+        $core->call('account.access', $params, timeout: 60);
+    }
+}

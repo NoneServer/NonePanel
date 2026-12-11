@@ -1,0 +1,115 @@
+// NoneCore — NonePanel sunucu agent'ı.
+//
+//	nonecore serve [-config /etc/nonepanel/nonecore.json]
+//	nonecore call <op> ['<params-json>'] [-socket /run/nonecore/nonecore.sock]
+//	nonecore version
+package main
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"log"
+	"os"
+	"os/signal"
+	"syscall"
+
+	"noneserver.com/nonecore/internal/audit"
+	"noneserver.com/nonecore/internal/client"
+	"noneserver.com/nonecore/internal/config"
+	"noneserver.com/nonecore/internal/ops"
+	"noneserver.com/nonecore/internal/server"
+)
+
+func main() {
+	log.SetFlags(0)
+	if len(os.Args) < 2 {
+		usage()
+	}
+	switch os.Args[1] {
+	case "serve":
+		serve(os.Args[2:])
+	case "call":
+		call(os.Args[2:])
+	case "version", "-v", "--version":
+		fmt.Println("nonecore", ops.Version)
+	default:
+		usage()
+	}
+}
+
+func usage() {
+	fmt.Fprintln(os.Stderr, "kullanım:\n  nonecore serve [-config yol]\n  nonecore call <op> ['{json}'] [-socket yol]\n  nonecore version")
+	os.Exit(2)
+}
+
+func serve(args []string) {
+	fs := flag.NewFlagSet("serve", flag.ExitOnError)
+	cfgPath := fs.String("config", "/etc/nonepanel/nonecore.json", "ayar dosyası")
+	_ = fs.Parse(args)
+
+	if os.Geteuid() != 0 {
+		log.Fatal("nonecore root olarak çalışmalı")
+	}
+	cfg, err := config.Load(*cfgPath)
+	if err != nil {
+		log.Fatalf("ayar: %v", err)
+	}
+	ops.AuditPath = cfg.AuditLog
+	al, err := audit.Open(cfg.AuditLog)
+	if err != nil {
+		log.Fatalf("audit log: %v", err)
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+	log.Printf("nonecore %s başlıyor, işlemler: %v", ops.Version, ops.Names())
+	if err := ops.SyncAccounts(ctx); err != nil {
+		log.Printf("UYARI: hesap ağ kuralları yüklenemedi: %v", err)
+	}
+	ops.StartRenewer(ctx)
+	ops.StartHousekeeping(ctx)
+	ops.StartPmaCleaner(ctx)
+	ops.StartFirewallJanitor(ctx)
+	if err := server.New(cfg, al).Run(ctx); err != nil {
+		log.Fatal(err)
+	}
+	log.Print("nonecore durdu")
+}
+
+func call(args []string) {
+	fs := flag.NewFlagSet("call", flag.ExitOnError)
+	sock := fs.String("socket", client.DefaultSocket, "socket yolu")
+	rid := fs.String("request-id", "", "request_id (boşsa üretilir)")
+	// bayraklar op'tan önce veya sonra gelebilsin
+	var pos []string
+	for len(args) > 0 {
+		_ = fs.Parse(args)
+		if fs.NArg() == 0 {
+			break
+		}
+		pos = append(pos, fs.Arg(0))
+		args = fs.Args()[1:]
+	}
+	if len(pos) < 1 || len(pos) > 2 {
+		usage()
+	}
+	params := "{}"
+	if len(pos) == 2 {
+		params = pos[1]
+	}
+	r, raw, err := client.New(*sock).Raw(pos[0], params, *rid)
+	if err != nil {
+		log.Fatalf("hata: %v", err)
+	}
+	var pretty bytes.Buffer
+	if json.Indent(&pretty, raw, "", "  ") == nil {
+		fmt.Println(pretty.String())
+	} else {
+		fmt.Println(string(raw))
+	}
+	if !r.OK {
+		os.Exit(1)
+	}
+}

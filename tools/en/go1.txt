@@ -1,0 +1,355 @@
+0	%s must be between %d and %d (got: %d)
+1	%s %s: exit %d: %s
+2	the domain %s is used by account %s
+3	%s is the gateway address; it can't be added
+4	%s is used by another device on the network (an ARP reply came back)
+5	%s is assigned to more than one account (%s); a dedicated IP must belong to a single account
+6	%s is corrupt: %w
+7	%s is this network's network/broadcast address; it can't be added
+8	%s wasn't added to the certificate because it doesn't point to this server
+9	couldn't verify %s: %s
+10	couldn't verify %s: %w
+11	stopping %s may cut off remote access; extra confirmation required
+12	%s can't be added to the pool (loopback, multicast or link-local)
+13	%s is not in the pool
+14	%s is not in the pool; add it on the IP addresses page first
+15	No DNS record found for %s. The domain's A record should point to this server's IP.
+16	HTTP-01 validation wasn't offered for %s
+17	no NetworkManager connection found for %s
+18	no certificate for %s
+19	%s is not installed
+20	package %s has no %q module
+21	%s is the server's main IP; it can't be removed
+22	%s can only be restarted
+23	%s missing
+24	%s is already in the pool
+25	%s already exists
+26	%s is a dedicated IP and is assigned to account %s
+27	%s points to these addresses: %s — not this server. Fix the DNS record (changes can take a few hours to propagate).
+28	%s is assigned to these accounts: %s. Move the accounts to another IP first.
+29	%s: must be between %d MB and %d MB
+30	%s: must be an integer between %d and %d
+31	%s: %v (completed steps were rolled back)
+32	%s: must be in 128M or 1G format
+33	%s: must be On or Off
+34	%s: not a valid time zone
+35	the ACME directory URL must start with https://
+36	couldn't create the ACME account: %w
+37	the ACME account key is corrupt
+38	the CA file must be under /etc/nonepanel/acme/
+39	no certificate in the CA file: %s
+40	CPU/memory/process limit file changed or missing: %s
+41	FPM unit
+42	FPM unit: %v
+43	FPM configuration
+44	FPM configuration: %v
+45	The account can't run. It has to be deleted and created again; if the files are still under /home, back them up first.
+46	Re-add the IP on the IP addresses page or move the account to another IP.
+47	Quota, network rules and file ownership apply to the wrong user. Needs manual review.
+48	the Linux user is missing (may have been deleted outside the panel)
+49	NetworkManager: %v
+50	Repair regenerates the file from the account record; manual changes are lost.
+51	Repair moves the file to quarantine.
+52	no PEM certificate found
+53	PHP %s is not installed
+54	PHP %s is not installed on the server
+55	PHP %s is already installed
+56	PHP %s is used by these accounts: %s
+57	the shared FPM of PHP %s is running (the panel itself may be using this version)
+58	couldn't read PHP: %s
+59	PHP version setting (systemd) changed or missing
+60	couldn't parse PHP output
+61	Reinstall it on PHP → Versions or move the account to another version.
+62	couldn't start PHP-FPM
+63	PHP-FPM pool configuration changed or missing
+64	PHP-FPM didn't start with the new settings; reverted to the old ones: %v
+65	PHP-FPM isn't running (%s, %s) — the site can't run PHP
+66	SELinux label
+67	SELinux labeling
+68	SELinux write rule missing — the site can't write to upload/cache folders
+69	Issue it again on the SSL certificates page.
+70	It may be left over from a deleted account or created manually. It isn't deleted automatically because it may contain data.
+71	The site's files are missing. Restore from backup or recreate the account.
+72	Wrong permissions let other accounts read this folder or break the SFTP cage.
+73	action must be install, remove, enable or disable
+74	action must be reboot, poweroff or cancel
+75	the name must be 1–32 characters: lowercase letters, digits and _ (e.g. wordpress)
+76	couldn't add the address: %v
+77	the main IP can't be dedicated; all other sites are served on it
+78	home folder permissions are wrong (%o %d:%d, should be 750 root:%s)
+79	home folder missing: %s
+80	unsupported key type: %v
+81	intermediate certificates (chain) not added; some browsers and apps may consider the site insecure
+82	search is limited to 100 characters
+83	search text too long
+84	no such interface: %s
+85	at must be RFC3339: %v
+86	at and delay_min can't be given together
+87	the assigned IP (%s) isn't configured on the server
+88	a system group with the same name exists: %s
+89	the same task already exists
+90	network
+91	network rule: %v
+92	another package operation is running; wait for it to finish
+93	unexpected error
+94	unknown time zone: %q
+95	unknown type
+96	unknown privilege: %q
+97	this setting can't be changed from the panel: %s
+98	this unit can't be selected: %q
+99	this CPU doesn't support multiple PHP versions (x86-64-v3 required)
+100	this request_id was used for another operation
+101	not found
+102	couldn't apply the live limit: %v
+103	check-update failed: %s
+104	chronyd didn't start with the new settings; reverted to the old ones: %w
+105	the confirm field must match the version
+106	crontab rejected it: %s
+107	delay_min or at is required
+108	not in the repositories: %s
+109	the change was rolled back; PHP warned at startup: %s
+110	the change was rolled back; PHP warned: %s
+111	nothing to change
+112	nothing to change (limits or php)
+113	disk quota
+114	disk quota doesn't match the package (should be %d MB / %d files)
+115	disk quota: %v
+116	couldn't create the directory
+117	directory ownership
+118	couldn't save state: %v
+119	at most 8 NTP servers
+120	environment must be production, staging or custom
+121	label: at most 80 characters, single line
+122	the delay must be between 0 and %d minutes
+123	invalid IP address: %q
+124	invalid interface
+125	invalid email address
+126	invalid action: %q
+127	invalid package: %q
+128	invalid result
+129	invalid or duplicate NTP server: %q
+130	invalid backup name
+131	invalid path
+132	invalid schedule: %q
+133	task not found (someone may have changed it; refresh the list)
+134	couldn't start the update: %s
+135	the account's network rules aren't loaded — outbound connection limits aren't working
+136	the account is suspended but PHP-FPM is running
+137	account network rules aren't loaded at boot (nonepanel-nft.service disabled)
+138	account state is corrupt: %v
+139	couldn't read account state: %v
+140	account record
+141	account record already exists: %s
+142	no such account: %s
+143	PHP-FPM service not belonging to any account is running: %s
+144	vhost file not belonging to any account: %s
+145	couldn't create home
+146	home ownership
+147	ids or all is required
+148	ids or expired is required
+149	couldn't read ip addr: %v %s
+150	request body exceeds %d bytes
+151	content can't be empty and must be valid UTF-8 text up to 512 KB
+152	couldn't start the job: %s
+153	operation not in the whitelist: %q
+154	an operating system update is running; wait for it or force it with force
+155	couldn't move to quarantine: %w
+156	not saved; PHP warns with this file: %s
+157	folder
+158	the command must be 1–1000 characters, a single line, without %% (use a script file if needed)
+159	user
+160	username too long
+161	user not found
+162	user ID changed (record %d, system %s)
+163	couldn't create the user
+164	no such user: %s
+165	users: %v
+166	level must be all, readonly, custom or none
+167	limit 10–1000
+168	message: at most 120 characters; letters, digits, spaces and . , : ! ? ( ) - are allowed
+169	reason: at most 200 characters
+170	nginx configuration test failed: %w
+171	nginx configuration is invalid: %v
+172	nginx can't be reloaded; on the next restart all sites will go down.
+173	nginx has no traverse permission (ACL) on the home folder — the site won't open
+174	note: at most 80 characters, single line
+175	automatic renewal is only available for Let's Encrypt certificates
+176	session slice
+177	package not installed: %s
+178	the password must be 12–128 characters
+179	the password must be 12–128 characters, without ':' or line breaks
+180	couldn't set the password
+181	couldn't change the password
+182	the password may only contain printable ASCII characters
+183	php.ini changed while you were editing (another tab, form or manually on the server). Reload the page and apply your change again.
+184	post_max_size can't be smaller than upload_max_filesize
+185	priority 0–7
+186	public_html isn't owned by the account — the customer can't upload files
+187	public_html folder missing — the site is empty
+188	request_id must be a lowercase UUID
+189	retention_days must be 0–365 (0 = no automatic deletion)
+190	database without an owner: %s
+191	the certificate doesn't cover %s (it covers: %s)
+192	couldn't get the certificate: %w
+193	certificate files too large
+194	couldn't download the certificate: %w
+195	certificate record exists but its files are missing — the site is only served over HTTP
+196	the certificate and key don't match or couldn't be read: %v
+197	the certificate doesn't cover www.%s
+198	the certificate expired on %s
+199	service not in the whitelist: %q
+200	to delete, the confirm field must match the username
+201	to delete, the confirm field must match the database name
+202	since must look like 15m, 1h, 7d
+203	couldn't create the order: %w
+204	the order didn't complete: %w
+205	slice: %v
+206	systemd: %v
+207	enter a fully qualified server name (e.g. server1.example.com)
+208	the base package can't be removed; disable the module if needed
+209	type must be shared or dedicated
+210	uid %d
+211	uid out of range
+212	couldn't list databases: %v
+213	database
+214	no such database: %s
+215	vhost file already exists: %s
+216	web server configuration (vhost) missing — the site won't open
+217	web server configuration was changed manually
+218	root only
+219	couldn't generate a backup name
+220	couldn't take a backup, not deleted: %w
+221	couldn't take a backup: %w
+222	the backup gives warnings with this PHP (an extension may have changed): %s
+223	backup not found
+224	the time is in the past or less than 1 minute away
+225	an update is already running
+226	couldn't check for conflicts: %s
+227	couldn't check for conflicts: %v
+228	exit %d
+229	enter the ACME email address in the SSL settings first (expiry warnings go to this address)
+230	prefix length must be 8–%d
+231	reserved username: %s
+232	invalid PHP version: %q
+233	invalid domain label: %q
+234	invalid domain length
+235	invalid domain: %q
+236	invalid username: 3-16 characters, starts with a lowercase letter, only a-z 0-9
+237	invalid extension: %q
+238	user already exists: %s
+239	timeout (%s): %s
+240	the folder of %s is missing: %s
+241	%s is not on this account
+242	%s is not a folder or is a link (symlink); remove it and try again
+243	a redirect already exists for %s%s
+244	%s: certificate record exists but its files are missing — the site is only served over HTTP
+245	SELinux rule: %v
+246	a subdomain must be under one of the account's domains (e.g. blog.%s)
+247	an account can have at most 1000 redirects
+248	an account can have at most 500 domains
+249	the primary domain can't be removed; the account has to be deleted
+250	invalid target address (it can't contain spaces, quotes, ; { } $)
+251	the target must be a full address starting with http:// or https://, or a path starting with /
+252	kind must be addon or sub
+253	couldn't move the folder to quarantine: %v
+254	couldn't create the folder: %s
+255	couldn't create the folder: %v
+256	the code must be 301 or 302
+257	nginx: %v
+258	to delete, the confirm field must match the domain
+259	a site can't redirect to itself
+260	for a whole-site redirect the target must be a full address (otherwise it loops)
+261	www can't be added as a subdomain; it's served together with the domain
+262	the path must start with / and may contain letters, digits and . _ ~ - / %%
+263	redirect not found
+264	remove the %s subdomain first
+265	invalid folder name: %q (letters, digits and . _ - are allowed; it can't start with a dot)
+266	write the folder relative to the home directory (e.g. public_html/blog), not as /home/...
+267	the folder can't be empty
+268	folder not removed: %s
+269	the folder must be inside public_html or in a folder named like a domain (e.g. public_html/blog, old-site.com/web)
+270	it's the primary site's folder
+271	another domain uses this folder
+272	at most 200 IPs can be blocked
+273	invalid IP or network: %q
+274	nginx rejected these rules; the previous configuration was restored: %v
+275	unbalanced curly braces
+276	the upload limit must be 1–2048 MB
+277	custom rules can be at most 8 KB
+278	the %q directive can't be used in custom rules
+279	unix sockets, backslashes and ` can't be used in custom rules
+280	%s is already allowed from %s
+281	%s has no bind-address
+282	%s can't be used for remote access
+283	%s: must be between %g and %g
+284	%s: must be between %s and %s
+285	%s: invalid value
+286	%s@%s already exists
+287	MariaDB didn't start with the new settings and couldn't be started with the old ones either: %v — check journalctl -u mariadb on the server
+288	MariaDB didn't start with the new settings; reverted to the old ones: %v
+289	MariaDB didn't start with the new listen address; reverted: %v
+290	the network is too wide (at most /8); opening to the whole internet isn't safe
+291	unknown profile: %q
+292	unsupported authentication: %s
+293	there can be at most 500 remote access permissions
+294	invalid process ID
+295	couldn't add the firewall rule: %v
+296	couldn't remove the firewall rule: %v
+297	couldn't read the firewall: %v
+298	the permission was removed but the network settings couldn't be updated: %v
+299	system and administrator connections can't be terminated here
+300	process not found (it may have finished)
+301	tmp_table_size can't be larger than max_heap_table_size (the smaller one applies)
+302	remote access permission not found
+303	remote access can only be granted to IPv4 addresses for now
+304	phpMyAdmin isn't installed
+305	the phpMyAdmin setup is incomplete (no nonepanel-pma group)
+306	couldn't write the token: %v
+307	username or all is required (not both)
+308	%d is the SSH port; use the SSH settings to change it
+309	%d is the panel port; closing it would lock you out of the panel
+310	port %d is already used by another program
+311	port %d is reserved for another service
+312	%s overlaps %s on the allow list; remove it from there first
+313	%s can't be added to this list
+314	couldn't add %s: %v
+315	%s overlaps %s on the block list; remove it from there first
+316	%s isn't on the list
+317	%s includes the server's own address (%s)
+318	%s is too wide a network (widest allowed: IPv4 /8, IPv6 /32)
+319	%s includes the address you're connected to the panel from (%s); you can't block yourself
+320	enter between 1 and 500 addresses
+321	couldn't set the SELinux port label: %v
+322	an SSH change is waiting for confirmation; confirm or revert it first
+323	this port rule already exists
+324	nothing changed
+325	invalid IP address or network: %s
+326	invalid port: %s (e.g. 8080 or 8000-8100)
+327	invalid duration
+328	the firewall (firewalld) isn't running
+329	couldn't prepare the firewall: %v
+330	the list can hold at most %d entries
+331	there's no SSH change waiting for confirmation
+332	turning off password login would leave root without a key; add a key to /root/.ssh/authorized_keys first
+333	the port must be between 1 and 65535
+334	a port range can cover at most 1000 ports
+335	port rule not found
+336	the protocol must be tcp or udp
+337	turning off root login would leave no administrator able to log in: the wheel group has no users
+338	root login must be yes, prohibit-password or no
+339	root has no SSH key (/root/.ssh/authorized_keys); add a key first
+340	sshd didn't start listening on port %d; the previous settings were restored
+341	invalid sshd configuration: %s
+342	the limit must be between 3 and 120 (0 = off)
+343	this port is already open
+344	an RSA key must be at least 2048 bits
+345	key not found
+346	keys with options (from=, command= …) can't be added from the panel
+347	couldn't read the public key; paste it as a single line (ssh-ed25519 AAAA… comment)
+348	the comment can only contain letters, digits, spaces and @ . _ + : ( ) - (up to 64)
+349	this key is already added
+350	this is a private key; paste only the public key (ssh-ed25519 AAAA… or ssh-rsa AAAA…)
+351	this is root's last key and root can't log in with a password; if it's deleted, nobody can log in as root
+352	unsupported key type: %s
+353	at most 50 keys can be added
+354	don't enter a source for an anywhere permission

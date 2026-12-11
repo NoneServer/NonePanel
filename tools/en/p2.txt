@@ -1,0 +1,256 @@
+220	Preview
+221	with sample values
+222	Email preview
+223	You haven't saved your changes to the “:t” template. They'll be lost if you switch templates.
+224	Switch without saving
+225	Save and switch
+226	Restore the default?
+227	The subject and text of the “:t” template go back to the original. The shared appearance doesn't change.
+228	Notifications
+229	:n unread
+230	Mark all as read
+231	unread
+232	No notifications. All good.
+233	All notifications
+234	critical
+235	warning
+236	info
+237	The SMTP server notifications are sent through, and which events arrive by email.
+238	Expiring accounts, filling disks, crashed services and security updates. The server is scanned every 10 minutes.
+239	All
+240	Unread
+241	Clear those older than 30 days
+242	Go →
+243	Read
+244	No unread notifications.
+245	No notifications yet. All good.
+246	Email (SMTP)
+247	Notifications are sent to :email (change it in Profile). This can be Gmail, Yandex, Outlook or your own SMTP server; with Gmail, use an "app password".
+248	SMTP server
+251	No encryption
+252	Username
+253	Saved — type to change
+254	From address
+255	From name
+256	The password is stored encrypted in the database and never shown again.
+257	Which events should arrive by email?
+258	All of them always appear in the panel under the bell.
+259	Notify the customer too:
+260	15, 7, 3 and 1 days before expiry and on the expiry day, the customer also gets an email if the account has an email address.
+261	Save and send a test email
+262	Root administrator
+263	Details
+264	Name
+265	For sign-in and notifications.
+266	Current password
+267	New password
+268	New password (again)
+269	At least 12 characters with letters and numbers. Changing it signs out your other devices.
+270	Change password
+271	Language of the panel and of the notification emails you receive.
+272	My language
+273	Panel default
+274	Panel default language
+275	Administrators who haven't chosen a language, the sign-in screen and emails to customers use this language.
+276	On · set up on :d · :n recovery codes left
+277	You're running low on recovery codes; generate new ones and store them somewhere safe.
+278	Generate new recovery codes
+279	Change phone (set up 2FA again)
+280	Active sessions
+281	Sign out the others
+282	this device
+283	Previous sign-in
+284	Your new recovery codes
+285	The old codes no longer work. Store these somewhere safe; they won't be shown again once this window closes. Each code can be used once.
+286	I've saved them, close
+287	New recovery codes
+288	Set up two-factor authentication again
+289	Sign out other sessions
+290	Your current recovery codes will stop working.
+291	Your current authenticator app will stop working; you'll need to scan the QR code with the new phone right away. The panel can't be used until setup is done.
+292	All sessions except this device will be signed out.
+293	Your password
+294	Confirm
+295	Setup complete. Store these recovery codes somewhere safe: you'll need them to sign in if you lose your phone. Each code works once and won't be shown again.
+296	I've saved the codes, go to the panel
+297	Two-factor authentication is required in the root panel. We'll set it up with an app such as Google Authenticator, Microsoft Authenticator or Aegis.
+298	Start setup
+299	Scan this code with your app, then enter the 6-digit code it shows.
+300	Can't scan? Enter the key manually
+301	In the app, choose "Time-based (TOTP)", 6 digits, 30 seconds. Don't share this key with anyone.
+302	Verify and enable
+303	← Accounts
+304	New account
+305	Every account runs in its own cage: it can't see other accounts or affect the system.
+306	:d is ready
+307	:p package
+308	SFTP password
+309	only now
+310	shown; the panel doesn't store it. If it's forgotten, you can generate a new one from the account list.
+311	Upload your files to the
+312	public_html
+313	folder. The domain's DNS record must point to this server's IP; SSL and DNS management come in the next steps.
+314	Another account
+315	Go to accounts
+316	Domain
+317	No www prefix or http:// needed; :www is added automatically.
+318	example.com
+319	SFTP login and system user. Can't be changed later.
+320	(optional)
+321	For notifications (quota full, SSL renewal).
+322	Package
+323	Edit packages
+324	PHP version
+325	default
+326	No installed PHP is allowed for this package
+327	IP address
+328	Main IP (shared)
+329	Hide password
+330	Show password
+331	Generate a new password
+332	At least 12 characters. The panel doesn't store it; it's shown once after creation.
+333	Term
+334	Expiry date
+335	Expires
+336	Notifications arrive 15, 7, 3 and 1 days before expiry.
+337	When it expires
+338	Suspend
+339	Warn only
+340	Grace period (days)
+341	Create account
+342	Building the cage…
+343	File count
+344	Process limit
+345	PHP workers
+346	Cage to be built
+347	Files
+348	Separate Linux user; other accounts can't see its directory
+349	Processes
+350	Its own PHP-FPM, read-only system, private /tmp
+351	Resources
+352	CPU, RAM, process and disk quota
+353	Outbound only web and DNS; direct email (25) blocked
+354	Access
+355	Caged SFTP only, no shell
+356	On
+357	Off
+358	Unlimited
+359	All installed versions
+360	Account features
+361	The package sets each feature's default; it can be set differently for a single account. Green-labelled ones are enforced on the server now.
+362	Packages
+363	Per account
+364	Feature
+365	Changed in the package edit window
+366	For limits, -1 means unlimited and 0 means none. On save, changed enforced features are applied right away to accounts on those packages; accounts set individually aren't affected.
+367	Select an account
+368	Select an account…
+369	No package
+370	From package
+371	Specific to this account
+372	Save and apply
+373	Select the account whose features you want to change.
+374	:a accounts · :b active
+375	:n suspended
+376	Couldn't get the account list
+377	Search accounts
+378	Username, domain or email
+379	By status
+380	Active
+381	Suspended
+382	Expiring
+383	This account's PHP version isn't on the server; the site can't run PHP
+384	PHP :v not installed
+385	suspended
+386	PHP stopped
+387	active
+388	click to extend
+389	expired :n days ago
+390	expires today
+391	:n days left
+392	Dedicated IP
+393	Shared IP
+394	dedicated
+395	Reason
+397	Disk usage
+398	Memory usage
+399	Edit
+400	Edit :u
+401	Reset SFTP password
+402	Reset :u's SFTP password
+403	Activate
+404	Activate :u
+405	Suspend :u
+406	Delete
+407	Delete :u
+408	No accounts yet
+409	Create your first hosting account. Every account runs in its own cage: it can't see other accounts or affect the system.
+410	No matching accounts
+411	Change the search or the filter.
+412	Suspend :u?
+413	The site shows a "suspended" page, PHP stops, SFTP login and outbound connections are blocked. Files and databases aren't deleted; you can reactivate it anytime.
+414	Activate :u?
+415	The site, PHP, SFTP and outbound connections are restored.
+416	New SFTP password for :u
+417	A new password will be generated and the old one stops working immediately. The new password is shown only once; the panel doesn't store it.
+418	Reset password
+419	Extend :u
+420	Pick a new expiry date or add a period with the quick buttons. If the account was suspended because it expired, it reopens automatically.
+421	If the package changes, the new disk, RAM, CPU and process limits apply immediately. If the PHP version changes, the site's PHP restarts within a few seconds.
+422	Permanently delete :u?
+423	The site goes down and the user and all its settings are deleted. Files and database backups are kept in quarantine (Server tools → Quarantine) and permanently deleted when the retention period ends.
+424	Delete account
+425	(optional, shown in the list)
+426	e.g. payment overdue
+427	New expiry date
+428	+1 month
+429	+1 year
+430	No package (current limits are kept)
+431	Type
+432	to confirm
+433	New SFTP password
+434	Once this window closes the password can't be shown again. Send it to the customer through a secure channel.
+435	Resource limits for accounts. When editing, you can also apply them to accounts using the package.
+436	New package
+437	No description
+438	:n cores
+439	all
+440	:n accounts
+441	Edit package
+442	Package name
+443	Description
+444	% (100 = 1 core)
+445	concurrent requests
+446	Disk I/O priority
+447	1–10000, default 100
+448	PHP versions the customer can choose
+449	(including newly installed)
+450	Default package
+451	Also apply to the :n accounts using this package.
+452	The new limits take effect immediately. If you set the disk quota below what an account uses, it can't write new files.
+453	Delete :s?
+454	:n accounts use this package; it can't be deleted.
+455	The package is removed. Existing accounts aren't affected.
+457	Real, free certificates trusted by browsers.
+458	Let's Encrypt staging
+459	For testing; browsers don't trust them, but there's no rate limit.
+460	Custom ACME server
+461	An in-house CA or another provider.
+462	SSL certificates
+463	Free certificates from Let's Encrypt, renewed automatically 30 days before expiry. You can also upload your own certificate.
+464	SSL settings
+465	Certificate provider and the address expiry warnings go to. Shared by all accounts.
+466	Provider
+467	ACME directory URL
+468	Trusted CA file
+469	The provider sends important announcements and expiry warnings to this address.
+470	Certificates are currently issued by
+471	; browsers don't trust them. For live sites, switch to Let's Encrypt in the settings.
+472	No certificate
+473	Expiring soon
+474	Problems
+475	Search domains
+476	Search
+477	account suspended
+478	Uploaded certificate
+479	Last attempt

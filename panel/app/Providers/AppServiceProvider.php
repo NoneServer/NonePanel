@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Providers;
+
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        // tekil/çoğul desteği olan çevirmen (App\Support\Translator)
+        $this->app->extend('translator', function ($t) {
+            $tr = new \App\Support\Translator($t->getLoader(), $t->getLocale());
+            $tr->setFallback($t->getFallback());
+
+            return $tr;
+        });
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, \App\Listeners\RecordLogin::class);
+
+        // Panel saatleri sunucunun saat dilimiyle gösterir (Sunucu işlemleri → Saat'te değişebilir)
+        $tz = \Illuminate\Support\Facades\Cache::get('np.server_tz');
+        if ($tz && in_array($tz, timezone_identifiers_list(), true)) {
+            config(['app.timezone' => $tz]);
+            date_default_timezone_set($tz);
+        }
+    }
+}

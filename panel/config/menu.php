@@ -1,0 +1,64 @@
+<?php
+
+// Root panel menüsü VERİ olarak tanımlanır (karar #42). Yeni modül = yeni satır.
+// Alt öğe: metin (yakında) ya da ['label' => ..., 'route' => ...]. 'route' tanımlı değilse öğe "yakında" olarak gösterilir.
+return [
+    ['key' => 'dashboard', 'label' => 'Genel bakış', 'icon' => 'home', 'route' => 'dashboard'],
+    ['key' => 'accounts', 'label' => 'Hesaplar', 'icon' => 'users', 'children' => [
+        ['label' => 'Hesap listesi', 'route' => 'accounts.index'],
+        ['label' => 'Yeni hesap', 'route' => 'accounts.create'],
+        ['label' => 'Paketler', 'route' => 'accounts.packages'],
+        ['label' => 'Hesap özellikleri', 'route' => 'accounts.features'],
+    ]],
+    ['key' => 'domains', 'label' => 'Alan adları', 'icon' => 'globe', 'children' => [
+        ['label' => 'Alan adları', 'route' => 'domains.index'],
+        ['label' => 'Alt alan adları', 'route' => 'domains.subs'],
+        ['label' => 'Yönlendirmeler', 'route' => 'domains.redirects'],
+        ['label' => 'SSL sertifikaları', 'route' => 'domains.ssl'],
+        ['label' => 'Web sunucusu kuralları', 'route' => 'domains.rules'],
+    ]],
+    ['key' => 'dns', 'label' => 'DNS', 'icon' => 'dns', 'children' => ['DNS bölgeleri', 'Kayıt şablonları', 'Cloudflare entegrasyonu', 'Nameserver ayarları', 'DNSSEC', 'İkincil DNS', 'Ters DNS (PTR)']],
+    ['key' => 'ips', 'label' => 'IP adresleri', 'icon' => 'server', 'route' => 'ips.index'],
+    ['key' => 'php', 'label' => 'PHP', 'icon' => 'code', 'children' => [
+        ['label' => 'Sürümler', 'route' => 'php.versions'],
+        ['label' => 'Eklentiler', 'route' => 'php.extensions'],
+        ['label' => 'php.ini ayarları', 'route' => 'php.ini'],
+    ]],
+    ['key' => 'mysql', 'label' => 'MySQL / MariaDB', 'icon' => 'db', 'children' => [
+        ['label' => 'Veritabanları', 'route' => 'mysql.databases'],
+        ['label' => 'Kullanıcılar ve yetkiler', 'route' => 'mysql.users'],
+        ['label' => 'Uzaktan erişim', 'route' => 'mysql.remote'],
+        ['label' => 'Süreç listesi', 'route' => 'mysql.processes'],
+        ['label' => 'Ayarlar ve performans profilleri', 'route' => 'mysql.settings'],
+        ['label' => 'phpMyAdmin', 'route' => 'mysql.phpmyadmin'],
+    ]],
+    ['key' => 'security', 'label' => 'Güvenlik', 'icon' => 'shield', 'children' => [
+        ['label' => 'Güvenlik duvarı', 'route' => 'security.firewall'],
+        ['label' => 'Kara liste', 'route' => 'security.block'],
+        ['label' => 'Beyaz liste', 'route' => 'security.allow'],
+        ['label' => 'SSH ayarları', 'route' => 'security.ssh'],
+    ]],
+    ['key' => 'services', 'label' => 'Servisler', 'icon' => 'cog', 'children' => [
+        ['label' => 'Tüm servisler', 'route' => 'services.index'],
+        'Bileşenler', 'FTP ayarları',
+    ]],
+    ['key' => 'server', 'label' => 'Sunucu işlemleri', 'icon' => 'server', 'children' => [
+        ['label' => 'Güç yönetimi', 'route' => 'server.power'],
+        ['label' => 'Saat ve saat dilimi', 'route' => 'server.time'],
+        ['label' => 'Sunucu adı', 'route' => 'server.hostname'],
+        ['label' => 'Zamanlanmış görevler', 'route' => 'server.cron'],
+        ['label' => 'Sistem günlükleri', 'route' => 'server.logs'],
+        ['label' => 'Tutarlılık denetimi', 'route' => 'server.reconcile'],
+        ['label' => 'Karantina', 'route' => 'server.quarantine'],
+    ]],
+    ['key' => 'notifications', 'label' => 'Bildirimler', 'icon' => 'bell', 'children' => [
+        ['label' => 'Tüm bildirimler', 'route' => 'notifications'],
+        ['label' => 'E-posta ayarları', 'route' => 'notifications.settings'],
+        ['label' => 'E-posta şablonları', 'route' => 'notifications.templates'],
+    ]],
+    ['key' => 'files', 'label' => 'Dosya yöneticisi', 'icon' => 'folder'],
+    ['key' => 'terminal', 'label' => 'Terminal', 'icon' => 'terminal'],
+    ['key' => 'updates', 'label' => 'Güncellemeler', 'icon' => 'refresh', 'route' => 'updates.index'],
+    ['key' => 'audit', 'label' => 'Audit kayıtları', 'icon' => 'list', 'route' => 'audit.index'],
+    ['key' => 'appearance', 'label' => 'Görünüm', 'icon' => 'palette'],
+];

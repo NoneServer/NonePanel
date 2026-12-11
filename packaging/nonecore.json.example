@@ -1,0 +1,8 @@
+{
+  "socket_path": "/run/nonecore/nonecore.sock",
+  "listen_addr": "127.0.0.1:7443",
+  "tls_cert": "/etc/nonepanel/pki/node.crt",
+  "tls_key": "/etc/nonepanel/pki/node.key",
+  "client_ca": "/etc/nonepanel/pki/ca.crt",
+  "audit_log": "/var/log/nonepanel/audit.jsonl"
+}

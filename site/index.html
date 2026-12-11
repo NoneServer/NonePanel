@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NonePanel — kurulum</title>
+<meta name="description" content="NonePanel: güvenli, izolasyon odaklı hosting kontrol paneli. AlmaLinux 10 üzerine tek komutla kurulum.">
+<style>
+  :root { color-scheme: light dark; --bg:#14121F; --fg:#F4F3F8; --mut:#A9A6B8; --acc:#F0353D; --card:#1E1B2E; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width:760px; margin:0 auto; padding:64px 24px; }
+  h1 { font-size:40px; margin:0 0 8px; letter-spacing:-.8px } h2 { margin-top:40px; font-size:20px }
+  p, li { color:var(--mut) } a { color:var(--acc) }
+  pre { background:var(--card); padding:18px 20px; border-radius:14px; overflow-x:auto; color:var(--fg); font-size:14px }
+  .note { border-left:3px solid var(--acc); padding:4px 14px; margin:20px 0 }
+</style>
+</head>
+<body>
+<main>
+  <h1>NonePanel</h1>
+  <p>Güvenli, izolasyon odaklı hosting kontrol paneli. Ayrıntılı tanıtım: <a href="https://noneserver.com/nonepanel">noneserver.com/nonepanel</a></p>
+
+  <h2>Kurulum</h2>
+  <p>Temiz bir <strong>AlmaLinux 10 minimal</strong> sunucuda root olarak:</p>
+  <pre>cd /usr/local/src
+curl -fsSLO https://nonepanel.noneserver.com/install.sh
+sh install.sh</pre>
+
+  <h2>Kurmadan önce</h2>
+  <ul>
+    <li>İşletim sistemi: AlmaLinux 10, x86_64 — üzerinde başka panel olmamalı</li>
+    <li>En az 2 GB RAM (4 GB önerilir), <code>/</code> için en az 10 GB boş alan</li>
+    <li><strong>/home ayrı bir XFS bölümü olmalı</strong> (hesap disk kotası için); işletim sistemini kurarken bölümlendirmede ayarla</li>
+    <li>Sunucu adı FQDN olmalı (ör. <code>node1.ornek.com</code>), IP sabit</li>
+    <li>22, 80, 443 ve 4643 portları açık (sağlayıcının güvenlik duvarı varsa orada da)</li>
+  </ul>
+  <p class="note">Kurulum betiği bunları kurmadan önce denetler; eksik varsa ne yapılacağını söyleyip durur.</p>
+
+  <h2>Kaynak kod</h2>
+  <p><a href="https://github.com/NoneServer/NonePanel">github.com/NoneServer/NonePanel</a> · Lisans: AGPL-3.0 · Güvenlik bildirimi: <a href="https://github.com/NoneServer/NonePanel/security">Security</a></p>
+</main>
+</body>
+</html>

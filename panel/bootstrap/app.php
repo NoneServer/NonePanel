@@ -1,0 +1,33 @@
+<?php
+
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        commands: __DIR__.'/../routes/console.php',
+    )
+    ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->alias(['2fa' => \App\Http\Middleware\EnsureTwoFactorEnabled::class]);
+        // Panel yalnızca kendi nginx'inin arkasında çalışır
+        $middleware->trustProxies(at: '127.0.0.1');
+        $middleware->web(prepend: [\App\Http\Middleware\TrustedPanelHost::class], append: [\App\Http\Middleware\SetLocale::class]);
+        $middleware->encryptCookies(except: ['np_locale']);
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+        );
+        // Süresi dolmuş form (ör. uzun süre açık kalan giriş sayfası): çıplak "419 Page Expired"
+        // yerine giriş ekranına bilgilendirme ile dön. Livewire istekleri JS tarafında modal'a düşer.
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, Request $request) {
+            if ($e->getStatusCode() !== 419 || $request->hasHeader('X-Livewire') || $request->expectsJson()) {
+                return null;
+            }
+
+            return redirect()->route('login')->with('status', __('Oturumun süresi doldu, lütfen yeniden giriş yap.'));
+        });
+    })->create();

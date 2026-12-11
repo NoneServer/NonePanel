@@ -1,0 +1,36 @@
+<?php
+
+// Hesap özellikleri (karar #24): paket varsayılanı belirler, hesap bazında ezilebilir.
+// tür: bool | int (sınır, 0 = yok, -1 = sınırsız) | php (izinli sürümler)
+// durum: now = şu an uygulanıyor · panel = kullanıcı paneliyle (Faz 2) · later = ilgili modülle gelecek
+return [
+    'Erişim' => [
+        'sftp' => ['SFTP erişimi', 'Dosyaları SFTP ile yükleme. Hesap yalnızca kendi klasörünü görür.', 'bool', true, 'now'],
+        'ftp' => ['FTP erişimi', 'FTPS ile dosya yükleme (sunucuda FTP açıksa).', 'bool', true, 'later'],
+        'file_manager' => ['Dosya yöneticisi', 'Kullanıcı panelinden dosya düzenleme, yükleme, arşiv açma.', 'bool', true, 'panel'],
+        'terminal' => ['Web terminali', 'Kafesli kabuk: yalnızca kendi klasörü ve kaynak sınırları içinde komut çalıştırma.', 'bool', false, 'panel'],
+        'ai_assistant' => ['Yapay zekâ asistanı', 'Müşteri kendi Claude / Gemini anahtarını bağlayarak asistanı kullanır.', 'bool', true, 'panel'],
+    ],
+    'Web' => [
+        'php_versions' => ['İzinli PHP sürümleri', 'Paket düzeyinde yeni hesap formunu süzer. Hesaba özel seçim, müşterinin PHP seçicisiyle (Faz 2) etkili olur; yönetici her sürümü seçebilir.', 'php', null, 'now'],
+        'php_selector' => ['PHP sürüm seçici', 'Müşteri sitesinin PHP sürümünü ve izinli eklentileri kendisi değiştirebilir.', 'bool', true, 'panel'],
+        'cron' => ['Zamanlanmış görevler', 'Müşteri kendi cron görevlerini ekleyebilir (hesap kullanıcısıyla).', 'bool', true, 'panel'],
+        'ssl' => ['Ücretsiz SSL', 'Let\'s Encrypt sertifikası, otomatik yenileme.', 'bool', true, 'later'],
+        'python' => ['Python uygulamaları', 'Django, Flask, FastAPI gibi uygulamaları çalıştırma.', 'bool', false, 'later'],
+        'git' => ['Git ile yayınlama', 'Depodan çekip siteye yayınlama.', 'bool', false, 'later'],
+        'apache_compat' => ['.htaccess uyumluluğu', 'Apache kurallarına ihtiyaç duyan eski siteler için.', 'bool', false, 'later'],
+    ],
+    'Ağ' => [
+        'outbound_db' => ['Dış veritabanı bağlantısı', 'Başka sunuculardaki SQL Server (1433), MySQL (3306) ve PostgreSQL (5432) veritabanlarına bağlanma. Kapalıyken dışarıya yalnızca web (80/443) açık.', 'bool', false, 'now'],
+        'outbound_mail' => ['Doğrudan e-posta gönderimi', 'Kapalıyken siteler e-postayı yalnızca sunucunun posta servisi üzerinden gönderir (spam koruması).', 'bool', false, 'later'],
+    ],
+    'Sınırlar' => [
+        'domains' => ['Ek alan adı', 'Birincil alan adına ek olarak açılabilecek en fazla alan adı. -1 sınırsız.', 'int', 0, 'now'],
+        'subdomains' => ['Alt alan adı', 'Hesabın açabileceği en fazla alt alan adı. -1 sınırsız.', 'int', 10, 'now'],
+        'databases' => ['Veritabanı', 'Hesabın açabileceği en fazla veritabanı. -1 sınırsız.', 'int', 5, 'now'],
+        'remote_db_ips' => ['Uzaktan veritabanı erişimi (IP)', 'Veritabanı kullanıcılarına uzaktan bağlanma izni verilebilecek en fazla IP ya da ağ. 0 kapalı, -1 sınırsız. "Her yerden" izni bu sınıra girmez; onu yalnızca sunucu yöneticisi verebilir.', 'int', 5, 'now'],
+        'mail_accounts' => ['E-posta hesabı', '', 'int', 10, 'later'],
+        'ftp_accounts' => ['Ek FTP hesabı', '', 'int', 2, 'later'],
+        'backups' => ['Yedek tutma (gün)', 'Otomatik yedeklerin kaç gün saklanacağı.', 'int', 7, 'later'],
+    ],
+];

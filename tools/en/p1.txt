@@ -1,0 +1,196 @@
+10	Confirm your password
+11	Re-enter your password to continue to security settings.
+12	Password
+13	Verify
+14	Sign in
+15	Welcome back
+16	:host control panel
+17	Email
+18	Remember this device
+19	Continue
+20	A two-factor authentication code will be requested next
+21	Two-factor authentication
+22	Enter the 6-digit code from your authenticator app.
+23	Enter one of your recovery codes. Each code can be used once.
+24	Verification code
+25	Recovery code
+26	Use a verification code
+27	Use a recovery code
+28	Copied
+29	Copy :s
+30	Copy
+31	The server returned an error (:status). The action is recorded in the audit log.
+32	The server returned an empty response. Try reloading the page.
+33	Request failed (:status).
+34	Language
+35	Your server,
+36	your rules.
+37	Every account in its own cage. Every action on record. NoneCore only does what you allow.
+41	NoneCore connected
+43	Overview
+44	Scheduled reboot
+45	Scheduled shutdown
+46	Switch to light theme
+47	Switch to dark theme
+48	Search or type a command
+50	Scheduled action
+51	Reboot
+52	Shutdown
+53	Sign out
+54	Profile
+55	Bottom menu
+56	Home
+57	Accounts
+58	Updates
+59	Update
+60	More
+61	Menu
+62	Search the menu
+63	soon
+64	Sign out
+65	Close
+66	Your session has expired
+67	For security, sessions close after a while (this can also happen while the computer is asleep). Sign in again to return to where you were.
+68	Sign in again
+69	Main menu
+70	Coming soon
+71	running
+72	starting
+73	stopping
+74	error
+75	stopped
+76	Good morning
+77	Good afternoon
+78	Good evening
+79	Server information is unavailable.
+80	:n services are not running.
+81	All services are running.
+82	:n updates pending, :s of them security updates.
+83	:n updates pending.
+84	The system is up to date.
+85	live · 5 s
+86	PHP :v is not on the server, but :n accounts use it
+87	PHP is not working on these sites. Click to reinstall it or move the accounts to another version.
+88	The server has :n items that don't match the records
+89	:n critical
+90	A file, permission or service was changed outside the panel. Click for details and "Repair".
+91	On the server, check with
+93	. The page retries every 5 seconds.
+94	Server health
+95	Server pulse
+96	Good
+97	Busy
+98	load avg.
+99	Server information
+101	Main IP
+102	Shared IP
+104	Not set
+105	Your IP
+106	Last sign-in
+107	same IP
+108	First sign-in
+109	System information
+110	Distribution
+113	Processor
+114	:n cores
+115	Uptime
+116	Time zone
+117	Check now
+118	Updating
+119	Reboot will be required
+120	System is up to date
+121	package
+122	security
+124	+:n more packages
+125	Security only
+126	Update all
+127	Services
+128	:a running · :b stopped
+129	Service groups
+130	Some services are not running
+131	Restart :s
+132	Restart
+133	The panel runs through this service; it can only be restarted
+134	Locked
+135	Stop :s
+136	Stop
+137	Start :s
+138	Start
+139	No service in this group is installed yet.
+140	The FTP server comes in Phase 2.
+141	The DNS server (PowerDNS) comes in Phase 3.
+142	Email services come in Phase 6.
+144	only
+145	not running
+146	database
+147	connection
+148	queries / s (avg.)
+149	InnoDB buffer pool
+150	Slow queries (since start)
+151	Network
+152	In
+154	Out
+155	Listening ports
+156	Reachable only from inside the server
+157	Reachable from outside (if the firewall allows)
+158	local
+160	off
+161	Total traffic (since boot)
+162	Recent actions
+163	Time
+164	Action
+165	Channel
+166	Result
+167	success
+168	rejected
+169	replay
+170	Command line
+171	No records yet. Actions such as service management and updates will appear here.
+172	Install security updates?
+173	Install all updates?
+174	:n security updates will be installed.
+175	:n packages will be installed.
+176	The kernel will also be updated, so you'll need to reboot the server afterwards.
+177	It runs in the background; you can leave the page.
+178	Start update
+179	Stop :s?
+180	Restart :s?
+181	Sites won't respond for a moment while this happens.
+182	Sites that use the database may show errors meanwhile.
+183	The panel loses its connection for a few seconds, then reconnects on its own.
+184	Your remote SSH access to the server will be cut. The panel and NoneCore keep running.
+185	The firewall turns off; all ports stay open to the outside.
+186	The :s service will be stopped.
+187	The :s service will be restarted.
+188	Two-factor authentication code
+189	Cancel
+190	Working…
+191	Email templates
+192	Subject, text and look of notification emails. All emails share the same design.
+193	Template language
+194	Email settings
+195	No SMTP server has been entered yet; you can edit templates but no email will be sent.
+196	Go to email settings
+197	Templates
+198	edited
+199	To
+200	Subject
+201	Text
+202	Plain text only; a blank line starts a new paragraph. HTML isn't allowed — the design is applied automatically.
+203	Button text
+204	(leave empty to hide the button)
+205	Variables
+206	— click to insert at the cursor
+207	Shared appearance
+208	Used in all templates.
+209	Brand name
+210	Accent color
+211	Pick a color
+212	Footer
+213	{sunucu} and {tarih} can be used.
+214	Show the server name in the header
+215	There are unsaved changes
+216	Restore default
+217	Send me a test
+218	Sending…
+219	Save

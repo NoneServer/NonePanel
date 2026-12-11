@@ -1,0 +1,8 @@
+; NonePanel SELinux modülü
+; NoneCore'un mTLS portu (7443) için ayrı bir port tipi: panelin PHP-FPM süreci (httpd_t)
+; YALNIZCA bu porta bağlanabilir. httpd_can_network_connect gibi geniş izinler açılmaz.
+(type nonecore_port_t)
+(roletype object_r nonecore_port_t)
+(typeattributeset port_type (nonecore_port_t))
+(allow httpd_t nonecore_port_t (tcp_socket (name_connect)))
+(portcon tcp 7443 (system_u object_r nonecore_port_t ((s0) (s0))))

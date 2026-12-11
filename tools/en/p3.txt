@@ -1,0 +1,272 @@
+480	Redirect to HTTPS
+481	Only for Let's Encrypt certificates
+482	Auto-renew
+483	The site only opens over HTTP; browsers show a "not secure" warning.
+484	Renew
+485	Get from Let's Encrypt
+486	Upload certificate
+487	Remove certificate
+488	Remove
+489	No matching domains
+490	The domain's DNS record (A / AAAA) must point to this server; this is checked first.
+491	The server's port 80 must be reachable from the internet (validation happens on this port).
+492	The certificate is valid for 90 days and renews automatically 30 days before expiry.
+493	as well
+494	If the www record doesn't point to this server, it's left out automatically.
+495	Get certificate
+496	Requesting… (may take up to a minute)
+497	upload certificate
+498	In PEM format (text starting with
+499	). The key must not be password-protected. It doesn't renew automatically; upload a new one before it expires.
+500	Private key (KEY)
+501	Intermediate certificates (CA bundle) — optional
+502	Upload
+503	Remove the certificate?
+504	will be served over HTTP only. If HTTPS redirect was on, visitors' browsers may refuse to open the site for a while (HSTS); getting a new certificate is better.
+505	Certificate ready
+506	OK
+507	IP addresses
+508	The server's IP pool.
+509	Shared
+510	IPs are used by many accounts;
+511	IPs belong to one account: the site is served only on that IP and its outbound connections leave from it.
+512	Add IP
+513	main IP
+514	not in pool
+515	shared
+516	Recorded but not configured on the server; the network settings may have been changed outside the panel
+517	missing on server
+518	No accounts.
+519	No accounts assigned.
+520	Add to pool
+521	Assign accounts
+522	Type and note
+523	Remove :s
+524	The address is first checked for use on the network. It's added to the server permanently without dropping the current connection. If you enter an address already configured on the server, it's only added to the pool.
+525	Prefix
+526	The prefix is the length of the network your provider gave you (e.g. /24, /29, /64 for IPv6). If unsure, keep it the same as the main IP.
+527	Network interface
+528	Note
+529	e.g. store site
+530	Add
+531	Checking…
+532	The main IP is always shared.
+533	If you change the type, the site and outbound settings of accounts on this IP are regenerated immediately.
+534	Assign accounts ·
+535	Dedicated IP: only one account can be selected. If the selected account is on another IP, it moves here.
+536	Selected accounts move to this IP; deselected accounts return to the main IP.
+537	currently :ip
+538	No accounts yet.
+539	Remove assignment (back to main IP)
+540	Note: the site won't open on that IP until the domain's DNS record points to the new IP. Records will be updated automatically once the DNS module arrives.
+541	Apply
+542	Remove the IP?
+543	is removed from the pool and deleted from the server.
+544	Accounts are assigned to this IP; move them to another IP first.
+545	Keep on the server, only remove from the pool
+546	If the address is used for something else.
+547	Type
+548	Many accounts can use this IP.
+549	Dedicated
+550	One account; the site only on this IP, outbound connections from this IP.
+551	Full access
+552	Read-only
+553	Database users
+554	Databases
+555	Users can only connect to databases of their own account.
+556	Every database name starts with the account's username (e.g. alpha_wordpress).
+557	New user
+558	New database
+559	Account
+560	All accounts
+561	Search by name
+562	The name doesn't match any account
+563	orphaned
+564	:n tables
+565	click to change
+566	No user can connect to this database.
+567	Link user
+568	No matching databases
+569	No databases yet
+570	When you create a database for an account, the connection details are shown once.
+571	Change privileges
+572	Has no privileges on any database.
+573	Grant privileges
+574	Generate new password
+575	No matching users
+576	No database users yet
+577	Database name
+578	Lowercase letters, digits and underscore.
+579	Create a user with the same name and grant full access
+580	Recommended for single applications such as WordPress. A password is generated and shown once.
+581	A strong password is generated and shown once. The user can only connect from this server (localhost).
+582	Create
+583	Database privileges
+584	Users and databases of the :d account.
+585	Database
+586	Select
+587	User
+588	Privilege
+589	Revoke access
+590	For applications (WordPress, Laravel, e-commerce). All :n privileges below; permission to grant privileges to other users (GRANT) is never given.
+591	For reporting, backups or pulling data elsewhere: read-only, can't change anything.
+592	Only the privileges you tick are granted.
+593	The user can no longer connect to this database; the user and the data are not deleted.
+594	Generate a new password?
+595	gets a new password. You'll need to update the config file of sites using this user (e.g. wp-config.php).
+596	Delete the user?
+597	is deleted; the databases and their data remain. Sites connecting with this user will stop working.
+598	Delete the database?
+599	A full backup is taken first and kept in the quarantine folder on the server. If the backup fails, nothing is deleted.
+600	Back up and delete
+601	Backing up…
+602	Connection details
+603	The password is shown only now; save it somewhere.
+604	I've saved it
+605	PHP extensions
+606	Turn installed extensions on or off, install new ones from the repository. Changes apply to every site using that version.
+607	Versions
+608	Search extensions
+609	redis, image, excel, sqlsrv…
+610	Installed
+611	Popular
+612	Package operation in progress
+613	The list will update when it's done.
+614	core
+615	popular
+616	on
+617	Install
+618	No matching extensions.
+619	Search the repository
+620	Remove :s?
+621	Code that needs this extension won't work on sites using PHP :v. To disable it temporarily, switch it off instead of removing it.
+622	php.ini settings
+623	Defaults for all sites on this version. Saving reloads PHP without downtime; if a bad value breaks PHP it's rolled back automatically.
+624	Editing mode
+625	Form
+626	Text editor
+627	Remove the panel's value and fall back to php.ini
+628	Extension not installed —
+629	install
+630	· changed in the panel
+631	PHP versions
+632	Every account uses one of these versions. You can manage extensions and php.ini settings separately per version.
+633	package operation in progress
+634	Query the Remi repository again: newly released versions appear in the list
+635	Refresh repository
+636	PHP :v is not on the server, but :n accounts use this version
+637	The version must have been removed outside the panel. These accounts' sites can't run PHP:
+638	Reinstall
+639	Move accounts…
+640	Limited PHP mode
+641	This processor (:cpu) doesn't support multiple PHP versions; only the distribution's PHP can be used.
+642	support ended
+643	support ending
+644	security support ended on :d
+645	security support until :d
+646	new version · support date will be added in a NonePanel update
+647	The panel itself runs on this version; it can't be removed
+648	The panel uses this version
+649	Because it's in use, it can't be removed with dnf on the server either (protected package)
+650	protected
+651	:n updates pending
+652	Updating…
+653	Removing…
+654	Installing extension…
+655	Removing extension…
+656	Extensions
+658	A version whose support has ended can't be the default
+659	Make default
+660	Update PHP :v
+661	Remove PHP :v
+662	Recommended only for old sites.
+663	Install PHP :v?
+664	The version is installed with commonly used extensions (MySQL, mbstring, GD, intl, opcache, zip…). Accounts only use it once you select it.
+665	Security support for this version has ended; install it only for old sites that can't be updated.
+666	Update PHP :v?
+667	All of the version's packages are updated. Sites using it reload without downtime.
+668	Remove PHP :v?
+669	The version is removed together with its extensions and php.ini settings.
+670	Move accounts using PHP :v
+671	Sites of accounts moved to the selected version start working again right away. Old code may be incompatible with the new version; pick the closest version if you can.
+672	Target version
+673	Move
+674	How to edit php.ini?
+675	Comment line:
+676	PHP ignores lines starting with it. To
+677	enable
+678	a setting, delete the leading
+679	character:
+681	To disable it, add
+682	to the start of the line.
+683	Format:
+684	setting = value
+685	, one setting per line. If a setting appears more than once,
+686	the last one
+687	wins.
+688	On/off:
+689	(or 1 / 0).
+690	Durations:
+691	seconds.
+692	Text values
+693	are written in quotes:
+695	. If a quote isn't closed, the file won't be saved.
+696	Section headers
+699	) are only for readability; which section a setting is in doesn't matter.
+700	not here, but
+701	are turned on and off on that page (each extension has its own file).
+702	Account settings:
+705	, the temp folder and the error log are set separately for each account and override the value here; account security therefore doesn't depend on this file.
+706	On save,
+707	sites using this version reload without downtime; if PHP can't read the file, it isn't saved. If something goes wrong, restore from the backups on the right.
+708	These settings
+709	were changed in the tab and are kept in
+711	; they override what you write here:
+712	. To make this file's value apply, use "Restore default" in Form.
+713	lines ·
+714	php.ini contents
+715	Save with Ctrl+S. PHP tests the file before saving; if there's an error, the file isn't changed.
+716	Discard changes
+717	Backups
+718	Taken before every save; the last 10 are kept.
+719	Restore
+720	No backups yet.
+721	Save php.ini?
+722	lines.
+723	All sites using PHP :v reload without downtime. The previous version is backed up.
+724	Restore the backup?
+725	php.ini goes back to how it was on :t. The current version is backed up too; unsaved changes in the editor are lost.
+726	Scheduled tasks
+727	Commands that run as root on the server at set times (cron).
+728	Add task
+729	Delete task
+730	No tasks yet
+731	Add a task to run backup, cleanup or maintenance scripts at set times.
+732	System tasks
+733	(installed by packages, /etc/cron.d — read-only)
+734	The command runs as root; only add commands you trust.
+735	When?
+736	Every few minutes
+737	Every hour
+738	Every day
+739	Every week
+740	Every month
+741	Every time the server boots
+742	Custom cron expression
+743	Every how many minutes
+744	Minute of the hour
+745	Day
+746	Day of the month
+747	Cron expression
+748	(minute hour day month weekday)
+749	Time
+750	Command
+751	Use the full path (e.g. /usr/bin/php). Output is emailed to root; if you don't want that, append
+752	Label
+753	Nightly backup
+754	Delete the task?
+755	Server name
+756	The server's full name (hostname). Used for sending email and in server certificates.
+757	Current name
+758	New name
+759	Use a name under the domain, not the domain itself (e.g. server1.example.com). DNS needs an A record for this name pointing to the server's IP.

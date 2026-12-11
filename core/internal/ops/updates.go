@@ -1,0 +1,230 @@
+package ops
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"regexp"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"noneserver.com/nonecore/internal/execx"
+)
+
+type UpdatePkg struct {
+	Name     string `json:"name"`
+	Version  string `json:"version"`
+	Security bool   `json:"security"`
+}
+
+type UpdatesInfo struct {
+	CheckedAt     string      `json:"checked_at"`
+	Total         int         `json:"total"`
+	Security      int         `json:"security"`
+	Kernel        bool        `json:"kernel"`
+	RebootNeeded  bool        `json:"reboot_needed"`
+	Packages      []UpdatePkg `json:"packages"`
+	Running       bool        `json:"running"`         // bir güncelleme işi sürüyor mu
+	LastJobResult string      `json:"last_job_result"` // success | failed | ""
+}
+
+var (
+	updMu     sync.Mutex
+	updCache  *UpdatesInfo
+	updAt     time.Time
+	updJob    string
+	reUnitJob = regexp.MustCompile(`^nonepanel-update-[0-9]+$`)
+)
+
+const updTTL = 30 * time.Minute
+
+func init() {
+	register(Op{Name: "system.updates.check", ReadOnly: true, Run: updatesCheck})
+	register(Op{Name: "system.updates.apply", Run: updatesApply})
+	register(Op{Name: "system.updates.history", ReadOnly: true, Run: updatesHistory})
+}
+
+type HistoryItem struct {
+	ID      int    `json:"id"`
+	Command string `json:"command"`
+	Date    string `json:"date"`
+	Actions string `json:"actions"`
+	Altered int    `json:"altered"`
+}
+
+// updatesHistory dnf işlem geçmişi (paket kurma/kaldırma/güncelleme), en yeni önce
+func updatesHistory(ctx context.Context, raw json.RawMessage) (any, *Error) {
+	var p noParams
+	if e := decodeParams(raw, &p); e != nil {
+		return nil, e
+	}
+	r, err := execx.Run(ctx, 30*time.Second, "/usr/bin/dnf", "-q", "history", "list")
+	if err != nil {
+		return nil, Errf("failed", "%v", err)
+	}
+	out := []HistoryItem{}
+	for _, line := range strings.Split(r.Stdout, "\n") {
+		f := strings.Split(line, "|")
+		if len(f) < 5 {
+			continue
+		}
+		id, err := strconv.Atoi(strings.TrimSpace(f[0]))
+		if err != nil {
+			continue
+		}
+		n, _ := strconv.Atoi(strings.TrimSpace(f[4]))
+		out = append(out, HistoryItem{ID: id, Command: strings.TrimSpace(f[1]), Date: strings.TrimSpace(f[2]), Actions: strings.TrimSpace(f[3]), Altered: n})
+		if len(out) >= 30 {
+			break
+		}
+	}
+	return map[string]any{"items": out}, nil
+}
+
+type updatesCheckParams struct {
+	Refresh bool `json:"refresh"`
+}
+
+func updatesCheck(ctx context.Context, raw json.RawMessage) (any, *Error) {
+	var p updatesCheckParams
+	if e := decodeParams(raw, &p); e != nil {
+		return nil, e
+	}
+	updMu.Lock()
+	defer updMu.Unlock()
+	running, result := jobState(ctx)
+	if !p.Refresh && updCache != nil && time.Since(updAt) < updTTL && !(updCache.Running && !running) {
+		c := *updCache
+		c.Running, c.LastJobResult = running, result
+		return c, nil
+	}
+	info, e := scanUpdates(ctx)
+	if e != nil {
+		return nil, e
+	}
+	info.Running, info.LastJobResult = running, result
+	updCache, updAt = info, time.Now()
+	return *info, nil
+}
+
+func scanUpdates(ctx context.Context) (*UpdatesInfo, *Error) {
+	info := &UpdatesInfo{CheckedAt: time.Now().Format(time.RFC3339), Packages: []UpdatePkg{}}
+	r, err := execx.Run(ctx, 3*time.Minute, "/usr/bin/dnf", "-q", "check-update")
+	if err != nil {
+		return nil, Errf("dnf", "%v", err)
+	}
+	if r.ExitCode != 0 && r.ExitCode != 100 {
+		return nil, Errf("dnf", "check-update başarısız: %s", firstLine(r.Stderr))
+	}
+	sec := map[string]bool{}
+	if s, err := execx.Run(ctx, 2*time.Minute, "/usr/bin/dnf", "-q", "updateinfo", "list", "--security", "--available"); err == nil {
+		for _, line := range strings.Split(s.Stdout, "\n") {
+			if f := strings.Fields(line); len(f) >= 3 {
+				sec[pkgName(f[len(f)-1])] = true
+			}
+		}
+	}
+	for _, line := range strings.Split(r.Stdout, "\n") {
+		f := strings.Fields(line)
+		if len(f) != 3 || !strings.Contains(f[0], ".") || strings.HasPrefix(line, " ") {
+			continue
+		}
+		name := f[0][:strings.LastIndex(f[0], ".")]
+		pk := UpdatePkg{Name: name, Version: f[1], Security: sec[name]}
+		info.Packages = append(info.Packages, pk)
+		if pk.Security {
+			info.Security++
+		}
+		if strings.HasPrefix(name, "kernel") {
+			info.Kernel = true
+		}
+	}
+	info.Total = len(info.Packages)
+	if n, err := execx.Run(ctx, time.Minute, "/usr/bin/dnf", "-q", "needs-restarting", "-r"); err == nil && n.ExitCode == 1 {
+		info.RebootNeeded = true
+	}
+	return info, nil
+}
+
+// "openssl-libs-1:3.2.2-16.el10.x86_64" → "openssl-libs"
+var reNEVRA = regexp.MustCompile(`^(.+)-[^-]+-[^-]+$`)
+
+func pkgName(nevra string) string {
+	nevra = strings.TrimSuffix(nevra, ".x86_64")
+	nevra = strings.TrimSuffix(nevra, ".noarch")
+	if m := reNEVRA.FindStringSubmatch(nevra); m != nil {
+		return m[1]
+	}
+	return nevra
+}
+
+type updatesApplyParams struct {
+	SecurityOnly bool `json:"security_only"`
+}
+
+// updatesApply güncellemeyi geçici bir systemd birimi olarak başlatır ve hemen döner;
+// böylece uzun süren dnf, NoneCore'un istek süresine takılmaz ve NoneCore yeniden başlasa da devam eder.
+func updatesApply(ctx context.Context, raw json.RawMessage) (any, *Error) {
+	var p updatesApplyParams
+	if e := decodeParams(raw, &p); e != nil {
+		return nil, e
+	}
+	updMu.Lock()
+	defer updMu.Unlock()
+	if running, _ := jobState(ctx); running {
+		return nil, Errf("busy", "zaten süren bir güncelleme var")
+	}
+	unit := fmt.Sprintf("nonepanel-update-%d", time.Now().Unix())
+	args := []string{"--unit=" + unit, "--property=Type=oneshot", "--no-block", "--", "/usr/bin/dnf", "-y", "-q", "upgrade"}
+	if p.SecurityOnly {
+		args = append(args, "--security")
+	}
+	r, err := execx.Run(ctx, 15*time.Second, "/usr/bin/systemd-run", args...)
+	if err != nil || r.ExitCode != 0 {
+		return nil, Errf("start_failed", "güncelleme başlatılamadı: %s", firstLine(r.Stderr))
+	}
+	updJob = unit
+	updCache = nil // bittiğinde yeniden taranacak
+	return map[string]any{"job": unit, "security_only": p.SecurityOnly}, nil
+}
+
+// jobState son güncelleme işinin durumunu döndürür.
+func jobState(ctx context.Context) (running bool, result string) {
+	if updJob == "" || !reUnitJob.MatchString(updJob) {
+		return false, ""
+	}
+	r, err := execx.Run(ctx, 10*time.Second, "/usr/bin/systemctl", "show", "-p", "ActiveState,Result", updJob+".service")
+	if err != nil {
+		return false, ""
+	}
+	kv := map[string]string{}
+	for _, line := range strings.Split(r.Stdout, "\n") {
+		if k, v, ok := strings.Cut(line, "="); ok {
+			kv[k] = v
+		}
+	}
+	switch kv["ActiveState"] {
+	case "activating", "active", "reloading":
+		return true, ""
+	}
+	if kv["Result"] == "success" {
+		return false, "success"
+	}
+	if kv["Result"] != "" {
+		return false, "failed"
+	}
+	return false, ""
+}
+
+func firstLine(s string) string {
+	s = strings.TrimSpace(s)
+	if i := strings.IndexByte(s, '\n'); i >= 0 {
+		s = s[:i]
+	}
+	if len(s) > 200 {
+		s = s[:200]
+	}
+	return s
+}

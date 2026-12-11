@@ -1,0 +1,147 @@
+// Package execx dış komutları GÜVENLİ çalıştırır:
+//   - yalnızca beyaz listedeki tam yollar
+//   - shell yok, argüman dizisi
+//   - temizlenmiş ortam, zaman aşımı, çıktı sınırı
+package execx
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"noneserver.com/nonecore/internal/msg"
+	"os/exec"
+	"regexp"
+	"strings"
+	"time"
+)
+
+var allowed = map[string]bool{
+	"/usr/bin/systemctl":           true,
+	"/usr/bin/rpm":                 true,
+	"/usr/bin/nmcli":               true,
+	"/usr/sbin/ip":                 true,
+	"/usr/sbin/arping":             true,
+	"/usr/sbin/useradd":            true,
+	"/usr/sbin/userdel":            true,
+	"/usr/sbin/nginx":              true,
+	"/usr/sbin/xfs_quota":          true,
+	"/usr/sbin/nft":                true,
+	"/usr/bin/systemd-detect-virt": true,
+	"/usr/bin/systemd-run":         true,
+	"/usr/bin/firewall-cmd":        true,
+	"/usr/bin/mariadb":             true,
+	"/usr/bin/mariadb-dump":        true,
+	"/usr/bin/dnf":                 true,
+	// hesap yönetimi (Faz 1)
+	"/usr/sbin/usermod":    true,
+	"/usr/sbin/chpasswd":   true,
+	"/usr/sbin/semanage":   true,
+	"/usr/sbin/restorecon": true,
+	"/usr/bin/setfacl":     true,
+	"/usr/bin/getfacl":     true,
+	"/usr/bin/pkill":       true,
+	// sunucu işlemleri
+	"/usr/sbin/shutdown":   true,
+	"/usr/bin/timedatectl": true,
+	"/usr/bin/chronyc":     true,
+	"/usr/bin/hostnamectl": true,
+	"/usr/bin/journalctl":  true,
+	"/usr/bin/crontab":     true,
+	"/usr/bin/gpasswd":     true,
+	"/usr/sbin/sshd":       true,
+}
+
+const maxOutput = 1 << 20 // 1 MiB
+
+// Remi PHP CLI ikilileri (sürüm sayısı değişken): yalnızca bu tam desen
+var reRemiPHP = regexp.MustCompile(`^/opt/remi/php[5-9][0-9]/root/usr/bin/php$`)
+
+type Result struct {
+	Stdout   string
+	Stderr   string
+	ExitCode int
+}
+
+// Run komutu çalıştırır. Sıfırdan farklı çıkış kodu hata DEĞİLDİR; Result.ExitCode'a bakılır.
+func Run(ctx context.Context, timeout time.Duration, bin string, args ...string) (Result, error) {
+	return RunInput(ctx, timeout, "", bin, args...)
+}
+
+// RunInput Run ile aynıdır; stdin'e verilen metni yazar (ör. chpasswd). Gizli veriyi
+// argüman olarak geçirmemek için kullanılır: argümanlar /proc/<pid>/cmdline'da görünür.
+func RunInput(ctx context.Context, timeout time.Duration, stdin string, bin string, args ...string) (Result, error) {
+	if !allowed[bin] && !reRemiPHP.MatchString(bin) {
+		return Result{ExitCode: -1}, fmt.Errorf("izin verilmeyen komut: %s", bin)
+	}
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+
+	cmd := exec.CommandContext(ctx, bin, args...)
+	cmd.Env = []string{"PATH=/usr/sbin:/usr/bin", "LANG=C", "LC_ALL=C"}
+	cmd.Dir = "/"
+	if stdin != "" {
+		cmd.Stdin = strings.NewReader(stdin)
+	}
+	out := &limitedBuffer{max: maxOutput}
+	errb := &limitedBuffer{max: maxOutput}
+	cmd.Stdout, cmd.Stderr = out, errb
+
+	err := cmd.Run()
+	r := Result{Stdout: out.String(), Stderr: errb.String(), ExitCode: -1}
+	if cmd.ProcessState != nil {
+		r.ExitCode = cmd.ProcessState.ExitCode()
+	}
+	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		return r, msg.Errorf("zaman aşımı (%s): %s", timeout, bin)
+	}
+	var ee *exec.ExitError
+	if errors.As(err, &ee) {
+		return r, nil
+	}
+	return r, err
+}
+
+type limitedBuffer struct {
+	bytes.Buffer
+	max int
+}
+
+func (b *limitedBuffer) Write(p []byte) (int, error) {
+	if room := b.max - b.Len(); room > 0 {
+		if len(p) > room {
+			b.Buffer.Write(p[:room])
+		} else {
+			b.Buffer.Write(p)
+		}
+	}
+	return len(p), nil
+}
+
+// RunToWriter çıktıyı belleğe almadan w'ya akıtır (büyük veritabanı dökümleri için). stderr sınırlıdır.
+func RunToWriter(ctx context.Context, timeout time.Duration, w io.Writer, bin string, args ...string) (Result, error) {
+	if !allowed[bin] {
+		return Result{ExitCode: -1}, fmt.Errorf("izin verilmeyen komut: %s", bin)
+	}
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, bin, args...)
+	cmd.Env = []string{"PATH=/usr/sbin:/usr/bin", "LANG=C", "LC_ALL=C"}
+	cmd.Dir = "/"
+	errb := &limitedBuffer{max: maxOutput}
+	cmd.Stdout, cmd.Stderr = w, errb
+	err := cmd.Run()
+	r := Result{Stderr: errb.String(), ExitCode: -1}
+	if cmd.ProcessState != nil {
+		r.ExitCode = cmd.ProcessState.ExitCode()
+	}
+	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		return r, msg.Errorf("zaman aşımı (%s): %s", timeout, bin)
+	}
+	var ee *exec.ExitError
+	if errors.As(err, &ee) {
+		return r, nil
+	}
+	return r, err
+}

@@ -1,0 +1,331 @@
+0	SFTP access
+1	Upload files over SFTP. The account only sees its own folder.
+2	FTP access
+3	Upload files over FTPS (if FTP is enabled on the server).
+4	File manager
+5	Edit, upload and extract files from the user panel.
+6	Web terminal
+7	Caged shell: run commands only inside its own folder and resource limits.
+8	AI assistant
+9	The customer uses the assistant by connecting their own Claude / Gemini key.
+10	Allowed PHP versions
+11	At package level, filters the new-account form. Per-account selection takes effect with the customer's PHP selector (Phase 2); administrators can pick any version.
+12	PHP version selector
+13	The customer can change their site's PHP version and allowed extensions themselves.
+14	The customer can add their own cron jobs (as the account user).
+15	Free SSL
+16	Let's Encrypt certificate, automatic renewal.
+17	Python applications
+18	Run applications such as Django, Flask, FastAPI.
+19	Deploy with Git
+20	Pull from a repository and deploy to the site.
+21	.htaccess compatibility
+22	For old sites that need Apache rules.
+23	External database connections
+24	Connect to SQL Server (1433), MySQL (3306) and PostgreSQL (5432) databases on other servers. When off, only web (80/443) is open outbound.
+25	Direct email sending
+26	When off, sites can only send email through the server's mail service (spam protection).
+27	Addon domains
+28	In addition to the primary domain.
+29	Subdomains
+30	The most databases the account can create. -1 = unlimited.
+31	Email accounts
+32	Additional FTP accounts
+33	Backup retention (days)
+34	How many days automatic backups are kept.
+35	MySQL / MariaDB connections (mysqli, PDO MySQL). Required for WordPress and almost every CMS.
+36	Multibyte string (UTF-8, accented characters) handling. Most applications need it.
+37	XML, DOM, SimpleXML, XSL processing. Needed for RSS, SOAP and many libraries.
+38	Image processing: thumbnails, cropping, captcha. For WordPress media and e-commerce.
+39	Localization: collation, date/currency formats, character conversion. Laravel and Magento need it.
+40	Keeps compiled PHP code in memory; makes sites noticeably faster. Should stay on.
+41	Process functions (posix, pcntl, shmop, sysv). For queue workers and some libraries.
+42	Arbitrary precision math: money calculations, large numbers. Used by WooCommerce, Magento.
+43	Modern cryptography (libsodium): password hashes, signatures. Used by WordPress and Laravel.
+44	Create and extract ZIP archives. For plugin/theme uploads, backups, Excel files.
+45	SOAP web service client. For e-invoice, shipping, banking and government integrations.
+46	PDO database layer and SQLite support. The foundation of modern frameworks (Laravel etc.).
+47	Fast math with very large integers. Used by cryptography and crypto libraries.
+48	LDAP / Active Directory connections. For in-house user authentication.
+49	ODBC database connections (general-purpose driver layer).
+50	Microsoft SQL Server connections (sqlsrv, pdo_sqlsrv). For pulling data from MSSQL databases on company servers.
+51	PostgreSQL database connections (pgsql, pdo_pgsql).
+52	Sybase / legacy MS SQL Server connections (via FreeTDS).
+53	Firebird database connections.
+54	Berkeley DB-style key-value file databases.
+55	Access to spell-checking libraries.
+56	Call C libraries directly from PHP. Advanced use; be careful on shared servers.
+57	Query network devices over SNMP (modem, switch monitoring).
+58	HTML cleanup and repair.
+59	XZ / LZMA compression.
+60	Zstandard: very fast compression.
+61	LZ4: very fast compression.
+62	Brotli compression (Google). For shrinking web output.
+63	Snappy fast compression (Google).
+64	Connect to Windows shares (SMB/CIFS).
+65	Geographic geometry calculations (area, intersection, distance).
+66	IP → country/city lookup from the MaxMind GeoIP2 database.
+67	Runs commercial PHP software encoded with ionCube (some licensed scripts need it).
+68	Phalcon: a high-performance PHP framework written in C.
+69	Turns PHP code into an abstract syntax tree (static analysis tools).
+70	Keeps the realpath cache with open_basedir on; speeds up file access on shared hosting.
+71	PHP hardening module: restricts dangerous functions with rules.
+72	MariaDB ed25519 authentication plugin.
+73	MariaDB PARSEC authentication plugin.
+74	Virtual machine management with libvirt.
+75	dlib: face recognition and machine learning.
+76	Pinba real-time performance statistics.
+77	Zephir language parser (Phalcon development).
+78	Text diff generation; for wiki software.
+79	Redis client: object cache, sessions, queues. Speeds up WordPress, Laravel, Magento.
+80	Fast Redis protocol parser (for Predis).
+81	Memcached client (libmemcached): distributed cache.
+82	Legacy Memcache client.
+83	APCu: in-process user cache. Fast caching for single-server sites.
+84	Fast, compact binary serialization. Saves memory with Redis/Memcached.
+85	MessagePack serialization: smaller and faster than JSON.
+86	RabbitMQ (AMQP) message queue client.
+87	Apache Kafka client.
+88	Simple Apache Kafka client.
+89	Gearman job distribution client.
+90	STOMP messaging (ActiveMQ etc.).
+91	ZeroMQ messaging.
+92	NSQ message queue client.
+93	Efficient data structures (Vector, Map, Set, Queue).
+94	Efficient data structures, newer version.
+95	Additional data structures.
+96	Judy arrays: memory-efficient large arrays.
+97	Judy arrays (alternative package).
+98	Lock-free shared-memory cache.
+99	Fast integer sets and maps.
+100	Trie (prefix tree) data structure.
+101	Bit arrays.
+102	LevelDB key-value database.
+103	Inter-process locks, semaphores and events.
+104	Exact decimals (an alternative to floating point for money).
+105	MongoDB database client.
+106	MongoDB database client, newer version.
+107	Advanced PostgreSQL client.
+108	Oracle database connections.
+109	PDO driver for Oracle.
+110	Legacy mysql_* functions. Only for very old code; don't use in new projects.
+111	Apache Cassandra client.
+112	Couchbase database client.
+113	Apache Solr search engine client.
+114	Read/write dBase (.dbf) files.
+115	Kerberos authentication for MySQL.
+116	ClickHouse database client.
+117	Advanced image processing with ImageMagick (WebP, AVIF, PDF previews). Recommended by WordPress.
+118	Image processing with ImageMagick 7 (newer-library build of imagick). Install only one.
+119	Image processing with GraphicsMagick (an imagick alternative).
+120	libvips: very fast, low-memory image processing.
+121	Create and read Excel (.xlsx) files very quickly.
+122	SDL graphics library.
+123	SDL image support.
+124	SDL audio support.
+125	SDL font support.
+126	Fast graph/chart generation.
+127	Advanced HTTP client and request/response classes.
+128	Persistent resource (connection) management; needed by pecl-http.
+129	SSH and SFTP connections: send files to a remote server, run commands.
+130	OAuth 1.0 client and provider.
+131	gRPC client (Google RPC).
+132	Protocol Buffers serialization (used with gRPC).
+133	Event-driven programming with libevent (ReactPHP, Workerman).
+134	Event loop with libev.
+135	Asynchronous file operations.
+136	libuv event loop.
+137	Swoole: asynchronous high-performance server and coroutines (Laravel Octane). Not needed for classic PHP-FPM sites.
+138	OpenSwoole 25: asynchronous server framework.
+139	OpenSwoole 26: asynchronous server framework.
+140	Varnish cache server management.
+141	Converts JSON-body POST requests into $_POST.
+142	Track file upload progress (upload bar).
+143	Fills $_POST and $_FILES for PUT/PATCH requests too.
+144	Lightweight RPC framework.
+145	Z39.50 library catalog protocol.
+146	AWS Common Runtime: speeds up the AWS SDK.
+147	ZeroC Ice RPC framework.
+148	Read and write YAML files.
+149	Email (MIME) parsing: for applications that process incoming mail.
+150	Connect to IMAP/POP3 mailboxes (support tickets, reading email). A separate package since PHP 8.4.
+151	Spell checking (aspell).
+152	Transliteration (e.g. Cyrillic → Latin, simplifying accented characters).
+153	Character encoding conversion.
+154	Fast CSV reading/writing.
+155	CSV operations.
+156	Very fast JSON parsing (SIMD).
+157	Fast JSON operations.
+158	JSONPath queries.
+159	Mustache template engine (in C, fast).
+160	Handlebars template engine.
+161	Fast Markdown → HTML conversion.
+162	Find differences between XML documents.
+163	XML-RPC client/server (legacy APIs).
+164	Text and binary diff/patch.
+165	Amazon Ion data format.
+166	Parser and lexer generation.
+167	Base58 encoding (Bitcoin addresses etc.).
+168	Show variables as readable code.
+169	Fast serialization.
+170	Operator overloading for objects.
+171	Load environment variables from a file.
+172	Persistent, fast configuration store.
+173	Yaf: a lightweight MVC framework written in C.
+174	Run Lua scripts in a safe sandbox (MediaWiki).
+175	Use Python libraries from PHP.
+176	Legacy mcrypt encryption. Only for old code; use sodium in new projects.
+177	Encryption and signing with GnuPG.
+178	OpenSSL-based encryption objects.
+179	scrypt password hashing.
+180	Additional password hashing algorithms.
+181	XXTEA encryption.
+182	Hardware security module / smart card (PKCS#11), e-signature devices.
+183	Smart card reader (PC/SC).
+184	OpenPGP (RNP library).
+185	System user authentication with PAM. Not recommended on shared servers.
+186	Kerberos authentication.
+187	Taint tracking: for security testing (off in production).
+188	Fuzzy hashing (similar file detection).
+189	SELinux functions.
+190	Xdebug: step debugging and profiling. Slows sites a lot; keep it off in production.
+191	Code coverage measurement (for tests).
+192	Performance profiling.
+193	Low-overhead sampling profiler.
+194	Memory usage profiling.
+195	Show PHP opcodes (debugging).
+196	SPX: a simple, visual profiler.
+197	Datadog APM tracing.
+198	OpenTelemetry tracing.
+199	Apache SkyWalking APM.
+200	Apache SkyWalking agent.
+201	Pinpoint APM.
+202	HDR histogram (latency measurement).
+203	RRDtool graphs and time series.
+204	System statistics.
+205	Statistics functions.
+206	Technical analysis indicators (stock market).
+207	Artificial neural networks (FANN).
+208	Tensor and linear algebra calculations (machine learning).
+209	Legacy GeoIP database (maxminddb is recommended instead).
+210	IP → location with IP2Location.
+211	Proxy detection with IP2Proxy.
+212	Geographic calculations (distance, conversion).
+213	UUID generation.
+214	Extract RAR archives.
+215	LZF compression.
+216	bzip3 compression.
+217	XZ compression (alternative).
+218	libdeflate fast compression.
+219	Binary file patches.
+220	Multi-pattern text search (Aho-Corasick).
+221	Watch file changes.
+222	Low-level file/serial port I/O.
+223	Extended file attributes.
+224	D-Bus system messaging.
+225	PostScript generation.
+226	RPM package information.
+227	Snowflake unique ID generation.
+228	Bolt protocol (Neo4j graph database).
+229	ECMAScript-style internationalization (date, number formats).
+230	Fast inter-process cache for immutable values.
+231	OpenCensus tracing (legacy; opentelemetry is recommended instead).
+232	OpenSwoole 22: asynchronous server framework.
+233	Provides PSR interfaces in C (needed by frameworks like Phalcon).
+234	Scout APM performance monitoring.
+235	Fast logging.
+236	Swoole 5: asynchronous server and coroutines.
+237	Change functions/classes at runtime (for tests; off in production).
+238	GeoIP (legacy database format).
+239	Aspect-oriented programming.
+240	Data
+241	Read (SELECT)
+242	Reads data from tables. Every site needs it.
+243	Insert (INSERT)
+244	Adds new rows to tables (new member, order, comment).
+245	Update (UPDATE)
+246	Changes existing rows.
+247	Delete (DELETE)
+248	Deletes rows.
+249	Lock tables (LOCK TABLES)
+250	Briefly locks tables to take a consistent backup; backup tools need it.
+251	Temporary tables (CREATE TEMPORARY TABLES)
+252	Creates temporary tables during a query; used by reports and large queries.
+253	Delete history (DELETE HISTORY)
+254	Cleans old rows from system-versioned tables. Rarely needed.
+255	Structure
+256	Create tables (CREATE)
+257	Creates new tables and database objects. Needed for installs and plugins.
+258	Alter tables (ALTER)
+259	Adds/changes table columns. Needed for updates and plugins.
+260	Drop tables (DROP)
+261	Deletes a table along with its data.
+262	Indexes (INDEX)
+263	Adds/removes indexes; speeds up queries.
+264	Foreign keys (REFERENCES)
+265	Defines relationships between tables (foreign keys).
+266	Create views (CREATE VIEW)
+267	Creates saved queries (views).
+268	Read view definitions (SHOW VIEW)
+269	Sees view definitions; backup tools need it.
+270	Advanced
+271	Create routines (CREATE ROUTINE)
+272	Writes procedures and functions that run in the database.
+273	Alter routines (ALTER ROUTINE)
+274	Changes/deletes procedures and functions.
+275	Execute routines (EXECUTE)
+276	Runs procedures and functions.
+277	Triggers (TRIGGER)
+278	Defines rules that run automatically when rows are added/changed.
+279	Scheduled events (EVENT)
+280	Defines scheduled jobs inside the database (they run if the event scheduler is on).
+281	Create account
+282	Delete account
+283	Suspend account
+284	Reactivate account
+285	Change SFTP password
+286	Update account/package
+287	Account features (SFTP, external database)
+288	Create database
+289	Delete database
+290	Create database user
+291	Delete database user
+292	Change database password
+293	Install PHP version
+294	Update PHP version
+295	Remove PHP version
+296	PHP extension
+297	php.ini setting
+298	php.ini text edit
+299	Restore php.ini from backup
+300	Issue SSL certificate
+301	Upload SSL certificate
+302	SSL setting
+303	Remove SSL certificate
+304	SSL provider setting
+305	Add IP
+306	Remove IP
+307	IP type/note
+308	Assign IP to account
+309	Service action
+310	Power (reboot / shut down)
+311	Time setting
+312	Change server name
+313	System update
+314	Consistency repair
+315	Add scheduled task
+316	Delete scheduled task
+317	Toggle scheduled task
+318	Permanent delete from quarantine
+319	Quarantine retention
+320	Account list
+321	DNS zones
+322	Record templates
+323	Cloudflare integration
+324	Nameserver settings
+325	Secondary DNS
+326	Reverse DNS (PTR)
+328	Users and privileges
+329	All services
+330	Server tools
+332	Appearance

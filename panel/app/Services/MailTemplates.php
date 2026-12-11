@@ -1,0 +1,126 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Setting;
+
+/**
+ * E-posta şablonları (karar #58). Şablonlar düz metindir: {degisken} yer tutucuları, değerler HTML'e
+ * kaçışlı yerleştirilir. Şablona HTML yazılamaz; tasarım tek bir ortak düzenden (mail.np) gelir.
+ * Böylece bir şablon hatası e-postayı bozamaz ya da betik/izleyici ekleyemez.
+ */
+class MailTemplates
+{
+    /** Ortak görünüm. Alt bilgi dile özeldir (footer_tr, footer_en…); varsayılanı defaultFooter() */
+    public const LAYOUT = ['color' => '#E5383B', 'brand' => 'NonePanel', 'footer' => '', 'show_server' => true];
+
+    public static function defaultFooter(): string
+    {
+        return __('Bu e-posta {sunucu} sunucusundaki NonePanel tarafından gönderildi.');
+    }
+
+    /** anahtar → [ad, açıklama, kime, değişkenler, varsayılan konu, varsayılan metin, varsayılan düğme] */
+    public static function catalog(): array
+    {
+        $common = ['sunucu' => __('Sunucu adı'), 'tarih' => __('Gönderim zamanı')];
+
+        return [
+            'admin_alert' => [__('Yönetici bildirimi'), __('Disk, servis, hesap süresi gibi tüm olaylar (Bildirimler → E-posta ayarlarında açık olanlar).'), __('Panel yöneticileri'),
+                ['baslik' => __('Olayın başlığı'), 'mesaj' => __('Olayın açıklaması'), 'seviye' => __('kritik / uyarı / bilgi'), 'olay' => __('Olay türü')] + $common,
+                '[{sunucu}] {baslik}', __("{mesaj}\n\nSeviye: {seviye}"), __('Panelde aç')],
+            'customer_expiring' => [__('Müşteri: süre doluyor'), __('Hesap süresi bitimine 15, 7, 3, 1 gün kala ve bitiş günü (müşteriye bildirim açıksa).'), __('Hesabın e-posta adresi'),
+                ['alan_adi' => __('Hesabın alan adı'), 'kalan' => __('"7 gün sonra" ya da "bugün"'), 'bitis_tarihi' => __('Bitiş tarihi')] + $common,
+                __('{alan_adi}: barındırma süreniz doluyor'), __("Merhaba,\n\n{alan_adi} barındırma hizmetinizin süresi {kalan} ({bitis_tarihi}) doluyor. Kesinti yaşamamak için lütfen yenileyin.\n\nİyi çalışmalar."), ''],
+            'test' => [__('Deneme e-postası'), __('SMTP ayarlarını sınamak için gönderilir.'), __('Giriş yapan yönetici'),
+                $common, __('[{sunucu}] NonePanel deneme e-postası'), __("Bu bir deneme e-postasıdır.\n\nNonePanel bildirimleri bu adrese gelecek."), ''],
+        ];
+    }
+
+    public static function levelName(string $level): string
+    {
+        return ['critical' => __('kritik'), 'warning' => __('uyarı'), 'info' => __('bilgi')][$level] ?? $level;
+    }
+
+    /** Ortak görünüm; alt bilgi geçerli dilde */
+    public static function layout(?string $locale = null): array
+    {
+        $loc = $locale ?? app()->getLocale();
+        $saved = (array) Setting::get('mail.layout', []);
+        $l = array_merge(self::LAYOUT, array_intersect_key($saved, self::LAYOUT));
+        $l['footer'] = $saved['footer_'.$loc] ?? ($loc === 'tr' && ! empty($saved['footer']) ? $saved['footer'] : \App\Support\Locale::using($loc, fn () => self::defaultFooter()));
+
+        return $l;
+    }
+
+    /** Kayıtlı şablonlar dile göre: ['tr' => [anahtar => …], 'en' => […]]. Eski (dilsiz) kayıt Türkçe sayılır. */
+    public static function saved(): array
+    {
+        $all = (array) Setting::get('mail.templates', []);
+        if (array_intersect(array_keys($all), array_keys(self::catalog()))) {
+            $all = ['tr' => $all];
+        }
+
+        return $all;
+    }
+
+    /** Kayıtlı (yoksa o dilin varsayılanı) şablon: subject, body, button */
+    public static function get(string $key, ?string $locale = null): array
+    {
+        $loc = $locale ?? app()->getLocale();
+        $c = \App\Support\Locale::using($loc, fn () => self::catalog()[$key]);
+        $saved = (array) (self::saved()[$loc][$key] ?? []);
+
+        return array_merge(['subject' => $c[4], 'body' => $c[5], 'button' => $c[6]], array_intersect_key($saved, ['subject' => 1, 'body' => 1, 'button' => 1]));
+    }
+
+    public static function isCustom(string $key, ?string $locale = null): bool
+    {
+        return ! empty(self::saved()[$locale ?? app()->getLocale()][$key] ?? null);
+    }
+
+    /** Şablonda bilinmeyen yer tutucular */
+    public static function unknownVars(string $key, string $text): array
+    {
+        preg_match_all('/\{([a-z_]+)\}/', $text, $m);
+
+        return array_values(array_diff(array_unique($m[1]), array_keys(self::catalog()[$key][3])));
+    }
+
+    public static function fill(string $text, array $vars): string
+    {
+        $map = [];
+        foreach ($vars as $k => $v) {
+            $map['{'.$k.'}'] = (string) $v;
+        }
+
+        return strtr($text, $map);
+    }
+
+    /**
+     * E-postayı hazırlar. $tpl verilirse kayıtlı yerine o kullanılır (önizleme).
+     * Döner: subject, html, text
+     */
+    public static function render(string $key, array $vars, ?string $url = null, ?array $tpl = null, ?array $layout = null): array
+    {
+        $vars += ['sunucu' => gethostname(), 'tarih' => now()->translatedFormat('j F Y H:i')];
+        $t = $tpl ?? self::get($key);
+        $l = $layout ?? self::layout();
+        // konu tek satır olmalı (başlık enjeksiyonu yok)
+        $subject = trim(preg_replace('/[\r\n]+/', ' ', self::fill($t['subject'], $vars)));
+        $body = self::fill($t['body'], $vars);
+        $button = $url && trim($t['button'] ?? '') !== '' ? self::fill($t['button'], $vars) : null;
+        $footer = self::fill($l['footer'], $vars);
+        $color = preg_match('/^#[0-9a-fA-F]{6}$/', $l['color']) ? $l['color'] : self::LAYOUT['color'];
+        $paragraphs = array_values(array_filter(array_map('trim', preg_split("/\n\s*\n/", str_replace("\r", '', $body))), 'strlen'));
+        // gövde başlığında konudaki "[sunucu]" gibi ön ek tekrar edilmez
+        $heading = trim(preg_replace('/^\[[^\]]{1,80}\]\s*/u', '', $subject)) ?: $subject;
+        $data = ['subject' => $subject, 'heading' => $heading, 'paragraphs' => $paragraphs, 'button' => $button, 'url' => $url, 'footer' => $footer,
+            'color' => $color, 'brand' => $l['brand'], 'server' => $l['show_server'] ? $vars['sunucu'] : null, 'level' => $vars['seviye'] ?? null, 'levelCode' => $vars['_level'] ?? null];
+
+        return [
+            'subject' => mb_substr($subject, 0, 200),
+            'html' => view('mail.np', $data)->render(),
+            'text' => $body.($button ? "\n\n{$button}: {$url}" : '')."\n\n--\n".$footer,
+        ];
+    }
+}

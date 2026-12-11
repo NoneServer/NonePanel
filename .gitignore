@@ -1,0 +1,32 @@
+# gizli / yerel
+.devkeys/
+.cache/
+*.key
+*.pem
+!packaging/**/*.pem.example
+.env
+.env.*
+!.env.example
+
+# üretilenler
+/dist/
+/core/bin/
+/panel/vendor/
+/panel/node_modules/
+/panel/public/build/
+/panel/public/hot
+/panel/storage/*.key
+*.log
+
+# iç belgeler (yalnızca geliştiricide kalır)
+/docs/DECISIONS.md
+/docs/ROADMAP.md
+/docs/SECURITY-TEST.md
+/docs/TEST-LIST.md
+/docs/GELISTIRME.md
+
+# geçici araçlar
+/tools/rep.py
+/tools/i18n_wrap.py
+/tools/i18n_wrap2.py
+/tools/i18n_php.py

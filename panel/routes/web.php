@@ -1,0 +1,72 @@
+<?php
+
+use App\Livewire\Accounts;
+use App\Livewire\Dashboard;
+use App\Livewire\Mysql;
+use App\Livewire\Security;
+use App\Livewire\Php;
+use App\Livewire\Server;
+use App\Livewire\TwoFactorSetup;
+use Illuminate\Support\Facades\Route;
+use App\Support\Locale;
+
+// nginx auth_request (phpMyAdmin): oturum yoksa 401, yönlendirme yok
+Route::get('/_np/pma-auth', [\App\Http\Controllers\PhpMyAdminController::class, 'auth'])->name('np.pma-auth');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/guvenlik/iki-adimli-dogrulama', TwoFactorSetup::class)->name('security.two-factor');
+
+    Route::middleware('2fa')->group(function () {
+        Route::get('/', Dashboard::class)->name('dashboard');
+        Route::get('/profil', \App\Livewire\Profile::class)->name('profile');
+        Route::get('/bildirimler', \App\Livewire\Notifications::class)->name('notifications');
+        Route::get('/bildirimler/eposta', \App\Livewire\Notifications::class)->name('notifications.settings');
+        Route::get('/bildirimler/sablonlar', \App\Livewire\MailTemplates::class)->name('notifications.templates');
+        Route::get('/hesaplar', Accounts\Index::class)->name('accounts.index');
+        Route::get('/hesaplar/yeni', Accounts\Create::class)->name('accounts.create');
+        Route::get('/hesaplar/paketler', Accounts\Packages::class)->name('accounts.packages');
+        Route::get('/hesaplar/ozellikler', Accounts\Features::class)->name('accounts.features');
+        Route::get('/php/surumler', Php\Versions::class)->name('php.versions');
+        Route::get('/php/eklentiler', Php\Extensions::class)->name('php.extensions');
+        Route::get('/php/ayarlar', Php\Ini::class)->name('php.ini');
+        Route::get('/alan-adlari', \App\Livewire\Domains\Index::class)->name('domains.index');
+        Route::get('/alan-adlari/alt-alan-adlari', \App\Livewire\Domains\Index::class)->name('domains.subs')->defaults('tab', 'subs');
+        Route::get('/alan-adlari/yonlendirmeler', \App\Livewire\Domains\Redirects::class)->name('domains.redirects');
+        Route::get('/alan-adlari/kurallar', \App\Livewire\Domains\Rules::class)->name('domains.rules');
+        Route::get('/alan-adlari/ssl', \App\Livewire\Domains\Ssl::class)->name('domains.ssl');
+        Route::get('/servisler', \App\Livewire\Services::class)->name('services.index');
+        Route::get('/guncellemeler', \App\Livewire\Updates::class)->name('updates.index');
+        Route::get('/audit', \App\Livewire\Audit::class)->name('audit.index');
+        Route::get('/ip-adresleri', \App\Livewire\Ips\Index::class)->name('ips.index');
+        Route::get('/veritabanlari', Mysql\Databases::class)->name('mysql.databases');
+        Route::get('/veritabanlari/kullanicilar', Mysql\Databases::class)->defaults('tab', 'users')->name('mysql.users');
+        Route::get('/veritabanlari/surecler', Mysql\Processes::class)->name('mysql.processes');
+        Route::get('/veritabanlari/uzaktan-erisim', Mysql\Remote::class)->name('mysql.remote');
+        Route::get('/veritabanlari/ayarlar', Mysql\Settings::class)->name('mysql.settings');
+        Route::get('/veritabanlari/phpmyadmin', Mysql\PhpMyAdmin::class)->name('mysql.phpmyadmin');
+        Route::get('/guvenlik/guvenlik-duvari', Security\Firewall::class)->name('security.firewall');
+        Route::get('/guvenlik/kara-liste', Security\Lists::class)->defaults('kind', 'block')->name('security.block');
+        Route::get('/guvenlik/beyaz-liste', Security\Lists::class)->defaults('kind', 'allow')->name('security.allow');
+        Route::get('/guvenlik/ssh', Security\Ssh::class)->name('security.ssh');
+        Route::post('/veritabanlari/phpmyadmin/ac', [\App\Http\Controllers\PhpMyAdminController::class, 'open'])->middleware('throttle:20,1')->name('mysql.phpmyadmin.open');
+        Route::get('/sunucu/guc', Server\Power::class)->name('server.power');
+        Route::get('/sunucu/saat', Server\Time::class)->name('server.time');
+        Route::get('/sunucu/ad', Server\Hostname::class)->name('server.hostname');
+        Route::get('/sunucu/gorevler', Server\Cron::class)->name('server.cron');
+        Route::get('/sunucu/gunlukler', Server\Logs::class)->name('server.logs');
+        Route::get('/sunucu/tutarlilik', Server\Reconcile::class)->name('server.reconcile');
+        Route::get('/sunucu/karantina', Server\Quarantine::class)->name('server.quarantine');
+    });
+});
+
+// Dil seçimi (giriş ekranında da). Girişliyse kullanıcıya kaydedilir.
+Route::post('/dil', function (Illuminate\Http\Request $r) {
+    $l = $r->input('locale');
+    abort_unless(isset(Locale::SUPPORTED[$l]), 422);
+    if ($r->user()) {
+        $r->user()->forceFill(['locale' => $l])->save();
+    }
+
+    return back()->withCookie(cookie()->forever('np_locale', $l, null, null, true, true, false, 'lax'));
+})->middleware('throttle:30,1')->name('locale.set');
+

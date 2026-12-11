@@ -1,0 +1,66 @@
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/jetbrains-mono';
+@import './tokens.css';
+@import 'tailwindcss';
+
+@source '../views';
+@source '../../app/Livewire';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
+/* Tailwind v4 butonlarda imleci varsayılan bırakır: tıklanabilir her şey el imleci göstersin */
+@layer base {
+    button:not(:disabled), [role="button"], [role="switch"], [role="tab"], summary, label[for], select { cursor: pointer; }
+
+    /* İnce, temaya uyan kaydırma çubukları */
+    html { scrollbar-width: thin; scrollbar-color: var(--track) transparent; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--track); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box; }
+    ::-webkit-scrollbar-thumb:hover { background-color: var(--text-muted); }
+}
+
+/* Ink & Signal bileşenleri — değerler tasarım sistemindeki token'lardan */
+@layer components {
+    body { background: var(--bg); color: var(--text); }
+    .np-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: var(--space-6); transition: transform .2s ease; }
+    .np-card:hover { transform: translateY(-2px); }
+    .np-muted { color: var(--text-muted); }
+    .np-tile { background: var(--surface-2); border-radius: var(--radius-lg); padding: 14px; }
+    .np-btn { height: 44px; padding: 0 18px; border-radius: var(--radius-md); font-size: 14px; font-weight: 600; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); transition: transform .15s ease, background .15s ease; cursor: pointer; }
+    .np-btn:active { transform: scale(.97); }
+    .np-btn:disabled, .np-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; transform: none; }
+    .np-btn-primary { border: 0; background: var(--accent); color: var(--on-accent); font-weight: 700; }
+    .np-input { height: 50px; padding: 0 16px; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 15px; width: 100%; transition: border-color .18s, box-shadow .18s; }
+    .np-input:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+    .np-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: var(--radius-pill); }
+    .np-badge-ok { background: var(--success-soft); color: var(--success); }
+    .np-badge-warn { background: var(--warning-soft); color: var(--warning); }
+    .np-badge-off { background: var(--neutral-soft); color: var(--text-muted); }
+    .np-badge-accent { background: var(--accent-soft); color: var(--accent-text); }
+    .np-nav a, .np-nav button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: var(--radius-md); color: var(--text-muted); font-size: 14px; font-weight: 500; text-align: left; transition: background .18s, color .18s; }
+    .np-nav a:hover, .np-nav button:hover { color: var(--text); }
+    .np-nav .is-active { background: var(--accent-soft); color: var(--accent-text); }
+    .np-nav .is-open { background: var(--surface-2); color: var(--text); }
+    .np-nav .np-soon { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: var(--radius-md); font-size: 14px; font-weight: 500; opacity: .55; }
+    /* Sidebar: çubuk yalnızca fare üzerindeyken görünür, yer kaplamaz, içerik kaymaz */
+    .np-scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; scrollbar-gutter: stable; transition: scrollbar-color .2s; }
+    .np-scroll:hover, .np-scroll:focus-within { scrollbar-color: var(--track) transparent; }
+    .np-scroll::-webkit-scrollbar { width: 6px; }
+    .np-scroll::-webkit-scrollbar-thumb { background: transparent; border: 0; }
+    .np-scroll:hover::-webkit-scrollbar-thumb { background: var(--track); }
+    .np-sub { margin: 2px 0 6px 21px; padding-left: 14px; border-left: 1px solid var(--border); }
+    .np-sub a, .np-sub .np-soon { padding: 7px 10px; font-size: 13px; border-radius: 8px; }
+    @keyframes np-beat { 0%,100% { transform: scale(1); opacity: 1 } 50% { transform: scale(1.6); opacity: .35 } }
+    .np-beat { animation: np-beat 1.6s ease-in-out infinite; }
+    @keyframes np-rise { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+    .np-rise { animation: np-rise .45s ease both; }
+    .np-ring-value { transition: stroke-dasharray .45s ease; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+}
+
+/* Livewire 4 "yükleniyor" öğelerini JS yüklenince gizliyor; o ana kadar görünmesinler */
+[wire\:loading], [wire\:loading\.delay], [wire\:loading\.flex], [wire\:loading\.inline-flex], [wire\:loading\.block], [wire\:loading\.inline-block], [wire\:loading\.grid] { display: none; }

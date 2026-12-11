@@ -1,0 +1,274 @@
+760	Change…
+761	DNS check
+762	resolves to:
+763	Doesn't resolve in DNS. For sending email, an A record and the IP's reverse DNS (PTR) record should point to this name.
+764	Change the server name?
+765	DNS needs an A record for this name pointing to the server's IP.
+766	Once email is set up, the IP's reverse DNS (PTR) record should point to this name too.
+767	Access to the panel isn't affected because the panel certificate works with the IP address.
+768	Change
+769	important
+770	debug
+771	System logs
+772	Logs from services and the kernel (journal). Newest first.
+773	Live · 5 s
+774	Follow live
+775	Priority
+776	Search logs
+777	Search text
+778	Time range
+779	Last :s
+780	No entries with these filters.
+781	Older entries
+782	Power management
+783	Reboot or shut down the server, now or at a later time.
+784	Starting in :n seconds
+785	Server connection is closing
+786	After a reboot, the server is usually back in 1–2 minutes; then reload this page. After a shutdown, you need to turn the server on from your virtualization or data center panel.
+787	days
+788	Scheduled :s
+789	Cancel
+790	No scheduled action
+791	Last boot
+792	up for :d
+793	update in progress
+794	After a kernel update or for troubleshooting. Sites are unreachable for 1–2 minutes.
+795	Reboot…
+796	The server shuts down completely.
+797	It can't be turned back on from the panel;
+798	you need to turn it on from your virtualization or data center panel.
+799	Shut down…
+800	Cancel the scheduled action?
+801	The server won't reboot or shut down at the scheduled time.
+802	Reboot the server
+803	Shut down the server
+804	Once it's off, it can't be turned back on from the panel.
+805	Now
+806	In minutes
+807	At a specific time
+808	In how many minutes
+809	:n min
+810	:n h
+811	Announcement
+812	(shown to users on SSH)
+813	Maintenance: kernel update
+814	Reboot now
+815	Shut down now
+816	Schedule
+817	Files of a deleted account
+818	Database backup
+819	Removed file
+820	Quarantine
+821	Files of deleted accounts, database backups taken before deletion and files removed by the consistency check wait here. Only root can access them.
+822	Retention (days)
+823	Expired items are permanently deleted once a day.
+824	= no automatic deletion (the disk may fill up). Total:
+825	deleted today
+826	deleted :t
+827	Delete permanently
+828	Quarantine is empty
+829	Restoring is manual for now: account folders and
+830	backups are on the server under
+831	.
+832	Delete permanently?
+833	is deleted irreversibly.
+834	Consistency check
+835	Account records are compared with the server: files deleted outside the panel, broken permissions, stopped services, removed rules. Also checked automatically every 10 minutes.
+836	Check again
+837	Repair all
+838	Everything matches the records
+839	Last check
+840	Server-wide
+841	Repair
+842	needs manual review
+843	"Repair" regenerates the file or setting from the account record; manual changes made to that file are lost.
+844	Repair :n issues?
+845	Files and settings are regenerated from the account records and services are restarted if needed. Issues that need manual review aren't touched.
+846	Repairing…
+847	s
+848	in use
+849	unreachable
+850	Time and time zone
+851	Server time; it must be correct for logs, scheduled tasks, SSL and 2FA codes.
+852	Synchronization
+853	in sync
+854	not in sync
+855	Offset
+856	Stratum
+857	The panel also shows times in this zone.
+858	NTP servers
+859	Time is taken from these servers.
+860	Default pool
+861	Custom servers
+862	One server per line
+863	(up to 8)
+865	AlmaLinux's NTP pool (2.almalinux.pool.ntp.org) is used.
+866	Sync now
+867	Time sources
+868	Server
+869	Status
+870	failed
+871	Audit log
+872	Every action that changes the server and every rejected request is recorded by NoneCore: what, who, when, result. Passwords and keys are recorded as
+873	.
+874	Area
+875	All areas
+876	All results
+877	Success
+878	Failure
+879	Rejected
+880	Account, domain, user, action…
+881	on the server (root command line)
+882	No entries match the filter.
+883	No entries yet.
+884	failed
+885	Status of the services on the server. Only services NonePanel knows can be managed; the list refreshes every 15 seconds.
+886	Also show ones not installed
+887	Accounts' PHP services
+888	Every account has its own PHP-FPM service: :a / :b running.
+889	Not running: :list — can be repaired from the consistency check.
+890	not installed
+891	This service won't start on its own when the server reboots
+892	doesn't start at boot
+893	running for :d
+894	Re-reads the configuration without dropping connections
+895	Don't start at boot
+896	Start at boot
+897	Logs
+898	:s logs
+899	The service stops; sites or processes that depend on it won't work.
+900	The service goes down briefly and comes back; open connections are dropped.
+901	The configuration is re-read without dropping connections.
+902	The service keeps running now, but won't start on its own when the server reboots.
+903	The service starts on its own every time the server boots.
+904	The service is started.
+905	If SSH is stopped you may not be able to connect to the server remotely. Enter the verification code to continue.
+906	If SSH doesn't start at boot you may not be able to connect to the server remotely. Enter the verification code to continue.
+907	Operating system and installed packages (dnf).
+908	Check now
+909	Reading repositories…
+910	Pending
+911	Security updates
+912	Required →
+913	A kernel update is available; a reboot is needed after installing.
+914	Update in progress.
+915	You can leave the page; you'll get a notification when it's done. Don't reboot the server meanwhile.
+916	Security
+917	History
+918	Install
+919	Remove
+920	Upgrade
+921	Reinstall
+922	Downgrade
+923	Obsoleted package
+924	:n packages
+925	Install :n security updates?
+926	Install :n updates?
+927	Runs in the background and can take a few minutes. Updated services (e.g. web server, PHP) may restart briefly.
+928	Includes a kernel update: once it's done, you'll need to reboot at a convenient time.
+930	Email (sign-in name)
+931	Passwords don't match.
+932	Administrator created. You'll be asked to set up two-factor authentication at first sign-in.
+933	Term expired (:d)
+934	:username suspended
+935	:n accounts processed
+936	:domain suspended: term expired
+937	Expired: :date, grace period: :grace_days days. Extending the term reactivates the account automatically.
+938	Can be fixed with "Repair" on the consistency check page.
+939	Needs manual review.
+940	:n new notifications
+941	today
+942	in :days days
+943	in :d days
+944	It will be suspended after a :grace_days-day grace period.
+945	It will be suspended when the term ends.
+946	Only a warning will be given when the term ends.
+947	:domain: term expires :when
+948	Expires: :date. :then
+949	:domain: term expired
+950	Expired: :date. The account stays open because it's set to "warn only".
+951	:domain: SSL certificate couldn't be renewed
+952	:error — NonePanel will retry in 6 hours.
+953	:domain: SSL certificate has expired
+954	:domain: SSL certificate expires in :d days
+955	Automatic renewal may have failed; try "Renew" on the SSL page. When it expires, visitors see a security warning.
+956	Uploaded certificate: get a new one from your provider and upload it. When it expires, visitors see a security warning.
+957	:domain: :pct% of the disk quota used
+958	:disk_used_mb MB / :max MB. When the quota is full the site can't write new files (uploads, cache).
+959	PHP :v is not on the server
+960	Sites of accounts using this version can't run PHP. Reinstall it or move the accounts to another version.
+961	Server disk almost full (:mount :pct%)
+962	:used_gb GB / :total_gb GB used. If it fills up, databases and sites may stop.
+963	:title is not running
+964	Service state: :state. You can start it from the services card on the overview and see details in System logs.
+965	:security security updates pending
+966	You can install them with "Security only" on the Updates card on the overview.
+967	Reboot required for updates
+968	The kernel or core libraries were updated. Schedule a reboot at a convenient time.
+969	Update finished
+970	The update finished with errors. Check with journalctl on the server.
+971	Updates checked
+972	Couldn't check for updates: 
+973	No security updates pending
+974	Update started. I'll let you know when it's done.
+976	:d days :h hours
+977	:h h :m min
+978	:m min
+979	cache
+981	physical server
+982	Web server
+983	System
+984	Save your changes or restore the default first.
+985	Color must be in #RRGGBB format.
+986	Subject must be a single line.
+987	subject
+988	text
+989	button text
+990	brand name
+991	footer
+992	Variable not available in this template: 
+993	Template saved.
+994	Template restored to default.
+995	Enter the SMTP server in Email settings first.
+996	Test
+997	A test email using this template was sent to :email (including unsaved changes).
+998	Couldn't send: 
+999	alpha.test: 92% of the disk quota used
+1000	942 MB / 1024 MB. When the quota is full the site can't write new files (uploads, cache).
+1001	Account disk quota filling up
+1002	in 7 days
+1003	:n old notifications deleted.
+1004	No read notifications older than 30 days.
+1006	from address
+1007	Notification settings saved.
+1008	Enter the SMTP server first.
+1009	A test email was sent to :email.
+1010	Language settings saved.
+1011	name
+1012	email
+1013	Your details have been saved.
+1014	The current password is wrong.
+1015	The new password can't be the same as the old one.
+1016	The new passwords don't match.
+1017	Your password changed. Sessions on other devices have been signed out.
+1018	Too many attempts. Try again in a minute.
+1019	Wrong password.
+1020	:n sessions signed out.
+1021	There were no other open sessions.
+1022	Browser
+1024	Reload configuration
+1025	The code must be 6 digits.
+1026	Enter the code.
+1027	The code couldn't be verified. Make sure your phone's clock is correct.
+1028	Two-factor authentication setup
+1029	:total updates pending.
+1030	Update finished.
+1031	The update failed; check the system logs.
+1032	The update started in the background. You can leave the page; you'll get a notification when it's done.
+1033	Enter a valid domain (e.g. example.com). For domains with non-ASCII characters, use punycode (xn--).
+1034	This domain is used by another account.
+1035	3–16 characters; starts with a lowercase letter, only a–z and 0–9.
+1036	This username is reserved for the system.
+1037	This username is taken.
+1038	The password can't contain a colon (:) or line breaks.
+1039	This PHP version isn't installed on the server.
