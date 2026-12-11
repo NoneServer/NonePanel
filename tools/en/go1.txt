@@ -433,3 +433,69 @@
 432	database users: %v
 433	backup not found: %s
 434	backup directory cannot be under %s
+435	%s: database %s could not be backed up: %v
+436	%s: FAILED: %s
+437	%s: FAILED: %v
+438	%s: restored
+439	%s: current state quarantined: %s
+440	%s: done (%s, databases: %d, %s)
+441	%s: done with warnings (%s, %s)
+442	%s: warning: %s
+443	skipped (statement not allowed): %.80s
+444	unexpected error: %v
+445	finished — accounts: %d, failed: %d, with warnings: %d
+446	no disk space left (%d MB free); backup stopped
+447	directory could not be created: %v
+448	files (%s): FAILED: %v
+449	files (%s): restored
+450	backups past their retention were deleted: %s
+451	server settings: FAILED: %s
+452	server settings: done (%s)
+453	backup started: %s → %s (accounts: %d)
+454	all files
+455	%d/%d %s
+456	server settings
+457	%s restore (%s, %s)
+458	%s: HTTP %d: %s
+459	%s: manual external backup
+460	%s: done (%s processed, %s of new data sent, %s)
+461	%s: scheduled external backup
+462	For Google Drive, complete the app registration first (Backup → App registrations)
+463	the Google client secret looks invalid
+464	the Google client ID must end with …apps.googleusercontent.com
+465	the Microsoft application (client) ID must be a GUID
+466	For OneDrive, complete the app registration first (Backup → App registrations)
+467	could not get the OneDrive app folder
+468	name must be 1–60 characters
+469	some files could not be read: %s
+470	could not start the connection: %s
+471	could not start the connection: %v
+472	connection request not found; start again
+473	unexpected response (HTTP %d)
+474	a job is running on this destination right now
+475	there is already a backup in this folder; enter its encryption key to connect to it, or choose another folder name
+476	this backup does not belong to an account
+477	could not prepare the cloud folder: %v
+478	total size in the cloud: %s
+479	integrity check
+480	integrity check FAILED: %v
+481	integrity check: no problems
+482	unsupported destination: %s
+483	external backup started: %s (%s, %s)
+484	select at least one account or the server settings
+485	removing old backups
+486	invalid destination
+487	invalid account
+488	destination not found
+489	permission not granted: %s
+490	permission not granted: no refresh token received
+491	folder name may contain only letters, digits, dots, hyphens and underscores
+492	restic: %s
+493	retention could not be applied: %v
+494	server settings: FAILED: %v
+495	could not connect to the existing backup (wrong encryption key or folder): %v
+496	backup repository could not be created: %v
+497	backups could not be listed: %v
+498	enter the secret for the new client ID as well
+499	too many pending connections; try again in a few minutes
+500	complete the connection with your account first

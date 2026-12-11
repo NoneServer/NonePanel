@@ -1,6 +1,8 @@
 package ops
 
 import (
+	"context"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
@@ -76,5 +78,29 @@ func TestRunTagsPrune(t *testing.T) {
 	if runs[len(runs)-1].ID != "20260201-0330" && runs[len(runs)-1].ID != "20260101-0330" {
 		// en eski aylık yedek şubat 1 olmalı (ocak 1 en fazla 2 aylıkla düşer)
 		t.Logf("en eski: %s", runs[len(runs)-1].ID)
+	}
+}
+
+func TestMsgStore(t *testing.T) {
+	m := newMsg("%s: BAŞARISIZ: %s", "alpha", *msgFromErr(errf("bu yedekte %s hesabı yok", "beta")))
+	b, _ := json.Marshal(m)
+	var back Msg
+	if err := json.Unmarshal(b, &back); err != nil {
+		t.Fatal(err)
+	}
+	tr := back.Text(WithLang(context.Background(), "tr"))
+	en := back.Text(WithLang(context.Background(), "en"))
+	if tr != "alpha: BAŞARISIZ: bu yedekte beta hesabı yok" || en != "alpha: FAILED: account beta is not in this backup" {
+		t.Fatalf("tr=%q en=%q", tr, en)
+	}
+	n := newMsg("%s: tamam (%s, %d veritabanı, %s)", "alpha", "5 KB", 2, "1s")
+	b, _ = json.Marshal(n)
+	_ = json.Unmarshal(b, &back)
+	if got := back.Text(WithLang(context.Background(), "en")); got != "alpha: done (5 KB, databases: 2, 1s)" {
+		t.Fatalf("en=%q", got)
+	}
+	var old logLine
+	if err := json.Unmarshal([]byte(`"14:36:42 yedek başladı 100%"`), &old); err != nil || old.M.Text(context.Background()) != "14:36:42 yedek başladı 100%" {
+		t.Fatalf("eski satır: %v %q", err, old.M.Text(context.Background()))
 	}
 }

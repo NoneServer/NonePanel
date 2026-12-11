@@ -50,7 +50,7 @@ func messageFormats(t *testing.T) []string {
 			case *ast.SelectorExpr:
 				name = fn.Sel.Name
 			}
-			kinds := map[string]int{"Errf": 1, "errf": 0, "T": 1, "fail": 0, "Errorf": 0}
+			kinds := map[string]int{"Errf": 1, "errf": 0, "T": 1, "fail": 0, "Errorf": 0, "logf": 0, "newMsg": 0, "progress": 0}
 			if sel, ok := call.Fun.(*ast.SelectorExpr); ok && sel.Sel.Name == "Errorf" {
 				if x, ok := sel.X.(*ast.Ident); !ok || x.Name != "msg" {
 					return true

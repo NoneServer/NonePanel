@@ -44,7 +44,8 @@ return [
     ['key' => 'backup', 'label' => 'Yedekleme', 'icon' => 'box', 'children' => [
         ['label' => 'Yedekler ve geri yükleme', 'route' => 'backup.index'],
         ['label' => 'Yedekleme ayarları', 'route' => 'backup.settings'],
-        'Dış yedekleme hedefleri',
+        ['label' => 'Dış yedekleme (Drive / OneDrive)', 'route' => 'backup.remote'],
+        ['label' => 'Uygulama kayıtları', 'route' => 'backup.apps'],
     ]],
     ['key' => 'security', 'label' => 'Güvenlik', 'icon' => 'shield', 'children' => [
         ['label' => 'Güvenlik duvarı', 'route' => 'security.firewall'],

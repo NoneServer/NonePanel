@@ -27,7 +27,7 @@ return [
         'dns.rrset.set' => 'DNS kaydı değiştirme', 'dns.settings.set' => 'DNS ayarları',
         'dns.dnssec.set' => 'DNSSEC aç/kapat', 'dns.secondary.set' => 'İkincil DNS sunucuları', 'dns.ptr.set' => 'Ters DNS kaydı',
         'autoban.settings.set' => 'Otomatik engelleme ayarları',
-        'backup.settings.set' => 'Yedekleme ayarları', 'backup.run' => 'Elle yedek', 'backup.restore' => 'Yedekten geri yükleme', 'backup.delete' => 'Yedek silme',
+        'backup.settings.set' => 'Yedekleme ayarları', 'backup.run' => 'Elle yedek', 'backup.restore' => 'Yedekten geri yükleme', 'backup.delete' => 'Yedek silme', 'backup.oauth.set' => 'Yedekleme uygulama kaydı', 'backup.dest.create' => 'Dış yedek hedefi ekleme', 'backup.dest.update' => 'Dış yedek hedefi ayarları', 'backup.dest.delete' => 'Dış yedek hedefi kaldırma', 'backup.dest.run' => 'Dış yedek (elle)', 'backup.dest.restore' => 'Dış yedekten geri yükleme', 'backup.dest.auth.start' => 'Bulut hesabı bağlama',
         'geo.settings.set' => 'Ülke engelleme ayarları', 'geo.update' => 'Ülke veritabanı güncelleme',
         'system.power' => 'Güç (yeniden başlat / kapat)', 'system.time.set' => 'Saat ayarı', 'system.hostname.set' => 'Sunucu adı değiştirme',
         'system.updates.apply' => 'Sistem güncellemesi', 'system.reconcile.fix' => 'Tutarlılık onarımı',

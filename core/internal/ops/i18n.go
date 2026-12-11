@@ -54,6 +54,8 @@ func localizeArgs(lang string, a []any) []any {
 	for i, v := range a {
 		out[i] = v
 		switch x := v.(type) {
+		case Msg:
+			out[i] = x.render(lang)
 		case *locErr:
 			out[i] = render(lang, x.Format, x.Args)
 		case *Error:

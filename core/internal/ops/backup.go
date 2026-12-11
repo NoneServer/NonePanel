@@ -77,8 +77,8 @@ type BackupArchive struct {
 	DBs      []string `json:"dbs,omitempty"`
 	Dirs     []string `json:"dirs,omitempty"` // ana dizindeki klasör ve dosyalar (seçerek geri yükleme için)
 	Files    bool     `json:"files"`
-	Warnings []string `json:"warnings,omitempty"`
-	Error    string   `json:"error,omitempty"`
+	Warnings []Msg    `json:"warnings,omitempty"`
+	Error    *Msg     `json:"error,omitempty"`
 }
 
 type BackupManifest struct {
@@ -93,13 +93,77 @@ type BackupManifest struct {
 type BackupJob struct {
 	ID       string     `json:"id"`
 	Kind     string     `json:"kind"` // backup | restore
-	Title    string     `json:"title"`
+	Title    Msg        `json:"title"`
 	Started  time.Time  `json:"started"`
 	Finished *time.Time `json:"finished,omitempty"`
 	State    string     `json:"state"` // running | ok | partial | failed
-	Progress string     `json:"progress,omitempty"`
-	Log      []string   `json:"log"`
+	Progress *Msg       `json:"progress,omitempty"`
+	Log      []logLine  `json:"log"`
 	Run      string     `json:"run,omitempty"`
+}
+
+type logLine struct {
+	At time.Time `json:"at"`
+	M  Msg       `json:"m"`
+}
+
+// UnmarshalJSON eski düz metin günlük satırlarını da okur
+func (l *logLine) UnmarshalJSON(b []byte) error {
+	var s string
+	if json.Unmarshal(b, &s) == nil {
+		*l = logLine{M: Msg{F: strings.ReplaceAll(s, "%", "%%")}}
+		return nil
+	}
+	type raw logLine
+	var r raw
+	if err := json.Unmarshal(b, &r); err != nil {
+		return err
+	}
+	*l = logLine(r)
+	return nil
+}
+
+// view işi isteğin dilinde metne çevirir (panel düz metin alır)
+func (j *BackupJob) view(ctx context.Context, lastOnly bool) map[string]any {
+	lines := j.Log
+	if lastOnly && len(lines) > 1 {
+		lines = lines[len(lines)-1:]
+	}
+	log := make([]string, 0, len(lines))
+	for _, l := range lines {
+		t := l.M.Text(ctx)
+		if !l.At.IsZero() {
+			t = l.At.In(time.Local).Format("15:04:05") + " " + t
+		}
+		log = append(log, t)
+	}
+	out := map[string]any{"id": j.ID, "kind": j.Kind, "title": j.Title.Text(ctx), "started": j.Started, "finished": j.Finished,
+		"state": j.State, "log": log, "run": j.Run, "progress": ""}
+	if j.Progress != nil {
+		out["progress"] = j.Progress.Text(ctx)
+	}
+	return out
+}
+
+// archiveView manifest kaydını isteğin dilinde döndürür
+func archiveView(ctx context.Context, a BackupArchive) map[string]any {
+	e := ""
+	if a.Error != nil {
+		e = a.Error.Text(ctx)
+	}
+	return map[string]any{"size": a.Size, "sha256": a.SHA256, "dbs": a.DBs, "dirs": a.Dirs, "files": a.Files, "warnings": msgsText(ctx, a.Warnings), "error": e}
+}
+
+func manifestView(ctx context.Context, m *BackupManifest) map[string]any {
+	acc := map[string]any{}
+	for u, a := range m.Accounts {
+		acc[u] = archiveView(ctx, a)
+	}
+	out := map[string]any{"id": m.ID, "started": m.Started, "finished": m.Finished, "tags": m.Tags, "accounts": acc, "server": nil}
+	if m.Server != nil {
+		out["server"] = archiveView(ctx, *m.Server)
+	}
+	return out
 }
 
 func init() {
@@ -141,7 +205,7 @@ func validBackupDir(d string) error {
 
 // ------------------------------------------------------------------ işler
 
-func newJob(kind, title string) (*BackupJob, *Error) {
+func newJob(kind string, title Msg) (*BackupJob, *Error) {
 	backupMu.Lock()
 	defer backupMu.Unlock()
 	if backupCur != nil {
@@ -149,7 +213,7 @@ func newJob(kind, title string) (*BackupJob, *Error) {
 	}
 	b := make([]byte, 4)
 	_, _ = rand.Read(b)
-	j := &BackupJob{ID: time.Now().Format("20060102150405") + "-" + hex.EncodeToString(b), Kind: kind, Title: title, Started: time.Now().UTC(), State: "running", Log: []string{}}
+	j := &BackupJob{ID: time.Now().Format("20060102150405") + "-" + hex.EncodeToString(b), Kind: kind, Title: title, Started: time.Now().UTC(), State: "running", Log: []logLine{}}
 	backupCur = j
 	return j, nil
 }
@@ -157,23 +221,23 @@ func newJob(kind, title string) (*BackupJob, *Error) {
 func (j *BackupJob) logf(format string, a ...any) {
 	backupMu.Lock()
 	defer backupMu.Unlock()
-	line := time.Now().Format("15:04:05") + " " + fmt.Sprintf(format, a...)
-	j.Log = append(j.Log, line)
+	j.Log = append(j.Log, logLine{At: time.Now().UTC(), M: newMsg(format, a...)})
 	if len(j.Log) > 400 {
 		j.Log = append(j.Log[:1], j.Log[len(j.Log)-399:]...)
 	}
 }
 
-func (j *BackupJob) progress(p string) {
+func (j *BackupJob) progress(format string, a ...any) {
+	m := newMsg(format, a...)
 	backupMu.Lock()
-	j.Progress = p
+	j.Progress = &m
 	backupMu.Unlock()
 }
 
 func (j *BackupJob) finish(state string) {
 	backupMu.Lock()
 	now := time.Now().UTC()
-	j.Finished, j.State, j.Progress = &now, state, ""
+	j.Finished, j.State, j.Progress = &now, state, nil
 	backupCur = nil
 	backupJobs = append(loadJobsLocked(), j)
 	if len(backupJobs) > 40 {
@@ -319,7 +383,7 @@ func pruneRuns(dir string, s BackupSettings, keepID string) []string {
 
 // writeTarGz tar'ı (düşük öncelikle) çalıştırır, çıktısını gzip'leyip dosyaya yazar; boyut ve sha256 döner.
 // tar'ın 1 çıkış kodu (yedek sırasında değişen dosya) uyarıdır.
-func writeTarGz(ctx context.Context, out string, args ...string) (int64, string, []string, error) {
+func writeTarGz(ctx context.Context, out string, args ...string) (int64, string, []Msg, error) {
 	f, err := os.OpenFile(out+".part", os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o600)
 	if err != nil {
 		return 0, "", nil, err
@@ -349,9 +413,9 @@ func writeTarGz(ctx context.Context, out string, args ...string) (int64, string,
 	gerr := <-done
 	syncErr := f.Sync()
 	f.Close()
-	warn := []string{}
+	warn := []Msg{}
 	if err == nil && r.ExitCode == 1 {
-		warn = append(warn, T(ctx, "bazı dosyalar yedek sırasında değişti"))
+		warn = append(warn, newMsg("bazı dosyalar yedek sırasında değişti"))
 	} else if err == nil && r.ExitCode != 0 {
 		err = errf("tar: %s", firstLine(r.Stderr))
 	}
@@ -424,15 +488,12 @@ func accountZones(st AccountState) []string {
 	return z
 }
 
-func backupAccount(ctx context.Context, j *BackupJob, runDir string, st AccountState, s BackupSettings) BackupArchive {
-	a := BackupArchive{}
+// stageAccount hesabın meta verisini ve veritabanı dökümlerini stage/{meta,db} altına yazar
+func stageAccount(ctx context.Context, j *BackupJob, stage string, st AccountState, databases bool) (dbs []string, warns []Msg, err error) {
 	u := st.Username
-	stage := filepath.Join(runDir, "."+u+".stage")
 	_ = os.RemoveAll(stage)
-	defer os.RemoveAll(stage)
 	if err := os.MkdirAll(filepath.Join(stage, "meta", "dns"), 0o700); err != nil {
-		a.Error = err.Error()
-		return a
+		return nil, nil, err
 	}
 	_ = os.MkdirAll(filepath.Join(stage, "db"), 0o700)
 	if b, err := os.ReadFile(statePath(u)); err == nil {
@@ -444,52 +505,75 @@ func backupAccount(ctx context.Context, j *BackupJob, runDir string, st AccountS
 			_ = os.WriteFile(filepath.Join(stage, "meta", "dns", z+".zone"), []byte(txt), 0o600)
 		}
 	}
-	if s.Databases {
-		if q, err := dbUsersSQL(ctx, u); err == nil {
-			_ = os.WriteFile(filepath.Join(stage, "meta", "db-users.sql"), []byte(q), 0o600)
-		} else {
-			a.Warnings = append(a.Warnings, T(ctx, "veritabanı kullanıcıları: %v", err))
-		}
-		dbs, err := accountDatabases(ctx, u)
+	if !databases {
+		return nil, nil, nil
+	}
+	if q, err := dbUsersSQL(ctx, u); err == nil {
+		_ = os.WriteFile(filepath.Join(stage, "meta", "db-users.sql"), []byte(q), 0o600)
+	} else {
+		warns = append(warns, newMsg("veritabanı kullanıcıları: %v", err))
+	}
+	list, err := accountDatabases(ctx, u)
+	if err != nil {
+		warns = append(warns, newMsg("veritabanları listelenemedi: %v", err))
+	}
+	for _, d := range list {
+		f, err := os.OpenFile(filepath.Join(stage, "db", d+".sql"), os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
 		if err != nil {
-			a.Warnings = append(a.Warnings, T(ctx, "veritabanları listelenemedi: %v", err))
+			warns = append(warns, newMsg("%s: %v", d, err))
+			continue
 		}
-		for _, d := range dbs {
-			f, err := os.OpenFile(filepath.Join(stage, "db", d+".sql"), os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
-			if err != nil {
-				a.Warnings = append(a.Warnings, d+": "+err.Error())
-				continue
-			}
-			bw := bufio.NewWriterSize(f, 1<<20)
-			r, err := execx.RunIO(ctx, 6*time.Hour, execx.IO{Stdout: bw, Low: true}, "/usr/bin/mariadb-dump", "--protocol=socket", "--single-transaction", "--quick", "--routines", "--triggers", "--events", "--hex-blob", "--databases", d)
-			_ = bw.Flush()
-			f.Close()
-			if err == nil && r.ExitCode != 0 {
-				err = errf("%s", firstLine(r.Stderr))
-			}
-			if err != nil {
-				os.Remove(filepath.Join(stage, "db", d+".sql"))
-				a.Warnings = append(a.Warnings, d+": "+err.Error())
-				j.logf("%s: %s veritabanı yedeklenemedi: %v", u, d, err)
-				continue
-			}
-			a.DBs = append(a.DBs, d)
+		bw := bufio.NewWriterSize(f, 1<<20)
+		r, err := execx.RunIO(ctx, 6*time.Hour, execx.IO{Stdout: bw, Low: true}, "/usr/bin/mariadb-dump", "--protocol=socket", "--single-transaction", "--quick", "--routines", "--triggers", "--events", "--hex-blob", "--databases", d)
+		_ = bw.Flush()
+		f.Close()
+		if err == nil && r.ExitCode != 0 {
+			err = errf("%s", firstLine(r.Stderr))
+		}
+		if err != nil {
+			os.Remove(filepath.Join(stage, "db", d+".sql"))
+			warns = append(warns, newMsg("%s: %v", d, err))
+			j.logf("%s: %s veritabanı yedeklenemedi: %v", u, d, err)
+			continue
+		}
+		dbs = append(dbs, d)
+	}
+	return dbs, warns, nil
+}
+
+// homeMembers hesabın ana dizinindeki öğeler (tmp hariç)
+func homeMembers(u string) ([]string, error) {
+	ents, err := os.ReadDir(filepath.Join(homeRoot, u))
+	out := []string{}
+	for _, e := range ents {
+		if e.Name() != "tmp" {
+			out = append(out, e.Name())
 		}
 	}
+	return out, err
+}
+
+func backupAccount(ctx context.Context, j *BackupJob, runDir string, st AccountState, s BackupSettings) BackupArchive {
+	a := BackupArchive{}
+	u := st.Username
+	stage := filepath.Join(runDir, "."+u+".stage")
+	defer os.RemoveAll(stage)
+	dbs, warns, err := stageAccount(ctx, j, stage, st, s.Databases)
+	if err != nil {
+		a.Error = msgFromErr(err)
+		return a
+	}
+	a.DBs, a.Warnings = dbs, warns
 	args := []string{"--directory=" + stage, "meta", "db"}
 	if s.Files {
-		home := filepath.Join(homeRoot, u)
-		ents, err := os.ReadDir(home)
+		names, err := homeMembers(u)
 		if err != nil {
-			a.Warnings = append(a.Warnings, err.Error())
+			a.Warnings = append(a.Warnings, *msgFromErr(err))
 		}
 		members := []string{}
-		for _, e := range ents {
-			if e.Name() == "tmp" {
-				continue
-			}
-			members = append(members, "home/"+u+"/"+e.Name())
-			a.Dirs = append(a.Dirs, e.Name())
+		for _, n := range names {
+			members = append(members, "home/"+u+"/"+n)
+			a.Dirs = append(a.Dirs, n)
 		}
 		if len(members) > 0 {
 			args = append(args, "--directory=/")
@@ -500,42 +584,54 @@ func backupAccount(ctx context.Context, j *BackupJob, runDir string, st AccountS
 	size, sum, warn, err := writeTarGz(ctx, filepath.Join(runDir, u+".tar.gz"), args...)
 	a.Warnings = append(a.Warnings, warn...)
 	if err != nil {
-		a.Error = err.Error()
+		a.Error = msgFromErr(err)
 		return a
 	}
 	a.Size, a.SHA256 = size, sum
 	return a
 }
 
-func backupServer(ctx context.Context, runDir string) BackupArchive {
-	a := BackupArchive{}
-	stage := filepath.Join(runDir, ".server.stage")
+// serverPaths sunucu ayarları yedeğine giren yollar (/ altına göre)
+func serverPaths() []string {
+	out := []string{}
+	for _, p := range []string{"etc/nonepanel", "var/lib/nonepanel", "etc/pdns", "etc/my.cnf.d", "etc/ssh/sshd_config.d", "root/.ssh/authorized_keys", "opt/nonepanel/panel/.env", "etc/firewalld"} {
+		if _, err := os.Lstat("/" + p); err == nil {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// stageServer panel veritabanını ve pdns'i stage/db altına döker
+func stageServer(ctx context.Context, stage string) (warns []Msg) {
 	_ = os.RemoveAll(stage)
-	defer os.RemoveAll(stage)
 	_ = os.MkdirAll(filepath.Join(stage, "db"), 0o700)
 	if f, err := os.OpenFile(filepath.Join(stage, "db", "nonepanel.sql"), os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600); err == nil {
 		r, err := execx.RunIO(ctx, time.Hour, execx.IO{Stdout: f, Low: true}, "/usr/bin/mariadb-dump", "--protocol=socket", "--single-transaction", "--routines", "--triggers", "--databases", "nonepanel")
 		f.Close()
 		if err != nil || r.ExitCode != 0 {
-			a.Warnings = append(a.Warnings, "nonepanel: "+firstLine(r.Stderr))
+			warns = append(warns, newMsg("%s: %s", "nonepanel", firstLine(r.Stderr)))
 		}
 	}
 	if _, err := os.Stat(pdnsDB); err == nil {
 		if r, err := execx.Run(ctx, 10*time.Minute, "/usr/bin/sqlite3", pdnsDB, ".backup '"+filepath.Join(stage, "db", "pdns.sqlite3")+"'"); err != nil || r.ExitCode != 0 {
-			a.Warnings = append(a.Warnings, "pdns: "+firstLine(r.Stderr))
+			warns = append(warns, newMsg("%s: %s", "pdns", firstLine(r.Stderr)))
 		}
 	}
-	members := []string{}
-	for _, p := range []string{"etc/nonepanel", "var/lib/nonepanel", "etc/pdns", "etc/my.cnf.d", "etc/ssh/sshd_config.d", "root/.ssh/authorized_keys", "opt/nonepanel/panel/.env", "etc/firewalld"} {
-		if _, err := os.Lstat("/" + p); err == nil {
-			members = append(members, p)
-		}
-	}
+	return warns
+}
+
+func backupServer(ctx context.Context, runDir string) BackupArchive {
+	a := BackupArchive{}
+	stage := filepath.Join(runDir, ".server.stage")
+	defer os.RemoveAll(stage)
+	a.Warnings = stageServer(ctx, stage)
+	members := serverPaths()
 	args := []string{"--directory=" + stage, "db", "--exclude=var/lib/nonepanel/geoip", "--directory=/"}
 	size, sum, warn, err := writeTarGz(ctx, filepath.Join(runDir, "_server.tar.gz"), append(args, members...)...)
 	a.Warnings = append(a.Warnings, warn...)
 	if err != nil {
-		a.Error = err.Error()
+		a.Error = msgFromErr(err)
 		return a
 	}
 	a.Size, a.SHA256, a.Files = size, sum, true
@@ -578,9 +674,9 @@ func startBackup(manual bool, accounts []string) (*BackupJob, *Error) {
 			}
 		}
 	}
-	title := T(backupBase, "Zamanlanmış yedek")
+	title := newMsg("Zamanlanmış yedek")
 	if manual {
-		title = T(backupBase, "Elle yedek")
+		title = newMsg("Elle yedek")
 	}
 	j, e := newJob("backup", title)
 	if e != nil {
@@ -621,7 +717,7 @@ func startBackup(manual bool, accounts []string) (*BackupJob, *Error) {
 		j.logf("yedek başladı: %s → %s (%d hesap)", m.ID, runDir, len(list))
 		failed, warned := 0, 0
 		for i, st := range list {
-			j.progress(fmt.Sprintf("%d/%d %s", i+1, len(list), st.Username))
+			j.progress("%d/%d %s", i+1, len(list), st.Username)
 			if free, total := diskFree(s.Dir); total > 0 && (free < 1<<30 || float64(free)/float64(total) < 0.05) {
 				j.logf("diskte yer kalmadı (%d MB boş); yedek durduruldu", free>>20)
 				failed += len(list) - i
@@ -632,23 +728,26 @@ func startBackup(manual bool, accounts []string) (*BackupJob, *Error) {
 			m.Accounts[st.Username] = a
 			_ = saveManifest(s.Dir, m)
 			switch {
-			case a.Error != "":
+			case a.Error != nil:
 				failed++
-				j.logf("%s: BAŞARISIZ: %s", st.Username, a.Error)
+				j.logf("%s: BAŞARISIZ: %s", st.Username, *a.Error)
 			case len(a.Warnings) > 0:
 				warned++
-				j.logf("%s: tamam, uyarılarla (%s, %s): %s", st.Username, humanBytes(a.Size), time.Since(t0).Round(time.Second), strings.Join(a.Warnings, "; "))
+				j.logf("%s: tamam, uyarılarla (%s, %s)", st.Username, humanBytes(a.Size), time.Since(t0).Round(time.Second).String())
+				for _, w := range a.Warnings {
+					j.logf("%s: uyarı: %s", st.Username, w)
+				}
 			default:
-				j.logf("%s: tamam (%s, %d veritabanı, %s)", st.Username, humanBytes(a.Size), len(a.DBs), time.Since(t0).Round(time.Second))
+				j.logf("%s: tamam (%s, %d veritabanı, %s)", st.Username, humanBytes(a.Size), len(a.DBs), time.Since(t0).Round(time.Second).String())
 			}
 		}
 		if s.Server && len(accounts) == 0 {
 			j.progress("sunucu ayarları")
 			a := backupServer(ctx, runDir)
 			m.Server = &a
-			if a.Error != "" {
+			if a.Error != nil {
 				failed++
-				j.logf("sunucu ayarları: BAŞARISIZ: %s", a.Error)
+				j.logf("sunucu ayarları: BAŞARISIZ: %s", *a.Error)
 			} else {
 				j.logf("sunucu ayarları: tamam (%s)", humanBytes(a.Size))
 			}
@@ -694,7 +793,7 @@ func archivePath(dir, run, acct string) (string, *BackupManifest, *Error) {
 		return "", nil, Errf("not_found", "yedek bulunamadı: %s", run)
 	}
 	a, ok := m.Accounts[acct]
-	if !ok || a.Error != "" || a.Size == 0 {
+	if !ok || a.Error != nil || a.Size == 0 {
 		return "", nil, Errf("not_found", "bu yedekte %s hesabı yok", acct)
 	}
 	return filepath.Join(dir, run, acct+".tar.gz"), m, nil
@@ -743,10 +842,6 @@ func extractEntry(p, name string, fn func(io.Reader) error) error {
 }
 
 func restoreFiles(ctx context.Context, j *BackupJob, p string, st AccountState, rel string) error {
-	member := "home/" + st.Username
-	if rel != "" {
-		member += "/" + rel
-	}
 	f, err := os.Open(p)
 	if err != nil {
 		return err
@@ -756,8 +851,17 @@ func restoreFiles(ctx context.Context, j *BackupJob, p string, st AccountState, 
 	if err != nil {
 		return err
 	}
-	// hesabın kendi kimliğiyle açılır: arşivdeki bağlantılar ya da yollar hesabın dışına yazamaz
-	r, err := execx.RunIO(ctx, 12*time.Hour, execx.IO{Stdin: gz, Low: true}, "/usr/bin/setpriv",
+	return restoreTar(ctx, gz, st, rel)
+}
+
+// restoreTar home/<hesap>/… yollu bir tar akışını hesabın kendi kimliğiyle açar: arşivdeki
+// bağlantılar ya da yollar hesabın dışına yazamaz
+func restoreTar(ctx context.Context, rd io.Reader, st AccountState, rel string) error {
+	member := "home/" + st.Username
+	if rel != "" {
+		member += "/" + rel
+	}
+	r, err := execx.RunIO(ctx, 12*time.Hour, execx.IO{Stdin: rd, Low: true}, "/usr/bin/setpriv",
 		"--reuid="+strconv.Itoa(st.UID), "--regid="+strconv.Itoa(st.GID), "--clear-groups", "--inh-caps=-all", "--",
 		"/usr/bin/tar", "--extract", "--file=-", "--directory="+filepath.Join(homeRoot, st.Username), "--strip-components=2",
 		"--preserve-permissions", "--no-same-owner", "--acls", "--overwrite", "--warning=no-timestamp", member)
@@ -772,11 +876,18 @@ func restoreFiles(ctx context.Context, j *BackupJob, p string, st AccountState, 
 }
 
 func restoreDB(ctx context.Context, j *BackupJob, p string, st AccountState, db string) error {
+	return restoreDBFrom(ctx, j, st, db,
+		func(fn func(io.Reader) error) error { return extractEntry(p, "meta/db-users.sql", fn) },
+		func(fn func(io.Reader) error) error { return extractEntry(p, "db/"+db+".sql", fn) })
+}
+
+// restoreDBFrom kaynaktan bağımsız veritabanı geri yükleme (yerel arşiv ya da dış hedef)
+func restoreDBFrom(ctx context.Context, j *BackupJob, st AccountState, db string, users, dump func(func(io.Reader) error) error) error {
 	if !strings.HasPrefix(db, st.Username+"_") {
 		return errf("veritabanı bu hesaba ait değil: %s", db)
 	}
 	// önce kullanıcılar (yoksa oluşturulur; varsa parolası değişmez), sonra mevcut hali karantinaya
-	_ = extractEntry(p, "meta/db-users.sql", func(r io.Reader) error {
+	_ = users(func(r io.Reader) error {
 		b, err := io.ReadAll(io.LimitReader(r, 4<<20))
 		if err != nil {
 			return err
@@ -791,7 +902,7 @@ func restoreDB(ctx context.Context, j *BackupJob, p string, st AccountState, db 
 				continue
 			}
 			if _, err := sql(ctx, stmt); err != nil {
-				j.logf("%s", err.Error())
+				j.logf("%v", err)
 			}
 		}
 		return nil
@@ -807,7 +918,7 @@ func restoreDB(ctx context.Context, j *BackupJob, p string, st AccountState, db 
 			return err
 		}
 	}
-	return extractEntry(p, "db/"+db+".sql", func(rd io.Reader) error {
+	return dump(func(rd io.Reader) error {
 		r, err := execx.RunIO(ctx, 12*time.Hour, execx.IO{Stdin: rd, Low: true}, "/usr/bin/mariadb", "--protocol=socket", "--binary-mode")
 		if err != nil {
 			return err
@@ -829,22 +940,17 @@ func backupStatus(ctx context.Context, raw json.RawMessage) (any, *Error) {
 	s := loadBackup()
 	free, total := diskFree(s.Dir)
 	backupMu.Lock()
-	var cur *BackupJob
+	var cur any
 	if backupCur != nil {
-		c := *backupCur
-		c.Log = append([]string{}, backupCur.Log...)
-		cur = &c
+		cur = backupCur.view(ctx, false)
 	}
-	jobs := append([]*BackupJob{}, loadJobsLocked()...)
+	all := append([]*BackupJob{}, loadJobsLocked()...)
+	sort.Slice(all, func(i, j int) bool { return all[i].Started.After(all[j].Started) })
+	jobs := make([]map[string]any, 0, len(all))
+	for _, x := range all { // özet: tam günlük backup.job ile
+		jobs = append(jobs, x.view(ctx, true))
+	}
 	backupMu.Unlock()
-	sort.Slice(jobs, func(i, j int) bool { return jobs[i].Started.After(jobs[j].Started) })
-	for i, x := range jobs { // özet: günlük satırları ayrı istenir
-		c := *x
-		if n := len(c.Log); n > 0 {
-			c.Log = c.Log[n-1:]
-		}
-		jobs[i] = &c
-	}
 	accts := []string{}
 	if states, err := allStates(); err == nil {
 		for _, st := range states {
@@ -957,7 +1063,11 @@ func backupRunsOp(ctx context.Context, raw json.RawMessage) (any, *Error) {
 			total += m.Server.Size
 		}
 	}
-	return map[string]any{"runs": runs, "dir": s.Dir, "total": total}, nil
+	views := make([]map[string]any, 0, len(runs))
+	for _, m := range runs {
+		views = append(views, manifestView(ctx, m))
+	}
+	return map[string]any{"runs": views, "dir": s.Dir, "total": total}, nil
 }
 
 func backupRestoreOp(rctx context.Context, raw json.RawMessage) (any, *Error) {
@@ -1005,7 +1115,7 @@ func backupRestoreOp(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	default:
 		return nil, Errf("invalid_params", "geçersiz geri yükleme türü")
 	}
-	title := T(backupBase, "%s geri yükleme (%s)", p.Account, p.Run)
+	title := newMsg("%s geri yükleme (%s)", p.Account, p.Run)
 	j, e := newJob("restore", title)
 	if e != nil {
 		return nil, e
@@ -1019,7 +1129,7 @@ func backupRestoreOp(rctx context.Context, raw json.RawMessage) (any, *Error) {
 				j.finish("failed")
 			}
 		}()
-		j.progress(T(ctx, "arşiv doğrulanıyor"))
+		j.progress("arşiv doğrulanıyor")
 		if err := verifyArchive(ap, arc.SHA256); err != nil {
 			j.logf("%v", err)
 			j.finish("failed")
@@ -1027,7 +1137,7 @@ func backupRestoreOp(rctx context.Context, raw json.RawMessage) (any, *Error) {
 		}
 		failed := 0
 		if p.What == "files" || p.What == "all" {
-			j.progress(T(ctx, "dosyalar"))
+			j.progress("dosyalar")
 			what := "tüm dosyalar"
 			if rel != "" {
 				what = rel
@@ -1040,7 +1150,7 @@ func backupRestoreOp(rctx context.Context, raw json.RawMessage) (any, *Error) {
 			}
 		}
 		for _, d := range dbs {
-			j.progress(d)
+			j.progress("%s", d)
 			if err := restoreDB(ctx, j, ap, st, d); err != nil {
 				failed++
 				j.logf("%s: BAŞARISIZ: %v", d, err)
@@ -1097,13 +1207,11 @@ func backupJobOp(ctx context.Context, raw json.RawMessage) (any, *Error) {
 	backupMu.Lock()
 	defer backupMu.Unlock()
 	if backupCur != nil && backupCur.ID == p.ID {
-		c := *backupCur
-		c.Log = append([]string{}, backupCur.Log...)
-		return c, nil
+		return backupCur.view(ctx, false), nil
 	}
 	for _, j := range loadJobsLocked() {
 		if j.ID == p.ID {
-			return j, nil
+			return j.view(ctx, false), nil
 		}
 	}
 	return nil, Errf("not_found", "iş bulunamadı")
@@ -1124,6 +1232,7 @@ func StartBackup(ctx context.Context) {
 				return
 			case <-t.C:
 			}
+			destSchedule()
 			s := loadBackup()
 			if !s.Local {
 				continue

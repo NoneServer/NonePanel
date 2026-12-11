@@ -99,3 +99,17 @@ ve `/etc/passwd`'da zaten var olan her ad.
 | `backup.restore` | `run`, `account`, `what` (all/files/db), `path?`, `db?` | arka planda; arşiv sha256 ile doğrulanır |
 | `backup.delete` | `run` | çalıştırmayı tümüyle siler |
 | `backup.job` | `id` | işin tam günlüğü |
+
+### Dış yedek hedefleri (karar #87)
+
+| Op | Parametreler | Açıklama |
+|---|---|---|
+| `backup.oauth.get` / `.set` | `google_id`, `google_secret` (boş = değiştirme), `clear_google`, `ms_id` | uygulama kayıtları; gizli anahtar geri okunmaz |
+| `backup.dest.auth.start` | `provider` (gdrive/onedrive), `owner?` | cihaz kodu: `auth_id`, `user_code`, `verification_url`, `interval`, `expires_in` |
+| `backup.dest.auth.poll` | `auth_id` | `pending` / `ok` (+`login`) / `denied` / `expired` |
+| `backup.dest.create` | `auth_id`, `name`, `folder?`, `time`, `keep_*`, `all_accounts`, `accounts[]`, `server`, `enabled`, `password?` | depo oluşturur (`password` döner, bir kez) ya da `password` ile var olana bağlanır |
+| `backup.dest.list` | `owner?` | hedefler + uygulama kaydı durumu |
+| `backup.dest.update` / `.delete` | `id` (+ ayarlar) | kaldırma buluttaki yedeklere dokunmaz |
+| `backup.dest.run` | `id`, `accounts[]?` | arka planda |
+| `backup.dest.snapshots` | `id`, `account?` | anlık görüntüler (tür, hesap, sunucu adı, boyut) |
+| `backup.dest.restore` | `id`, `snapshot`, `what` (all/files/db), `path?`, `db?` | arka planda |

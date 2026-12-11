@@ -54,6 +54,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/guvenlik/ulke-engelleme', Security\Geo::class)->name('security.geo');
         Route::get('/yedekleme', \App\Livewire\Backup\Index::class)->name('backup.index');
         Route::get('/yedekleme/ayarlar', \App\Livewire\Backup\Settings::class)->name('backup.settings');
+        Route::get('/yedekleme/dis-hedefler', \App\Livewire\Backup\Remote::class)->name('backup.remote');
+        Route::get('/yedekleme/uygulama-kayitlari', \App\Livewire\Backup\Apps::class)->name('backup.apps');
         Route::get('/dns', Dns\Zones::class)->name('dns.zones');
         Route::get('/dns/bolge/{zone}', Dns\Zone::class)->where('zone', '[a-z0-9.-]+')->name('dns.zone');
         Route::get('/dns/nameserver', Dns\Settings::class)->defaults('tab', 'ns')->name('dns.nameservers');
