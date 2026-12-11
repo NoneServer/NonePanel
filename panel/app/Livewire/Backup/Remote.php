@@ -11,6 +11,13 @@ use Livewire\Component;
 #[Layout('layouts::app')]
 class Remote extends Component
 {
+    use \App\Livewire\Concerns\VerifiesTwoFactor;
+
+    // şifre anahtarını yeniden gösterme (karar #97): root 2FA kodu, müşteri panel parolası ister
+    public ?string $keyDest = null;
+    public string $keyProof = '';
+    public ?array $keyShown = null;
+
     public array $dests = [];
     public array $oauth = [];
     public array $st = [];
@@ -282,8 +289,36 @@ class Remote extends Component
         $this->load($core);
     }
 
+    public function askKey(string $id): void
+    {
+        $this->resetErrorBag();
+        $this->reset('keyProof', 'keyShown');
+        $this->keyDest = $id;
+    }
+
+    protected function proveKey(): bool
+    {
+        return $this->verifyOtp($this->keyProof, 'keyProof');
+    }
+
+    public function revealKey(NoneCore $core): void
+    {
+        $this->resetErrorBag('keyProof');
+        if (! $this->keyDest || ! $this->proveKey()) {
+            return;
+        }
+        try {
+            $this->keyShown = $core->call('backup.dest.key', ['id' => $this->keyDest], timeout: 30);
+            $this->keyProof = '';
+        } catch (NoneCoreException $e) {
+            $this->addError('keyProof', $e->getMessage());
+        }
+    }
+
     public function closeModals(): void
     {
+        $this->keyDest = null;
+        $this->keyShown = null;
         $this->step = null;
         $this->editing = null;
         $this->browsing = null;

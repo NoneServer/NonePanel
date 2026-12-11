@@ -68,6 +68,7 @@
                         </div>
                     </div>
                     @if ($canRestore && ! ($a['error'] ?? '') && ($a['size'] ?? 0) > 0)
+                        <button type="button" wire:click="download('{{ $r['id'] }}')" class="np-btn !py-2 text-[13px]" wire:loading.attr="disabled" wire:target="download">{{ __('İndir') }}</button>
                         <button type="button" wire:click="openRestore('{{ $r['id'] }}')" class="np-btn !py-2 text-[13px]" @disabled($running)>{{ __('Geri yükle') }}</button>
                     @endif
                 </article>

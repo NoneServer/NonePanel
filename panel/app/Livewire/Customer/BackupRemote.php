@@ -98,6 +98,29 @@ class BackupRemote extends RootRemote
         }
     }
 
+    /** müşteri: panel parolası (yönetici girişinde gerekmez) */
+    protected function proveKey(): bool
+    {
+        if (session()->has('np_impersonator')) {
+            return true;
+        }
+        $key = 'u-key:'.auth('customer')->id();
+        if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($key, 5)) {
+            $this->addError('keyProof', __('Çok fazla deneme. Bir dakika sonra yeniden dene.'));
+
+            return false;
+        }
+        \Illuminate\Support\Facades\RateLimiter::hit($key, 60);
+        $me = auth('customer')->user();
+        if (! $me->panel_password || ! \Illuminate\Support\Facades\Hash::check($this->keyProof, $me->panel_password)) {
+            $this->addError('keyProof', __('Parola hatalı.'));
+
+            return false;
+        }
+
+        return true;
+    }
+
     public function render()
     {
         return view('livewire.backup.remote')->title(__('Drive / OneDrive yedeğim'));

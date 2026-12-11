@@ -66,6 +66,7 @@
                         <button type="button" wire:click="runNow('{{ $d['id'] }}')" class="np-btn !py-2 text-[13px]" @disabled($running)>{{ __('Şimdi yedekle') }}</button>
                         <button type="button" wire:click="browse('{{ $d['id'] }}')" class="np-btn !py-2 text-[13px]">{{ __('Yedekler ve geri yükleme') }}</button>
                         <button type="button" wire:click="openEdit('{{ $d['id'] }}')" class="np-btn !py-2 text-[13px]">{{ __('Ayarlar') }}</button>
+                        <button type="button" wire:click="askKey('{{ $d['id'] }}')" class="np-btn !py-2 text-[13px]">{{ __('Şifre anahtarı') }}</button>
                         <button type="button" wire:click="askDelete('{{ $d['id'] }}')" class="np-btn !py-2 text-[13px]" aria-label="{{ __(':n kaldır', ['n' => $d['name']]) }}"><x-icon name="trash" :size="15" /></button>
                     </div>
                 </div>
@@ -265,6 +266,42 @@
                     <button type="button" wire:click="closeModals" class="np-btn">{{ __('Vazgeç') }}</button>
                     <button type="button" wire:click="delete" class="np-btn np-btn-primary" wire:loading.attr="disabled" wire:target="delete">{{ __('Kaldır') }}</button>
                 </div>
+            </div>
+        </div>
+    @endif
+
+    @if ($keyDest)
+        @php $kd = collect($dests)->firstWhere('id', $keyDest); @endphp
+        <div class="{{ $scrim }} sm:pt-[12vh]" style="background:var(--scrim)" x-data x-on:keydown.escape.window="$wire.closeModals()" wire:key="m-key">
+            <div role="dialog" aria-modal="true" aria-labelledby="k-title" class="{{ $modal }} max-w-[520px]" style="{{ $mstyle }}" x-trap.noscroll="true">
+                <h2 id="k-title" class="text-xl font-bold">{{ __('Şifre anahtarı') }}</h2>
+                <p class="mt-1 text-sm np-muted">{{ $kd['name'] ?? '' }}</p>
+                @if ($keyShown)
+                    <div class="mt-4 rounded-xl px-4 py-3 text-[13px]" style="background:var(--surface-2)">{{ __('Sunucu giderse yedeği yeni sunucuda açmanın tek yolu bu anahtardır. Güvenli bir yere kaydet ve kimseyle paylaşma.') }}</div>
+                    <div class="mt-4 break-all rounded-2xl p-4 text-center font-mono text-[17px] font-bold" style="background:var(--surface-2)">{{ $keyShown['key'] }}</div>
+                    <p class="mt-2 text-center text-[12px] np-muted">{{ __('Klasör') }}: <span class="font-mono">{{ $keyShown['folder'] }}</span> · {{ $keyShown['login'] }}</p>
+                    <div class="mt-6 flex justify-end gap-2">
+                        <button type="button" class="np-btn" data-v="{{ $keyShown['key'] }}" x-on:click="{{ $copy }}">{{ __('Kopyala') }}</button>
+                        <button type="button" wire:click="closeModals" class="np-btn np-btn-primary">{{ __('Kapat') }}</button>
+                    </div>
+                @else
+                    <form wire:submit="revealKey" class="mt-4 flex flex-col gap-3">
+                        @if ($isUser && session()->has('np_impersonator'))
+                            <p class="text-sm np-muted">{{ __('Yönetici olarak girdin; anahtar doğrudan gösterilecek.') }}</p>
+                        @elseif ($isUser)
+                            <label for="k-proof" class="text-[13px] font-semibold">{{ __('Göstermek için panel parolanı gir') }}</label>
+                            <input id="k-proof" type="password" wire:model="keyProof" class="np-input" autocomplete="current-password" autofocus>
+                        @else
+                            <label for="k-proof" class="text-[13px] font-semibold">{{ __('Göstermek için iki adımlı doğrulama kodunu gir') }}</label>
+                            <input id="k-proof" wire:model="keyProof" inputmode="numeric" autocomplete="one-time-code" maxlength="7" class="np-input font-mono text-lg tracking-[6px]" autofocus>
+                        @endif
+                        {!! $err('keyProof') !!}
+                        <div class="mt-3 flex justify-end gap-2">
+                            <button type="button" wire:click="closeModals" class="np-btn">{{ __('Vazgeç') }}</button>
+                            <button type="submit" class="np-btn np-btn-primary" wire:loading.attr="disabled" wire:target="revealKey">{{ __('Göster') }}</button>
+                        </div>
+                    </form>
+                @endif
             </div>
         </div>
     @endif

@@ -40,6 +40,13 @@ class Index extends Component
     // iş günlüğü
     public ?array $job = null;
 
+    // silinmiş hesabı yedekten yeniden oluşturma (karar #97)
+    public ?array $recreate = null; // [run, account, meta]
+    public ?int $rcPackage = null;
+    public string $rcPhp = '';
+    public array $rcPhps = [];
+    public ?array $rcDone = null;   // [username, domain, password]
+
     public function mount(NoneCore $core): void
     {
         $this->load($core);
@@ -177,8 +184,107 @@ class Index extends Component
         }
     }
 
+    /** hesabın yedek arşivini indir (tek kullanımlık bağlantı, karar #97) */
+    public function download(NoneCore $core, string $run, string $account): void
+    {
+        try {
+            $r = $core->call('backup.download', ['run' => $run, 'account' => $account], timeout: 600);
+            $downs = array_slice(session('np-down', []), -19, null, true);
+            $downs[$r['token']] = ['name' => $r['name']];
+            session(['np-down' => $downs]);
+            $this->js('window.location.href = '.json_encode(route($this->downloadRoute(), ['token' => $r['token']])));
+        } catch (NoneCoreException $e) {
+            $this->dispatch('toast', type: 'error', message: $e->getMessage());
+        }
+    }
+
+    protected function downloadRoute(): string
+    {
+        return 'files.download';
+    }
+
+    public function openRecreate(NoneCore $core, string $run, string $account): void
+    {
+        $this->resetErrorBag();
+        try {
+            $meta = $core->call('backup.meta', ['run' => $run, 'account' => $account], timeout: 120);
+        } catch (NoneCoreException $e) {
+            $this->dispatch('toast', type: 'error', message: $e->getMessage());
+
+            return;
+        }
+        if ($meta['exists'] ?? false) {
+            $this->dispatch('toast', type: 'error', message: __(':u hesabı zaten var; geri yüklemeyi kullan.', ['u' => $account]));
+
+            return;
+        }
+        try {
+            $this->rcPhps = collect($core->call('php.list')['versions'] ?? [])->where('usable', true)->pluck('version')->sortDesc()->values()->all();
+        } catch (NoneCoreException) {
+            $this->rcPhps = [];
+        }
+        $this->rcPhp = in_array($meta['php'] ?? '', $this->rcPhps, true) ? $meta['php'] : ($this->rcPhps[0] ?? '');
+        $this->rcPackage = \App\Models\Package::orderBy('id')->value('id');
+        $this->recreate = ['run' => $run, 'account' => $account, 'meta' => $meta];
+    }
+
+    public function doRecreate(NoneCore $core): void
+    {
+        $this->resetErrorBag();
+        $rc = $this->recreate;
+        if (! $rc) {
+            return;
+        }
+        $pkg = \App\Models\Package::find($this->rcPackage);
+        if (! $pkg || ! in_array($this->rcPhp, $this->rcPhps, true)) {
+            $this->addError('recreate', __('Paket ve PHP sürümünü seç.'));
+
+            return;
+        }
+        $m = $rc['meta'];
+        $password = \App\Livewire\Accounts\Index::newPassword();
+        try {
+            $res = $core->call('account.create', ['username' => $m['username'], 'domain' => $m['domain'], 'php' => $this->rcPhp,
+                'password' => $password, 'limits' => $pkg->limits()], timeout: 180);
+        } catch (NoneCoreException $e) {
+            $this->addError('recreate', $e->getMessage());
+
+            return;
+        }
+        $acc = \App\Models\Account::create(['username' => $res['username'], 'domain' => $res['domain'], 'package_id' => $pkg->id,
+            'php' => $res['php'], 'uid' => $res['uid'], 'status' => $res['status'], 'created_by' => auth()->id(),
+            'billing_cycle' => 'none', 'starts_at' => now()->toDateString()]);
+        $acc->forceFill(['panel_password' => \Illuminate\Support\Facades\Hash::make($password)])->save();
+        $warn = [];
+        try {
+            \App\Services\Features::apply($core, $acc->fresh('package'));
+        } catch (NoneCoreException $e) {
+            $warn[] = $e->getMessage();
+        }
+        // ek ve alt alan adları (ek alan adları önce: alt alan adı bunlara bağlı olabilir)
+        foreach (collect($m['domains'] ?? [])->sortBy(fn ($d) => $d['kind'] === 'addon' ? 0 : 1) as $d) {
+            try {
+                $core->call('domain.add', ['username' => $res['username'], 'name' => $d['name'], 'kind' => $d['kind'], 'www' => (bool) $d['www'],
+                    'docroot' => (string) ($d['docroot'] ?? '')], timeout: 120);
+            } catch (NoneCoreException $e) {
+                $warn[] = $d['name'].': '.$e->getMessage();
+            }
+        }
+        try {
+            $r = $core->call('backup.restore', ['run' => $rc['run'], 'account' => $res['username'], 'what' => 'all'], timeout: 30);
+        } catch (NoneCoreException $e) {
+            $warn[] = $e->getMessage();
+        }
+        $this->recreate = null;
+        $this->rcDone = ['username' => $res['username'], 'domain' => $res['domain'], 'password' => $password, 'warnings' => $warn];
+        $this->load($core);
+        $this->job = $this->st['running'] ?? ($this->st['jobs'][0] ?? null);
+    }
+
     public function closeModals(): void
     {
+        $this->recreate = null;
+        $this->rcDone = null;
         $this->runModal = false;
         $this->restore = null;
         $this->deleting = null;

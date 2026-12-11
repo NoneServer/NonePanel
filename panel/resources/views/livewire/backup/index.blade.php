@@ -76,7 +76,16 @@
                                     <td class="py-2.5 pr-4 font-mono font-semibold">{{ $u }}</td>
                                     <td class="py-2.5 pr-4">@if ($a['error'] ?? '')<span style="color:var(--accent-text)">{{ $a['error'] }}</span>@else{{ $hb($a['size']) }}@if ($a['warnings'] ?? [])<span class="ml-2 text-[12px]" style="color:var(--warning)" title="{{ implode('; ', $a['warnings']) }}">{{ __('uyarı') }}</span>@endif @endif</td>
                                     <td class="py-2.5 pr-4 font-mono text-[12px]">{{ implode(', ', $a['dbs'] ?? []) ?: '—' }}</td>
-                                    <td class="py-2.5 text-right">@if (! ($a['error'] ?? '') && ($a['size'] ?? 0) > 0 && in_array($u, $st['accounts'] ?? [], true))<button type="button" wire:click="openRestore('{{ $r['id'] }}','{{ $u }}')" class="np-btn !py-1.5 text-[13px]" @disabled($running)>{{ __('Geri yükle') }}</button>@endif</td>
+                                    <td class="py-2.5 text-right"><div class="inline-flex flex-wrap justify-end gap-1.5">
+                                        @if (! ($a['error'] ?? '') && ($a['size'] ?? 0) > 0)
+                                            <button type="button" wire:click="download('{{ $r['id'] }}','{{ $u }}')" class="np-btn !py-1.5 text-[13px]" wire:loading.attr="disabled" wire:target="download">{{ __('İndir') }}</button>
+                                            @if (in_array($u, $st['accounts'] ?? [], true))
+                                                <button type="button" wire:click="openRestore('{{ $r['id'] }}','{{ $u }}')" class="np-btn !py-1.5 text-[13px]" @disabled($running)>{{ __('Geri yükle') }}</button>
+                                            @else
+                                                <button type="button" wire:click="openRecreate('{{ $r['id'] }}','{{ $u }}')" class="np-btn np-btn-primary !py-1.5 text-[13px]" @disabled($running) title="{{ __('Bu hesap sunucuda artık yok') }}">{{ __('Yeniden oluştur') }}</button>
+                                            @endif
+                                        @endif
+                                    </div></td>
                                 </tr>
                             @endforeach
                             @if ($r['server'] ?? null)
@@ -194,6 +203,51 @@
                     <span class="text-sm font-semibold" style="color:{{ $stateColor[$job['state']] ?? 'inherit' }}">{{ $stateName[$job['state']] ?? $job['state'] }}</span></div>
                 <pre class="mt-4 max-h-[50vh] overflow-auto whitespace-pre-wrap rounded-xl p-4 font-mono text-[12px]" style="background:var(--surface-2)">{{ implode("\n", $job['log'] ?? []) }}</pre>
                 <div class="mt-5 flex justify-end"><button type="button" wire:click="closeModals" class="np-btn">{{ __('Kapat') }}</button></div>
+            </div>
+        </div>
+    @endif
+
+    @if ($recreate)
+        @php $m = $recreate['meta']; @endphp
+        <div class="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto p-4 sm:items-start sm:pt-[8vh]" style="background:var(--scrim)" x-data x-on:keydown.escape.window="$wire.closeModals()" wire:key="m-rc">
+            <form wire:submit="doRecreate" role="dialog" aria-modal="true" aria-labelledby="rc-title" class="{{ $modal }} max-w-[560px]" style="{{ $mstyle }}" x-trap.noscroll="true">
+                <h2 id="rc-title" class="text-xl font-bold">{{ __('Hesabı yedekten yeniden oluştur') }}</h2>
+                <p class="mt-1 text-sm np-muted">{!! \App\Support\Locale::html(':account (:domain), :date yedeğinden', ['account' => '<span class="font-mono font-semibold" style="color:var(--text)">'.e($m['username']).'</span>', 'domain' => e($m['domain']), 'date' => e($fmt(collect($runs)->firstWhere('id', $recreate['run'])['started'] ?? now()))]) !!}</p>
+                <div class="mt-5 flex flex-col gap-3">
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <div class="flex flex-col gap-1.5"><label for="rc-p" class="text-[12px] font-semibold np-muted">{{ __('Paket') }}</label>
+                            <select id="rc-p" wire:model="rcPackage" class="np-input">@foreach (\App\Models\Package::orderBy('id')->get() as $pk)<option value="{{ $pk->id }}">{{ $pk->label() }}</option>@endforeach</select></div>
+                        <div class="flex flex-col gap-1.5"><label for="rc-php" class="text-[12px] font-semibold np-muted">{{ __('PHP sürümü') }}</label>
+                            <select id="rc-php" wire:model="rcPhp" class="np-input">@foreach ($rcPhps as $v)<option value="{{ $v }}">PHP {{ $v }}@if ($v === $m['php']) · {{ __('yedekteki') }}@endif</option>@endforeach</select></div>
+                    </div>
+                    <ul class="flex list-disc flex-col gap-1 rounded-xl py-3 pl-8 pr-4 text-[13px]" style="background:var(--surface-2)">
+                        <li>{{ __('Hesap aynı kullanıcı adı ve alan adıyla açılır; yeni bir SFTP/panel parolası üretilir.') }}</li>
+                        @if ($m['domains'] ?? [])<li>{{ __('Ek ve alt alan adları: :d', ['d' => collect($m['domains'])->pluck('name')->join(', ')]) }}</li>@endif
+                        <li>{{ __('Ardından tüm dosyalar ve veritabanları (:n) geri yüklenir.', ['n' => count($m['dbs'] ?? [])]) }}</li>
+                        <li>{{ __('DNS bölgesi şablondan yeniden kurulur; SSL sertifikaları yeniden alınmalıdır.') }}</li>
+                    </ul>
+                    @unless ($m['php_installed'] ?? true)<p class="text-[13px]" style="color:var(--warning)">{{ __('Yedekteki PHP :v sunucuda kurulu değil; başka bir sürüm seçildi.', ['v' => $m['php']]) }}</p>@endunless
+                    {!! $err('recreate') !!}
+                </div>
+                <div class="mt-6 flex justify-end gap-2">
+                    <button type="button" wire:click="closeModals" class="np-btn">{{ __('Vazgeç') }}</button>
+                    <button type="submit" class="np-btn np-btn-primary" wire:loading.attr="disabled" wire:target="doRecreate"><span wire:loading.remove wire:target="doRecreate">{{ __('Oluştur ve geri yükle') }}</span><span wire:loading wire:target="doRecreate">{{ __('Hazırlanıyor…') }}</span></button>
+                </div>
+            </form>
+        </div>
+    @endif
+
+    @if ($rcDone)
+        <div class="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto p-4 sm:items-start sm:pt-[10vh]" style="background:var(--scrim)" wire:key="m-rcd">
+            <div role="dialog" aria-modal="true" aria-labelledby="rcd-title" class="{{ $modal }} max-w-[520px]" style="{{ $mstyle }}" x-trap.noscroll="true">
+                <h2 id="rcd-title" class="text-xl font-bold">{{ __(':u yeniden oluşturuldu', ['u' => $rcDone['username']]) }}</h2>
+                <p class="mt-2 text-sm np-muted">{{ __('Geri yükleme arka planda sürüyor. Yeni SFTP ve müşteri paneli parolası yalnızca bir kez gösterilir:') }}</p>
+                <div class="mt-4 break-all rounded-2xl p-4 text-center font-mono text-[17px] font-bold" style="background:var(--surface-2)">{{ $rcDone['password'] }}</div>
+                @if ($rcDone['warnings'])<div class="mt-3 rounded-xl px-4 py-3 text-[13px]" style="background:var(--warning-soft)">{{ implode(' · ', $rcDone['warnings']) }}</div>@endif
+                <div class="mt-6 flex justify-end gap-2" x-data>
+                    <button type="button" class="np-btn" data-v="{{ $rcDone['password'] }}" x-on:click="navigator.clipboard.writeText($el.dataset.v).then(() => $dispatch('toast', { type: 'ok', message: @js(__('Kopyalandı.')) }))">{{ __('Kopyala') }}</button>
+                    <button type="button" wire:click="$set('rcDone', null)" class="np-btn np-btn-primary">{{ __('Tamam') }}</button>
+                </div>
             </div>
         </div>
     @endif

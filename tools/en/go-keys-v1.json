@@ -566,5 +566,8 @@
  "en fazla %d görev eklenebilir",
  "geçersiz görev",
  "hesap askıda; görev çalıştırılamaz",
- "komut 1–1000 karakter ve tek satır olmalı"
+ "komut 1–1000 karakter ve tek satır olmalı",
+ "indirme için geçici alan yetersiz (%s gerekiyor)",
+ "yedekte hesap kaydı okunamadı",
+ "şifre anahtarı bulunamadı"
 ]

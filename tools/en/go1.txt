@@ -566,3 +566,6 @@
 565	invalid task
 566	the account is suspended; the task cannot be run
 567	the command must be 1–1000 characters on a single line
+568	not enough temporary space for the download (%s needed)
+569	the account record in the backup could not be read
+570	encryption key not found

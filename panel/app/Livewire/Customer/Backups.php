@@ -122,6 +122,20 @@ class Backups extends Component
         }
     }
 
+    /** kendi yedek arşivini indir (karar #97) */
+    public function download(CustomerCore $core, string $run): void
+    {
+        try {
+            $r = $core->call('backup.download', ['run' => $run], timeout: 600);
+            $downs = array_slice(session('np-down', []), -19, null, true);
+            $downs[$r['token']] = ['name' => $r['name']];
+            session(['np-down' => $downs]);
+            $this->js('window.location.href = '.json_encode(route('u.files.download', ['token' => $r['token']])));
+        } catch (NoneCoreException $e) {
+            $this->dispatch('toast', type: 'error', message: $e->getMessage());
+        }
+    }
+
     public function closeModals(): void
     {
         $this->restoreRun = null;

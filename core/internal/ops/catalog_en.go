@@ -385,6 +385,7 @@ var catalogEN = map[string]string{
 	"home sahipliği":                                                                              "home ownership",
 	"ids ya da all gerekli":                                                                       "ids or all is required",
 	"ids ya da expired gerekli":                                                                   "ids or expired is required",
+	"indirme için geçici alan yetersiz (%s gerekiyor)":                                            "not enough temporary space for the download (%s needed)",
 	"ip addr okunamadı: %v %s":                                                                    "couldn't read ip addr: %v %s",
 	"istek gövdesi %d baytı aşıyor":                                                               "request body exceeds %d bytes",
 	"izin alınamadı: %s":                                                                          "permission not granted: %s",
@@ -547,6 +548,7 @@ var catalogEN = map[string]string{
 	"yedek deposu oluşturulamadı: %v":                             "backup repository could not be created: %v",
 	"yedek dizini %s altında olamaz":                              "backup directory cannot be under %s",
 	"yedekler listelenemedi: %v":                                  "backups could not be listed: %v",
+	"yedekte hesap kaydı okunamadı":                               "the account record in the backup could not be read",
 	"yeni istemci kimliği için gizli anahtarı da gir":             "enter the secret for the new client ID as well",
 	"yerel DNS bölgesi okunamadı: %v":                             "could not read the local DNS zone: %v",
 	"yol / ile başlamalı; harf, rakam ve . _ ~ - / %% içerebilir": "the path must start with / and may contain letters, digits and . _ ~ - / %%",
@@ -572,5 +574,6 @@ var catalogEN = map[string]string{
 	"şablon %s %s: %v":                                                                      "template %s %s: %v",
 	"şablonda desteklenmeyen kayıt türü: %s":                                                "unsupported record type in the template: %s",
 	"şablonda en fazla 50 kayıt olabilir":                                                   "the template can have at most 50 records",
+	"şifre anahtarı bulunamadı":                                                             "encryption key not found",
 	"şu an bağlı olduğunuz adres (%s, %s) bu ayarla engellenir; önce beyaz listeye ekleyin": "the address you are connected from (%s, %s) would be blocked by this setting; add it to the allow list first",
 }

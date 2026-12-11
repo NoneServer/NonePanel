@@ -67,6 +67,8 @@ class CustomerCore extends NoneCore
         'backup.status' => ['none', []],              // sonuç süzülür
         'backup.runs' => ['account', []],
         'backup.restore' => ['account', ['run', 'what', 'path', 'db']],
+        'backup.download' => ['account', ['run']],
+        'backup.dest.key' => ['owner', ['id']],
         'backup.job' => ['owner', ['id']],
         'backup.dest.list' => ['owner', []],
         'backup.dest.auth.start' => ['owner', ['provider']],
@@ -89,7 +91,7 @@ class CustomerCore extends NoneCore
         'term.open' => 'terminal',
         'acron.list' => 'cron', 'acron.add' => 'cron', 'acron.update' => 'cron', 'acron.run' => 'cron',
         // acron.remove bilerek yok: özellik kapatılsa da müşteri görevini silebilmeli (görevler zaten çalışmaz)
-        'backup.restore' => 'backup_restore',
+        'backup.restore' => 'backup_restore', 'backup.download' => 'backup_restore', 'backup.dest.key' => 'backup_remote',
         'backup.dest.list' => 'backup_remote', 'backup.dest.auth.start' => 'backup_remote', 'backup.dest.auth.poll' => 'backup_remote',
         'backup.dest.create' => 'backup_remote', 'backup.dest.update' => 'backup_remote', 'backup.dest.run' => 'backup_remote',
         'backup.dest.snapshots' => 'backup_remote', 'backup.dest.restore' => 'backup_remote',
@@ -117,7 +119,7 @@ class CustomerCore extends NoneCore
         if (isset(self::FEATURE[$op]) && ! Features::effective(Auth::guard('customer')->user(), self::FEATURE[$op])) {
             throw new NoneCoreException('forbidden', __('Bu özellik paketinde yok; hizmet sağlayıcınla görüş.'));
         }
-        if (in_array($op, ['backup.runs', 'backup.restore'], true) && $this->backupExcluded()) {
+        if (in_array($op, ['backup.runs', 'backup.restore', 'backup.download'], true) && $this->backupExcluded()) {
             throw new NoneCoreException('forbidden', __('Hesabın sunucu yedeklemesine dahil değil; hizmet sağlayıcınla görüş.'));
         }
         $params = array_intersect_key($params, array_flip($allowed));
