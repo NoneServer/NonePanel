@@ -14,6 +14,7 @@ import (
 	"os/exec"
 	"regexp"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -51,6 +52,12 @@ var allowed = map[string]bool{
 	"/usr/bin/crontab":     true,
 	"/usr/bin/gpasswd":     true,
 	"/usr/sbin/sshd":       true,
+	// yedekleme (karar #86)
+	"/usr/bin/tar":     true,
+	"/usr/bin/setpriv": true,
+	"/usr/bin/sqlite3": true,
+	"/usr/bin/restic":  true,
+	"/usr/bin/rclone":  true,
 }
 
 const maxOutput = 1 << 20 // 1 MiB
@@ -144,4 +151,57 @@ func RunToWriter(ctx context.Context, timeout time.Duration, w io.Writer, bin st
 		return r, nil
 	}
 	return r, err
+}
+
+// IO RunIO seçenekleri: büyük akışlar için stdin/stdout doğrudan bağlanır.
+type IO struct {
+	Stdin  io.Reader
+	Stdout io.Writer
+	Env    []string // temel ortama eklenir (ör. RESTIC_PASSWORD_FILE=…)
+	Low    bool     // düşük CPU (nice 19) ve G/Ç (idle) önceliği
+}
+
+// RunIO stdin/stdout akışlı çalıştırır; stderr sınırlıdır. Sıfırdan farklı çıkış hata değildir.
+func RunIO(ctx context.Context, timeout time.Duration, o IO, bin string, args ...string) (Result, error) {
+	if !allowed[bin] {
+		return Result{ExitCode: -1}, fmt.Errorf("izin verilmeyen komut: %s", bin)
+	}
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, bin, args...)
+	cmd.Env = append([]string{"PATH=/usr/sbin:/usr/bin", "LANG=C", "LC_ALL=C"}, o.Env...)
+	cmd.Dir = "/"
+	cmd.Stdin = o.Stdin
+	out := &limitedBuffer{max: maxOutput}
+	errb := &limitedBuffer{max: maxOutput}
+	cmd.Stdout, cmd.Stderr = out, errb
+	if o.Stdout != nil {
+		cmd.Stdout = o.Stdout
+	}
+	if err := cmd.Start(); err != nil {
+		return Result{ExitCode: -1}, err
+	}
+	if o.Low {
+		LowPriority(cmd.Process.Pid)
+	}
+	err := cmd.Wait()
+	r := Result{Stdout: out.String(), Stderr: errb.String(), ExitCode: -1}
+	if cmd.ProcessState != nil {
+		r.ExitCode = cmd.ProcessState.ExitCode()
+	}
+	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		return r, msg.Errorf("zaman aşımı (%s): %s", timeout, bin)
+	}
+	var ee *exec.ExitError
+	if errors.As(err, &ee) {
+		return r, nil
+	}
+	return r, err
+}
+
+// LowPriority süreci (ya da iş parçacığını) nice 19 ve idle G/Ç sınıfına alır; hatalar yok sayılır.
+func LowPriority(pid int) {
+	_ = syscall.Setpriority(syscall.PRIO_PROCESS, pid, 19)
+	const ioprioWhoProcess, ioprioClassIdle = 1, 3
+	_, _, _ = syscall.Syscall(syscall.SYS_IOPRIO_SET, ioprioWhoProcess, uintptr(pid), uintptr(ioprioClassIdle<<13))
 }

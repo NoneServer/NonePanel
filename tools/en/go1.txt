@@ -408,3 +408,28 @@
 407	country not in the database: %s
 408	country database could not be downloaded: %v
 409	the address you are connected from (%s, %s) would be blocked by this setting; add it to the allow list first
+410	%s restore (%s)
+411	Manual backup
+412	Scheduled backup
+413	archive is corrupted (sha256 mismatch)
+414	verifying archive
+415	not in archive: %s
+416	some files changed during backup
+417	another backup job is running: %s
+418	this backup is in use right now
+419	account %s is not in this backup
+420	database %s is not in this backup
+421	this backup has no files
+422	at least one of files or databases must be backed up
+423	invalid directory: must be a full path (e.g. /backup)
+424	invalid restore type
+425	invalid backup: %s
+426	job not found
+427	mariadb: %s
+428	time must be in HH:MM format
+429	retention: daily 0–90, weekly 0–52, monthly 0–36, and at least one greater than 0
+430	tar: %s
+431	database does not belong to this account: %s
+432	database users: %v
+433	backup not found: %s
+434	backup directory cannot be under %s

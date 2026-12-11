@@ -56,6 +56,19 @@ class ScanAlerts extends Command
         } catch (NoneCoreException) {
         }
 
+        // 1c. Yedekleme: son iki saatte biten başarısız ya da uyarılı işler (iş başına bir bildirim)
+        try {
+            foreach ($core->call('backup.status', timeout: 30)['jobs'] ?? [] as $j) {
+                if (! in_array($j['state'] ?? '', ['failed', 'partial'], true) || empty($j['finished']) || \Illuminate\Support\Carbon::parse($j['finished'])->lt(now()->subHours(2))) {
+                    continue;
+                }
+                $n += (int) Alerts::raise('backup_failed', "backup:{$j['id']}",
+                    $j['state'] === 'failed' ? Alerts::tr(':t başarısız oldu', ['t' => $j['title']]) : Alerts::tr(':t uyarılarla bitti', ['t' => $j['title']]),
+                    implode("\n", $j['log'] ?? []), route('backup.index'));
+            }
+        } catch (NoneCoreException) {
+        }
+
         // 1b. SSL: yenilenemeyen ya da bitmek üzere olan sertifikalar
         try {
             foreach ($core->call('ssl.status', timeout: 30)['accounts'] ?? [] as $r) {

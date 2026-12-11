@@ -87,3 +87,15 @@ ve `/etc/passwd`'da zaten var olan her ad.
 | `geo.settings.set` | `mode` (off/deny/allow), `scope` (admin/all), `countries[]`, `auto_update`, `client_ip` | veritabanı yoksa indirir; yöneticinin adresi engellenecekse `lockout` |
 | `geo.update` | — | DB-IP Lite'ı şimdi indirir (ay değiştiyse kuralları yeniden yükler) |
 | `geo.lookup` | `ips[]` (≤1000, CIDR de olur) | adres → ülke kodu ("" = bilinmiyor/özel) |
+
+### Yedekleme (karar #86)
+
+| Op | Parametreler | Açıklama |
+|---|---|---|
+| `backup.status` | — | ayarlar, süren iş (günlükle), son 40 iş (son satır), dizin diski, `same_disk`, hesaplar, son zamanlanmış gün |
+| `backup.settings.set` | `local`, `dir`, `time` (SS:DD), `keep_daily/weekly/monthly`, `files`, `databases`, `server`, `exclude[]` | |
+| `backup.run` | `accounts[]?` | elle yedek (boş = dahil tüm hesaplar + sunucu ayarları); arka planda, `job` döner |
+| `backup.runs` | `account?` | çalıştırmalar ve manifestleri (boyut, sha256, veritabanları, ana dizin öğeleri) |
+| `backup.restore` | `run`, `account`, `what` (all/files/db), `path?`, `db?` | arka planda; arşiv sha256 ile doğrulanır |
+| `backup.delete` | `run` | çalıştırmayı tümüyle siler |
+| `backup.job` | `id` | işin tam günlüğü |

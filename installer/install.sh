@@ -103,6 +103,7 @@ run_step 45 45-panel-scheduler.sh
 run_step 50 50-ssl.sh
 run_step 55 55-phpmyadmin.sh
 run_step 60 60-dns.sh
+run_step 65 65-backup.sh
 
 step "NoneCore yeniden başlatılıyor (hesap altyapısı ve vhost'lar yüklensin)"
 systemctl restart nonecore; sleep 1; systemctl is-active -q nonecore

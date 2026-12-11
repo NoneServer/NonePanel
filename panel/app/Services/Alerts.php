@@ -29,6 +29,7 @@ class Alerts
         'ssl_renew_failed' => ['SSL yenileme başarısız', 'warning', true],
         'reconcile' => ['Sunucu kayıtlarla uyumsuz', 'critical', true],
         'security_updates' => ['Güvenlik güncellemesi var', 'info', false],
+        'backup_failed' => ['Yedekleme başarısız', 'critical', true],
         'ip_banned' => ['IP adresleri otomatik engellendi', 'info', false],
         'reboot_required' => ['Yeniden başlatma gerekiyor', 'info', false],
     ];

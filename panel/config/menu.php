@@ -41,6 +41,11 @@ return [
         ['label' => 'Ayarlar ve performans profilleri', 'route' => 'mysql.settings'],
         ['label' => 'phpMyAdmin', 'route' => 'mysql.phpmyadmin'],
     ]],
+    ['key' => 'backup', 'label' => 'Yedekleme', 'icon' => 'box', 'children' => [
+        ['label' => 'Yedekler ve geri yükleme', 'route' => 'backup.index'],
+        ['label' => 'Yedekleme ayarları', 'route' => 'backup.settings'],
+        'Dış yedekleme hedefleri',
+    ]],
     ['key' => 'security', 'label' => 'Güvenlik', 'icon' => 'shield', 'children' => [
         ['label' => 'Güvenlik duvarı', 'route' => 'security.firewall'],
         ['label' => 'Kara liste', 'route' => 'security.block'],
