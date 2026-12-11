@@ -47,10 +47,70 @@ class AuthController extends Controller
 
             return back()->withErrors(['login' => __('Hesap askıda. Ayrıntı için hizmet sağlayıcınla görüş.')]);
         }
+        // iki aşamalı doğrulama (karar #95): parola doğruysa oturum açılmaz, kod sorulur
+        if ($a->hasTwoFactor()) {
+            Auth::guard('customer')->logout();
+            $request->session()->regenerate();
+            $request->session()->put('np_u2fa', ['id' => $a->id, 'until' => time() + 300]);
+
+            return redirect()->route('u.login.2fa');
+        }
+
+        return $this->finish($request, $a);
+    }
+
+    private function finish(Request $request, Account $a)
+    {
+        Auth::guard('customer')->login($a);
         $request->session()->regenerate();
         $a->forceFill(['last_login_at' => now(), 'last_login_ip' => $request->ip()])->saveQuietly();
 
         return redirect()->intended(route('u.dashboard'));
+    }
+
+    private function pending(Request $request): ?Account
+    {
+        $p = $request->session()->get('np_u2fa');
+        if (! is_array($p) || ($p['until'] ?? 0) < time()) {
+            $request->session()->forget('np_u2fa');
+
+            return null;
+        }
+        $a = Account::find($p['id'] ?? 0);
+
+        return $a && $a->hasTwoFactor() && $a->status === 'active' ? $a : null;
+    }
+
+    public function twoFactor(Request $request)
+    {
+        if (! $this->pending($request)) {
+            return redirect()->route('u.login')->with('status', __('Oturumun süresi doldu; yeniden giriş yap.'));
+        }
+
+        return view('customer.two-factor');
+    }
+
+    public function twoFactorVerify(Request $request)
+    {
+        $a = $this->pending($request);
+        if (! $a) {
+            return redirect()->route('u.login')->with('status', __('Oturumun süresi doldu; yeniden giriş yap.'));
+        }
+        $data = $request->validate(['code' => ['required', 'string', 'max:32']]);
+        $key = 'u-2fa:'.$a->id;
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            return back()->withErrors(['code' => __('Çok fazla deneme. :s saniye sonra yeniden dene.', ['s' => RateLimiter::availableIn($key)])]);
+        }
+        if (! $a->verifyTwoFactor($data['code'])) {
+            RateLimiter::hit($key, 300);
+            event(new \Illuminate\Auth\Events\Failed('customer', $a, ['username' => $a->username]));
+
+            return back()->withErrors(['code' => __('Kod geçersiz.')]);
+        }
+        RateLimiter::clear($key);
+        $request->session()->forget('np_u2fa');
+
+        return $this->finish($request, $a);
     }
 
     public function logout(Request $request)

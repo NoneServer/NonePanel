@@ -1,0 +1,149 @@
+<?php
+
+namespace App\Livewire\Customer;
+
+use App\Services\CustomerCore;
+use App\Services\Features;
+use App\Services\NoneCoreException;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
+
+/**
+ * Müşteri zamanlanmış görevleri (karar #96): görevler hesabın kaynak sınırları içinde, web terminaliyle aynı
+ * kafeste ve hesap kullanıcısı olarak çalışır; çıktı ~/logs/cron.log'a eklenir. Paket özelliği "cron".
+ */
+#[Layout('layouts::user')]
+class Cron extends Component
+{
+    public const PRESETS = [
+        '*/5 * * * *' => 'Her 5 dakikada',
+        '*/15 * * * *' => 'Her 15 dakikada',
+        '0 * * * *' => 'Her saat başı',
+        '0 3 * * *' => 'Her gün 03:00',
+        '0 3 * * 1' => 'Her pazartesi 03:00',
+        '0 3 1 * *' => 'Her ayın 1\'i 03:00',
+        '* * * * *' => 'Her dakika',
+    ];
+
+    public array $jobs = [];
+    public int $max = 30;
+    public ?string $error = null;
+
+    public ?string $modal = null; // add | edit | delete
+    public ?string $editing = null;
+    public string $preset = '0 3 * * *';
+    public string $schedule = '0 3 * * *';
+    public string $command = '';
+    public string $label = '';
+
+    public function mount(CustomerCore $core): void
+    {
+        if (! Features::effective(auth('customer')->user(), 'cron')) {
+            $this->redirectRoute('u.dashboard', navigate: true);
+
+            return;
+        }
+        $this->load($core);
+    }
+
+    public function load(CustomerCore $core): void
+    {
+        try {
+            $r = $core->call('acron.list', timeout: 30);
+            $this->jobs = $r['jobs'] ?? [];
+            $this->max = (int) ($r['max'] ?? 30);
+            $this->error = null;
+        } catch (NoneCoreException $e) {
+            $this->error = $e->getMessage();
+        }
+    }
+
+    public function updatedPreset(): void
+    {
+        if ($this->preset !== 'custom') {
+            $this->schedule = $this->preset;
+        }
+    }
+
+    public function open(string $modal, string $id = ''): void
+    {
+        $this->resetErrorBag();
+        $this->editing = $id ?: null;
+        if ($modal === 'add') {
+            $this->reset('command', 'label');
+            $this->preset = $this->schedule = '0 3 * * *';
+        } elseif ($modal === 'edit') {
+            $j = collect($this->jobs)->firstWhere('id', $id);
+            if (! $j) {
+                return;
+            }
+            $this->schedule = $j['schedule'];
+            $this->preset = array_key_exists($j['schedule'], self::PRESETS) ? $j['schedule'] : 'custom';
+            $this->command = $j['command'];
+            $this->label = $j['label'] ?? '';
+        }
+        $this->modal = $modal;
+    }
+
+    public function save(CustomerCore $core): void
+    {
+        $this->resetErrorBag();
+        $p = ['schedule' => trim($this->schedule), 'command' => trim($this->command), 'label' => trim($this->label)];
+        try {
+            if ($this->modal === 'edit' && $this->editing) {
+                $core->call('acron.update', $p + ['id' => $this->editing], timeout: 30);
+            } else {
+                $core->call('acron.add', $p, timeout: 30);
+            }
+            $this->modal = null;
+            $this->dispatch('toast', type: 'ok', message: __('Görev kaydedildi.'));
+            $this->load($core);
+        } catch (NoneCoreException $e) {
+            $this->addError('modal', $e->getMessage());
+        }
+    }
+
+    public function toggle(CustomerCore $core, string $id): void
+    {
+        $j = collect($this->jobs)->firstWhere('id', $id);
+        if (! $j) {
+            return;
+        }
+        try {
+            $core->call('acron.update', ['id' => $id, 'enabled' => ! $j['enabled']], timeout: 30);
+        } catch (NoneCoreException $e) {
+            $this->dispatch('toast', type: 'error', message: $e->getMessage());
+        }
+        $this->load($core);
+    }
+
+    public function runNow(CustomerCore $core, string $id): void
+    {
+        try {
+            $core->call('acron.run', ['id' => $id], timeout: 30);
+            $this->dispatch('toast', type: 'ok', message: __('Görev başlatıldı; çıktısı logs/cron.log dosyasına yazılır.'));
+        } catch (NoneCoreException $e) {
+            $this->dispatch('toast', type: 'error', message: $e->getMessage());
+        }
+    }
+
+    public function delete(CustomerCore $core): void
+    {
+        try {
+            $core->call('acron.remove', ['id' => $this->editing], timeout: 30);
+            $this->dispatch('toast', type: 'ok', message: __('Görev silindi.'));
+        } catch (NoneCoreException $e) {
+            $this->dispatch('toast', type: 'error', message: $e->getMessage());
+        }
+        $this->modal = null;
+        $this->load($core);
+    }
+
+    public function render()
+    {
+        $me = auth('customer')->user();
+
+        return view('livewire.customer.cron', ['php' => 'php'.str_replace('.', '', (string) $me->php), 'home' => '/home/'.$me->username,
+            'canFiles' => (bool) Features::effective($me, 'file_manager')])->title(__('Zamanlanmış görevler'));
+    }
+}

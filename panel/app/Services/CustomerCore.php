@@ -55,6 +55,12 @@ class CustomerCore extends NoneCore
         'files.compress' => ['username', ['paths', 'to', 'format']],
         'files.upload' => ['username', ['path', 'name', 'spool', 'overwrite']],
         'files.download' => ['username', ['path']],
+        // zamanlanmış görevler (karar #96)
+        'acron.list' => ['username', []],
+        'acron.add' => ['username', ['schedule', 'command', 'label']],
+        'acron.update' => ['username', ['id', 'schedule', 'command', 'label', 'enabled']],
+        'acron.remove' => ['username', ['id']],
+        'acron.run' => ['username', ['id']],
         // web terminali (karar #94): panel her zaman "user", root kabuğu asla
         'term.open' => ['username', ['cols', 'rows']],
         // yedekler (karar #92): account/owner kapsamı hesap adını zorla yazar
@@ -81,6 +87,8 @@ class CustomerCore extends NoneCore
         'files.chmod' => 'file_manager', 'files.extract' => 'file_manager', 'files.compress' => 'file_manager', 'files.upload' => 'file_manager',
         'files.download' => 'file_manager',
         'term.open' => 'terminal',
+        'acron.list' => 'cron', 'acron.add' => 'cron', 'acron.update' => 'cron', 'acron.run' => 'cron',
+        // acron.remove bilerek yok: özellik kapatılsa da müşteri görevini silebilmeli (görevler zaten çalışmaz)
         'backup.restore' => 'backup_restore',
         'backup.dest.list' => 'backup_remote', 'backup.dest.auth.start' => 'backup_remote', 'backup.dest.auth.poll' => 'backup_remote',
         'backup.dest.create' => 'backup_remote', 'backup.dest.update' => 'backup_remote', 'backup.dest.run' => 'backup_remote',

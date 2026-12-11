@@ -923,6 +923,7 @@ func accountSuspend(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	if err := saveState(s); err != nil {
 		return nil, Errf("internal", "durum kaydedilemedi: %v", err)
 	}
+	acronSync(s.Username) // askıdaki hesabın zamanlanmış görevleri çalışmaz (#96)
 	return map[string]any{"account": s, "warnings": warn}, nil
 }
 
@@ -953,6 +954,7 @@ func accountUnsuspend(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	if err := saveState(s); err != nil {
 		return nil, Errf("internal", "durum kaydedilemedi: %v", err)
 	}
+	acronSync(s.Username) // müşteri zamanlanmış görevleri yeniden etkin (#96)
 	return map[string]any{"account": s, "warnings": warn}, nil
 }
 
@@ -1076,6 +1078,7 @@ func accountDelete(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	}
 	note(applyNft(ctx, nil, u))
 	_ = syncProtected(ctx)
+	acronPurge(u) // müşteri zamanlanmış görevleri (#96)
 	// 6. DNS bölgeleri (yedeklenip kaldırılır)
 	dnsAutoDelete(ctx, s.Domain)
 	for _, d := range s.Domains {

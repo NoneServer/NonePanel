@@ -9,7 +9,7 @@ use App\Models\Package;
 class Features
 {
     /** NoneCore'da şu an uygulanan anahtarlar → account.access parametresi */
-    public const ENFORCED = ['sftp' => 'sftp', 'outbound_db' => 'outbound_db'];
+    public const ENFORCED = ['sftp' => 'sftp', 'outbound_db' => 'outbound_db', 'cron' => 'cron'];
 
     /** anahtar → [ad, açıklama, tür, varsayılan, durum, grup] */
     public static function all(): array
@@ -55,8 +55,12 @@ class Features
     {
         $params = ['username' => $a->username];
         foreach (self::ENFORCED as $key => $param) {
-            $params[$param] = (bool) self::effective($a, $key);
+            if ($key !== 'cron') {
+                $params[$param] = (bool) self::effective($a, $key);
+            }
         }
         $core->call('account.access', $params, timeout: 60);
+        // müşteri zamanlanmış görevleri: özellik kapalıysa duraklatılır, kayıtlar kalır (karar #96)
+        $core->call('acron.pause', ['username' => $a->username, 'paused' => ! self::effective($a, 'cron')], timeout: 30);
     }
 }

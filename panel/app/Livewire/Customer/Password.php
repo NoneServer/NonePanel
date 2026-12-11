@@ -16,6 +16,11 @@ class Password extends Component
     public string $password = '';
     public string $password_confirmation = '';
 
+    // iki aşamalı doğrulama (karar #95)
+    public string $code = '';
+    public array $codes = [];      // kurtarma kodları: yalnızca bir kez gösterilir
+    public bool $askOff = false;   // kapatma onayı
+
     public function save(CustomerCore $core): void
     {
         $me = auth('customer')->user();
@@ -44,8 +49,105 @@ class Password extends Component
         $this->dispatch('toast', type: 'ok', message: __('Parola değişti. SFTP için de yeni parolayı kullan.'));
     }
 
+    private function guardImpersonation(): bool
+    {
+        if (session()->has('np_impersonator')) {
+            $this->dispatch('toast', type: 'error', message: __('Yönetici olarak girildiğinde iki aşamalı doğrulama değiştirilemez; müşteri kendisi yapmalı.'));
+
+            return false;
+        }
+
+        return true;
+    }
+
+    public function start2fa(): void
+    {
+        $me = auth('customer')->user();
+        if (! $this->guardImpersonation() || $me->hasTwoFactor()) {
+            return;
+        }
+        $secret = app(\Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider::class)->generateSecretKey();
+        $me->forceFill(['two_factor_secret' => encrypt($secret), 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null])->save();
+        $this->reset('code', 'codes');
+    }
+
+    public function cancel2fa(): void
+    {
+        $me = auth('customer')->user();
+        if (! $me->hasTwoFactor()) {
+            $me->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null])->save();
+        }
+        $this->reset('code');
+    }
+
+    public function confirm2fa(): void
+    {
+        $me = auth('customer')->user();
+        if (! $this->guardImpersonation() || ! $me->two_factor_secret || $me->hasTwoFactor()) {
+            return;
+        }
+        $key = 'u-2fa-setup:'.$me->id;
+        if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($key, 6)) {
+            $this->addError('code', __('Çok fazla deneme. Bir dakika sonra yeniden dene.'));
+
+            return;
+        }
+        \Illuminate\Support\Facades\RateLimiter::hit($key, 60);
+        $digits = preg_replace('/\D/', '', $this->code);
+        if (strlen($digits) !== 6 || ! $me->verifyTwoFactor($digits)) {
+            $this->addError('code', __('Kod doğrulanamadı. Telefonunun saatinin doğru olduğundan emin ol.'));
+
+            return;
+        }
+        $this->codes = \App\Models\Account::newRecoveryCodes();
+        $me->forceFill(['two_factor_recovery_codes' => encrypt(json_encode($this->codes)), 'two_factor_confirmed_at' => now()])->save();
+        $this->code = '';
+        $this->dispatch('toast', type: 'ok', message: __('İki aşamalı doğrulama açıldı.'));
+    }
+
+    public function disable2fa(): void
+    {
+        $me = auth('customer')->user();
+        if (! $this->guardImpersonation() || ! $me->hasTwoFactor()) {
+            return;
+        }
+        if (! $me->verifyTwoFactor($this->code)) {
+            $this->addError('code', __('Kod geçersiz.'));
+
+            return;
+        }
+        $me->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null])->save();
+        $this->reset('code', 'codes', 'askOff');
+        $this->dispatch('toast', type: 'ok', message: __('İki aşamalı doğrulama kapatıldı.'));
+    }
+
+    public function regenCodes(): void
+    {
+        $me = auth('customer')->user();
+        if (! $this->guardImpersonation() || ! $me->hasTwoFactor()) {
+            return;
+        }
+        if (! $me->verifyTwoFactor($this->code)) {
+            $this->addError('code', __('Kod geçersiz.'));
+
+            return;
+        }
+        $this->codes = \App\Models\Account::newRecoveryCodes();
+        $me->forceFill(['two_factor_recovery_codes' => encrypt(json_encode($this->codes))])->save();
+        $this->code = '';
+    }
+
     public function render()
     {
-        return view('livewire.customer.password')->title(__('Parola'));
+        $me = auth('customer')->user()->fresh();
+
+        return view('livewire.customer.password', [
+            'tfaOn' => $me->hasTwoFactor(),
+            'tfaSetup' => $me->two_factor_secret && ! $me->two_factor_confirmed_at,
+            'qr' => $me->two_factor_secret && ! $me->two_factor_confirmed_at ? $me->twoFactorQrSvg() : null,
+            'secret' => $me->two_factor_secret && ! $me->two_factor_confirmed_at ? decrypt($me->two_factor_secret) : null,
+            'left' => $me->hasTwoFactor() ? count($me->recoveryCodes()) : 0,
+            'impersonating' => session()->has('np_impersonator'),
+        ])->title(__('Parola ve güvenlik'));
     }
 }

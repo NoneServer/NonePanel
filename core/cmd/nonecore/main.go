@@ -37,6 +37,8 @@ func main() {
 		call(os.Args[2:])
 	case "fm":
 		fm.Main() // dosya yöneticisi işçisi (karar #93): yalnızca hesap kullanıcısı olarak
+	case "cronrun":
+		os.Exit(ops.CronRun(os.Args[2:])) // müşteri zamanlanmış görevi (karar #96): crond çalıştırır
 	case "pty":
 		ptyhost.Main(os.Args[2:]) // web terminali kabuk tarafı (karar #94): kafesli birimin içinde
 	case "version", "-v", "--version":

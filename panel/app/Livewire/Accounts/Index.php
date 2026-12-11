@@ -45,6 +45,8 @@ class Index extends Component
     public ?int $editPackage = null;
     public string $editPhp = '';
     public string $editEmail = '';
+    public bool $editHas2fa = false;
+    public bool $editReset2fa = false; // müşterinin 2FA'sını kapat (telefonunu kaybettiyse, karar #95)
     public array $phpVersions = [];
 
     /** Parola değişince bir kez gösterilir, saklanmaz */
@@ -129,6 +131,8 @@ class Index extends Component
             $this->editPackage = $rec?->package_id;
             $this->editPhp = $row['php'];
             $this->editEmail = (string) $rec?->email;
+            $this->editHas2fa = (bool) $rec?->hasTwoFactor();
+            $this->editReset2fa = false;
             try {
                 $this->phpVersions = collect(app(NoneCore::class)->call('php.list')['versions'] ?? [])
                     ->where('usable', true)->pluck('version')->sortDesc()->values()->all();
@@ -188,6 +192,7 @@ class Index extends Component
                         'editGrace' => ['integer', 'between:0,60'],
                     ], [], ['editPackage' => __('paket'), 'editPhp' => __('PHP sürümü'), 'editEmail' => __('e-posta'), 'editExpires' => __('bitiş tarihi'), 'editGrace' => __('tolerans')]);
                     $rec = Account::where('username', $u)->firstOrFail();
+                    $oldPkg = $rec->package_id;
                     $row = collect($this->rows)->firstWhere('username', $u);
                     $params = ['username' => $u];
                     $pkg = $this->editPackage ? Package::find($this->editPackage) : null;
@@ -203,6 +208,18 @@ class Index extends Component
                     $rec->update(['package_id' => $pkg?->id ?? $rec->package_id, 'php' => $this->editPhp, 'email' => $this->editEmail ?: null,
                         'billing_cycle' => $this->editCycle, 'expires_at' => $this->editCycle === 'none' ? null : $this->editExpires,
                         'starts_at' => $rec->starts_at ?? now()->toDateString(), 'on_expire' => $this->editOnExpire, 'grace_days' => $this->editGrace]);
+                    if ($pkg && $pkg->id !== $oldPkg) {
+                        // paket değişti: uygulanan özellikler (SFTP, dış bağlantı, zamanlanmış görevler) de değişebilir
+                        try {
+                            \App\Services\Features::apply($core, $rec->fresh('package'));
+                        } catch (NoneCoreException $e) {
+                            $this->toast('error', $e->getMessage());
+                        }
+                    }
+                    if ($this->editReset2fa && $rec->hasTwoFactor()) {
+                        $rec->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null])->save();
+                        $this->toast('ok', __(':u için iki aşamalı doğrulama kapatıldı; müşteri yeniden açabilir.', ['u' => $u]));
+                    }
                     $this->reopenIfRenewed($core, $rec->fresh());
                     $what = collect(['limits' => __('paket sınırları'), 'php' => 'PHP '.$this->editPhp])->only(array_keys($params))->values()->join(' ve ');
                     $this->toast('ok', $what ? __(':u: :what uygulandı.', ['u' => $u, 'what' => $what]) : __(':u kaydedildi.', ['u' => $u]));

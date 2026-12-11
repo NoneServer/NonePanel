@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/giris', [AuthController::class, 'show'])->name('u.login');
 Route::post('/giris', [AuthController::class, 'login'])->middleware('throttle:20,1')->name('u.login.post');
+Route::get('/giris/dogrulama', [AuthController::class, 'twoFactor'])->name('u.login.2fa');
+Route::post('/giris/dogrulama', [AuthController::class, 'twoFactorVerify'])->middleware('throttle:20,1')->name('u.login.2fa.post');
 Route::get('/_np/gir/{token}', [AuthController::class, 'impersonate'])->where('token', '[A-Za-z0-9]{40,80}')->name('u.impersonate');
 Route::post('/dil', function (\Illuminate\Http\Request $r) {
     $l = $r->input('locale');
@@ -32,6 +34,7 @@ Route::middleware('customer')->group(function () {
     Route::get('/php', Customer\Php::class)->name('u.php');
     Route::get('/dosyalar', Customer\Files::class)->name('u.files');
     Route::get('/terminal', Customer\Terminal::class)->name('u.terminal');
+    Route::get('/zamanlanmis-gorevler', Customer\Cron::class)->name('u.cron');
     Route::post('/dosyalar/yukle', [\App\Http\Controllers\FileTransferController::class, 'upload'])->middleware('throttle:900,1')->name('u.files.upload');
     Route::get('/dosyalar/indir/{token}', [\App\Http\Controllers\FileTransferController::class, 'download'])->where('token', '[a-f0-9]{32}')->name('u.files.download');
     Route::get('/yedekler', Customer\Backups::class)->name('u.backups');

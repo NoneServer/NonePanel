@@ -17,7 +17,7 @@ class Account extends Model implements AuthenticatableContract
         return 'panel_password';
     }
 
-    protected $hidden = ['panel_password'];
+    protected $hidden = ['panel_password', 'two_factor_secret', 'two_factor_recovery_codes'];
 
     public function getRememberTokenName()
     {
@@ -31,7 +31,64 @@ class Account extends Model implements AuthenticatableContract
 
     protected function casts(): array
     {
-        return ['starts_at' => 'date', 'expires_at' => 'date', 'expired_suspended' => 'boolean', 'grace_days' => 'integer', 'features' => 'array'];
+        return ['two_factor_confirmed_at' => 'datetime', 'starts_at' => 'date', 'expires_at' => 'date', 'expired_suspended' => 'boolean', 'grace_days' => 'integer', 'features' => 'array'];
+    }
+
+    /** Müşteri 2FA açık mı (karar #95) */
+    public function hasTwoFactor(): bool
+    {
+        return $this->two_factor_secret !== null && $this->two_factor_confirmed_at !== null;
+    }
+
+    /** TOTP kodunu ya da kurtarma kodunu doğrular; kullanılan kurtarma kodu silinir, aynı TOTP kodu iki kez geçmez */
+    public function verifyTwoFactor(string $code): bool
+    {
+        if (! $this->two_factor_secret) {
+            return false;
+        }
+        $digits = preg_replace('/\D/', '', $code);
+        if (preg_match('/^[\d\s-]+$/', trim($code)) && strlen($digits) === 6) {
+            $secret = decrypt($this->two_factor_secret);
+            if (app(\Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider::class)->verify($secret, $digits)) {
+                return \Illuminate\Support\Facades\Cache::add('u2fa-used:'.$this->id.':'.$digits, 1, 150);
+            }
+
+            return false;
+        }
+        $code = strtolower(trim($code));
+        $codes = $this->recoveryCodes();
+        foreach ($codes as $i => $c) {
+            if ($code !== '' && hash_equals($c, $code)) {
+                unset($codes[$i]);
+                $this->forceFill(['two_factor_recovery_codes' => encrypt(json_encode(array_values($codes)))])->save();
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function recoveryCodes(): array
+    {
+        return $this->two_factor_recovery_codes ? (json_decode(decrypt($this->two_factor_recovery_codes), true) ?: []) : [];
+    }
+
+    public static function newRecoveryCodes(): array
+    {
+        return collect(range(1, 8))->map(fn () => strtolower(\Illuminate\Support\Str::random(5).'-'.\Illuminate\Support\Str::random(5)))->all();
+    }
+
+    public function twoFactorQrSvg(): string
+    {
+        $url = app(\Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider::class)
+            ->qrCodeUrl('NonePanel '.gethostname(), $this->username.' ('.$this->domain.')', decrypt($this->two_factor_secret));
+        $svg = (new \BaconQrCode\Writer(new \BaconQrCode\Renderer\ImageRenderer(
+            new \BaconQrCode\Renderer\RendererStyle\RendererStyle(192, 0, null, null, \BaconQrCode\Renderer\RendererStyle\Fill::uniformColor(
+                new \BaconQrCode\Renderer\Color\Rgb(255, 255, 255), new \BaconQrCode\Renderer\Color\Rgb(20, 18, 31))),
+            new \BaconQrCode\Renderer\Image\SvgImageBackEnd)))->writeString($url);
+
+        return trim(substr($svg, strpos($svg, "\n") + 1));
     }
 
     /** Bitişe kalan gün (negatif: geçti). Süresizse null */

@@ -27,7 +27,6 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
@@ -196,25 +195,10 @@ func termCommand(t *termTicket) (*exec.Cmd, string, error) {
 	if e != nil {
 		return nil, "", e
 	}
-	home := filepath.Join(homeRoot, st.Username)
 	unit := "np-term-" + t.ID[:16]
-	// Kaynak sınırları: systemd kapsamı (scope) — süreç NoneCore'un çocuğu olarak kalır, birime terminal
-	// ya da dosya tanıtıcısı aktarılmaz. Kafes: bubblewrap (ayrı süreç/IPC ad alanı, kök
-	// dosya sistemi salt okunur, diğer ana klasörler, /root ve /tmp görünmez, yeni /proc ve /dev).
-	// Kimlik: setpriv (hesap UID/GID, ek grup yok, yetenek yok, no_new_privs).
-	args := []string{"--scope", "--quiet", "--unit=" + unit, "--slice=nonepanel-term.slice",
-		"-p", "MemoryMax=" + termMemoryMax, "-p", "TasksMax=" + termTasksMax, "-p", "CPUQuota=" + termCPUQuota,
-		"-p", "RuntimeMaxSec=" + termRuntimeMax,
-		"--", termBwrap, "--die-with-parent", "--unshare-pid", "--unshare-ipc", "--unshare-uts", "--unshare-cgroup-try",
-		"--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc",
-		"--tmpfs", "/tmp", "--tmpfs", "/var/tmp", "--tmpfs", "/dev/shm", "--tmpfs", "/root", "--tmpfs", "/home",
-		"--bind", home, home, "--chdir", home,
-		"--clearenv", "--setenv", "HOME", home, "--setenv", "USER", st.Username, "--setenv", "LOGNAME", st.Username,
-		"--setenv", "SHELL", termShell, "--setenv", "TERM", "xterm-256color", "--setenv", "LANG", "C.UTF-8",
-		"--setenv", "PATH", "/usr/local/bin:/usr/bin",
-		"--", "/usr/bin/setpriv", "--reuid=" + strconv.Itoa(st.UID), "--regid=" + strconv.Itoa(st.GID), "--clear-groups",
-		"--inh-caps=-all", "--bounding-set=-all", "--no-new-privs",
-		"--", fmBin, "pty", size[0], size[1]}
+	args := jailArgs(st, unit, "nonepanel-term.slice",
+		[]string{"MemoryMax=" + termMemoryMax, "TasksMax=" + termTasksMax, "CPUQuota=" + termCPUQuota, "RuntimeMaxSec=" + termRuntimeMax},
+		[]string{"TERM", "xterm-256color"}, fmBin, "pty", size[0], size[1])
 	c := exec.Command(termSystemdRun, args...)
 	c.Env = env
 	c.Dir = "/"

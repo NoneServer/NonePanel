@@ -562,3 +562,7 @@
 561	the server terminal can only be opened from the admin panel
 562	too many terminals are open on the server; close one and try again
 563	username or root is required (not both)
+564	at most %d tasks can be added
+565	invalid task
+566	the account is suspended; the task cannot be run
+567	the command must be 1–1000 characters on a single line

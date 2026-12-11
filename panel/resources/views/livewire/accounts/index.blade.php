@@ -163,6 +163,10 @@
                     <div class="mt-3 flex flex-col gap-2"><label for="e-mail" class="text-[13px] font-semibold">{{ __('E-posta') }}</label>
                         <input id="e-mail" type="email" wire:model="editEmail" class="np-input" placeholder="{{ __('musteri@ornek.com') }}">
                         @error('editEmail')<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@enderror</div>
+                    @if ($editHas2fa)
+                        <label class="mt-3 flex cursor-pointer items-start gap-3 rounded-xl p-3" style="background:var(--surface-2)"><input type="checkbox" wire:model="editReset2fa" class="mt-1">
+                            <span><span class="block text-[13px] font-semibold">{{ __('Müşterinin iki aşamalı doğrulamasını kapat') }}</span><span class="block text-[12px] np-muted">{{ __('Telefonunu ve kurtarma kodlarını kaybettiyse. Kimliğinden emin olduktan sonra yap; müşteri panelden yeniden açabilir.') }}</span></span></label>
+                    @endif
                 @elseif ($pending['kind'] === 'delete')
                     <div class="mt-4 flex flex-col gap-2"><label for="cname" class="text-[13px] font-semibold">{!! \App\Support\Locale::html('Onaylamak için :x yaz', ['x' => '<span class="font-mono">'.e($u).'</span>']) !!}</label>
                         <input id="cname" wire:model="confirmName" autocomplete="off" autocapitalize="off" spellcheck="false" class="np-input font-mono" autofocus>

@@ -562,5 +562,9 @@
  "hesap askıda; terminal açılamaz",
  "sunucu terminali yalnızca yönetici panelinden açılır",
  "sunucuda çok fazla açık terminal var; birini kapatıp yeniden dene",
- "username ya da root gerekli (ikisi birden değil)"
+ "username ya da root gerekli (ikisi birden değil)",
+ "en fazla %d görev eklenebilir",
+ "geçersiz görev",
+ "hesap askıda; görev çalıştırılamaz",
+ "komut 1–1000 karakter ve tek satır olmalı"
 ]

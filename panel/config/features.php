@@ -17,7 +17,7 @@ return [
     'Web' => [
         'php_versions' => ['İzinli PHP sürümleri', 'Paket düzeyinde yeni hesap formunu süzer. Hesaba özel seçim, müşterinin PHP seçicisiyle (Faz 2) etkili olur; yönetici her sürümü seçebilir.', 'php', null, 'now'],
         'php_selector' => ['PHP sürüm seçici', 'Müşteri sitesinin PHP sürümünü ve izinli eklentileri kendisi değiştirebilir.', 'bool', true, 'panel'],
-        'cron' => ['Zamanlanmış görevler', 'Müşteri kendi cron görevlerini ekleyebilir (hesap kullanıcısıyla).', 'bool', true, 'panel'],
+        'cron' => ['Zamanlanmış görevler', 'Müşteri kendi cron görevlerini ekleyebilir; görevler hesap kullanıcısıyla, paketin kaynak sınırları içinde ve kafeste çalışır. Kapatılınca mevcut görevler duraklatılır.', 'bool', true, 'now'],
         'ssl' => ['Ücretsiz SSL', 'Let\'s Encrypt sertifikası, otomatik yenileme.', 'bool', true, 'later'],
         'python' => ['Python uygulamaları', 'Django, Flask, FastAPI gibi uygulamaları çalıştırma.', 'bool', false, 'later'],
         'git' => ['Git ile yayınlama', 'Depodan çekip siteye yayınlama.', 'bool', false, 'later'],
