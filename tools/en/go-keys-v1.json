@@ -519,5 +519,6 @@
  "geçersiz ad",
  "geçersiz değer: %s",
  "yerel DNS bölgesi okunamadı: %v",
- "Cloudflare adresi"
+ "Cloudflare adresi",
+ "%d müşteri paneli portu; kapatılırsa müşteriler panele giremez"
 ]

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="{{ app()->getLocale() }}" data-theme="dark">
+<head>
+<x-head :title="$title ?? null" />
+@livewireStyles
+</head>
+<body class="min-h-screen font-sans antialiased">
+@php
+    $npMe = auth('customer')->user();
+    $npMenu = config('menu-user');
+    $npImp = session('np_impersonator');
+@endphp
+@if ($npImp)
+    <div class="sticky top-0 z-40 flex flex-wrap items-center justify-center gap-2 px-4 py-2 text-center text-[13px] font-semibold" style="background:var(--warning);color:#1a1405">
+        {{ __('Yönetici olarak :u hesabının panelini görüntülüyorsun.', ['u' => $npMe->username]) }}
+        <form method="POST" action="{{ route('u.logout') }}" class="inline">@csrf<button type="submit" class="underline">{{ __('Çık') }}</button></form>
+    </div>
+@endif
+<div class="flex min-h-screen flex-wrap">
+    <aside class="hidden flex-col gap-6 border-r px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[248px] lg:flex-none lg:overflow-y-auto np-scroll" style="background:var(--side);border-color:var(--border)"
+        x-data="{ open: @js(collect($npMenu)->first(fn ($i) => collect($i['children'] ?? [])->contains(fn ($c) => is_array($c) && isset($c['route']) && request()->routeIs($c['route'])))['key'] ?? null) }">
+        <a href="{{ route('u.dashboard') }}" class="flex items-center gap-3 px-2" wire:navigate>
+            <x-logo />
+            <div class="min-w-0 leading-tight">
+                <div class="text-[19px] font-light">n<span class="font-bold" style="color:var(--signal)">O</span>ne<span class="font-semibold">panel</span></div>
+                <div class="truncate text-[11px] tracking-[0.4px] np-muted">{{ $npMe->domain }}</div>
+            </div>
+        </a>
+        @include('layouts.partials.nav', ['menu' => $npMenu])
+        <div class="mt-auto rounded-2xl border p-4 text-[13px]" style="background:var(--surface);border-color:var(--border)">
+            <div class="font-semibold">{{ $npMe->username }}</div>
+            <div class="mt-0.5 truncate np-muted">{{ $npMe->package?->label() ?? __('Paket yok') }}</div>
+        </div>
+    </aside>
+
+    <main class="min-w-0 flex-1 px-4 pb-28 pt-4 sm:px-6 lg:px-10 lg:pb-12 lg:pt-6">
+        <header class="mb-6 flex flex-wrap items-center gap-3">
+            <div class="flex min-w-0 flex-1 items-center gap-2.5 lg:hidden">
+                <a href="{{ route('u.dashboard') }}" wire:navigate aria-label="{{ __('Genel bakış') }}"><x-logo :size="40" /></a>
+                <div class="min-w-0"><div class="truncate text-[17px] font-bold">{{ isset($title) ? __($title) : 'NonePanel' }}</div><div class="truncate font-mono text-[11px] np-muted">{{ $npMe->domain }}</div></div>
+            </div>
+            <div class="hidden flex-1 lg:block"></div>
+            <button type="button" class="grid h-[46px] w-[46px] place-items-center rounded-[14px] border" style="background:var(--surface);border-color:var(--border)"
+                x-data="{ dark: window.npTheme?.get() !== 'light' }" x-on:click="dark = window.npTheme.toggle() === 'dark'" x-bind:aria-label="dark ? @js(__('Açık temaya geç')) : @js(__('Koyu temaya geç'))">
+                <x-icon name="sun" :size="20" x-show="dark" /><x-icon name="moon" :size="20" x-show="!dark" x-cloak />
+            </button>
+            <x-locale-switch />
+            <form method="POST" action="{{ route('u.logout') }}">@csrf
+                <button type="submit" class="grid h-[46px] w-[46px] place-items-center rounded-[14px] border" style="background:var(--surface);border-color:var(--border)" aria-label="{{ __('Çıkış yap') }}"><x-icon name="logout" :size="20" /></button>
+            </form>
+        </header>
+        {{ $slot }}
+    </main>
+</div>
+
+{{-- mobil menü --}}
+<div class="lg:hidden" x-data="{ sheet: false, open: null }" x-on:keydown.escape.window="sheet = false">
+    <nav aria-label="{{ __('Alt menü') }}" class="fixed inset-x-3 bottom-3.5 z-40 grid h-[64px] grid-cols-3 items-center rounded-[22px] border text-[10px] font-semibold" style="background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-float)">
+        <a href="{{ route('u.dashboard') }}" wire:navigate class="flex flex-col items-center gap-1 {{ request()->routeIs('u.dashboard') ? '' : 'np-muted' }}"><x-icon name="home" :size="22" />{{ __('Genel') }}</a>
+        <a href="{{ route('u.databases') }}" wire:navigate class="flex flex-col items-center gap-1 {{ request()->routeIs('u.databases') ? '' : 'np-muted' }}"><x-icon name="db" :size="22" />{{ __('Veritabanı') }}</a>
+        <button type="button" x-on:click="sheet = true" class="flex flex-col items-center gap-1 np-muted" x-bind:aria-expanded="sheet"><x-icon name="list" :size="22" />{{ __('Diğer') }}</button>
+    </nav>
+    <div x-show="sheet" x-cloak class="fixed inset-0 z-50 flex items-end" style="background:var(--scrim)" x-on:click.self="sheet = false">
+        <div role="dialog" aria-modal="true" aria-label="{{ __('Menü') }}" x-trap.noscroll="sheet" class="np-scroll flex max-h-[85vh] w-full flex-col gap-4 overflow-y-auto rounded-t-[28px] border-t p-5 pb-8" style="background:var(--bg);border-color:var(--border)">
+            @include('layouts.partials.nav', ['menu' => $npMenu])
+        </div>
+    </div>
+</div>
+
+<div x-data="{ items: [], add(d) { const id = Date.now() + Math.random(); this.items.push({ id, ...d }); if (d.type !== 'error') setTimeout(() => this.remove(id), 4000); while (this.items.length > 3) this.items.shift(); }, remove(id) { this.items = this.items.filter(i => i.id !== id) } }"
+     x-on:toast.window="add($event.detail)" class="pointer-events-none fixed bottom-24 right-4 z-[60] lg:bottom-4 flex w-[min(380px,calc(100vw-2rem))] flex-col gap-2.5" aria-live="polite">
+    <template x-for="t in items" :key="t.id">
+        <div class="np-rise pointer-events-auto flex items-center gap-3 rounded-[14px] border px-4 py-3.5 text-sm" style="background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-float)" x-bind:role="t.type === 'error' ? 'alert' : 'status'">
+            <span class="grid h-7 w-7 flex-none place-items-center rounded-full" x-bind:style="t.type === 'error' ? 'background:var(--accent-soft);color:var(--accent-text)' : 'background:var(--success-soft);color:var(--success)'">
+                <svg x-show="t.type !== 'error'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+                <svg x-show="t.type === 'error'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 7v6M12 17h.01"/></svg>
+            </span>
+            <span class="flex-1" x-text="t.message"></span>
+            <button type="button" x-on:click="remove(t.id)" class="grid h-8 w-8 place-items-center rounded-lg np-muted" aria-label="{{ __('Kapat') }}">✕</button>
+        </div>
+    </template>
+</div>
+<div x-data="{ open: false }" x-on:np-session-expired.window="open = true" x-show="open" x-cloak class="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-start sm:pt-[18vh]" style="background:var(--scrim)">
+    <div role="alertdialog" aria-modal="true" aria-labelledby="exp-title" x-trap.noscroll="open" class="np-rise w-full max-w-[460px] rounded-3xl border p-7" style="background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-modal)">
+        <h2 id="exp-title" class="mb-2 text-xl font-bold">{{ __('Oturumun süresi doldu') }}</h2>
+        <p class="text-sm leading-relaxed np-muted">{{ __('Güvenlik için oturum belirli bir süre sonra kapanır (bilgisayar uyku modundayken de olabilir). Kaldığın sayfaya dönmek için yeniden giriş yapman gerekiyor.') }}</p>
+        <div class="mt-6 flex justify-end"><button type="button" x-on:click="window.location.reload()" class="np-btn np-btn-primary">{{ __('Yeniden giriş yap') }}</button></div>
+    </div>
+</div>
+<style>[x-cloak]{display:none!important}</style>
+@livewireScripts
+</body>
+</html>

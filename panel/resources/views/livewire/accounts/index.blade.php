@@ -81,6 +81,9 @@
                 </div>
 
                 <div class="flex gap-2 lg:justify-end">
+                    <form method="POST" action="{{ route('accounts.customer-panel', $r['username']) }}" target="_blank" class="contents">@csrf
+                        <button type="submit" class="grid h-10 w-10 place-items-center rounded-xl border" style="background:var(--surface-2);border-color:var(--border)" title="{{ __('Müşteri paneline gir') }}" aria-label="{{ __(':u müşteri paneline gir', ['u' => $r['username']]) }}"><x-icon name="external" :size="18" /></button>
+                    </form>
                     <button type="button" wire:click="ask('edit', '{{ $r['username'] }}')" class="grid h-10 w-10 place-items-center rounded-xl border" style="background:var(--surface-2);border-color:var(--border)" title="{{ __('Düzenle') }}" aria-label="{{ __(':u düzenle', ['u' => $r['username']]) }}"><x-icon name="edit" :size="18" /></button>
                     <button type="button" wire:click="ask('password', '{{ $r['username'] }}')" class="grid h-10 w-10 place-items-center rounded-xl border" style="background:var(--surface-2);border-color:var(--border)" title="{{ __('SFTP parolasını yenile') }}" aria-label="{{ __(':u SFTP parolasını yenile', ['u' => $r['username']]) }}"><x-icon name="key" :size="18" /></button>
                     @if ($susp)

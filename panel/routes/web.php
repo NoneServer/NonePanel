@@ -11,6 +11,13 @@ use App\Livewire\TwoFactorSetup;
 use Illuminate\Support\Facades\Route;
 use App\Support\Locale;
 
+// müşteri paneli (4644) kendi rota dosyasını kullanır (karar #89)
+if (\App\Support\Panel::isUser()) {
+    require __DIR__.'/user.php';
+
+    return;
+}
+
 // nginx auth_request (phpMyAdmin): oturum yoksa 401, yönlendirme yok
 Route::get('/_np/pma-auth', [\App\Http\Controllers\PhpMyAdminController::class, 'auth'])->name('np.pma-auth');
 
@@ -25,6 +32,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/bildirimler/sablonlar', \App\Livewire\MailTemplates::class)->name('notifications.templates');
         Route::get('/hesaplar', Accounts\Index::class)->name('accounts.index');
         Route::get('/hesaplar/yeni', Accounts\Create::class)->name('accounts.create');
+        Route::post('/hesaplar/{username}/musteri-paneli', \App\Http\Controllers\CustomerPanelController::class)->where('username', '[a-z][a-z0-9]{0,15}')->middleware('throttle:20,1')->name('accounts.customer-panel');
         Route::get('/hesaplar/paketler', Accounts\Packages::class)->name('accounts.packages');
         Route::get('/hesaplar/ozellikler', Accounts\Features::class)->name('accounts.features');
         Route::get('/php/surumler', Php\Versions::class)->name('php.versions');

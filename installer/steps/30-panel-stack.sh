@@ -12,7 +12,8 @@ APP=/opt/nonepanel/panel
 SEC=/etc/nonepanel/panel
 FPM_D=/etc/opt/remi/php${PHPV}/php-fpm.d
 SOCK=/var/opt/remi/php${PHPV}/run/php-fpm/nonepanel.sock
-PORT=${NONEPANEL_ROOT_PORT:-4643}   # root panel. Kullanıcı paneli: 4644 (Faz 2). Diğer panellerin portlarıyla çakışmaz.
+PORT=${NONEPANEL_ROOT_PORT:-4643}   # root panel. Diğer panellerin portlarıyla çakışmaz.
+UPORT=${NONEPANEL_USER_PORT:-4644} # müşteri paneli (karar #89)
 
 log "paketler"
 rpm -q remi-release >/dev/null 2>&1 || dnf -y -q install https://rpms.remirepo.net/enterprise/remi-release-10.rpm
@@ -158,6 +159,12 @@ server {
     location ~ /\.(?!well-known) { deny all; }
 }
 NGX
+# müşteri paneli (karar #89): aynı uygulama, ayrı port; rotalar, oturum çerezi ve Livewire bileşenleri ayrılır
+sed -e "s|listen $PORT ssl;|listen $UPORT ssl;|" -e "s|listen \[::\]:$PORT ssl;|listen [::]:$UPORT ssl;|" \
+    -e 's|    include /etc/nginx/nonepanel/panel.d/\*.conf;|    include /etc/nginx/nonepanel/user.d/*.conf;|' \
+    -e "s|        include fastcgi_params;|        include fastcgi_params;\n        fastcgi_param NP_PANEL user;\n        fastcgi_param APP_ROUTES_CACHE $APP/bootstrap/cache/routes-user.php;|" \
+    /etc/nginx/conf.d/nonepanel.conf > /etc/nginx/conf.d/nonepanel-user.conf
+install -d -m 0755 /etc/nginx/nonepanel/user.d
 nginx -t -q
 systemctl enable --now nginx >/dev/null 2>&1; systemctl reload nginx
 
@@ -167,6 +174,7 @@ semanage fcontext -a -t httpd_sys_content_t "$APP(/.*)?" 2>/dev/null || semanage
 semanage fcontext -a -t httpd_sys_rw_content_t "$APP/(storage|bootstrap/cache)(/.*)?" 2>/dev/null || semanage fcontext -m -t httpd_sys_rw_content_t "$APP/(storage|bootstrap/cache)(/.*)?"
 semanage fcontext -a -t httpd_sys_content_t "$SEC(/.*)?" 2>/dev/null || true
 semanage port -a -t http_port_t -p tcp $PORT 2>/dev/null || true
+semanage port -a -t http_port_t -p tcp $UPORT 2>/dev/null || true
 # php-fpm → NoneCore: yalnızca 7443'e izin veren özel modül (httpd_can_network_connect AÇILMAZ)
 semanage port -d -t http_port_t -p tcp 7443 2>/dev/null || true
 semodule -i /usr/share/nonepanel/selinux/nonepanel.cil
@@ -176,6 +184,6 @@ restorecon -R "$SEC" /opt/nonepanel 2>/dev/null || true
 log "firewalld"
 # Kullanılmayan servisleri dışarı kapat (saldırı testi bulgusu: cockpit açık görünüyordu)
 for svc in cockpit; do firewall-cmd -q --permanent --remove-service=$svc 2>/dev/null || true; done
-firewall-cmd -q --permanent --add-port=$PORT/tcp && firewall-cmd -q --reload
+firewall-cmd -q --permanent --add-port=$PORT/tcp --add-port=$UPORT/tcp && firewall-cmd -q --reload
 
 log "tamam: https://$(hostname -f):$PORT"

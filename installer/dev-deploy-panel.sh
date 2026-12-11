@@ -45,5 +45,7 @@ restorecon -R "$APP"
 sudo -u nonepanel php84 artisan migrate --force -q
 sudo -u nonepanel php84 artisan optimize:clear -q
 sudo -u nonepanel php84 artisan optimize -q
+# müşteri paneli rotaları ayrı önbellekte (karar #89)
+sudo -u nonepanel env NP_PANEL=user APP_ROUTES_CACHE="$APP/bootstrap/cache/routes-user.php" php84 artisan route:cache -q
 systemctl reload php84-php-fpm
 echo "dağıtım tamam"

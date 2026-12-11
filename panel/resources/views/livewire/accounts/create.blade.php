@@ -12,12 +12,13 @@
         <section class="np-card np-rise mx-auto w-full max-w-[640px]">
             <div class="grid h-14 w-14 place-items-center rounded-2xl" style="background:var(--success-soft);color:var(--success)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></div>
             <h2 class="mt-4 text-2xl font-bold">{{ __(':d hazır', ['d' => $created['domain']]) }}</h2>
-            <p class="mt-1.5 text-sm np-muted">{{ __(':p paketi', ['p' => $created['package']]) }} · PHP {{ $created['php'] }}. {!! \App\Support\Locale::html('SFTP parolası :now gösteriliyor; panel saklamaz. Unutulursa hesap listesinden yenisini üretebilirsin.', ['now' => '<strong>'.e(__('yalnızca şimdi')).'</strong>']) !!}</p>
+            <p class="mt-1.5 text-sm np-muted">{{ __(':p paketi', ['p' => $created['package']]) }} · PHP {{ $created['php'] }}. {!! \App\Support\Locale::html('Parola (SFTP ve müşteri paneli) :now gösteriliyor; düz hali saklanmaz. Unutulursa hesap listesinden yenisini üretebilirsin.', ['now' => '<strong>'.e(__('yalnızca şimdi')).'</strong>']) !!}</p>
             <div class="mt-5 grid gap-3 sm:grid-cols-2">
                 <x-copy-field label="SFTP sunucusu" :value="$created['host']" />
                 <x-copy-field label="Port" value="22" />
                 <x-copy-field label="Kullanıcı" :value="$created['username']" />
                 <x-copy-field label="Parola" :value="$created['password']" />
+                <x-copy-field label="Müşteri paneli" :value="\App\Support\Panel::userUrl()" />
             </div>
             <div class="mt-4 rounded-xl p-3.5 text-[13px]" style="background:var(--info-soft);color:var(--text)">
                 {!! \App\Support\Locale::html('Dosyaları :dir klasörüne yükle. Alan adının DNS kaydı bu sunucunun IP\'sini göstermeli; SSL ve DNS yönetimi sonraki adımlarda geliyor.', ['dir' => '<span class="font-mono">public_html</span>']) !!}

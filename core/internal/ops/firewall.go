@@ -242,8 +242,24 @@ func parsePort(s string) (lo, hi int, err error) {
 }
 
 // protectedPorts kapatılması kilitlenmeye yol açacak portlar
+// userPanelPort müşteri panelinin portu (karar #89); yoksa 0
+func userPanelPort() int {
+	b, err := os.ReadFile("/etc/nginx/conf.d/nonepanel-user.conf")
+	if err != nil {
+		return 0
+	}
+	if m := rePanelLn.FindSubmatch(b); m != nil {
+		n, _ := strconv.Atoi(string(m[1]))
+		return n
+	}
+	return 0
+}
+
 func protectedPorts(ctx context.Context) map[int]string {
 	p := map[int]string{panelPort(): "panel"}
+	if u := userPanelPort(); u > 0 {
+		p[u] = "user_panel"
+	}
 	for _, n := range sshPorts(ctx) {
 		p[n] = "ssh"
 	}
@@ -396,6 +412,9 @@ func fwPortRemove(rctx context.Context, raw json.RawMessage) (any, *Error) {
 		for n := lo; n <= hi; n++ {
 			if prot[n] == "panel" {
 				return nil, Errf("protected", "%d panel portu; kapatılırsa panele erişilemez", n)
+			}
+			if prot[n] == "user_panel" {
+				return nil, Errf("protected", "%d müşteri paneli portu; kapatılırsa müşteriler panele giremez", n)
 			}
 			if prot[n] == "ssh" {
 				return nil, Errf("protected", "%d SSH portu; değiştirmek için SSH ayarlarını kullan", n)

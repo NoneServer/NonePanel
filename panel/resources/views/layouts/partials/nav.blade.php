@@ -1,6 +1,6 @@
 {{-- Menü (config/menu.php). Sidebar'da ve mobil "Diğer" panelinde kullanılır; dıştaki x-data "open" durumunu sağlar. --}}
 <nav class="np-nav flex flex-col gap-0.5" aria-label="{{ __('Ana menü') }}">
-    @foreach (config('menu') as $item)
+    @foreach ($menu ?? config('menu') as $item)
         @if (! empty($item['children']))
             <button type="button" x-on:click="open = open === '{{ $item['key'] }}' ? null : '{{ $item['key'] }}'"
                 x-bind:class="open === '{{ $item['key'] }}' && 'is-open'" x-bind:aria-expanded="open === '{{ $item['key'] }}'">

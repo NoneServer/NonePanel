@@ -5,7 +5,7 @@
         style="width:{{ $size }}px;height:{{ $size }}px;background:var(--surface);border-color:var(--border)" x-bind:aria-expanded="o" aria-haspopup="true" aria-label="{{ __('Dil') }}: {{ \App\Support\Locale::SUPPORTED[app()->getLocale()] }}" title="{{ __('Dil') }}">
         {{ strtoupper(app()->getLocale()) }}
     </button>
-    <form x-show="o" x-cloak x-transition.opacity method="POST" action="{{ route('locale.set') }}" class="absolute right-0 top-[calc(100%+6px)] z-50 flex min-w-[150px] flex-col rounded-xl border p-1.5" style="background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-float)">
+    <form x-show="o" x-cloak x-transition.opacity method="POST" action="{{ \App\Support\Panel::isUser() ? route('u.locale.set') : route('locale.set') }}" class="absolute right-0 top-[calc(100%+6px)] z-50 flex min-w-[150px] flex-col rounded-xl border p-1.5" style="background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-float)">
         @csrf
         @foreach (\App\Support\Locale::SUPPORTED as $code => $name)
             <button type="submit" name="locale" value="{{ $code }}" lang="{{ $code }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm" style="{{ app()->getLocale() === $code ? 'background:var(--surface-2);font-weight:700' : '' }}">

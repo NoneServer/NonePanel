@@ -2,11 +2,28 @@
 
 namespace App\Models;
 
+use Illuminate\Auth\Authenticatable;
+use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class Account extends Model
+class Account extends Model implements AuthenticatableContract
 {
+    use Authenticatable;
+
+    // müşteri paneli girişi (karar #89): parola panelde bcrypt olarak; SFTP parolasıyla aynı tutulur
+    public function getAuthPasswordName()
+    {
+        return 'panel_password';
+    }
+
+    protected $hidden = ['panel_password'];
+
+    public function getRememberTokenName()
+    {
+        return ''; // "beni hatırla" yok
+    }
+
     protected $fillable = ['username', 'domain', 'package_id', 'email', 'php', 'uid', 'status', 'suspend_reason', 'created_by',
         'billing_cycle', 'starts_at', 'expires_at', 'on_expire', 'grace_days', 'expired_suspended', 'features'];
 

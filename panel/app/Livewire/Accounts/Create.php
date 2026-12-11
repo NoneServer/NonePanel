@@ -187,7 +187,7 @@ class Create extends Component
             'status' => $res['status'], 'created_by' => auth()->id(),
             'billing_cycle' => $this->cycle, 'starts_at' => now()->toDateString(), 'expires_at' => $this->computedExpiry(),
             'on_expire' => $this->onExpire, 'grace_days' => $this->graceDays,
-        ]);
+        ])->forceFill(['panel_password' => \Illuminate\Support\Facades\Hash::make($this->password)])->save(); // müşteri paneli (karar #89)
 
         if ($this->ip !== '' && isset($this->ipChoices[$this->ip])) {
             try {

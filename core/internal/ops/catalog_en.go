@@ -3,10 +3,11 @@
 package ops
 
 var catalogEN = map[string]string{
-	"%d SSH portu; değiştirmek için SSH ayarlarını kullan": "%d is the SSH port; use the SSH settings to change it",
-	"%d panel portu; kapatılırsa panele erişilemez":        "%d is the panel port; closing it would lock you out of the panel",
-	"%d portu başka bir program tarafından kullanılıyor":   "port %d is already used by another program",
-	"%d portu başka bir servis için ayrılmış":              "port %d is reserved for another service",
+	"%d SSH portu; değiştirmek için SSH ayarlarını kullan":           "%d is the SSH port; use the SSH settings to change it",
+	"%d müşteri paneli portu; kapatılırsa müşteriler panele giremez": "%d is the customer panel port; if closed, customers cannot reach the panel",
+	"%d panel portu; kapatılırsa panele erişilemez":                  "%d is the panel port; closing it would lock you out of the panel",
+	"%d portu başka bir program tarafından kullanılıyor":             "port %d is already used by another program",
+	"%d portu başka bir servis için ayrılmış":                        "port %d is reserved for another service",
 	"%d/%d %s": "%d/%d %s",
 	"%s %d–%d aralığında olmalı (gelen: %d)":                             "%s must be between %d and %d (got: %d)",
 	"%s %s: çıkış %d: %s":                                                "%s %s: exit %d: %s",

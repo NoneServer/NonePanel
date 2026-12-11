@@ -168,6 +168,8 @@ class Index extends Component
                 case 'password':
                     $password = self::newPassword();
                     $core->call('account.password', ['username' => $u, 'password' => $password], timeout: 60);
+                    // müşteri paneli girişi de aynı parola (karar #89)
+                    Account::where('username', $u)->first()?->forceFill(['panel_password' => \Illuminate\Support\Facades\Hash::make($password)])->save();
                     // Parola panelde saklanmaz; bir kez gösterilir
                     $this->revealed = ['username' => $u, 'password' => $password];
                     $this->pending = null;

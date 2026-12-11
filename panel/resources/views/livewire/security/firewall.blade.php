@@ -49,7 +49,7 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="font-mono text-[17px] font-bold">{{ $p['port'] }}</span><span class="np-badge" style="background:var(--surface-2)">{{ strtoupper($p['proto']) }}</span>
                             @if ($p['source'])<span class="np-muted">←</span><span class="font-mono font-semibold">{{ $p['source'] }}</span>@else<span class="text-[13px] np-muted">{{ __('herkese açık') }}</span>@endif
-                            @if ($p['role'] === 'panel')<span class="np-badge np-badge-warn">{{ __('panel') }}</span>@elseif ($p['role'] === 'ssh')<span class="np-badge np-badge-warn">SSH</span>@endif
+                            @if ($p['role'] === 'panel')<span class="np-badge np-badge-warn">{{ __('panel') }}</span>@elseif ($p['role'] === 'user_panel')<span class="np-badge np-badge-warn">{{ __('müşteri paneli') }}</span>@elseif ($p['role'] === 'ssh')<span class="np-badge np-badge-warn">SSH</span>@endif
                         </div>
                         @if ($p['note'])<div class="mt-1 text-[13px] np-muted">{{ $p['note'] }}</div>@endif
                     </div>
