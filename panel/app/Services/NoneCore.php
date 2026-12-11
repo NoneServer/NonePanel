@@ -30,7 +30,7 @@ class NoneCore
                     'request_id' => $requestId ?? (string) Str::uuid(),
                     'params' => (object) $params,
                     // audit kaydında kimin yaptığı görünsün (zamanlanmış işler: "zamanlayıcı")
-                    'actor' => auth()->check() ? auth()->user()->email.' · '.request()->ip() : (app()->runningInConsole() ? __('zamanlayıcı') : ''),
+                    'actor' => $this->actor(),
                     'lang' => app()->getLocale() === 'en' ? 'en' : 'tr',
                 ]);
         } catch (ConnectionException $e) {
@@ -47,5 +47,15 @@ class NoneCore
         }
 
         return $body['result'] ?? [];
+    }
+
+    /** audit kaydında kimin yaptığı (zamanlanmış işler: "zamanlayıcı") */
+    protected function actor(): string
+    {
+        if (auth()->guard('web')->check()) {
+            return auth()->guard('web')->user()->email.' · '.request()->ip();
+        }
+
+        return app()->runningInConsole() ? __('zamanlayıcı') : '';
     }
 }

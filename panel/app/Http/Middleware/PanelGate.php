@@ -21,6 +21,9 @@ class PanelGate
         if ($user) {
             config(['session.cookie' => 'np_user_session']);
             auth()->shouldUse('customer');
+            // müşteri portunda NoneCore her zaman kapsamlı istemci (izin listesi + hesap zorla)
+            app()->singleton(\App\Services\NoneCore::class, fn () => new \App\Services\CustomerCore);
+            app()->singleton(\App\Services\CustomerCore::class, fn ($app) => $app->make(\App\Services\NoneCore::class));
         }
         $name = (string) $request->route()?->getName();
         // Livewire'ın kendi rotaları (livewire-<hash>/update, js, upload …)

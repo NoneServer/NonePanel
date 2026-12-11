@@ -11,10 +11,12 @@
     </section>
 
     <section class="flex flex-wrap gap-3">
+        @unless (\App\Support\Panel::isUser())
         <select wire:model.live="account" class="np-input sm:!w-auto sm:min-w-[220px]" aria-label="{{ __('Hesap') }}">
             <option value="">{{ __('Tüm hesaplar') }}</option>
             @foreach ($accounts as $a)<option value="{{ $a->username }}" @selected($account === $a->username)>{{ $a->domain }} ({{ $a->username }})</option>@endforeach
         </select>
+        @endunless
         <select wire:model.live="host" class="np-input sm:!w-auto sm:min-w-[220px]" aria-label="{{ __('Alan adı') }}">
             <option value="">{{ __('Tüm alan adları') }}</option>
             @foreach ($allHosts as $h)<option value="{{ $h }}" @selected($host === $h)>{{ $h }}</option>@endforeach
@@ -37,7 +39,7 @@
                     <div class="mt-1.5 flex flex-wrap gap-2 text-[13px] np-muted">
                         <span class="np-badge {{ $r['code'] === 301 ? 'np-badge-ok' : 'np-badge-warn' }}">{{ $r['code'] }} · {{ $r['code'] === 301 ? __('kalıcı') : __('geçici') }}</span>
                         <span>{{ $r['path'] === '/' ? ($r['keep_path'] ? __('Tüm site, adres yolu korunur') : __('Tüm site, hedefin kendisine')) : __('Yalnızca bu adres') }}</span>
-                        <span>{{ $accounts[$r['username']]->domain ?? $r['username'] }} ({{ $r['username'] }})</span>
+                        @unless (\App\Support\Panel::isUser())<span>{{ $accounts[$r['username']]->domain ?? $r['username'] }} ({{ $r['username'] }})</span>@endunless
                     </div>
                 </div>
                 <div class="flex justify-end"><button type="button" wire:click="open('delete', '{{ $r['id'] }}')" class="grid h-10 w-10 place-items-center rounded-xl" style="background:var(--accent-soft);color:var(--accent-text)" aria-label="{{ __(':s kaldır', ['s' => $r['host'].$r['path']]) }}" title="{{ __('Kaldır') }}"><x-icon name="trash" :size="17" /></button></div>
@@ -57,9 +59,11 @@
                 @if ($modal === 'add')
                     <h2 id="rdm-title" class="text-xl font-bold">{{ __('Yönlendirme ekle') }}</h2>
                     <div class="mt-5 flex flex-col gap-4">
-                        <div class="grid gap-3 sm:grid-cols-2">
+                        <div class="grid gap-3 {{ \App\Support\Panel::isUser() ? '' : 'sm:grid-cols-2' }}">
+                            @unless (\App\Support\Panel::isUser())
                             <div class="flex flex-col gap-2"><label for="rd-acc" class="text-[13px] font-semibold">{{ __('Hesap') }}</label>
                                 <select id="rd-acc" wire:model.live="mAccount" class="np-input">@foreach ($accounts as $a)<option value="{{ $a->username }}" @selected($mAccount === $a->username)>{{ $a->domain }} ({{ $a->username }})</option>@endforeach</select></div>
+                            @endunless
                             <div class="flex flex-col gap-2"><label for="rd-host" class="text-[13px] font-semibold">{{ __('Alan adı') }}</label>
                                 <select id="rd-host" wire:model="mHost" class="np-input">@foreach ($hostOptions as $h)<option value="{{ $h }}" @selected($mHost === $h)>{{ $h }}</option>@endforeach</select>{!! $err('mHost') !!}</div>
                         </div>

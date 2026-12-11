@@ -15,9 +15,9 @@
 <div class="flex flex-col gap-6">
     <section class="np-rise flex flex-wrap items-center justify-between gap-4">
         <div class="min-w-0">
-            <a href="{{ route('dns.zones') }}" wire:navigate class="inline-flex items-center gap-1 text-[13px] np-muted"><span class="inline-block rotate-90"><x-icon name="chevron" :size="14" /></span>{{ __('DNS bölgeleri') }}</a>
+            <a href="{{ \App\Support\Panel::isUser() ? route('u.dns') : route('dns.zones') }}" wire:navigate class="inline-flex items-center gap-1 text-[13px] np-muted"><span class="inline-block rotate-90"><x-icon name="chevron" :size="14" /></span>{{ __('DNS bölgeleri') }}</a>
             <h1 class="mt-1 break-all text-[30px] font-bold tracking-[-0.6px]">{{ $zone }}</h1>
-            @if ($data)<p class="mt-1 text-[14px] np-muted">@if ($data['account']){{ __('Hesap') }}: {{ $data['account'] }} · @endif{{ __('seri') }} <span class="font-mono">{{ $data['serial'] }}</span> · {{ __(':n kayıt kümesi', ['n' => count($data['rrsets'])]) }}</p>@endif
+            @if ($data)<p class="mt-1 text-[14px] np-muted">@if ($data['account'] && ! \App\Support\Panel::isUser()){{ __('Hesap') }}: {{ $data['account'] }} · @endif{{ __('seri') }} <span class="font-mono">{{ $data['serial'] }}</span> · {{ __(':n kayıt kümesi', ['n' => count($data['rrsets'])]) }}</p>@endif
         </div>
         @if ($data)
             <div class="flex flex-wrap gap-2">
@@ -39,7 +39,7 @@
                 <div class="font-semibold">{{ $cfz['status'] === 'active' ? __('Bu bölge Cloudflare\'e eşitleniyor ve Cloudflare etkin') : __('Bu bölge Cloudflare\'e eşitleniyor; Cloudflare alan adını henüz etkinleştirmedi') }}</div>
                 <div class="np-muted">{{ __('Buradaki her değişiklik birkaç saniye içinde Cloudflare\'e gönderilir. A, AAAA ve CNAME kayıtlarında turuncu bulutla trafiği Cloudflare üzerinden geçirebilirsin.') }}@if ($cfz['status'] !== 'active') {{ __('Alan adı firmasında nameserver olarak şunları yaz') }}: <span class="font-mono">{{ implode(', ', $cfz['ns'] ?? []) }}</span>@endif</div>
             </div>
-            <a href="{{ route('dns.cloudflare') }}" wire:navigate class="np-btn !py-2 text-[13px]">{{ __('Cloudflare ayarları') }}</a>
+            @unless (\App\Support\Panel::isUser())<a href="{{ route('dns.cloudflare') }}" wire:navigate class="np-btn !py-2 text-[13px]">{{ __('Cloudflare ayarları') }}</a>@endunless
         </section>
       @else
         <section class="np-card flex flex-wrap items-start gap-3 !py-4" wire:init="runCheck">
@@ -80,7 +80,7 @@
                         <tr wire:key="rr-{{ $r['fqdn'] }}-{{ $r['type'] }}" style="border-bottom:1px solid var(--border)">
                             <td class="px-5 py-3 align-top font-mono font-semibold">{{ $r['name'] }}</td>
                             <td class="px-3 py-3 align-top"><span class="np-badge" style="background:var(--surface-2)">{{ $r['type'] }}</span>
-                                @if (($data['cloudflare'] ?? null) && in_array($r['type'], ['A', 'AAAA', 'CNAME'], true))
+                                @if (($data['cloudflare'] ?? null) && in_array($r['type'], ['A', 'AAAA', 'CNAME'], true) && ! \App\Support\Panel::isUser())
                                     @php $px = in_array($r['name'].'|'.$r['type'], $data['cloudflare']['proxied'] ?? [], true); @endphp
                                     <button type="button" wire:click="toggleProxy('{{ $r['name'] }}', '{{ $r['type'] }}')" wire:loading.attr="disabled" class="mt-1.5 flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold" style="background:{{ $px ? '#f38020' : 'var(--surface-2)' }};color:{{ $px ? '#fff' : 'inherit' }}" aria-pressed="{{ $px ? 'true' : 'false' }}" title="{{ $px ? __('Trafik Cloudflare üzerinden geçiyor (tıkla: kapat)') : __('Yalnızca DNS (tıkla: Cloudflare proxy\'sini aç)') }}">{{ $px ? __('Proxy') : __('Yalnızca DNS') }}</button>
                                 @endif</td>

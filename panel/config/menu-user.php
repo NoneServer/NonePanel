@@ -4,13 +4,12 @@
 return [
     ['key' => 'dashboard', 'label' => 'Genel bakış', 'icon' => 'home', 'route' => 'u.dashboard'],
     ['key' => 'domains', 'label' => 'Alan adları', 'icon' => 'globe', 'children' => [
-        'Alan adları ve alt alan adları',
-        'Yönlendirmeler',
-        'SSL sertifikaları',
-        'DNS kayıtları',
+        ['label' => 'Alan adları ve SSL', 'route' => 'u.domains'],
+        ['label' => 'Yönlendirmeler', 'route' => 'u.redirects'],
+        ['label' => 'DNS kayıtları', 'route' => 'u.dns'],
     ]],
     ['key' => 'databases', 'label' => 'Veritabanları', 'icon' => 'db', 'route' => 'u.databases'],
-    ['key' => 'php', 'label' => 'PHP', 'icon' => 'code'],
+    ['key' => 'php', 'label' => 'PHP', 'icon' => 'code', 'route' => 'u.php'],
     ['key' => 'files', 'label' => 'Dosya yöneticisi', 'icon' => 'folder'],
     ['key' => 'terminal', 'label' => 'Terminal', 'icon' => 'terminal'],
     ['key' => 'backups', 'label' => 'Yedekler', 'icon' => 'box'],
