@@ -17,10 +17,10 @@ use Livewire\Component;
 #[Layout('layouts::app')]
 class Manager extends Component
 {
-    #[Url(as: 'hesap')]
+    #[Url(as: 'hesap', except: '')]
     public string $account = '';
 
-    #[Url(as: 'yol')]
+    #[Url(as: 'yol', except: '', history: true)] // tarayıcının geri/ileri düğmesi klasörler arasında gezer
     public string $path = '';
 
     public array $entries = [];
@@ -110,6 +110,15 @@ class Manager extends Component
         }
         $this->path = '';
         $this->selected = [];
+        $this->load($core);
+    }
+
+    /** geri/ileri düğmesiyle adres değişince */
+    public function updatedPath(NoneCore $core): void
+    {
+        $this->path = $this->clean($this->path);
+        $this->selected = [];
+        $this->q = '';
         $this->load($core);
     }
 

@@ -11,6 +11,9 @@ use Livewire\Attributes\Layout;
 #[Layout('layouts::user')]
 class Files extends Manager
 {
+    /** hesap adresle taşınmaz (Url özniteliği olmadan yeniden tanımlanır): her zaman oturumdaki hesap */
+    public string $account = '';
+
     public function mount(NoneCore $core): void
     {
         $me = auth('customer')->user();
