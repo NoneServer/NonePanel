@@ -589,6 +589,9 @@ func apacheSet(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	if e != nil {
 		return nil, e
 	}
+	if p.On && s.appFor(st.Host) != nil {
+		return nil, Errf("conflict", "%s bir Python uygulamasına bağlı; önce uygulamanın alan adını kaldır", st.Host)
+	}
 	if p.On && !apacheInstalled() {
 		return nil, Errf("not_installed", "Apache bileşeni kurulu değil (Servisler → Bileşenler)")
 	}

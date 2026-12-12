@@ -199,7 +199,9 @@ func renderSiteBlocks(b *strings.Builder, s AccountState, st site) {
 	}
 	whole, paths := renderRedirects(s, st.Host)
 	body := siteBodyRules(st.Root, s.Username, s.Rules[st.Host], accessRules(s, st.Host, s.Rules[st.Host]))
-	if port := s.apachePortFor(st.Host); port > 0 {
+	if a := s.appFor(st.Host); a != nil && a.Port > 0 {
+		body = appBody(s, *a, s.Rules[st.Host], accessRules(s, st.Host, s.Rules[st.Host])) // Python uygulaması (#110)
+	} else if port := s.apachePortFor(st.Host); port > 0 {
 		body = apacheBody(st.Root, port, s.Rules[st.Host], accessRules(s, st.Host, s.Rules[st.Host]))
 	}
 	switch {
@@ -550,6 +552,12 @@ func domainRemove(rctx context.Context, raw json.RawMessage) (any, *Error) {
 			}
 		}
 		s.Access = ac
+	}
+	for i := range s.Apps { // alan adı silinince uygulama yayından kalkar, kendisi durmaz (#110)
+		if s.Apps[i].Host == p.Name {
+			s.Apps = slices.Clone(s.Apps)
+			s.Apps[i].Host = ""
+		}
 	}
 	if slices.Contains(s.Apache, p.Name) {
 		s.Apache = slices.DeleteFunc(slices.Clone(s.Apache), func(h string) bool { return h == p.Name })

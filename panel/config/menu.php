@@ -19,6 +19,7 @@ return [
         ['label' => 'Erişim koruması', 'route' => 'domains.access'],
         ['label' => 'Apache modu', 'route' => 'domains.apache'],
     ]],
+    ['key' => 'apps', 'label' => 'Python uygulamaları', 'icon' => 'code', 'route' => 'apps.index'],
     ['key' => 'dns', 'label' => 'DNS', 'icon' => 'dns', 'children' => [
         ['label' => 'DNS bölgeleri', 'route' => 'dns.zones'],
         ['label' => 'Kayıt şablonları', 'route' => 'dns.templates'],

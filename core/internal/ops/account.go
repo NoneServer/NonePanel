@@ -120,6 +120,7 @@ type AccountState struct {
 	Access      map[string]SiteAccess `json:"access,omitempty"`      // alan adı → klasör koruması ve hotlink (#106)
 	Apache      []string              `json:"apache,omitempty"`      // Apache uyumluluk modundaki alan adları (#109)
 	ApachePort  int                   `json:"apache_port,omitempty"` // hesabın Apache'sinin 127.0.0.1 portu (#109)
+	Apps        []PyApp               `json:"apps,omitempty"`        // Python uygulamaları (#110)
 	Reason      string                `json:"reason,omitempty"`
 	CreatedAt   time.Time             `json:"created_at"`
 	UpdatedAt   time.Time             `json:"updated_at"`
@@ -463,6 +464,7 @@ func SyncAccounts(ctx context.Context) error {
 	}
 	_ = syncProtected(ctx)
 	apacheSyncAll(ctx) // Apache arkasındaki siteler nginx'ten önce hazır olsun (#109)
+	appSyncAll(ctx)    // Python uygulamalarının servis dosyaları (#110)
 	syncVhosts(ctx)
 	return applyNft(ctx, nil, "")
 }
@@ -925,6 +927,7 @@ func accountSuspend(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	note(run(ctx, "/usr/sbin/usermod", "-e", "1", s.Username)) // hesap süresi doldu: parola + anahtar girişi kapalı
 	note(systemctl(ctx, "stop", "nonepanel-fpm@"+s.Username+".service"))
 	note(writeApache(ctx, s)) // askıda: hesabın Apache'si durur (#109); pkill'den önce, yoksa systemd yeniden başlatır
+	appsStop(ctx, s)          // Python uygulamaları da (#110)
 	_ = run(ctx, "/usr/bin/pkill", "-KILL", "-u", s.Username)
 	note(writeFileAtomic(filepath.Join(vhostDir, s.Username+".conf"), []byte(renderVhost(s)), 0o644))
 	note(reloadNginx(ctx))
@@ -958,6 +961,7 @@ func accountUnsuspend(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	note(run(ctx, "/usr/sbin/usermod", "-e", "", s.Username))
 	note(systemctl(ctx, "start", "nonepanel-fpm@"+s.Username+".service"))
 	note(writeApache(ctx, s)) // Apache uyumluluk modu (#109)
+	appsStart(ctx, s)         // Python uygulamaları (#110)
 	note(writeFileAtomic(filepath.Join(vhostDir, s.Username+".conf"), []byte(renderVhost(s)), 0o644))
 	note(reloadNginx(ctx))
 	note(applyNft(ctx, &s, ""))
@@ -1043,6 +1047,7 @@ func accountDelete(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	// 2. site ve yapılandırmalar
 	_ = os.Remove(filepath.Join(vhostDir, u+".conf"))
 	apacheRemoveAccount(ctx, u) // Apache uyumluluk modu (#109)
+	appsPurge(ctx, u)           // Python uygulamaları (#110)
 	note(reloadNginx(ctx))
 	_ = os.RemoveAll(filepath.Join(systemdDir, "nonepanel-fpm@"+u+".service.d"))
 	_ = os.Remove(filepath.Join(systemdDir, "nonepanel-u-"+u+".slice"))

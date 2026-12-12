@@ -126,7 +126,7 @@ func accessRules(s AccountState, host string, r SiteRules) string {
 		if r.StaticCache {
 			b.WriteString("        expires 30d; add_header Cache-Control \"public\"; access_log off;\n")
 		}
-		if port := s.apachePortFor(host); port > 0 {
+		if port := s.proxyPortFor(host); port > 0 {
 			b.WriteString(apacheProxy(port, "        ") + "    }\n")
 		} else {
 			b.WriteString("        try_files $uri =404;\n    }\n")
@@ -142,7 +142,7 @@ func accessRules(s AccountState, host string, r SiteRules) string {
 		}
 		fmt.Fprintf(&b, "    location = %s { return 301 %s/; }\n    location ^~ %s/ {\n        auth_basic \"%s\";\n        auth_basic_user_file %s;\n", p.Path, p.Path, p.Path, realm, file)
 		b.WriteString("        location ~ /\\.(?!well-known/) { deny all; }\n")
-		if port := s.apachePortFor(host); port > 0 {
+		if port := s.proxyPortFor(host); port > 0 {
 			b.WriteString(apacheProxy(port, "        ") + "    }\n")
 			continue
 		}

@@ -58,6 +58,17 @@ document.addEventListener('alpine:init', () => {
         });
     });
 
+    // x-np-scroll-end: içerik değiştikçe en alta kaydırır (akan günlükler); kullanıcı yukarı kaydırdıysa bırakır
+    Alpine.directive('np-scroll-end', (el, _, { cleanup }) => {
+        let stick = true;
+        const go = () => { if (stick) el.scrollTop = el.scrollHeight; };
+        el.addEventListener('scroll', () => { stick = el.scrollTop + el.clientHeight >= el.scrollHeight - 24; });
+        const o = new MutationObserver(go);
+        o.observe(el, { childList: true, characterData: true, subtree: true });
+        requestAnimationFrame(go);
+        cleanup(() => o.disconnect());
+    });
+
     // ---- yerleşim
     Alpine.data('npThemeToggle', () => ({
         dark: (window.npTheme ? window.npTheme.get() : 'dark') !== 'light',

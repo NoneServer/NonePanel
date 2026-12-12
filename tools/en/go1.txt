@@ -670,3 +670,34 @@
 669	no free port left for Apache (%d-%d)
 670	no Apache port is assigned
 671	Each account gets its own Apache process (as the account's user, only on 127.0.0.1); TLS, WAF and blocks stay in nginx. Switch all sites back to nginx before removing it.
+672	%s is in Apache mode; switch it back to nginx first
+673	%s is attached to a Python app; remove the app's domain first
+674	%s is already attached to the %s app
+675	%s: the value must be a single line (at most 4096 characters)
+676	Python %s is not installed on this server
+677	Changing the Python version requires rebuilding the virtual environment: run "Reinstall" first, then save
+678	an account can have at most %d apps
+679	an app with this name already exists
+680	at most %d environment variables
+681	invalid or reserved variable name: %s
+682	the entry point must be module:object (e.g. project.wsgi:application or main:app)
+683	the account is suspended
+684	the action must be start, stop or restart
+685	the number of workers must be between 1 and 8
+686	could not start the installation: %s
+687	an installation is in progress
+688	nginx rejected this setting: %v
+689	the static URL must start and end with / (e.g. /static/)
+690	static files need both a URL and a folder
+691	the static folder must be inside the app folder (e.g. %s/staticfiles)
+692	the type must be wsgi or asgi
+693	the app name must use lowercase letters, digits and hyphens (2–30 characters, starting with a letter)
+694	the app could not be started: %v
+695	the app folder does not exist: ~/%s
+696	the app folder must be under ~/apps/ (e.g. apps/%s)
+697	no such app: %s
+698	no free port left for apps (%d-%d)
+699	~/apps is not a folder
+700	install the app first (virtual environment and app server)
+701	Additional Python versions (3.13, 3.14)
+702	3.13 and 3.14 in addition to 3.12 for Python apps. The version is chosen per app (Python apps).

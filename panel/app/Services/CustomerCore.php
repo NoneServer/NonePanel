@@ -36,6 +36,13 @@ class CustomerCore extends NoneCore
         'domain.access.get' => ['username', ['host']],
         'domain.hotlink.set' => ['username', ['host', 'enabled', 'search', 'allow']],
         'domain.protect.set' => ['username', ['host', 'path', 'realm', 'users', 'remove']],
+        // Python uygulamaları (karar #110): yalnızca kendi hesabı
+        'app.list' => ['username', []],
+        'app.save' => ['username', ['name', 'create', 'host', 'root', 'python', 'kind', 'entry', 'workers', 'static_url', 'static_dir', 'env']],
+        'app.remove' => ['username', ['name']],
+        'app.control' => ['username', ['name', 'action']],
+        'app.install' => ['username', ['name', 'recreate']],
+        'app.log' => ['username', ['name', 'kind']],
         // Apache modu (karar #109): yalnızca kendi siteleri; açmak paket özelliği ister
         'domain.apache.get' => ['username', []],
         'domain.apache.set' => ['username', ['host', 'on']],
@@ -112,6 +119,8 @@ class CustomerCore extends NoneCore
         'files.download' => 'file_manager',
         'term.open' => 'terminal',
         'domain.apache.fix' => 'apache_compat', 'domain.apache.template' => 'apache_compat',
+        'app.save' => 'python', 'app.install' => 'python',
+        // app.control yalnızca başlatırken (call() içinde); durdurmak ve kaldırmak her zaman serbest
         // domain.apache.set yalnızca açarken (call() içinde); scan salt okunur, nginx'e dönmek her zaman serbest
         'ftp.user.list' => 'ftp', 'ftp.user.add' => 'ftp', 'ftp.user.update' => 'ftp',
         'acron.list' => 'cron', 'acron.add' => 'cron', 'acron.update' => 'cron', 'acron.run' => 'cron',
@@ -144,7 +153,11 @@ class CustomerCore extends NoneCore
             throw new NoneCoreException('forbidden', __('Bu işlem müşteri panelinde yapılamaz.'));
         }
         [$scope, $allowed] = self::OPS[$op];
-        $feature = self::FEATURE[$op] ?? ($op === 'domain.apache.set' && ! empty($params['on']) ? 'apache_compat' : null);
+        $feature = self::FEATURE[$op] ?? match (true) {
+            $op === 'domain.apache.set' && ! empty($params['on']) => 'apache_compat',
+            $op === 'app.control' && ($params['action'] ?? '') !== 'stop' => 'python',
+            default => null,
+        };
         if ($feature && ! Features::effective(Auth::guard('customer')->user(), $feature)) {
             throw new NoneCoreException('forbidden', __('Bu özellik paketinde yok; hizmet sağlayıcınla görüş.'));
         }
