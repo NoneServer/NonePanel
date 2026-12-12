@@ -72,7 +72,7 @@ class Create extends Component
         $this->domain = mb_strtolower(trim(preg_replace('#^(https?://)?(www\.)?#i', '', $this->domain)), 'UTF-8');
         $this->domain = rtrim(explode('/', $this->domain)[0], '.');
         if (! $this->usernameEdited) {
-            $this->username = $this->suggestUsername($this->domain);
+            $this->username = self::suggestUsername($this->domain);
         }
     }
 
@@ -104,7 +104,7 @@ class Create extends Component
     }
 
     /** alan-adi.com.tr → alanadi; başka hesap kullanıyorsa sonuna sayı */
-    private function suggestUsername(string $domain): string
+    public static function suggestUsername(string $domain): string
     {
         $base = preg_replace('/[^a-z0-9]/', '', strtr(explode('.', $domain)[0] ?? '', ['ç' => 'c', 'ğ' => 'g', 'ı' => 'i', 'ö' => 'o', 'ş' => 's', 'ü' => 'u']));
         $base = ltrim($base, '0123456789');

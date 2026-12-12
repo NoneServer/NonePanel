@@ -22,7 +22,7 @@
         <a href="{{ route('u.dashboard') }}" class="flex items-center gap-3 px-2" wire:navigate>
             <x-logo />
             <div class="min-w-0 leading-tight">
-                <div class="text-[19px] font-light">n<span class="font-bold" style="color:var(--signal)">O</span>ne<span class="font-semibold">panel</span></div>
+                <x-wordmark />
                 <div class="truncate text-[11px] tracking-[0.4px] np-muted">{{ $npMe->domain }}</div>
             </div>
         </a>
@@ -30,6 +30,14 @@
         <div class="mt-auto rounded-2xl border p-4 text-[13px]" style="background:var(--surface);border-color:var(--border)">
             <div class="font-semibold">{{ $npMe->username }}</div>
             <div class="mt-0.5 truncate np-muted">{{ $npMe->package?->label() ?? __('Paket yok') }}</div>
+            @if ($npSup = \App\Support\Brand::support())
+                <div class="mt-3 border-t pt-3" style="border-color:var(--border)">
+                    <div class="text-[11px] font-semibold uppercase tracking-[1px] np-muted">{{ __('Destek') }}</div>
+                    @isset($npSup['email'])<a href="mailto:{{ $npSup['email'] }}" class="mt-1 block truncate underline">{{ $npSup['email'] }}</a>@endisset
+                    @isset($npSup['phone'])<a href="tel:{{ preg_replace('/[^0-9+]/', '', $npSup['phone']) }}" class="mt-1 block truncate">{{ $npSup['phone'] }}</a>@endisset
+                    @isset($npSup['url'])<a href="{{ $npSup['url'] }}" target="_blank" rel="noopener" class="mt-1 block truncate underline">{{ preg_replace('#^https?://#', '', $npSup['url']) }}</a>@endisset
+                </div>
+            @endif
         </div>
     </aside>
 
@@ -37,7 +45,7 @@
         <header class="mb-6 flex flex-wrap items-center gap-3">
             <div class="flex min-w-0 flex-1 items-center gap-2.5 lg:hidden">
                 <a href="{{ route('u.dashboard') }}" wire:navigate aria-label="{{ __('Genel bakış') }}"><x-logo :size="40" /></a>
-                <div class="min-w-0"><div class="truncate text-[17px] font-bold">{{ isset($title) ? __($title) : 'NonePanel' }}</div><div class="truncate font-mono text-[11px] np-muted">{{ $npMe->domain }}</div></div>
+                <div class="min-w-0"><div class="truncate text-[17px] font-bold">{{ isset($title) ? __($title) : \App\Support\Brand::name() }}</div><div class="truncate font-mono text-[11px] np-muted">{{ $npMe->domain }}</div></div>
             </div>
             <div class="hidden flex-1 lg:block"></div>
             <button type="button" class="grid h-[46px] w-[46px] place-items-center rounded-[14px] border" style="background:var(--surface);border-color:var(--border)"

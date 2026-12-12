@@ -11,7 +11,7 @@
         <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-2" wire:navigate>
             <x-logo />
             <div class="leading-tight">
-                <div class="text-[19px] font-light">n<span class="font-bold" style="color:var(--signal)">O</span>ne<span class="font-semibold">panel</span></div>
+                <x-wordmark />
                 <div class="text-[11px] tracking-[1.4px] np-muted">{{ __('ROOT') }}</div>
             </div>
         </a>
@@ -31,7 +31,7 @@
         <header class="mb-5 flex h-12 items-center gap-2.5 lg:hidden">
             <a href="{{ route('dashboard') }}" wire:navigate aria-label="{{ __('Genel bakış') }}"><x-logo :size="40" /></a>
             <div class="min-w-0 flex-1">
-                <div class="truncate text-[17px] font-bold">{{ isset($title) ? __($title) : 'NonePanel' }}</div>
+                <div class="truncate text-[17px] font-bold">{{ isset($title) ? __($title) : \App\Support\Brand::name() }}</div>
                 <div class="truncate font-mono text-[11px] np-muted">{{ gethostname() }}</div>
             </div>
             @if ($npAt)

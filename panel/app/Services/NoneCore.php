@@ -52,6 +52,9 @@ class NoneCore
     /** audit kaydında kimin yaptığı (zamanlanmış işler: "zamanlayıcı") */
     protected function actor(): string
     {
+        if ($t = request()->attributes->get('np_api')) {
+            return 'api:'.$t->name.'#'.$t->id.' · '.request()->ip(); // API anahtarı (karar #100)
+        }
         if (auth()->guard('web')->check()) {
             return auth()->guard('web')->user()->email.' · '.request()->ip();
         }

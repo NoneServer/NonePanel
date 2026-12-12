@@ -8,6 +8,7 @@ use App\Livewire\Customer;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/giris', [AuthController::class, 'show'])->name('u.login');
+Route::get('/_np/marka/{file}', \App\Http\Controllers\BrandLogoController::class)->where('file', 'logo-[a-f0-9]{16}\.(png|jpg|webp)')->name('u.brand.logo');
 Route::post('/giris', [AuthController::class, 'login'])->middleware('throttle:20,1')->name('u.login.post');
 Route::get('/giris/dogrulama', [AuthController::class, 'twoFactor'])->name('u.login.2fa');
 Route::post('/giris/dogrulama', [AuthController::class, 'twoFactorVerify'])->middleware('throttle:20,1')->name('u.login.2fa.post');

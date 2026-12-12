@@ -18,6 +18,8 @@ if (\App\Support\Panel::isUser()) {
     return;
 }
 
+// Görünüm: yüklenen logo (karar #101)
+Route::get('/_np/marka/{file}', \App\Http\Controllers\BrandLogoController::class)->where('file', 'logo-[a-f0-9]{16}\.(png|jpg|webp)')->name('np.brand.logo');
 // nginx auth_request (phpMyAdmin): oturum yoksa 401, yönlendirme yok
 Route::get('/_np/pma-auth', [\App\Http\Controllers\PhpMyAdminController::class, 'auth'])->name('np.pma-auth');
 
@@ -58,6 +60,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/veritabanlari/phpmyadmin', Mysql\PhpMyAdmin::class)->name('mysql.phpmyadmin');
         Route::get('/dosya-yoneticisi', \App\Livewire\Files\Manager::class)->name('files.index');
         Route::get('/terminal', \App\Livewire\Terminal\Console::class)->name('terminal.index');
+        Route::get('/api-anahtarlari', \App\Livewire\Api\Keys::class)->name('api.keys');
+        Route::get('/gorunum', \App\Livewire\Appearance::class)->name('appearance');
         Route::post('/dosya-yoneticisi/yukle', [\App\Http\Controllers\FileTransferController::class, 'upload'])->middleware('throttle:900,1')->name('files.upload');
         Route::get('/dosya-yoneticisi/indir/{token}', [\App\Http\Controllers\FileTransferController::class, 'download'])->where('token', '[a-f0-9]{32}')->name('files.download');
         Route::get('/guvenlik/guvenlik-duvari', Security\Firewall::class)->name('security.firewall');

@@ -77,6 +77,7 @@ return [
     ['key' => 'files', 'label' => 'Dosya yöneticisi', 'icon' => 'folder', 'route' => 'files.index'],
     ['key' => 'terminal', 'label' => 'Terminal', 'icon' => 'terminal', 'route' => 'terminal.index'],
     ['key' => 'updates', 'label' => 'Güncellemeler', 'icon' => 'refresh', 'route' => 'updates.index'],
+    ['key' => 'api', 'label' => 'API anahtarları', 'icon' => 'key', 'route' => 'api.keys'],
     ['key' => 'audit', 'label' => 'Audit kayıtları', 'icon' => 'list', 'route' => 'audit.index'],
-    ['key' => 'appearance', 'label' => 'Görünüm', 'icon' => 'palette'],
+    ['key' => 'appearance', 'label' => 'Görünüm', 'icon' => 'palette', 'route' => 'appearance'],
 ];
