@@ -49,6 +49,40 @@ function npGuardLivewire(Livewire) {
 if (window.Livewire?.interceptRequest) npGuardLivewire(window.Livewire);
 document.addEventListener('livewire:init', () => npGuardLivewire(window.Livewire));
 
+// İşlem göstergesi: kullanıcının başlattığı her istekte üstte ince çubuk (otomatik yenilemelerde değil;
+// Livewire tetikleyen öğeye data-loading koyar, düğmedeki dönen gösterge CSS'te). Hızlı yanıtlarda görünmez.
+function npProgress(Livewire) {
+    if (window.__npProgress || !Livewire?.interceptRequest) return;
+    window.__npProgress = true;
+    const bar = document.createElement('div');
+    bar.className = 'np-topbar';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+    let active = 0, timer = null, grow = null, w = 0;
+    const show = () => {
+        if (!document.querySelector('[data-loading]')) return; // yalnızca kullanıcı işlemleri
+        if (!bar.isConnected) document.body.appendChild(bar);
+        w = 8; bar.style.width = w + '%'; bar.classList.add('on');
+        grow = setInterval(() => { w += (90 - w) * 0.08; bar.style.width = w + '%'; }, 250); // 90'a yaklaşır, bitmeden dolmaz
+    };
+    const end = () => {
+        active = Math.max(0, active - 1);
+        if (active) return;
+        clearTimeout(timer); clearInterval(grow); timer = grow = null;
+        if (bar.classList.contains('on')) {
+            bar.style.width = '100%';
+            setTimeout(() => { bar.classList.remove('on'); bar.style.width = '0'; }, 250);
+        }
+    };
+    Livewire.interceptRequest(({ onSend, onFinish, onCancel }) => {
+        onSend(() => { active++; if (active === 1 && !timer) timer = setTimeout(show, 150); });
+        onFinish(end);
+        onCancel(end);
+    });
+}
+if (window.Livewire?.interceptRequest) npProgress(window.Livewire);
+document.addEventListener('livewire:init', () => npProgress(window.Livewire));
+
 // wire:navigate sayfa geçişinde yeni sayfanın <html data-theme="dark"> değeri mevcudun yerine geçer ve
 // <head>'deki tema betiği yeniden çalışmaz: seçilen temayı her geçişte (görüntü değişmeden önce) yeniden uygula.
 function npApplyTheme() {

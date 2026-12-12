@@ -48,9 +48,9 @@ var components = []compDef{
 		Note:    "Sunucuda kaynak koddan derlenir (5–10 dakika); derleme araçları iş bitince kaldırılır. İlk kurulumda yalnızca izleme modunda açılır.",
 		Rebuild: wafNeedsBuild, post: wafInstall, preRemove: wafRemove},
 	{Key: "apache", Title: "Apache uyumluluk modu (httpd)", Group: "server", Packages: []string{"httpd"}, Check: apacheModules,
-		Desc:  ".htaccess dosyası gereken siteler (WordPress, OpenCart, PrestaShop, CWP/cPanel'den taşınanlar) alan adı bazında nginx'in arkasındaki Apache'ye alınır. PHP yine hesabın kendi havuzunda çalışır. Ayar: Alan adları → Apache modu.",
-		Note:  "Her hesabın kendi Apache süreci olur (hesabın kullanıcısıyla, yalnızca 127.0.0.1'de); TLS, WAF ve engeller nginx'te kalır. Kaldırmadan önce tüm siteler nginx'e döndürülmeli.",
-		Units: []string{"httpd.service"}, post: apacheSetup, preRemove: apacheTeardown},
+		Desc: ".htaccess dosyası gereken siteler (WordPress, OpenCart, PrestaShop, CWP/cPanel'den taşınanlar) alan adı bazında nginx'in arkasındaki Apache'ye alınır. PHP yine hesabın kendi havuzunda çalışır. Ayar: Alan adları → Apache modu.",
+		Note: "Her hesabın kendi Apache süreci olur (hesabın kullanıcısıyla, yalnızca 127.0.0.1'de); TLS, WAF ve engeller nginx'te kalır. Kaldırmadan önce tüm siteler nginx'e döndürülmeli.",
+		post: apacheSetup, preRemove: apacheTeardown}, // Units yok: dağıtımın httpd.service'i kullanılmaz (80'i nginx tutar); her hesabın kendi nonepanel-httpd@ birimi var
 	{Key: "python", Title: "Ek Python sürümleri (3.13, 3.14)", Group: "tool", Packages: []string{"python3.13", "python3.14"}, Check: "/usr/bin/python3.14",
 		Desc: "Python uygulamaları için 3.12'ye ek olarak 3.13 ve 3.14. Uygulama başına sürüm seçilir (Python uygulamaları)."},
 	{Key: "postgresql", Title: "PostgreSQL", Group: "server", Packages: []string{"postgresql-server", "postgresql-contrib"}, Check: "/usr/bin/postgres",
@@ -130,7 +130,7 @@ func componentList(ctx context.Context, raw json.RawMessage) (any, *Error) {
 		if ok {
 			running, result := jobStatus(ctx, j.Unit)
 			if running {
-				m["job"] = j
+				m["job"] = map[string]any{"unit": j.Unit, "op": j.Op, "started": j.Started, "line": jobLastLine(ctx, j.Unit)}
 			} else {
 				m["last"] = j.Op + ":" + result
 			}
@@ -308,4 +308,24 @@ func wpcliInstall(ctx context.Context) error {
 func wpcliRemove(ctx context.Context) error {
 	_ = os.Remove(wpcliWrap)
 	return os.RemoveAll(wpcliDir)
+}
+
+// jobLastLine geçici birimin günlüğündeki son anlamlı satır (panelde "şu an ne yapıyor" için)
+func jobLastLine(ctx context.Context, unit string) string {
+	r, err := execx.Run(ctx, 10*time.Second, "/usr/bin/journalctl", "_SYSTEMD_UNIT="+unit+".service", "-n", "30", "-o", "cat", "--no-pager")
+	if err != nil {
+		return ""
+	}
+	lines := strings.Split(strings.TrimSpace(r.Stdout), "\n")
+	for i := len(lines) - 1; i >= 0; i-- {
+		l := strings.TrimSpace(lines[i])
+		if l == "" || strings.HasPrefix(l, "-- ") || strings.Trim(l, "=-") == "" {
+			continue
+		}
+		if len(l) > 160 {
+			l = l[:160]
+		}
+		return l
+	}
+	return ""
 }

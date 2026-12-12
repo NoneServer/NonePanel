@@ -36,6 +36,7 @@ class Manager extends Component
     public string $mMode = '';
     public string $mFormat = 'zip';
     public bool $mOverwrite = false;
+    public bool $mOffer = false; // yüklemenin ardından kendiliğinden açılan arşiv penceresi
     public array $mItems = [];
 
     // düzenleyici
@@ -226,9 +227,20 @@ class Manager extends Component
         return route('files.download', ['token' => $token]);
     }
 
+    /** yükleme bitince: yüklenenler arasında arşiv varsa açma penceresi (dosya listede olmalı) */
+    public function offerExtract(string $name): void
+    {
+        if (! $this->isArchive($name) || ! $this->entry($name)) {
+            return;
+        }
+        $this->open('extract', $name);
+        $this->mOffer = true;
+    }
+
     public function open(string $modal, string $name = ''): void
     {
         $this->resetErrorBag();
+        $this->mOffer = false;
         $items = $name !== '' ? [$name] : $this->selected;
         $this->mItems = array_values($items);
         $this->mName = '';

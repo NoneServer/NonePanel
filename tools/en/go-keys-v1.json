@@ -701,5 +701,19 @@
  "~/apps bir klasör değil",
  "önce uygulamayı kur (sanal ortam ve uygulama sunucusu)",
  "Ek Python sürümleri (3.13, 3.14)",
- "Python uygulamaları için 3.12'ye ek olarak 3.13 ve 3.14. Uygulama başına sürüm seçilir (Python uygulamaları)."
+ "Python uygulamaları için 3.12'ye ek olarak 3.13 ve 3.14. Uygulama başına sürüm seçilir (Python uygulamaları).",
+ "%s kaldırılıyor",
+ "%s kuruluyor",
+ "PHP %s kaldırılıyor",
+ "PHP %s kuruluyor",
+ "Python uygulaması kuruluyor: %s",
+ "Sistem güncellemesi",
+ "Virüs taraması (hızlı)",
+ "Virüs taraması (tam)",
+ "Web güvenlik duvarı derleniyor",
+ "doğrulanıyor %d/%d",
+ "hazırlanıyor",
+ "hesap %d/%d",
+ "indiriliyor %d/%d",
+ "kuruluyor %d/%d"
 ]

@@ -48,7 +48,7 @@
                 @if ($nsel === 1)<button type="button" wire:click="open('chmod')" class="np-btn !py-2 text-[13px]">{{ __('İzinler') }}</button>@endif
                 <button type="button" wire:click="open('delete')" class="np-btn inline-flex items-center gap-2 !py-2 text-[13px]"><x-icon name="trash" :size="14" />{{ __('Sil') }}</button>
             @else
-                <span class="text-[13px] np-muted">{{ __('Öğe seçerek taşı, kopyala, arşivle ya da sil.') }}</span>
+                <span class="inline-flex items-center gap-1.5 text-[13px] np-muted"><x-icon name="info" :size="15" />{{ __('Satırların başındaki kutularla seç: taşı, kopyala, zip olarak arşivle ya da sil. Zip ve tar.gz dosyalarında "Arşivi aç" düğmesi var.') }}</span>
             @endif
             <div class="ml-auto flex items-center gap-2">
                 <label class="flex cursor-pointer items-center gap-2 whitespace-nowrap text-[13px] np-muted"><input type="checkbox" wire:model.live="hidden">{{ __('Gizli dosyalar') }}</label>
@@ -125,7 +125,7 @@
                             <td class="py-2 pr-5 text-right">
                                 <div class="inline-flex gap-1">
                                     @if (! $isDir && $e['type'] !== 'link')
-                                        @if ($this->isArchive($e['name']))<button type="button" wire:click="open('extract', @js($e['name']))" class="np-btn !px-2.5 !py-1 text-[12px]">{{ __('Aç') }}</button>@endif
+                                        @if ($this->isArchive($e['name']))<button type="button" wire:click="open('extract', @js($e['name']))" class="np-btn inline-flex items-center gap-1.5 !px-2.5 !py-1 text-[12px]" style="color:var(--accent-text)" title="{{ __('Arşivi aç') }}"><x-icon name="box" :size="14" />{{ __('Arşivi aç') }}</button>@endif
                                         <button type="button" wire:click="edit(@js($e['name']))" class="np-btn !px-2 !py-1" aria-label="{{ __(':n düzenle', ['n' => $e['name']]) }}"><x-icon name="edit" :size="14" /></button>
                                         <button type="button" wire:click="download(@js($e['name']))" class="np-btn !px-2 !py-1" aria-label="{{ __(':n indir', ['n' => $e['name']]) }}"><span class="inline-block rotate-90"><x-icon name="chevron" :size="14" /></span></button>
                                     @endif
@@ -167,6 +167,7 @@
                         <span class="text-[12px] np-muted">{{ __('Ana klasöre göre yol. Klasör var olmalı.') }}</span>
                     @endif
                     @if ($modal === 'extract')
+                        @if ($mOffer)<p class="rounded-xl p-3 text-[13px]" style="background:var(--surface-2)">{{ __(':n yüklendi. Şimdi açmak ister misin? İstemezsen "Vazgeç"; sonra satırdaki "Arşivi aç" ile açabilirsin.', ['n' => $mItems[0] ?? '']) }}</p>@endif
                         <label class="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" wire:model="mOverwrite">{{ __('Aynı adlı dosyaların üzerine yaz') }}</label>
                         <p class="text-[12px] np-muted">{{ __('Arşivdeki sembolik bağlantılar ve klasör dışına çıkmaya çalışan girdiler atlanır.') }}</p>
                     @endif

@@ -20,8 +20,25 @@
             @if ($i['kernel'] ?? false)<div class="text-[12px] np-muted">{{ __('Çekirdek güncellemesi var; kurulunca yeniden başlatma gerekir.') }}</div>@endif</div>
     </section>
 
+    <div wire:loading.flex wire:target="refresh" class="np-card flex-col gap-3 !p-6" role="status">
+        <x-progress :label="__('Depolar okunuyor, güncellemeler aranıyor…')" :detail="__('Yavaş bağlantıda birkaç dakika sürebilir.')" />
+    </div>
     @if ($running)
-        <div class="np-card flex items-center gap-3" style="border-color:var(--info)"><span class="np-beat h-2.5 w-2.5 rounded-full" style="background:var(--info)"></span><div class="text-sm"><strong>{{ __('Güncelleme sürüyor.') }}</strong> {{ __('Sayfadan ayrılabilirsin; bitince bildirim gelir. Bu sırada sunucuyu yeniden başlatma.') }}</div></div>
+        @php
+            $pg = $i['progress'] ?? null;
+            $phase = ['download' => __('Paketler indiriliyor'), 'install' => __('Paketler kuruluyor'), 'verify' => __('Kurulum doğrulanıyor'), 'prepare' => __('Hazırlanıyor')][$pg['phase'] ?? 'prepare'] ?? __('Hazırlanıyor');
+            // indirme %0–30, kurulum %30–90, doğrulama %90–100: tek çubukta tüm iş
+            $val = match ($pg['phase'] ?? 'prepare') {
+                'download' => ($pg['total'] ?? 0) ? 30 * $pg['done'] / $pg['total'] : null,
+                'install' => ($pg['total'] ?? 0) ? 30 + 60 * $pg['done'] / $pg['total'] : null,
+                'verify' => ($pg['total'] ?? 0) ? 90 + 10 * $pg['done'] / $pg['total'] : null,
+                default => null,
+            };
+        @endphp
+        <div class="np-card flex flex-col gap-3 !p-6" style="border-color:var(--info)" role="status">
+            <div class="text-sm"><strong>{{ __('Güncelleme sürüyor.') }}</strong> {{ __('Sayfadan ayrılabilirsin; bitince bildirim gelir. Bu sırada sunucuyu yeniden başlatma.') }}</div>
+            <x-progress :value="$val" :max="100" :label="$phase.(($pg['total'] ?? 0) ? ' · '.$pg['done'].'/'.$pg['total'] : '')" :since="$pg['started'] ?? null" :detail="$pg['line'] ?? null" />
+        </div>
     @elseif ($i['total'] ?? 0)
         <div class="flex flex-wrap justify-end gap-2.5">
             <button type="button" wire:click="$set('ask', true)" class="np-btn" @disabled(! ($i['security'] ?? 0))>{{ __('Yalnızca güvenlik') }} ({{ $i['security'] ?? 0 }})</button>

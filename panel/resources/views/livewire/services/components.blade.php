@@ -33,6 +33,9 @@
                                 @if (($c['state'] ?? null) && $c['key'] === 'ftp')
                                     <p class="mt-1 text-[12px] np-muted">{{ ($c['state']['active'] ?? false) ? __('Çalışıyor') : __('Durmuş') }} · {{ ($c['state']['mode'] ?? '') === 'both' ? __('FTP + FTPS') : __('Yalnızca FTPS') }} · {{ __(':n FTP hesabı', ['n' => $c['state']['users'] ?? 0]) }}</p>
                                 @endif
+                                @if ($c['job'])
+                                    <x-progress class="mt-3" :label="$c['job']['op'] === 'install' ? __('Kuruluyor…') : __('Kaldırılıyor…')" :since="$c['job']['started'] ?? null" :detail="$c['job']['line'] ?? null" />
+                                @endif
                                 @if (str_ends_with((string) $c['last'], ':failed'))<p class="mt-1 text-[12px]" style="color:var(--accent-text)">{{ __('Son işlem başarısız oldu; Sunucu işlemleri → Sistem günlükleri.') }}</p>@endif
                             </div>
                             @unless ($c['builtin'])

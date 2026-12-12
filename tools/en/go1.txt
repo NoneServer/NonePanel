@@ -701,3 +701,17 @@
 700	install the app first (virtual environment and app server)
 701	Additional Python versions (3.13, 3.14)
 702	3.13 and 3.14 in addition to 3.12 for Python apps. The version is chosen per app (Python apps).
+703	Removing %s
+704	Installing %s
+705	Removing PHP %s
+706	Installing PHP %s
+707	Installing Python app: %s
+708	System update
+709	Malware scan (quick)
+710	Malware scan (full)
+711	Building the web application firewall
+712	verifying %d/%d
+713	preparing
+714	account %d/%d
+715	downloading %d/%d
+716	installing %d/%d

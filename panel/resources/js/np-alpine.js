@@ -104,6 +104,55 @@ document.addEventListener('alpine:init', () => {
         match(text) { return String(text || '').includes(this.q.toLocaleLowerCase(document.documentElement.lang === 'en' ? 'en' : 'tr')); },
     }));
 
+    // komut paleti (Ctrl/⌘ K, masaüstü): öğeler Blade'den (data-text), süzme ve klavye burada.
+    // Sorgu boşken yalnızca sayfalar; hesaplar/alan adları yazınca çıkar.
+    Alpine.data('npPalette', () => ({
+        open: false, q: '', idx: 0, empty: false,
+        init() {
+            this._k = (e) => {
+                if ((e.ctrlKey || e.metaKey) && !e.altKey && String(e.key).toLowerCase() === 'k') { e.preventDefault(); this.show(); }
+            };
+            window.addEventListener('keydown', this._k);
+            this.$watch('q', () => { this.idx = 0; this.filter(); });
+        },
+        destroy() { window.removeEventListener('keydown', this._k); },
+        show() {
+            if (window.matchMedia('(max-width: 1023px)').matches) return; // mobilde "Diğer" paneli var
+            this.open = true; this.q = ''; this.idx = 0;
+            this.$nextTick(() => { this.filter(); this.$refs.q.focus(); });
+        },
+        close() { this.open = false; },
+        items() { return Array.from(this.$refs.list.querySelectorAll('[data-text]')); },
+        visible() { return this.items().filter((el) => !el.hidden); },
+        filter() {
+            const lang = document.documentElement.lang === 'en' ? 'en' : 'tr';
+            const words = this.q.toLocaleLowerCase(lang).trim().split(/\s+/).filter(Boolean);
+            let n = 0;
+            for (const el of this.items()) {
+                const ok = words.every((w) => el.dataset.text.includes(w));
+                el.hidden = !ok || (!words.length && el.dataset.kind !== 'page');
+                if (!el.hidden) n++;
+            }
+            this.empty = n === 0;
+            this.mark();
+        },
+        mark() {
+            this.items().forEach((el) => el.removeAttribute('aria-selected'));
+            const v = this.visible()[this.idx];
+            if (v) { v.setAttribute('aria-selected', 'true'); v.scrollIntoView({ block: 'nearest' }); }
+        },
+        move(d) { const n = this.visible().length; if (!n) return; this.idx = (this.idx + d + n) % n; this.mark(); },
+        // wire:navigate bağlantısı kodla tıklanınca gezinmez (basma/bırakma bekler): doğrudan Livewire ile
+        go() {
+            const v = this.visible()[this.idx]; const a = v && v.querySelector('a');
+            if (!a) return;
+            const href = a.href;
+            this.open = false;
+            // palet (ve odak tuzağı) kapandıktan sonra: aynı anda başlarsa bazı sayfalarda gezinme düşüyor
+            setTimeout(() => { if (window.Livewire && window.Livewire.navigate) window.Livewire.navigate(href); else window.location.href = href; }, 60);
+        },
+    }));
+
     // ---- saatler ve sayaçlar
     // canlı sunucu saati: data-time (ISO), data-tz
     Alpine.data('npClock', () => ({
@@ -202,7 +251,14 @@ document.addEventListener('alpine:init', () => {
         },
         async next() {
             const it = this.items.find((i) => !i.done && !i.error);
-            if (!it) { this.busy = false; this.$wire.load(); return; }
+            if (!it) {
+                this.busy = false;
+                // yüklenenler arasında arşiv varsa (bu tur, bir kez) açma penceresi
+                const arc = this.items.find((i) => i.done && !i.offered && /\.(zip|tar|tar\.gz|tgz)$/i.test(i.name));
+                this.items.forEach((i) => { if (i.done) i.offered = true; });
+                this.$wire.load().then(() => { if (arc) this.$wire.offerExtract(arc.name); });
+                return;
+            }
             this.busy = true;
             const cfg = this.cfg(), path = this.$wire.path, f = it.file, csrf = document.querySelector('meta[name=csrf-token]').content;
             let id = null, offset = 0;

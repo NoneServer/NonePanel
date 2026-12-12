@@ -44,10 +44,10 @@
             </button>
         </header>
         <header class="mb-6 hidden flex-wrap items-center gap-3 lg:flex">
-            <label class="flex h-[46px] min-w-0 flex-1 basis-80 items-center gap-2.5 rounded-[14px] border px-3.5 np-muted" style="background:var(--surface);border-color:var(--border)">
-                <x-icon name="list" /><input type="search" placeholder="{{ __('Ara veya komut yaz') }}" aria-label="{{ __('Ara veya komut yaz') }}" class="min-w-0 flex-1 bg-transparent text-sm outline-none" style="color:var(--text)">
+            <button type="button" x-data x-on:click="$dispatch('np-palette-open')" aria-haspopup="dialog" class="flex h-[46px] min-w-0 flex-1 basis-80 items-center gap-2.5 rounded-[14px] border px-3.5 text-left text-sm np-muted" style="background:var(--surface);border-color:var(--border)">
+                <x-icon name="search" /><span class="min-w-0 flex-1 truncate">{{ __('Ara veya komut yaz') }}</span>
                 <kbd class="rounded-md border px-1.5 py-0.5 font-mono text-[11px]" style="border-color:var(--border);background:var(--surface-2)">{{ __('Ctrl K') }}</kbd>
-            </label>
+            </button>
             @if ($npAt)
                 <a href="{{ route('server.power') }}" wire:navigate class="flex h-[46px] items-center gap-2 rounded-[14px] px-3.5 text-[13px] font-semibold" style="background:var(--warning-soft);color:var(--warning)" title="{{ __('Planlanmış işlem') }}">
                     <x-icon name="{{ $npPower['mode'] === 'reboot' ? 'refresh' : 'pause' }}" :size="18" />{{ $npPower['mode'] === 'reboot' ? __('Yeniden başlatma') : __('Kapatma') }} · {{ $npAt->isToday() ? $npAt->format('H:i') : $npAt->translatedFormat('j M H:i') }}
@@ -77,7 +77,18 @@
         ? collect($i['children'])->map(fn ($c) => ['label' => is_array($c) ? $c['label'] : $c, 'group' => $i['label'], 'route' => is_array($c) ? ($c['route'] ?? null) : null, 'icon' => $i['icon']])
         : [['label' => $i['label'], 'group' => null, 'route' => $i['route'] ?? null, 'icon' => $i['icon']]]);
     $tab = fn ($r) => request()->routeIs($r) ? 'color:var(--accent-text)' : 'color:var(--text-muted)';
+    // komut paleti: sayfalar + hesaplar ve alan adları (60 sn önbellek; NoneCore yanıt vermezse yalnızca sayfalar)
+    $npPal = $npFlat->filter(fn ($m) => $m['route'])->map(fn ($m) => ['kind' => 'page', 'label' => __($m['label']), 'sub' => $m['group'] ? __($m['group']) : '', 'href' => route($m['route']), 'icon' => $m['icon']])->values();
+    $npAccts = \Illuminate\Support\Facades\Cache::remember('np.palette.accounts', 60, fn () => rescue(fn () => collect(app(\App\Services\NoneCore::class)->call('domain.list', timeout: 10)['accounts'] ?? [])
+        ->map(fn ($a) => ['u' => $a['username'], 'd' => collect($a['domains'] ?? [])->pluck('name')->all()])->all(), [], false));
+    foreach ($npAccts as $a) {
+        $npPal->push(['kind' => 'account', 'label' => $a['u'], 'sub' => __('Hesap').' · '.($a['d'][0] ?? ''), 'extra' => implode(' ', $a['d']), 'href' => route('accounts.index', ['ara' => $a['u']]), 'icon' => 'users']);
+        foreach ($a['d'] as $d) {
+            $npPal->push(['kind' => 'domain', 'label' => $d, 'sub' => __('Alan adı').' · '.$a['u'], 'href' => route('domains.index', ['ara' => $d]), 'icon' => 'globe']);
+        }
+    }
 @endphp
+@include('layouts.partials.palette', ['items' => $npPal, 'placeholder' => __('Sayfa, hesap ya da alan adı ara')])
 <div class="lg:hidden" x-data="npSheet" x-on:keydown.escape.window="sheet = false">
     <nav aria-label="{{ __('Alt menü') }}" class="fixed inset-x-3 bottom-3.5 z-40 grid h-[68px] grid-cols-5 items-center rounded-[22px] border text-[10px] font-semibold"
          style="background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-float);padding-bottom:env(safe-area-inset-bottom)">

@@ -20,14 +20,71 @@ type UpdatePkg struct {
 }
 
 type UpdatesInfo struct {
-	CheckedAt     string      `json:"checked_at"`
-	Total         int         `json:"total"`
-	Security      int         `json:"security"`
-	Kernel        bool        `json:"kernel"`
-	RebootNeeded  bool        `json:"reboot_needed"`
-	Packages      []UpdatePkg `json:"packages"`
-	Running       bool        `json:"running"`         // bir güncelleme işi sürüyor mu
-	LastJobResult string      `json:"last_job_result"` // success | failed | ""
+	CheckedAt     string       `json:"checked_at"`
+	Total         int          `json:"total"`
+	Security      int          `json:"security"`
+	Kernel        bool         `json:"kernel"`
+	RebootNeeded  bool         `json:"reboot_needed"`
+	Packages      []UpdatePkg  `json:"packages"`
+	Running       bool         `json:"running"`         // bir güncelleme işi sürüyor mu
+	LastJobResult string       `json:"last_job_result"` // success | failed | ""
+	Progress      *JobProgress `json:"progress,omitempty"`
+}
+
+// JobProgress uzun işin ilerlemesi (dnf'in günlüğünden): phase download | install | prepare
+type JobProgress struct {
+	Phase   string `json:"phase"`
+	Done    int    `json:"done"`
+	Total   int    `json:"total"`
+	Line    string `json:"line"`
+	Started string `json:"started"`
+}
+
+var (
+	reDnfDl   = regexp.MustCompile(`^\((\d+)/(\d+)\): (\S+)`)
+	reDnfStep = regexp.MustCompile(`^\s+([A-Z][A-Za-z ]+?)\s+:\s+(\S+)\s+(\d+)/(\d+)\s*$`)
+)
+
+// dnfProgress dnf çıktısının son satırlarından aşama ve adım; kurulum (doğrulama dahil) indirmeden sonra gelir
+func dnfProgress(lines []string) *JobProgress {
+	p := &JobProgress{Phase: "prepare"}
+	for _, l := range lines {
+		if m := reDnfStep.FindStringSubmatch(l); m != nil {
+			d, _ := strconv.Atoi(m[3])
+			t, _ := strconv.Atoi(m[4])
+			p.Phase, p.Done, p.Total, p.Line = "install", d, t, strings.TrimSpace(m[1])+": "+m[2]
+			if strings.HasPrefix(m[1], "Verifying") {
+				p.Phase = "verify"
+			}
+		} else if m := reDnfDl.FindStringSubmatch(l); m != nil && p.Phase != "install" && p.Phase != "verify" {
+			d, _ := strconv.Atoi(m[1])
+			t, _ := strconv.Atoi(m[2])
+			p.Phase, p.Done, p.Total, p.Line = "download", d, t, m[3]
+		} else if t := strings.TrimSpace(l); t != "" && p.Total == 0 && !strings.HasPrefix(t, "=") && !strings.HasPrefix(t, "-") {
+			p.Line = t
+		}
+	}
+	if len(p.Line) > 160 {
+		p.Line = p.Line[:160]
+	}
+	return p
+}
+
+func updProgress(ctx context.Context) *JobProgress {
+	if updJob == "" || !reUnitJob.MatchString(updJob) {
+		return nil
+	}
+	r, err := execx.Run(ctx, 10*time.Second, "/usr/bin/journalctl", "_SYSTEMD_UNIT="+updJob+".service", "-n", "400", "-o", "cat", "--no-pager")
+	if err != nil {
+		return nil
+	}
+	p := dnfProgress(strings.Split(r.Stdout, "\n"))
+	if st := showProps(ctx, updJob+".service", "ExecMainStartTimestamp")["ExecMainStartTimestamp"]; st != "" {
+		if t, err := time.Parse("Mon 2006-01-02 15:04:05 MST", st); err == nil {
+			p.Started = t.UTC().Format(time.RFC3339)
+		}
+	}
+	return p
 }
 
 var (
@@ -98,6 +155,9 @@ func updatesCheck(ctx context.Context, raw json.RawMessage) (any, *Error) {
 	if !p.Refresh && updCache != nil && time.Since(updAt) < updTTL && !(updCache.Running && !running) {
 		c := *updCache
 		c.Running, c.LastJobResult = running, result
+		if running {
+			c.Progress = updProgress(ctx)
+		}
 		return c, nil
 	}
 	info, e := scanUpdates(ctx)
@@ -106,6 +166,11 @@ func updatesCheck(ctx context.Context, raw json.RawMessage) (any, *Error) {
 	}
 	info.Running, info.LastJobResult = running, result
 	updCache, updAt = info, time.Now()
+	if running {
+		c := *info
+		c.Progress = updProgress(ctx)
+		return c, nil
+	}
 	return *info, nil
 }
 
@@ -177,7 +242,7 @@ func updatesApply(ctx context.Context, raw json.RawMessage) (any, *Error) {
 		return nil, Errf("busy", "zaten süren bir güncelleme var")
 	}
 	unit := fmt.Sprintf("nonepanel-update-%d", time.Now().Unix())
-	args := []string{"--unit=" + unit, "--property=Type=oneshot", "--no-block", "--", "/usr/bin/dnf", "-y", "-q", "upgrade"}
+	args := []string{"--unit=" + unit, "--property=Type=oneshot", "--no-block", "--", "/usr/bin/dnf", "-y", "upgrade"} // -q yok: ilerleme günlükten okunur
 	if p.SecurityOnly {
 		args = append(args, "--security")
 	}

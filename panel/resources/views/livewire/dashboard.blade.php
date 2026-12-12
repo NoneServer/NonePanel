@@ -20,6 +20,30 @@
         <span class="np-badge np-badge-ok font-mono"><span class="np-beat h-[7px] w-[7px] rounded-full bg-current"></span>{{ __('canlı · 5 sn') }}</span>
     </section>
 
+    {{-- Süren işler (karar #112) --}}
+    @php $jobIcon = ['update' => 'refresh', 'component' => 'box', 'php' => 'code', 'waf' => 'shield', 'scan' => 'shield', 'backup' => 'box', 'app' => 'code', 'git' => 'code']; @endphp
+    <section class="np-card np-rise flex flex-col gap-4 !p-6" aria-live="polite">
+        <div class="flex items-center gap-2">
+            <h2 class="text-[16px] font-bold">{{ __('Süren işler') }}</h2>
+            @if (count($jobs))<span class="np-badge np-badge-warn">{{ count($jobs) }}</span>@endif
+        </div>
+        @forelse ($jobs as $j)
+            <div wire:key="job-{{ $j['kind'] }}-{{ md5($j['title']) }}" class="flex flex-col gap-2.5 rounded-2xl border p-4" style="border-color:var(--border)">
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="grid h-9 w-9 flex-none place-items-center rounded-xl" style="background:var(--surface-2)"><x-icon :name="$jobIcon[$j['kind']] ?? 'clock'" :size="17" /></span>
+                    <div class="min-w-0 flex-1">
+                        <div class="truncate text-[14px] font-semibold">{{ $j['title'] }}@if (! empty($j['account'])) <span class="np-badge ml-1 font-normal" style="background:var(--surface-2)">{{ $j['account'] }}</span>@endif</div>
+                        @if (! empty($j['step']))<div class="text-[12px] np-muted">{{ $j['step'] }}</div>@endif
+                    </div>
+                    @if (\Illuminate\Support\Facades\Route::has($j['link']))<a href="{{ route($j['link']) }}" wire:navigate class="np-btn !py-1.5 text-[13px]">{{ __('Ayrıntı') }}</a>@endif
+                </div>
+                <x-progress :value="($j['percent'] ?? -1) >= 0 ? $j['percent'] : null" :max="100" :since="$j['started'] ?? null" :detail="$j['detail'] ?? null" />
+            </div>
+        @empty
+            <p class="text-[13px] np-muted">{{ __('Arka planda süren iş yok. Güncelleme, virüs taraması, bileşen ya da PHP kurulumu, yedekleme gibi işler başlatınca burada ilerlemesiyle görünür.') }}</p>
+        @endforelse
+    </section>
+
     @foreach ($phpMissing as $pv => $cnt)
         <a href="{{ route('php.versions') }}" wire:navigate class="np-card flex items-center gap-3" role="alert" style="border-color:var(--accent)">
             <span style="color:var(--accent-text)"><x-icon name="alert" :size="22" /></span>

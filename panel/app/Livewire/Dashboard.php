@@ -28,6 +28,8 @@ class Dashboard extends Component
     /** Hesapların kullandığı ama sunucuda olmayan PHP sürümleri: sürüm → hesap sayısı */
     public array $phpMissing = [];
     public int $tick = 0;
+    /** Süren arka plan işleri (karar #112): güncelleme, tarama, kurulum, yedekleme… */
+    public array $jobs = [];
 
     public string $tab = 'web';
 
@@ -49,6 +51,7 @@ class Dashboard extends Component
     public function poll(NoneCore $core, bool $full = false): void
     {
         $this->tick++;
+        $this->loadJobs($core);
         try {
             $this->info = $core->call('system.info');
             $this->services = $core->call('service.list');
@@ -76,6 +79,17 @@ class Dashboard extends Component
     }
 
     /** wire:init: sayfa açıldıktan sonra (önbellekli; ilk tarama birkaç saniye sürebilir). */
+    /** biten işler için bildirim: önceki listede olup artık olmayanlar */
+    public function loadJobs(NoneCore $core): void
+    {
+        $prev = collect($this->jobs)->pluck('title')->all();
+        $this->jobs = rescue(fn () => $core->call('jobs.active', timeout: 20)['jobs'] ?? [], $this->jobs, false);
+        $now = collect($this->jobs)->pluck('title')->all();
+        foreach (array_diff($prev, $now) as $t) {
+            $this->dispatch('toast', type: 'ok', message: __('Bitti: :t', ['t' => $t]));
+        }
+    }
+
     public function loadUpdates(NoneCore $core, bool $refresh = false): void
     {
         $wasRunning = $this->updates['running'] ?? false;
