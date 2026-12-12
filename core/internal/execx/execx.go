@@ -40,6 +40,7 @@ var allowed = map[string]bool{
 	"/usr/sbin/chpasswd":   true,
 	"/usr/sbin/semanage":   true,
 	"/usr/sbin/restorecon": true,
+	"/usr/bin/openssl":     true, // klasör koruması parola özeti (passwd -6, #106)
 	"/usr/bin/setfacl":     true,
 	"/usr/bin/getfacl":     true,
 	"/usr/bin/pkill":       true,

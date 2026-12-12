@@ -30,6 +30,7 @@ Route::middleware('customer')->group(function () {
     Route::get('/parola', Customer\Password::class)->name('u.password');
     Route::get('/alan-adlari', Customer\Domains::class)->name('u.domains');
     Route::get('/yonlendirmeler', Customer\Redirects::class)->name('u.redirects');
+    Route::get('/erisim-korumasi', Customer\Access::class)->name('u.access');
     Route::get('/dns', Customer\Dns::class)->name('u.dns');
     Route::get('/dns/{zone}', Customer\DnsZone::class)->where('zone', '[a-z0-9.-]+')->name('u.dns.zone');
     Route::get('/php', Customer\Php::class)->name('u.php');

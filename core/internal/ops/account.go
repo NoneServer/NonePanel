@@ -103,23 +103,24 @@ func (l Limits) check() *Error {
 }
 
 type AccountState struct {
-	Username    string               `json:"username"`
-	UID         int                  `json:"uid"`
-	GID         int                  `json:"gid"`
-	Domain      string               `json:"domain"`
-	PHP         string               `json:"php"`
-	Limits      Limits               `json:"limits"`
-	Status      string               `json:"status"`                 // active | suspended
-	OutboundDB  bool                 `json:"outbound_db,omitempty"`  // dış veritabanı portlarına (1433/3306/5432) çıkış izni
-	IP          string               `json:"ip,omitempty"`           // boş = ana (paylaşımlı) IP
-	DedicatedIP bool                 `json:"dedicated_ip,omitempty"` // özel IP: site yalnızca bu IP\'de, çıkış bu IP\'den
-	SSL         *SSLState            `json:"ssl,omitempty"`
-	Domains     []SiteDomain         `json:"domains,omitempty"`   // ek alan adları ve alt alan adları
-	Redirects   []Redirect           `json:"redirects,omitempty"` // yönlendirmeler
-	Rules       map[string]SiteRules `json:"rules,omitempty"`     // alan adı → web sunucusu kuralları
-	Reason      string               `json:"reason,omitempty"`
-	CreatedAt   time.Time            `json:"created_at"`
-	UpdatedAt   time.Time            `json:"updated_at"`
+	Username    string                `json:"username"`
+	UID         int                   `json:"uid"`
+	GID         int                   `json:"gid"`
+	Domain      string                `json:"domain"`
+	PHP         string                `json:"php"`
+	Limits      Limits                `json:"limits"`
+	Status      string                `json:"status"`                 // active | suspended
+	OutboundDB  bool                  `json:"outbound_db,omitempty"`  // dış veritabanı portlarına (1433/3306/5432) çıkış izni
+	IP          string                `json:"ip,omitempty"`           // boş = ana (paylaşımlı) IP
+	DedicatedIP bool                  `json:"dedicated_ip,omitempty"` // özel IP: site yalnızca bu IP\'de, çıkış bu IP\'den
+	SSL         *SSLState             `json:"ssl,omitempty"`
+	Domains     []SiteDomain          `json:"domains,omitempty"`   // ek alan adları ve alt alan adları
+	Redirects   []Redirect            `json:"redirects,omitempty"` // yönlendirmeler
+	Rules       map[string]SiteRules  `json:"rules,omitempty"`     // alan adı → web sunucusu kuralları
+	Access      map[string]SiteAccess `json:"access,omitempty"`    // alan adı → klasör koruması ve hotlink (#106)
+	Reason      string                `json:"reason,omitempty"`
+	CreatedAt   time.Time             `json:"created_at"`
+	UpdatedAt   time.Time             `json:"updated_at"`
 }
 
 func init() {
@@ -316,6 +317,7 @@ func vhostListen(s AccountState, port string) string {
 }
 
 const acmeLocation = `    location ^~ /.well-known/acme-challenge/ {
+        auth_basic off;
         alias /var/lib/nonepanel/acme-challenge/;
         default_type text/plain;
     }
@@ -327,11 +329,12 @@ const suspendedBody = `    default_type text/html;
     }
 `
 
-func siteBody(root, u string) string { return siteBodyRules(root, u, SiteRules{}) }
+func siteBody(root, u string) string { return siteBodyRules(root, u, SiteRules{}, "") }
 
 // siteBodyRules sitenin içeriği; kurallar (karar #71) gizli dosya engelinden SONRA eklenir
 // (ör. /.git/x.js statik önbellek konumuna düşmesin).
-func siteBodyRules(root, u string, r SiteRules) string {
+// extra: erişim koruması (#106) — gizli dosya engelinden sonra, diğer konumlardan önce
+func siteBodyRules(root, u string, r SiteRules, extra string) string {
 	upload := 64
 	if r.UploadMB > 0 {
 		upload = r.UploadMB
@@ -342,20 +345,10 @@ func siteBodyRules(root, u string, r SiteRules) string {
 	b.WriteString("    disable_symlinks if_not_owner from=$document_root;\n")
 	b.WriteString(r.headRules())
 	b.WriteString("\n    location ~ /\\.(?!well-known/) { deny all; }\n")
+	b.WriteString(extra)
 	b.WriteString(r.locationRules())
-	fmt.Fprintf(&b, `    location / { try_files $uri $uri/ /index.php?$args; }
-    location ~ \.php$ {
-        try_files $uri =404;
-        fastcgi_split_path_info ^(.+\.php)(/.+)$;
-        fastcgi_pass unix:/run/nonepanel-fpm/%[1]s/php.sock;
-        fastcgi_index index.php;
-        include fastcgi_params;
-        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
-        fastcgi_param DOCUMENT_ROOT $document_root;
-        fastcgi_param HTTPS $https if_not_empty;
-        fastcgi_read_timeout 300;
-    }
-`, u)
+	b.WriteString("    location / { try_files $uri $uri/ /index.php?$args; }\n")
+	b.WriteString(phpLocation(u, "    "))
 	return b.String()
 }
 
@@ -482,6 +475,7 @@ func syncVhosts(ctx context.Context) {
 	for _, s := range states {
 		p := filepath.Join(vhostDir, s.Username+".conf")
 		cur, _ := os.ReadFile(p)
+		_ = writeAccessFiles(s) // klasör koruması parola dosyaları (#106)
 		want := []byte(renderVhost(s))
 		if string(cur) == string(want) {
 			continue
@@ -1092,7 +1086,8 @@ func accountDelete(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	_ = syncProtected(ctx)
 	acronPurge(u) // müşteri zamanlanmış görevleri (#96)
 	ftpPurge(ctx, u)
-	scanPurge(u) // tarama sonuçları ve karantina (#102)
+	scanPurge(u)   // tarama sonuçları ve karantina (#102)
+	accessPurge(u) // klasör koruması parola dosyaları (#106)
 	// 6. DNS bölgeleri (yedeklenip kaldırılır)
 	dnsAutoDelete(ctx, s.Domain)
 	for _, d := range s.Domains {

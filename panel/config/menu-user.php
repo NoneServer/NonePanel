@@ -6,6 +6,7 @@ return [
     ['key' => 'domains', 'label' => 'Alan adları', 'icon' => 'globe', 'children' => [
         ['label' => 'Alan adları ve SSL', 'route' => 'u.domains'],
         ['label' => 'Yönlendirmeler', 'route' => 'u.redirects'],
+        ['label' => 'Erişim koruması', 'route' => 'u.access'],
         ['label' => 'DNS kayıtları', 'route' => 'u.dns'],
     ]],
     ['key' => 'databases', 'label' => 'Veritabanları', 'icon' => 'db', 'route' => 'u.databases'],

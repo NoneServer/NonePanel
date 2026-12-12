@@ -32,6 +32,10 @@ class CustomerCore extends NoneCore
         'domain.add' => ['username', ['name', 'kind', 'www', 'docroot']],
         'domain.set' => ['username', ['name', 'www', 'docroot']],
         'domain.remove' => ['username', ['name', 'confirm', 'delete_files']],
+        // erişim koruması (karar #106): yalnızca kendi siteleri (NoneCore hesap kaydında denetler)
+        'domain.access.get' => ['username', ['host']],
+        'domain.hotlink.set' => ['username', ['host', 'enabled', 'search', 'allow']],
+        'domain.protect.set' => ['username', ['host', 'path', 'realm', 'users', 'remove']],
         'redirect.add' => ['username', ['host', 'path', 'to', 'code', 'keep_path']],
         'redirect.remove' => ['username', ['id']],
         'ssl.issue' => ['username', ['domain', 'include_www']],

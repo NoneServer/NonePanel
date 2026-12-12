@@ -631,5 +631,16 @@
  "site bulunamadı: %s",
  "Web uygulama güvenlik duvarı (ModSecurity + OWASP CRS)",
  "Sitelere gelen saldırıları (SQL enjeksiyonu, XSS, dosya yolu ve komut enjeksiyonu, tarayıcı botlar) nginx'te durdurur. Ayarlar: Güvenlik → Web güvenlik duvarı.",
- "Sunucuda kaynak koddan derlenir (5–10 dakika); derleme araçları iş bitince kaldırılır. İlk kurulumda yalnızca izleme modunda açılır."
+ "Sunucuda kaynak koddan derlenir (5–10 dakika); derleme araçları iş bitince kaldırılır. İlk kurulumda yalnızca izleme modunda açılır.",
+ "%s için parola gerekli",
+ "1 ile 20 arasında kullanıcı olmalı",
+ "başlık en fazla 60 karakter olabilir ve tırnak, ; { } $ içeremez",
+ "bir sitede en fazla 10 korunan klasör olabilir",
+ "bu klasör korunmuyor",
+ "en fazla 50 izinli site eklenebilir",
+ "geçersiz klasör yolu (ör. /yonetim)",
+ "geçersiz kullanıcı adı: %s (harf, rakam, . _ -)",
+ "kullanıcı adı iki kez yazılmış: %s",
+ "nginx bu ayarı kabul etmedi, eski hale dönüldü: %v",
+ "parola 8–128 karakter olmalı ve iki nokta içeremez"
 ]

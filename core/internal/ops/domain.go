@@ -198,7 +198,7 @@ func renderSiteBlocks(b *strings.Builder, s AccountState, st site) {
 			vhostListen(s, port), names, s.Username, s.Username, wafSiteDir, st.Host)
 	}
 	whole, paths := renderRedirects(s, st.Host)
-	body := siteBodyRules(st.Root, s.Username, s.Rules[st.Host])
+	body := siteBodyRules(st.Root, s.Username, s.Rules[st.Host], accessRules(s, st.Host, s.Rules[st.Host]))
 	switch {
 	case s.Status == "suspended":
 		body, paths = suspendedBody, ""
@@ -258,6 +258,9 @@ func writeVhostReload(ctx context.Context, s AccountState) error {
 	}
 	if wafInstalled() {
 		_ = wafWrite() // yeni/kaldırılan sitelerin WAF dosyaları
+	}
+	if err := writeAccessFiles(s); err != nil { // klasör koruması parola dosyaları (#106)
+		return err
 	}
 	if err := reloadNginx(ctx); err != nil {
 		if old != nil {
@@ -523,6 +526,15 @@ func domainRemove(rctx context.Context, raw json.RawMessage) (any, *Error) {
 			}
 		}
 		s.Rules = rl
+	}
+	if _, ok := s.Access[p.Name]; ok {
+		ac := map[string]SiteAccess{}
+		for k, v := range s.Access {
+			if k != p.Name {
+				ac[k] = v
+			}
+		}
+		s.Access = ac
 	}
 	if err := writeVhostReload(ctx, s); err != nil {
 		return nil, Errf("failed", "nginx: %v", err)

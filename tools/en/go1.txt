@@ -631,3 +631,14 @@
 630	Web application firewall (ModSecurity + OWASP CRS)
 631	Stops attacks on websites (SQL injection, XSS, path and command injection, scanner bots) in nginx. Settings: Security → Web application firewall.
 632	Built from source on the server (5–10 minutes); build tools are removed afterwards. Starts in detection-only mode on first install.
+633	a password is required for %s
+634	there must be between 1 and 20 users
+635	the title can be at most 60 characters and can't contain quotes, ; { } $
+636	a site can have at most 10 protected folders
+637	this folder is not protected
+638	at most 50 allowed sites can be added
+639	invalid folder path (e.g. /admin)
+640	invalid username: %s (letters, digits, . _ -)
+641	username entered twice: %s
+642	nginx rejected this setting; it was reverted: %v
+643	the password must be 8–128 characters and can't contain a colon
