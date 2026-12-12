@@ -211,10 +211,12 @@ func renderSiteBlocks(b *strings.Builder, s AccountState, st site) {
 		rl := s.Rules[st.Host]
 		body = rl.headRules() + rl.locationRules() + fmt.Sprintf("    location / { return %d %s; }\n", whole.Code, target)
 	}
-	tlsOn := sslActiveFor(s.Username, st.Key, st.SSL)
+	// kendi sertifikası ya da üst alan adının joker sertifikası (#107)
+	tlsOn, chain, key, _ := siteCert(s, st)
+	force := st.SSL != nil && st.SSL.ForceHTTPS
 	b.WriteString(head("80"))
 	b.WriteString(acmeLocation)
-	if tlsOn && st.SSL.ForceHTTPS {
+	if tlsOn && force {
 		b.WriteString("    location / { return 301 https://$host$request_uri; }\n}\n")
 	} else {
 		b.WriteString(paths + body + "}\n")
@@ -222,7 +224,6 @@ func renderSiteBlocks(b *strings.Builder, s AccountState, st site) {
 	if !tlsOn {
 		return
 	}
-	_, chain, key := certPaths(s.Username, st.Key)
 	b.WriteString("\n" + head("443"))
 	fmt.Fprintf(b, `    http2 on;
     ssl_certificate %s;
@@ -231,7 +232,7 @@ func renderSiteBlocks(b *strings.Builder, s AccountState, st site) {
     ssl_session_cache shared:np_ssl:10m;
     ssl_session_timeout 1d;
 `, chain, key)
-	if st.SSL.ForceHTTPS {
+	if force {
 		b.WriteString("    add_header Strict-Transport-Security \"max-age=15552000\" always;\n")
 	}
 	b.WriteString(paths + body + "}\n")
@@ -310,6 +311,7 @@ type DomainInfo struct {
 	SSLOn    bool      `json:"ssl_active"`
 	Exists   bool      `json:"docroot_exists"`
 	Redirect bool      `json:"redirected"` // tüm site yönlendiriliyor
+	SSLVia   string    `json:"ssl_via"`    // joker sertifikasını kullandığı üst alan adı (#107)
 }
 
 func domainInfos(s AccountState) []DomainInfo {
@@ -321,8 +323,9 @@ func domainInfos(s AccountState) []DomainInfo {
 		}
 		_, err := os.Stat(st.Root)
 		whole, _ := renderRedirects(s, st.Host)
+		on, _, _, via := siteCert(s, st)
 		out = append(out, DomainInfo{Name: st.Host, Kind: kind, WWW: st.WWW, DocRoot: st.Root, RelRoot: rel, Custom: custom, SSL: st.SSL,
-			SSLOn: sslActiveFor(s.Username, st.Key, st.SSL), Exists: err == nil, Redirect: whole != nil})
+			SSLOn: on, SSLVia: via, Exists: err == nil, Redirect: whole != nil})
 	}
 	return out
 }

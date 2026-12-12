@@ -117,9 +117,15 @@
                             <li>{{ __('Sertifika 90 gün geçerlidir; bitişine 30 gün kala kendiliğinden yenilenir.') }}</li>
                         </ul>
                         <label class="mt-4 flex cursor-pointer items-start gap-3 rounded-xl px-3.5 py-3 text-sm" style="background:var(--surface-2)">
+                            <input type="checkbox" wire:model.live="wildcard" class="mt-0.5 h-[18px] w-[18px]" style="accent-color:var(--accent)">
+                            <span>{!! \App\Support\Locale::html('Joker sertifika (:w)', ['w' => '<span class="font-mono">*.'.e($cur['domain']).'</span>']) !!}<span class="block text-[13px] np-muted">{{ __('Tüm alt alan adlarını tek sertifikayla kapsar; kendi sertifikası olmayan alt alan adları bunu kullanır. DNS doğrulamasıyla alınır: alan adının DNS\'i bu sunucuda (ya da bağlı Cloudflare\'da) olmalı; 80 portu ve A kaydı gerekmez. 1–3 dakika sürebilir.') }}</span></span>
+                        </label>
+                        @unless ($wildcard)
+                        <label class="mt-2 flex cursor-pointer items-start gap-3 rounded-xl px-3.5 py-3 text-sm" style="background:var(--surface-2)">
                             <input type="checkbox" wire:model="includeWww" class="mt-0.5 h-[18px] w-[18px]" style="accent-color:var(--accent)" @checked($includeWww)>
                             <span>{!! \App\Support\Locale::html(':www adını da ekle', ['www' => '<span class="font-mono">www.'.e($cur['domain']).'</span>']) !!}<span class="block text-[13px] np-muted">{{ __('www kaydı bu sunucuyu göstermiyorsa otomatik çıkarılır.') }}</span></span>
                         </label>
+                        @endunless
                         {!! $err('issue') !!}
                         <div class="mt-6 flex justify-end gap-2.5"><button type="button" wire:click="close" class="np-btn">{{ __('Vazgeç') }}</button>
                             <button type="submit" class="np-btn np-btn-primary" wire:loading.attr="disabled" wire:target="issue"><span wire:loading.remove wire:target="issue">{{ __('Sertifika al') }}</span><span wire:loading wire:target="issue">{{ __('Alınıyor… (1 dakikayı bulabilir)') }}</span></button></div>

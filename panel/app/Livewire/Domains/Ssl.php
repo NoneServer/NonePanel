@@ -34,6 +34,7 @@ class Ssl extends Component
     public ?string $modal = null;
     public string $target = '';
     public bool $includeWww = true;
+    public bool $wildcard = false; // joker sertifika, DNS-01 (#107)
     public string $cert = '';
     public string $key = '';
     public string $chain = '';
@@ -96,6 +97,7 @@ class Ssl extends Component
         $this->resetErrorBag();
         $this->reset('cert', 'key', 'chain', 'warnings');
         $this->includeWww = true;
+        $this->wildcard = false;
         $this->modal = $modal;
         $this->target = $u;
     }
@@ -115,7 +117,7 @@ class Ssl extends Component
         @set_time_limit(300);
         try {
             $row = $this->row($this->target);
-            $r = $core->call('ssl.issue', ['username' => $row['username'] ?? '', 'domain' => $this->target, 'include_www' => $this->includeWww], timeout: 290);
+            $r = $core->call('ssl.issue', ['username' => $row['username'] ?? '', 'domain' => $this->target, 'include_www' => $this->includeWww, 'wildcard' => $this->wildcard], timeout: 540);
             $msg = __(':d için sertifika alındı, :t tarihine kadar geçerli.', ['d' => $this->target, 't' => \Carbon\Carbon::parse($r['ssl']['not_after'])->translatedFormat('j F Y')]);
             if ($r['warnings']) {
                 $this->warnings = $r['warnings'];
@@ -184,6 +186,9 @@ class Ssl extends Component
     public static function state(array $r): array
     {
         $s = $r['ssl'];
+        if (! $s && ! empty($r['via'])) {
+            return [__('Joker sertifika (:d)', ['d' => $r['via']]), 'np-badge-ok', 'ok'];
+        }
         if (! $s) {
             return [__('Sertifika yok'), 'np-badge-off', 'none'];
         }

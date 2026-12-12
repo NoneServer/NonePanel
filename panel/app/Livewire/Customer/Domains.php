@@ -26,6 +26,7 @@ class Domains extends Component
     public string $confirm = '';
     public bool $deleteFiles = false;
     public bool $includeWww = true;
+    public bool $wildcard = false; // joker sertifika (#107)
 
     public function mount(CustomerCore $core): void
     {
@@ -58,6 +59,7 @@ class Domains extends Component
         $this->reset('mName', 'mPrefix', 'confirm', 'deleteFiles', 'mDocRoot');
         $this->mWww = true;
         $this->includeWww = true;
+        $this->wildcard = false;
         $this->mDocMode = 'auto';
         $this->target = '';
         if (in_array($modal, ['edit', 'delete', 'ssl', 'sslRemove'], true)) {
@@ -156,7 +158,7 @@ class Domains extends Component
                     break;
                 case 'ssl':
                     @set_time_limit(300);
-                    $r = $core->call('ssl.issue', ['domain' => $this->target, 'include_www' => $this->includeWww], timeout: 290);
+                    $r = $core->call('ssl.issue', ['domain' => $this->target, 'include_www' => $this->includeWww, 'wildcard' => $this->wildcard], timeout: 540);
                     $this->dispatch('toast', type: 'ok', message: __(':d için sertifika alındı, :t tarihine kadar geçerli.', ['d' => $this->target, 't' => \Carbon\Carbon::parse($r['ssl']['not_after'])->translatedFormat('j F Y')]));
                     $this->close();
                     break;

@@ -55,6 +55,10 @@
                             <button type="button" wire:click="open('ssl', '{{ $d['name'] }}')" class="np-btn !py-1 text-[12px]">{{ __('Yenile') }}</button>
                             <button type="button" wire:click="open('sslRemove', '{{ $d['name'] }}')" class="np-btn !py-1 text-[12px]">{{ __('Kaldır') }}</button>
                         </span>
+                    @elseif (! empty($d['ssl_via']))
+                        <span class="np-badge np-badge-ok">SSL</span>
+                        <span>{{ __(':d joker sertifikasıyla korunuyor.', ['d' => $d['ssl_via']]) }}</span>
+                        <button type="button" wire:click="open('ssl', '{{ $d['name'] }}')" class="ml-auto np-btn !py-1 text-[12px]">{{ __('Kendi sertifikasını al') }}</button>
                     @else
                         <span class="np-muted">{{ __('SSL sertifikası yok; site yalnızca http:// ile açılır.') }}</span>
                         <button type="button" wire:click="open('ssl', '{{ $d['name'] }}')" class="ml-auto np-btn np-btn-primary !py-1.5 text-[13px]">{{ __('Ücretsiz SSL al') }}</button>
@@ -99,9 +103,10 @@
                     <label class="mt-4 flex cursor-pointer items-start gap-3"><input type="checkbox" wire:model="deleteFiles" class="mt-1"><span class="text-sm">{{ __('Klasörünü de kaldır (bir süre karantinada saklanır)') }}</span></label>
                 @elseif ($modal === 'ssl')
                     <h2 id="dm-title" class="text-xl font-bold">{{ __(':d için SSL', ['d' => $target]) }}</h2>
-                    <p class="mt-2 text-sm np-muted">{{ __('Let\'s Encrypt\'ten ücretsiz sertifika alınır ve süresi dolmadan kendiliğinden yenilenir. Alan adının DNS kaydı bu sunucuyu göstermeli; birkaç saniye sürer.') }}</p>
-                    @if (collect($acc['domains'] ?? [])->firstWhere('name', $target)['www'] ?? false)
-                        <label class="mt-4 flex cursor-pointer items-center gap-3"><input type="checkbox" wire:model="includeWww"><span class="text-sm">{{ __('www.:d için de', ['d' => $target]) }}</span></label>
+                    <p class="mt-2 text-sm np-muted">@if ($wildcard){{ __('Let\'s Encrypt\'ten ücretsiz joker sertifika alınır ve süresi dolmadan kendiliğinden yenilenir. Doğrulama DNS kaydıyla yapılır.') }}@else{{ __('Let\'s Encrypt\'ten ücretsiz sertifika alınır ve süresi dolmadan kendiliğinden yenilenir. Alan adının DNS kaydı bu sunucuyu göstermeli; birkaç saniye sürer.') }}@endif</p>
+                    <label class="mt-4 flex cursor-pointer items-start gap-3"><input type="checkbox" wire:model.live="wildcard" class="mt-1"><span class="text-sm">{{ __('Joker sertifika (*.:d)', ['d' => $target]) }}<span class="block text-[12px] np-muted">{{ __('Tüm alt alan adlarını kapsar. Alan adının DNS\'i bu sunucuda olmalı; 1–3 dakika sürebilir.') }}</span></span></label>
+                    @if (! $wildcard && (collect($acc['domains'] ?? [])->firstWhere('name', $target)['www'] ?? false))
+                        <label class="mt-3 flex cursor-pointer items-center gap-3"><input type="checkbox" wire:model="includeWww"><span class="text-sm">{{ __('www.:d için de', ['d' => $target]) }}</span></label>
                     @endif
                     {!! $err('ssl') !!}
                 @elseif ($modal === 'sslRemove')

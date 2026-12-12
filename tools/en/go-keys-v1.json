@@ -642,5 +642,12 @@
  "geçersiz kullanıcı adı: %s (harf, rakam, . _ -)",
  "kullanıcı adı iki kez yazılmış: %s",
  "nginx bu ayarı kabul etmedi, eski hale dönüldü: %v",
- "parola 8–128 karakter olmalı ve iki nokta içeremez"
+ "parola 8–128 karakter olmalı ve iki nokta içeremez",
+ "%s doğrulama kaydı internetten görünmüyor. Alan adının nameserver'ları bu sunucu (ya da bağlı Cloudflare hesabı) olmalı; DNS → Nameserver kontrolüne bak",
+ "%s için DNS bölgesi bu sunucuda yok; joker sertifika için alan adının DNS'i bu sunucuda olmalı",
+ "%s için DNS-01 doğrulaması sunulmadı",
+ "%s: %w",
+ "doğrulama kaydı Cloudflare'a eşitlenemedi: %v",
+ "doğrulama kaydı yazılamadı: %v",
+ "joker sertifika için %s alan adının DNS bölgesi bu sunucuda olmalı (DNS → Bölgeler) ve nameserver'ları bu sunucuyu (ya da bağlı Cloudflare hesabını) göstermeli"
 ]

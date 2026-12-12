@@ -642,3 +642,10 @@
 641	username entered twice: %s
 642	nginx rejected this setting; it was reverted: %v
 643	the password must be 8–128 characters and can't contain a colon
+644	the validation record for %s isn't visible on the internet. The domain's nameservers must be this server (or the linked Cloudflare account); see DNS → Nameserver check
+645	there is no DNS zone for %s on this server; a wildcard certificate needs the domain's DNS on this server
+646	DNS-01 validation was not offered for %s
+647	%s: %w
+648	the validation record couldn't be synced to Cloudflare: %v
+649	the validation record couldn't be written: %v
+650	for a wildcard certificate the DNS zone of %s must be on this server (DNS → Zones) and its nameservers must point to this server (or the linked Cloudflare account)

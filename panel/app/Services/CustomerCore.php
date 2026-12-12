@@ -38,7 +38,7 @@ class CustomerCore extends NoneCore
         'domain.protect.set' => ['username', ['host', 'path', 'realm', 'users', 'remove']],
         'redirect.add' => ['username', ['host', 'path', 'to', 'code', 'keep_path']],
         'redirect.remove' => ['username', ['id']],
-        'ssl.issue' => ['username', ['domain', 'include_www']],
+        'ssl.issue' => ['username', ['domain', 'include_www', 'wildcard']],
         'ssl.set' => ['username', ['domain', 'force_https', 'auto_renew']],
         'ssl.remove' => ['username', ['domain']],
         'dns.zone.get' => ['zone', ['zone']],

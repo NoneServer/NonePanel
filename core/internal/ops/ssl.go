@@ -182,6 +182,7 @@ type SSLInfo struct {
 	SSL      *SSLState `json:"ssl"`
 	DaysLeft int       `json:"days_left"`
 	Active   bool      `json:"active"`
+	Via      string    `json:"via,omitempty"` // üst alan adının joker sertifikası (#107)
 }
 
 func sslStatus(ctx context.Context, raw json.RawMessage) (any, *Error) {
@@ -201,7 +202,7 @@ func sslStatus(ctx context.Context, raw json.RawMessage) (any, *Error) {
 			continue
 		}
 		for _, d := range domainInfos(s) {
-			i := SSLInfo{Username: s.Username, Domain: d.Name, Kind: d.Kind, Status: s.Status, SSL: d.SSL, Active: d.SSLOn}
+			i := SSLInfo{Username: s.Username, Domain: d.Name, Kind: d.Kind, Status: s.Status, SSL: d.SSL, Active: d.SSLOn, Via: d.SSLVia}
 			if d.SSL != nil && !d.SSL.NotAfter.IsZero() {
 				i.DaysLeft = int(time.Until(d.SSL.NotAfter).Hours() / 24)
 			}
@@ -317,6 +318,12 @@ func issueACME(ctx context.Context, s *AccountState, domain string, names []stri
 	order, err := cl.AuthorizeOrder(ctx, acme.DomainIDs(names...))
 	if err != nil {
 		return errf("sipariş oluşturulamadı: %w", err)
+	}
+	// joker ad varsa tüm yetkilendirmeler DNS-01 ile (#107); kalan döngü yalnızca geçerli olanları atlar
+	if hasWildcard(names) {
+		if err := solveDNS01(ctx, cl, order.AuthzURLs); err != nil {
+			return err
+		}
 	}
 	for _, u := range order.AuthzURLs {
 		z, err := cl.GetAuthorization(ctx, u)
@@ -482,6 +489,7 @@ func sslIssue(rctx context.Context, raw json.RawMessage) (any, *Error) {
 		Username   string `json:"username"`
 		Domain     string `json:"domain"` // boş = birincil alan adı
 		IncludeWWW *bool  `json:"include_www"`
+		Wildcard   bool   `json:"wildcard"` // alan.com + *.alan.com, DNS-01 (#107)
 	}
 	if e := decodeParams(raw, &p); e != nil {
 		return nil, e
@@ -491,7 +499,7 @@ func sslIssue(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	}
 	acctMu.Lock()
 	defer acctMu.Unlock()
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(rctx), 4*time.Minute)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(rctx), 8*time.Minute)
 	defer cancel()
 	s, e := loadState(p.Username)
 	if e != nil {
@@ -520,7 +528,13 @@ func sslIssue(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	if cfg.Email == "" {
 		return nil, Errf("invalid_params", "önce SSL ayarlarından ACME e-posta adresini gir (süre uyarıları bu adrese gelir)")
 	}
-	if cfg.Directory == leProd || cfg.Directory == leStaging {
+	if p.Wildcard {
+		// DNS-01: alan adının bu sunucuyu göstermesi gerekmez, ama DNS bölgesi burada olmalı
+		if localZoneFor(ctx, host) == "" {
+			return nil, Errf("dns", "joker sertifika için %s alan adının DNS bölgesi bu sunucuda olmalı (DNS → Bölgeler) ve nameserver'ları bu sunucuyu (ya da bağlı Cloudflare hesabını) göstermeli", host)
+		}
+		names = []string{host, "*." + host}
+	} else if cfg.Directory == leProd || cfg.Directory == leStaging {
 		// Let's Encrypt'e gitmeden önce: alan adı bu sunucuyu gösteriyor mu (boşa başarısız deneme = hız sınırı)
 		local := map[string]bool{}
 		if sys, err := systemAddrs(ctx); err == nil {
@@ -773,7 +787,7 @@ func renewDue(ctx context.Context) {
 			func() {
 				acctMu.Lock()
 				defer acctMu.Unlock()
-				cctx, cancel := context.WithTimeout(ctx, 4*time.Minute)
+				cctx, cancel := context.WithTimeout(ctx, 8*time.Minute)
 				defer cancel()
 				s, e := loadState(st.Username)
 				if e != nil {

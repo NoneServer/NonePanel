@@ -1700,5 +1700,14 @@
  "Hotlink koruması kapalı.": "Hotlink protection is off.",
  "Korumalı alan": "Protected area",
  "Klasör korumaya alındı. Parolaları kaydetmeyi unutma; panel yalnızca özetini saklar.": "The folder is protected. Don't forget to save the passwords; the panel only keeps their hash.",
- "Klasör koruması kaldırıldı.": "Folder protection removed."
+ "Klasör koruması kaldırıldı.": "Folder protection removed.",
+ ":d joker sertifikasıyla korunuyor.": "Protected by the :d wildcard certificate.",
+ "Kendi sertifikasını al": "Get its own certificate",
+ "Let's Encrypt'ten ücretsiz joker sertifika alınır ve süresi dolmadan kendiliğinden yenilenir. Doğrulama DNS kaydıyla yapılır.": "A free wildcard certificate is obtained from Let's Encrypt and renewed automatically before it expires. Validation is done with a DNS record.",
+ "Joker sertifika (*.:d)": "Wildcard certificate (*.:d)",
+ "Tüm alt alan adlarını kapsar. Alan adının DNS'i bu sunucuda olmalı; 1–3 dakika sürebilir.": "Covers all subdomains. The domain's DNS must be on this server; it can take 1–3 minutes.",
+ "Let's Encrypt": "Let's Encrypt",
+ "Tüm alt alan adlarını tek sertifikayla kapsar; kendi sertifikası olmayan alt alan adları bunu kullanır. DNS doğrulamasıyla alınır: alan adının DNS'i bu sunucuda (ya da bağlı Cloudflare'da) olmalı; 80 portu ve A kaydı gerekmez. 1–3 dakika sürebilir.": "Covers all subdomains with one certificate; subdomains without their own certificate use it. It is obtained with DNS validation: the domain's DNS must be on this server (or a linked Cloudflare account); port 80 and an A record aren't needed. It can take 1–3 minutes.",
+ "Joker sertifika (:w)": "Wildcard certificate (:w)",
+ "Joker sertifika (:d)": "Wildcard certificate (:d)"
 }
