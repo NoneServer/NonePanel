@@ -20,6 +20,21 @@ class Password extends Component
     public string $code = '';
     public array $codes = [];      // kurtarma kodları: yalnızca bir kez gösterilir
     public bool $askOff = false;   // kapatma onayı
+    public bool $askSessions = false; // diğer oturumları kapatma onayı (#104)
+
+    /** Diğer oturumları kapat (#104): yöneticinin "müşteri paneline gir" oturumları hariç */
+    public function closeOthers(): void
+    {
+        $this->askSessions = false;
+        $me = auth('customer')->user();
+        $n = 0;
+        foreach (\Illuminate\Support\Facades\DB::table('customer_sessions')->where('user_id', $me->id)->where('id', '!=', session()->getId())->get(['id', 'payload']) as $s) {
+            if (! \App\Support\UserAgent::impersonated($s->payload)) {
+                $n += \Illuminate\Support\Facades\DB::table('customer_sessions')->where('id', $s->id)->delete();
+            }
+        }
+        $this->dispatch('toast', type: 'ok', message: trans_choice(':n oturum kapatıldı.|:n oturum kapatıldı.', $n, ['n' => $n]));
+    }
 
     public function save(CustomerCore $core): void
     {
@@ -148,6 +163,12 @@ class Password extends Component
             'secret' => $me->two_factor_secret && ! $me->two_factor_confirmed_at ? decrypt($me->two_factor_secret) : null,
             'left' => $me->hasTwoFactor() ? count($me->recoveryCodes()) : 0,
             'impersonating' => session()->has('np_impersonator'),
+            'sessions' => \Illuminate\Support\Facades\DB::table('customer_sessions')->where('user_id', $me->id)
+                ->where('last_activity', '>=', now()->subMinutes((int) config('session.lifetime', 120))->getTimestamp())->orderByDesc('last_activity')->limit(20)->get()
+                ->map(fn ($s) => ['current' => $s->id === session()->getId(), 'ip' => $s->ip_address, 'device' => \App\Support\UserAgent::describe($s->user_agent),
+                    'last' => $s->last_activity, 'admin' => \App\Support\UserAgent::impersonated($s->payload)])->all(),
+            'logins' => \Illuminate\Support\Facades\DB::table('login_events')->where(['panel' => 'user', 'user_id' => $me->id])->orderByDesc('id')->limit(10)->get()
+                ->map(fn ($e) => ['at' => $e->created_at, 'ip' => $e->ip, 'device' => \App\Support\UserAgent::describe($e->user_agent), 'result' => $e->result, 'new' => (bool) $e->new_device])->all(),
         ])->title(__('Parola ve güvenlik'));
     }
 }

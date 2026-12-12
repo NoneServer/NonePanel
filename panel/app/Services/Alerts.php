@@ -32,6 +32,7 @@ class Alerts
         'backup_failed' => ['Yedekleme başarısız', 'critical', true],
         'ip_banned' => ['IP adresleri otomatik engellendi', 'info', false],
         'reboot_required' => ['Yeniden başlatma gerekiyor', 'info', false],
+        'login_new_device' => ['Yeni cihazdan panel girişi', 'info', false], // e-posta ayrıca yalnızca giriş yapan yöneticiye (#104)
     ];
 
     public static function mailEnabled(string $event): bool

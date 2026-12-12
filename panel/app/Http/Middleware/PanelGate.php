@@ -19,7 +19,7 @@ class PanelGate
     {
         $user = Panel::isUser();
         if ($user) {
-            config(['session.cookie' => 'np_user_session']);
+            config(['session.cookie' => 'np_user_session', 'session.table' => 'customer_sessions']); // #104: ayrı oturum tablosu
             auth()->shouldUse('customer');
             // müşteri portunda NoneCore her zaman kapsamlı istemci (izin listesi + hesap zorla)
             app()->singleton(\App\Services\NoneCore::class, fn () => new \App\Services\CustomerCore);

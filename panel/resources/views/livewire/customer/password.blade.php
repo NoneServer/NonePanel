@@ -67,4 +67,48 @@
             <div class="flex justify-end"><button type="button" wire:click="start2fa" class="np-btn np-btn-primary">{{ __('Aç') }}</button></div>
         @endif
     </section>
+    {{-- oturumlar ve son girişler (karar #104) --}}
+    <section class="np-card np-rise flex max-w-[760px] flex-col gap-4 !p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-[16px] font-bold">{{ __('Açık oturumlar') }}</h2>
+            @if (count($sessions) > 1)<button type="button" wire:click="$set('askSessions', true)" class="np-btn !py-2 text-[13px]">{{ __('Diğer oturumları kapat') }}</button>@endif
+        </div>
+        <ul class="flex flex-col gap-2 text-sm">
+            @foreach ($sessions as $s)
+                <li class="flex flex-wrap items-center gap-2">
+                    <span class="font-semibold">{{ $s['device'] }}</span><span class="font-mono text-[12px] np-muted">{{ $s['ip'] }}</span>
+                    <span class="text-[12px] np-muted">· {{ \Illuminate\Support\Carbon::createFromTimestamp($s['last'])->diffForHumans() }}</span>
+                    @if ($s['current'])<span class="np-badge" style="background:var(--success-soft);color:var(--success)">{{ __('bu oturum') }}</span>@endif
+                    @if ($s['admin'])<span class="np-badge" style="background:var(--surface-2)">{{ __('hizmet sağlayıcın') }}</span>@endif
+                </li>
+            @endforeach
+        </ul>
+        <h2 class="mt-2 text-[16px] font-bold">{{ __('Son girişler') }}</h2>
+        <ul class="flex flex-col gap-2 text-sm">
+            @forelse ($logins as $l)
+                <li class="flex flex-wrap items-center gap-2">
+                    <span class="np-badge" style="{{ $l['result'] === 'ok' ? 'background:var(--success-soft);color:var(--success)' : 'background:var(--accent-soft);color:var(--accent-text)' }}">{{ $l['result'] === 'ok' ? __('Başarılı') : ($l['result'] === '2fa_failed' ? __('Hatalı doğrulama kodu') : __('Hatalı parola')) }}</span>
+                    <span>{{ \Illuminate\Support\Carbon::parse($l['at'])->timezone(config('app.timezone'))->translatedFormat('j M Y H:i') }}</span>
+                    <span class="font-mono text-[12px] np-muted">{{ $l['ip'] }}</span><span class="text-[12px] np-muted">{{ $l['device'] }}</span>
+                    @if ($l['new'])<span class="np-badge" style="background:var(--surface-2)">{{ __('yeni cihaz') }}</span>@endif
+                </li>
+            @empty
+                <li class="np-muted">{{ __('Kayıt yok') }}</li>
+            @endforelse
+        </ul>
+        <p class="text-[12px] np-muted">{{ __('Tanımadığın bir giriş görürsen hemen parolanı değiştir ve diğer oturumları kapat.') }}</p>
+    </section>
+
+    @if ($askSessions)
+        <div class="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-start sm:pt-[14vh]" style="background:var(--scrim)" x-data x-on:keydown.escape.window="$wire.set('askSessions', false)" wire:key="m-sess">
+            <div role="dialog" aria-modal="true" aria-labelledby="ses-title" class="np-rise w-full max-w-[440px] rounded-3xl border p-7" style="background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-modal)" x-trap.noscroll="true">
+                <h2 id="ses-title" class="text-xl font-bold">{{ __('Diğer oturumları kapat') }}</h2>
+                <p class="mt-2 text-sm np-muted">{{ __('Bu tarayıcı dışındaki tüm oturumların kapanır; o cihazlarda yeniden giriş gerekir.') }}</p>
+                <div class="mt-6 flex justify-end gap-2">
+                    <button type="button" wire:click="$set('askSessions', false)" class="np-btn">{{ __('Vazgeç') }}</button>
+                    <button type="button" wire:click="closeOthers" class="np-btn np-btn-primary">{{ __('Kapat') }}</button>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>

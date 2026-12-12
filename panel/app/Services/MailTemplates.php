@@ -31,6 +31,12 @@ class MailTemplates
             'customer_expiring' => [__('Müşteri: süre doluyor'), __('Hesap süresi bitimine 15, 7, 3, 1 gün kala ve bitiş günü (müşteriye bildirim açıksa).'), __('Hesabın e-posta adresi'),
                 ['alan_adi' => __('Hesabın alan adı'), 'kalan' => __('"7 gün sonra" ya da "bugün"'), 'bitis_tarihi' => __('Bitiş tarihi')] + $common,
                 __('{alan_adi}: barındırma süreniz doluyor'), __("Merhaba,\n\n{alan_adi} barındırma hizmetinizin süresi {kalan} ({bitis_tarihi}) doluyor. Kesinti yaşamamak için lütfen yenileyin.\n\nİyi çalışmalar."), ''],
+            'login_new_device' => [__('Yönetici: yeni cihazdan giriş'), __('Bir yönetici panele daha önce kullanmadığı bir tarayıcı ya da cihazdan girdiğinde.'), __('Giriş yapan yönetici'),
+                ['kullanici' => __('Yöneticinin e-postası'), 'cihaz' => __('Tarayıcı ve işletim sistemi'), 'ip' => __('IP adresi'), 'zaman' => __('Giriş zamanı')] + $common,
+                __('[{sunucu}] Panele yeni bir cihazdan giriş yapıldı'), __("Merhaba,\n\n{kullanici} hesabıyla {zaman} tarihinde {cihaz} cihazından ({ip}) panele giriş yapıldı.\n\nBu sen değilsen hemen parolanı değiştir ve Güvenlik → Panel oturumları sayfasından bu oturumu kapat."), __('Oturumları gör')],
+            'customer_login_new_device' => [__('Müşteri: yeni cihazdan giriş'), __('Müşteri paneline daha önce kullanılmamış bir cihazdan girildiğinde (müşteriye bildirim açıksa).'), __('Hesabın e-posta adresi'),
+                ['alan_adi' => __('Hesabın alan adı'), 'cihaz' => __('Tarayıcı ve işletim sistemi'), 'ip' => __('IP adresi'), 'zaman' => __('Giriş zamanı')] + $common,
+                __('{alan_adi}: hesabınıza yeni bir cihazdan giriş yapıldı'), __("Merhaba,\n\n{alan_adi} barındırma panelinize {zaman} tarihinde {cihaz} cihazından ({ip}) giriş yapıldı.\n\nBu siz değilseniz hemen parolanızı değiştirin ve Parola ve güvenlik sayfasından diğer oturumları kapatın."), ''],
             'test' => [__('Deneme e-postası'), __('SMTP ayarlarını sınamak için gönderilir.'), __('Giriş yapan yönetici'),
                 $common, __('[{sunucu}] NonePanel deneme e-postası'), __("Bu bir deneme e-postasıdır.\n\nNonePanel bildirimleri bu adrese gelecek."), ''],
         ];

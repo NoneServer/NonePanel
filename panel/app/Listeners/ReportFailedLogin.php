@@ -16,11 +16,17 @@ class ReportFailedLogin
     public function handle(object $event): void
     {
         $user = '';
+        $uid = null;
         if (property_exists($event, 'credentials') && is_array($event->credentials)) {
-            $user = (string) ($event->credentials['email'] ?? '');
-        } elseif (property_exists($event, 'user') && $event->user) {
-            $user = (string) ($event->user->email ?? '');
+            $user = (string) ($event->credentials['email'] ?? $event->credentials['username'] ?? '');
         }
+        if (property_exists($event, 'user') && $event->user) {
+            $user = $user ?: (string) ($event->user->email ?? $event->user->username ?? '');
+            $uid = (int) $event->user->id;
+        }
+        // giriş geçmişi (karar #104): 2FA hatası Fortify olayı ya da müşteri 2FA'sında kimliği bilinen Failed
+        $twoFa = $event instanceof \Laravel\Fortify\Events\TwoFactorAuthenticationFailed || ($uid && ! empty($event->credentials['2fa']));
+        \App\Support\LoginTracker::failed(\App\Support\Panel::isUser() ? 'user' : 'root', $user, $uid, $twoFa);
         try {
             $this->core->call('autoban.report', ['source' => 'panel', 'ip' => (string) request()->ip(), 'user' => mb_substr($user, 0, 80)], timeout: 5);
         } catch (NoneCoreException|\Throwable) {

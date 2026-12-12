@@ -35,21 +35,20 @@ class AuthController extends Controller
         }
         $acc = Account::where('username', $login)->orWhere('domain', $login)->first();
         $username = $acc?->username ?? $login;
-        if (! Auth::guard('customer')->attempt(['username' => $username, 'password' => $data['password']])) {
+        // validate oturum açmaz: giriş olayı yalnızca gerçekten oturum açılınca (finish) oluşur (#104)
+        if (! Auth::guard('customer')->validate(['username' => $username, 'password' => $data['password']])) {
             RateLimiter::hit($key, 60);
+            event(new \Illuminate\Auth\Events\Failed('customer', $acc, ['username' => $username]));
 
             return back()->withInput($request->only('login'))->withErrors(['login' => __('Kullanıcı adı ya da parola hatalı.')]);
         }
         RateLimiter::clear($key);
-        $a = Auth::guard('customer')->user();
+        $a = $acc ?? Account::where('username', $username)->firstOrFail();
         if ($a->status !== 'active') {
-            Auth::guard('customer')->logout();
-
             return back()->withErrors(['login' => __('Hesap askıda. Ayrıntı için hizmet sağlayıcınla görüş.')]);
         }
         // iki aşamalı doğrulama (karar #95): parola doğruysa oturum açılmaz, kod sorulur
         if ($a->hasTwoFactor()) {
-            Auth::guard('customer')->logout();
             $request->session()->regenerate();
             $request->session()->put('np_u2fa', ['id' => $a->id, 'until' => time() + 300]);
 
@@ -103,7 +102,7 @@ class AuthController extends Controller
         }
         if (! $a->verifyTwoFactor($data['code'])) {
             RateLimiter::hit($key, 300);
-            event(new \Illuminate\Auth\Events\Failed('customer', $a, ['username' => $a->username]));
+            event(new \Illuminate\Auth\Events\Failed('customer', $a, ['username' => $a->username, '2fa' => true]));
 
             return back()->withErrors(['code' => __('Kod geçersiz.')]);
         }
@@ -127,6 +126,7 @@ class AuthController extends Controller
     {
         $d = Cache::pull('np-imp:'.hash('sha256', $token));
         abort_unless(is_array($d) && ($a = Account::find($d['account'] ?? 0)), 403);
+        $request->attributes->set('np_impersonating', true); // giriş geçmişine yazılmaz (#104)
         Auth::guard('customer')->login($a);
         $request->session()->regenerate();
         $request->session()->put('np_impersonator', $d['by'] ?? null);
