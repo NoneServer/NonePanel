@@ -11,7 +11,7 @@
         @endunless
         <div class="flex flex-col gap-2"><label for="p-new" class="text-[13px] font-semibold">{{ __('Yeni parola') }}</label>
             <input id="p-new" type="password" wire:model="password" class="np-input" autocomplete="new-password">
-            <p class="text-[12px] np-muted">{{ __('En az 12 karakter; en az bir harf ve bir rakam.') }}</p>{!! $err('password') !!}</div>
+            <p class="text-[12px] np-muted">{{ \App\Support\PasswordPolicy::describe('customer') }} {{ __('Kullanıcı adını ya da alan adını içeremez.') }}</p>{!! $err('password') !!}</div>
         <div class="flex flex-col gap-2"><label for="p-rep" class="text-[13px] font-semibold">{{ __('Yeni parola (tekrar)') }}</label>
             <input id="p-rep" type="password" wire:model="password_confirmation" class="np-input" autocomplete="new-password"></div>
         <div class="flex justify-end"><button type="submit" class="np-btn np-btn-primary" wire:loading.attr="disabled">{{ __('Parolayı değiştir') }}</button></div>

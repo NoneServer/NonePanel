@@ -98,7 +98,7 @@
                             <button type="button" wire:click="regeneratePassword" class="grid h-9 w-9 place-items-center rounded-lg np-muted" aria-label="{{ __('Yeni parola üret') }}" title="{{ __('Yeni parola üret') }}"><x-icon name="refresh" :size="17" /></button>
                         </div>
                     </div>
-                    @error('password')<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@else<p class="text-[12px] np-muted">{{ __('En az 12 karakter. Panel saklamaz, oluşturunca bir kez gösterilir.') }}</p>@enderror
+                    @error('password')<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@else<p class="text-[12px] np-muted">{{ \App\Support\PasswordPolicy::describe('customer') }} {{ __('Panel saklamaz, oluşturunca bir kez gösterilir.') }}</p>@enderror
                 </div>
             </div>
 

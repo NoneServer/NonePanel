@@ -42,7 +42,7 @@ class Password extends Component
         $impersonating = session()->has('np_impersonator');
         $this->validate([
             'current' => $impersonating ? ['nullable'] : ['required', 'string'],
-            'password' => ['required', 'string', 'min:12', 'max:128', 'confirmed', 'not_regex:/[:\r\n]/', 'regex:/[A-Za-z]/', 'regex:/[0-9]/'],
+            'password' => array_merge(\App\Support\PasswordPolicy::rules('customer', [$me->username, $me->domain, (string) $me->email]), ['confirmed']), // #105
         ], [
             'password.not_regex' => __('Parola iki nokta (:) ve satır sonu içeremez.'),
             'password.regex' => __('Parola en az bir harf ve bir rakam içermeli.'),

@@ -37,6 +37,18 @@ return [
     'string' => ':attribute metin olmalı.',
     'unique' => 'Bu :attribute zaten kullanılıyor.',
     'url' => ':attribute geçerli bir adres olmalı.',
+    'different' => ':attribute ile :other farklı olmalı.',
+    'image' => ':attribute bir resim olmalı.',
+    'mimes' => ':attribute şu türlerden biri olmalı: :values.',
+    'dimensions' => ':attribute boyutları uygun değil.',
+    'uploaded' => ':attribute yüklenemedi.',
+    'password' => [
+        'letters' => ':attribute en az bir harf içermeli.',
+        'mixed' => ':attribute en az bir büyük ve bir küçük harf içermeli.',
+        'numbers' => ':attribute en az bir rakam içermeli.',
+        'symbols' => ':attribute en az bir sembol içermeli.',
+        'uncompromised' => 'Bu :attribute veri sızıntılarında görülmüş; başka bir :attribute seç.',
+    ],
 
     'attributes' => [
         'email' => 'e-posta',

@@ -285,19 +285,10 @@ class Index extends Component
         $this->revealed = null;
     }
 
-    /** ':' içermez (chpasswd biçimi), karışan karakterler yok */
+    /** ':' içermez (chpasswd biçimi), karışan karakterler yok; parola politikasına her zaman uyar (#105) */
     public static function newPassword(): string
     {
-        $alphabet = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        $out = '';
-        for ($i = 0; $i < 20; $i++) {
-            $out .= $alphabet[random_int(0, strlen($alphabet) - 1)];
-            if ($i === 4 || $i === 9 || $i === 14) {
-                $out .= '-';
-            }
-        }
-
-        return $out;
+        return \App\Support\PasswordPolicy::generate();
     }
 
     private function toast(string $type, string $message): void

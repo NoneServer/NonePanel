@@ -23,7 +23,7 @@
                 <div class="flex flex-col gap-2"><label for="pf-new" class="text-[13px] font-semibold">{{ __('Yeni parola') }}</label><input id="pf-new" type="password" wire:model="newPassword" class="np-input" autocomplete="new-password">{!! $err('newPassword') !!}</div>
                 <div class="flex flex-col gap-2"><label for="pf-new2" class="text-[13px] font-semibold">{{ __('Yeni parola (tekrar)') }}</label><input id="pf-new2" type="password" wire:model="newPassword_confirmation" class="np-input" autocomplete="new-password"></div>
             </div>
-            <p class="text-[12px] np-muted">{{ __('En az 12 karakter, harf ve rakam içermeli. Değişince diğer cihazlardaki oturumlar kapanır.') }}</p>
+            <p class="text-[12px] np-muted">{{ \App\Support\PasswordPolicy::describe('admin') }} {{ __('Değişince diğer cihazlardaki oturumlar kapanır.') }}</p>
             <div class="flex justify-end"><button type="submit" class="np-btn np-btn-primary">{{ __('Parolayı değiştir') }}</button></div>
         </form>
 

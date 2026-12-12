@@ -3,7 +3,6 @@
 namespace App\Actions\Fortify;
 
 use Illuminate\Contracts\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 
 trait PasswordValidationRules
 {
@@ -14,6 +13,6 @@ trait PasswordValidationRules
      */
     protected function passwordRules(): array
     {
-        return ['required', 'string', Password::default(), 'confirmed'];
+        return array_merge(\App\Support\PasswordPolicy::rules('admin'), ['confirmed']); // parola politikası (#105)
     }
 }

@@ -106,6 +106,15 @@ class Accounts extends Component
     public function save(NoneCore $core): void
     {
         $this->resetErrorBag();
+        // elle yazılan FTP parolası da parola politikasına uymalı (#105)
+        if (in_array($this->modal, ['add', 'password'], true)) {
+            $v = \Illuminate\Support\Facades\Validator::make(['p' => $this->mPassword], ['p' => \App\Support\PasswordPolicy::rules('customer', [$this->account, $this->mName, (string) $this->target])], [], ['p' => __('parola')]);
+            if ($v->fails()) {
+                $this->addError('modal', $v->errors()->first('p'));
+
+                return;
+            }
+        }
         try {
             switch ($this->modal) {
                 case 'mode':

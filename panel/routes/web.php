@@ -73,6 +73,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/guvenlik/zararli-yazilim', Security\Malware::class)->name('security.malware');
         Route::get('/guvenlik/waf', Security\Waf::class)->name('security.waf');
         Route::get('/guvenlik/oturumlar', Security\Sessions::class)->name('security.sessions');
+        Route::get('/guvenlik/parola-politikasi', Security\Passwords::class)->name('security.passwords');
         Route::get('/yedekleme', \App\Livewire\Backup\Index::class)->name('backup.index');
         Route::get('/yedekleme/ayarlar', \App\Livewire\Backup\Settings::class)->name('backup.settings');
         Route::get('/yedekleme/dis-hedefler', \App\Livewire\Backup\Remote::class)->name('backup.remote');

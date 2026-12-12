@@ -54,6 +54,7 @@ return [
         ['label' => 'Otomatik engelleme', 'route' => 'security.autoban'],
         ['label' => 'Ülke engelleme', 'route' => 'security.geo'],
         ['label' => 'Panel oturumları', 'route' => 'security.sessions'],
+        ['label' => 'Parola politikası', 'route' => 'security.passwords'],
         ['label' => 'Web güvenlik duvarı', 'route' => 'security.waf'],
         ['label' => 'Zararlı yazılım taraması', 'route' => 'security.malware'],
         ['label' => 'SSH ayarları', 'route' => 'security.ssh'],

@@ -128,7 +128,7 @@ class Create extends Component
             'email' => ['nullable', 'email:rfc', 'max:190'],
             'packageId' => ['required', Rule::exists('packages', 'id')],
             'php' => ['required', Rule::in($this->phpVersions)],
-            'password' => ['required', 'string', 'min:12', 'max:128', 'not_regex:/[:\r\n]/'],
+            'password' => \App\Support\PasswordPolicy::rules('customer', [$this->username, $this->domain, $this->email]), // #105
             'cycle' => ['required', 'in:none,monthly,yearly,custom'],
             'expiresAt' => ['exclude_unless:cycle,custom', 'required', 'date_format:Y-m-d', 'after:today'],
             'onExpire' => ['required', 'in:warn,suspend'],

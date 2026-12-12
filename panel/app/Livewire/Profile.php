@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Actions\DisableTwoFactorAuthentication;
 use Laravel\Fortify\Actions\GenerateNewRecoveryCodes;
 use Livewire\Attributes\Layout;
@@ -68,7 +67,7 @@ class Profile extends Component
     {
         $this->validate([
             'currentPassword' => ['required', 'current_password'],
-            'newPassword' => ['required', 'confirmed', Password::min(12)->letters()->numbers(), 'different:currentPassword'],
+            'newPassword' => array_merge(\App\Support\PasswordPolicy::rules('admin', [auth()->user()->email, auth()->user()->name]), ['confirmed', 'different:currentPassword']),
         ], [
             'currentPassword.current_password' => __('Mevcut parola yanlış.'),
             'newPassword.different' => __('Yeni parola eskisiyle aynı olamaz.'),

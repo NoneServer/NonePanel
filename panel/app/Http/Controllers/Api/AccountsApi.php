@@ -93,7 +93,7 @@ class AccountsApi
             'package' => ['required'],
             'php' => ['nullable', 'regex:/^\d\.\d$/'],
             'email' => ['nullable', 'email:rfc', 'max:190'],
-            'password' => ['nullable', 'string', 'min:12', 'max:128', 'not_regex:/[:\r\n]/'],
+            'password' => \App\Support\PasswordPolicy::rules('customer', [(string) $r->input('username'), (string) $r->input('domain'), (string) $r->input('email')], false),
         ]);
         if ($v->fails()) {
             return $this->fail('invalid_params', $v->errors()->first(), 422, $v->errors()->toArray());
@@ -175,7 +175,7 @@ class AccountsApi
         if (! $a) {
             return $this->fail('not_found', __('Hesap bulunamadı.'), 404);
         }
-        $v = Validator::make($r->all(), ['password' => ['nullable', 'string', 'min:12', 'max:128', 'not_regex:/[:\r\n]/']]);
+        $v = Validator::make($r->all(), ['password' => \App\Support\PasswordPolicy::rules('customer', [$a->username, $a->domain, (string) $a->email], false)]);
         if ($v->fails()) {
             return $this->fail('invalid_params', $v->errors()->first(), 422, $v->errors()->toArray());
         }
