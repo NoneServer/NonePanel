@@ -40,7 +40,7 @@ var components = []compDef{
 		Desc: "Müşterilerin FTP hesaplarıyla dosya yüklemesi. Varsayılan olarak yalnızca şifreli bağlantı (FTPS); hesaplar kendi klasörüne kapalı.",
 		Note: "SFTP her zaman açık ve daha güvenlidir; FTP yalnızca gerekirse kurulmalı.", post: ftpSetup, preRemove: ftpTeardown},
 	{Key: "clamav", Title: "ClamAV virüs tarayıcı", Group: "security", Packages: []string{"clamav", "clamd", "clamav-freshclam"}, Check: "/usr/bin/clamscan",
-		Desc: "Hesap dosyalarında kötü amaçlı yazılım taraması (Güvenlik → Kötü amaçlı yazılım taraması). İmza veritabanı her gün güncellenir.",
+		Desc: "Hesap dosyalarında virüs ve web shell taraması (Güvenlik → Zararlı yazılım taraması). İmza veritabanı her gün güncellenir.",
 		Note: "Yaklaşık 1 GB bellek kullanır; ilk imza indirmesi birkaç dakika sürer.", Units: []string{"clamav-freshclam.service"}, post: clamavSetup},
 	{Key: "postgresql", Title: "PostgreSQL", Group: "server", Packages: []string{"postgresql-server", "postgresql-contrib"}, Check: "/usr/bin/postgres",
 		Desc:  "İsteğe bağlı ikinci veritabanı sunucusu (yalnızca 127.0.0.1). Hesap bazında veritabanı yönetimi sonraki sürümde.",

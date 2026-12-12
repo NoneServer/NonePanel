@@ -6,8 +6,12 @@ return [
         'account.' => 'Hesaplar', 'db.' => 'Veritabanları', 'php.' => 'PHP', 'ssl.' => 'SSL', 'ip.' => 'IP adresleri',
         'service.' => 'Servisler', 'system.' => 'Sunucu', 'cron.' => 'Zamanlanmış görevler', 'quarantine.' => 'Karantina',
         'fw.' => 'Güvenlik duvarı', 'autoban.' => 'Otomatik engelleme', 'geo.' => 'Ülke engelleme', 'backup.' => 'Yedekleme', 'cf.' => 'Cloudflare', 'dns.' => 'DNS', 'ssh.' => 'SSH', 'mysql.' => 'MySQL',
+        'scan.' => 'Zararlı yazılım taraması',
     ],
     'ops' => [
+        'scan.start' => 'Tarama başlatma', 'scan.cancel' => 'Taramayı durdurma', 'scan.quarantine' => 'Karantinaya alma',
+        'scan.ignore' => 'Tarama bulgusunu yok sayma', 'scan.restore' => 'Karantinadan geri yükleme', 'scan.qdelete' => 'Karantinadan kalıcı silme',
+        'scan.schedule' => 'Tarama zamanlaması',
         'account.create' => 'Hesap oluşturma', 'account.delete' => 'Hesap silme', 'account.suspend' => 'Hesap askıya alma',
         'account.unsuspend' => 'Hesabı açma', 'account.password' => 'SFTP parolası değiştirme', 'account.update' => 'Hesap/paket güncelleme',
         'account.access' => 'Hesap özellikleri (SFTP, dış veritabanı)',

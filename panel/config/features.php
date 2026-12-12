@@ -9,6 +9,7 @@ return [
         'ftp' => ['FTP erişimi', 'Müşteri kendi FTP hesaplarını açabilir (sunucuda FTP bileşeni kuruluysa). Kapatılınca mevcut FTP hesapları bağlanamaz.', 'bool', true, 'now'],
         'file_manager' => ['Dosya yöneticisi', 'Müşteri panelinden dosya düzenleme, yükleme, indirme, arşivleme ve arşiv açma (hesabın kendi izinleriyle).', 'bool', true, 'panel'],
         'phpmyadmin' => ['phpMyAdmin', 'Müşteri panelinden tek tıkla, yalnızca kendi veritabanlarıyla phpMyAdmin. Kapalıyken veritabanlarına yalnızca kendi kullanıcı adı ve parolasıyla bağlanılır.', 'bool', true, 'panel'],
+        'malware_scan' => ['Virüs taraması', 'Müşteri kendi hesabını tarayabilir (saatte bir), sonuçları görür, dosyaları karantinaya alır ya da geri yükler. Root taramaları ve zamanlanmış tarama bundan bağımsızdır.', 'bool', true, 'panel'],
         'backup_restore' => ['Yedekten geri yükleme', 'Müşteri, sunucu yedeklerinden kendi hesabının dosyalarını ve veritabanlarını kendisi geri yükleyebilir. Hesabın yedeklemeye dahil olup olmadığı Yedekleme → Ayarlar\'dan belirlenir.', 'bool', true, 'panel'],
         'backup_remote' => ['Kendi Drive / OneDrive yedeği', 'Müşteri kendi Google Drive ya da OneDrive hesabını bağlayıp hesabını oraya şifreli olarak yedekler (bulut alanı müşterinin).', 'bool', true, 'panel'],
         'terminal' => ['Web terminali', 'Kafesli kabuk: yalnızca kendi klasörü ve kaynak sınırları içinde komut çalıştırma.', 'bool', false, 'panel'],

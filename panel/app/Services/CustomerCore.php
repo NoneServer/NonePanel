@@ -84,6 +84,13 @@ class CustomerCore extends NoneCore
         'backup.dest.run' => ['owner', ['id']],
         'backup.dest.snapshots' => ['owner', ['id']],
         'backup.dest.restore' => ['owner', ['id', 'snapshot', 'what', 'path', 'db']],
+        // virüs taraması (karar #102): owner kapsamı → yalnızca kendi hesabı, saatte bir tarama (NoneCore zorlar)
+        'scan.result' => ['owner', []],
+        'scan.start' => ['owner', ['mode']],
+        'scan.quarantine' => ['owner', ['id']],
+        'scan.ignore' => ['owner', ['id', 'on']],
+        'scan.restore' => ['owner', ['id']],
+        'scan.qdelete' => ['owner', ['id']],
     ];
 
     /** Paket özelliğine bağlı işlemler: özellik kapalıysa NoneCore'a hiç gitmez */
@@ -97,6 +104,9 @@ class CustomerCore extends NoneCore
         'ftp.user.list' => 'ftp', 'ftp.user.add' => 'ftp', 'ftp.user.update' => 'ftp',
         'acron.list' => 'cron', 'acron.add' => 'cron', 'acron.update' => 'cron', 'acron.run' => 'cron',
         // acron.remove bilerek yok: özellik kapatılsa da müşteri görevini silebilmeli (görevler zaten çalışmaz)
+        'scan.result' => 'malware_scan', 'scan.start' => 'malware_scan', 'scan.quarantine' => 'malware_scan', 'scan.ignore' => 'malware_scan',
+        'scan.restore' => 'malware_scan',
+        // scan.qdelete bilerek yok: özellik kapatılsa da müşteri karantinadaki kendi dosyasını silebilmeli
         'backup.restore' => 'backup_restore', 'backup.download' => 'backup_restore', 'backup.dest.key' => 'backup_remote',
         'backup.dest.list' => 'backup_remote', 'backup.dest.auth.start' => 'backup_remote', 'backup.dest.auth.poll' => 'backup_remote',
         'backup.dest.create' => 'backup_remote', 'backup.dest.update' => 'backup_remote', 'backup.dest.run' => 'backup_remote',

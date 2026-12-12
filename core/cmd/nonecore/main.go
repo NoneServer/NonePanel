@@ -22,6 +22,7 @@ import (
 	"noneserver.com/nonecore/internal/fm"
 	"noneserver.com/nonecore/internal/ops"
 	"noneserver.com/nonecore/internal/ptyhost"
+	"noneserver.com/nonecore/internal/scanner"
 	"noneserver.com/nonecore/internal/server"
 )
 
@@ -41,6 +42,12 @@ func main() {
 		os.Exit(ops.ComponentSetup(os.Args[2:])) // bileşen kurulumu (karar #98): systemd birimi içinde
 	case "cronrun":
 		os.Exit(ops.CronRun(os.Args[2:])) // müşteri zamanlanmış görevi (karar #96): crond çalıştırır
+	case "scanwork":
+		scanner.Main() // tarama işçisi (karar #102): hesap kullanıcısı olarak, kafeste
+	case "scan-run":
+		os.Exit(ops.ScanRun(os.Args[2:])) // tarama işi (karar #102): systemd birimi içinde
+	case "scan-cron":
+		os.Exit(ops.ScanCron(os.Args[2:])) // zamanlanmış tarama (karar #102): crond çalıştırır
 	case "pty":
 		ptyhost.Main(os.Args[2:]) // web terminali kabuk tarafı (karar #94): kafesli birimin içinde
 	case "version", "-v", "--version":

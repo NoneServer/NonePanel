@@ -7,7 +7,8 @@
 <body class="min-h-screen font-sans antialiased">
 @php
     $npMe = auth('customer')->user();
-    $npMenu = config('menu-user');
+    // paket özelliği kapalı modüller menüde görünmez (sayfaları da açılmaz)
+    $npMenu = array_values(array_filter(config('menu-user'), fn ($i) => ! isset($i['feature']) || \App\Services\Features::effective($npMe, $i['feature'])));
     $npImp = session('np_impersonator');
 @endphp
 @if ($npImp)

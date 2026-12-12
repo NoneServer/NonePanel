@@ -197,6 +197,15 @@ MemoryMax=4G
 TasksMax=1024
 CPUQuota=200%
 SL
+# kötü amaçlı yazılım taraması (karar #102): tüm tarama süreçlerinin toplam sınırı
+cat > /etc/systemd/system/nonepanel-scan.slice <<'SL'
+[Unit]
+Description=NonePanel kötü amaçlı yazılım taraması
+[Slice]
+MemoryMax=3G
+CPUQuota=100%
+IOWeight=10
+SL
 systemctl daemon-reload
 nginx -t -q && systemctl reload nginx
 

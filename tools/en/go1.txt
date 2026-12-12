@@ -603,3 +603,21 @@
 602	JavaScript runtime (also used to build the panel).
 603	Bubblewrap
 604	The jail for the web terminal and scheduled tasks.
+605	a scan is already running; wait for it to finish
+606	the file is in quarantine
+607	the file has changed since the scan; scan again
+608	invalid record
+609	invalid scan type
+610	invalid schedule
+611	quarantined file not found
+612	quarantine record not found
+613	record not found (a new scan may have run; refresh the list)
+614	you can start one scan per hour; try again in %d minutes
+615	no scan is running
+616	could not start the scan: %s
+617	no scan result
+618	there are no accounts to scan
+619	already in quarantine
+620	too many ignored records
+621	invalid hour
+622	Virus and web shell scanning of account files (Security → Malware scan). The signature database is updated daily.

@@ -1082,6 +1082,7 @@ func accountDelete(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	_ = syncProtected(ctx)
 	acronPurge(u) // müşteri zamanlanmış görevleri (#96)
 	ftpPurge(ctx, u)
+	scanPurge(u) // tarama sonuçları ve karantina (#102)
 	// 6. DNS bölgeleri (yedeklenip kaldırılır)
 	dnsAutoDelete(ctx, s.Domain)
 	for _, d := range s.Domains {

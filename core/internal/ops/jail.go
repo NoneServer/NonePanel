@@ -20,7 +20,9 @@ func jailArgs(st AccountState, unit, slice string, props []string, extraEnv []st
 	}
 	args = append(args, "--", termBwrap, "--die-with-parent", "--unshare-pid", "--unshare-ipc", "--unshare-uts", "--unshare-cgroup-try",
 		"--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc",
-		"--tmpfs", "/tmp", "--tmpfs", "/var/tmp", "--tmpfs", "/dev/shm", "--tmpfs", "/root", "--tmpfs", "/home",
+		// /tmp, /var/tmp, /dev/shm herkese yazılabilir (yapışkan bit); yoksa bwrap root'a ait 0755 kurar
+		"--perms", "1777", "--tmpfs", "/tmp", "--perms", "1777", "--tmpfs", "/var/tmp", "--perms", "1777", "--tmpfs", "/dev/shm",
+		"--tmpfs", "/root", "--tmpfs", "/home",
 		"--bind", home, home, "--chdir", home,
 		"--clearenv", "--setenv", "HOME", home, "--setenv", "USER", st.Username, "--setenv", "LOGNAME", st.Username,
 		"--setenv", "SHELL", termShell, "--setenv", "LANG", "C.UTF-8", "--setenv", "PATH", "/usr/local/bin:/usr/bin")
