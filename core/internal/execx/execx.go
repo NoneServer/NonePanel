@@ -58,6 +58,9 @@ var allowed = map[string]bool{
 	"/usr/bin/sqlite3": true,
 	"/usr/bin/restic":  true,
 	"/usr/bin/rclone":  true,
+	// FTP (karar #99)
+	"/usr/bin/pure-pw":    true,
+	"/usr/sbin/setsebool": true,
 }
 
 const maxOutput = 1 << 20 // 1 MiB

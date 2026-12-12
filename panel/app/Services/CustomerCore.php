@@ -55,6 +55,11 @@ class CustomerCore extends NoneCore
         'files.compress' => ['username', ['paths', 'to', 'format']],
         'files.upload' => ['username', ['path', 'name', 'spool', 'overwrite']],
         'files.download' => ['username', ['path']],
+        // FTP hesapları (karar #99)
+        'ftp.user.list' => ['username', []],
+        'ftp.user.add' => ['username', ['name', 'dir', 'password']],
+        'ftp.user.update' => ['username', ['login', 'password', 'dir']],
+        'ftp.user.remove' => ['username', ['login']],
         // zamanlanmış görevler (karar #96)
         'acron.list' => ['username', []],
         'acron.add' => ['username', ['schedule', 'command', 'label']],
@@ -89,6 +94,7 @@ class CustomerCore extends NoneCore
         'files.chmod' => 'file_manager', 'files.extract' => 'file_manager', 'files.compress' => 'file_manager', 'files.upload' => 'file_manager',
         'files.download' => 'file_manager',
         'term.open' => 'terminal',
+        'ftp.user.list' => 'ftp', 'ftp.user.add' => 'ftp', 'ftp.user.update' => 'ftp',
         'acron.list' => 'cron', 'acron.add' => 'cron', 'acron.update' => 'cron', 'acron.run' => 'cron',
         // acron.remove bilerek yok: özellik kapatılsa da müşteri görevini silebilmeli (görevler zaten çalışmaz)
         'backup.restore' => 'backup_restore', 'backup.download' => 'backup_restore', 'backup.dest.key' => 'backup_remote',

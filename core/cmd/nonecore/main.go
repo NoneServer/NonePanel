@@ -37,6 +37,8 @@ func main() {
 		call(os.Args[2:])
 	case "fm":
 		fm.Main() // dosya yöneticisi işçisi (karar #93): yalnızca hesap kullanıcısı olarak
+	case "component-setup":
+		os.Exit(ops.ComponentSetup(os.Args[2:])) // bileşen kurulumu (karar #98): systemd birimi içinde
 	case "cronrun":
 		os.Exit(ops.CronRun(os.Args[2:])) // müşteri zamanlanmış görevi (karar #96): crond çalıştırır
 	case "pty":

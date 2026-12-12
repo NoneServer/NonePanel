@@ -6,7 +6,7 @@
 return [
     'Erişim' => [
         'sftp' => ['SFTP erişimi', 'Dosyaları SFTP ile yükleme. Hesap yalnızca kendi klasörünü görür.', 'bool', true, 'now'],
-        'ftp' => ['FTP erişimi', 'FTPS ile dosya yükleme (sunucuda FTP açıksa).', 'bool', true, 'later'],
+        'ftp' => ['FTP erişimi', 'Müşteri kendi FTP hesaplarını açabilir (sunucuda FTP bileşeni kuruluysa). Kapatılınca mevcut FTP hesapları bağlanamaz.', 'bool', true, 'now'],
         'file_manager' => ['Dosya yöneticisi', 'Müşteri panelinden dosya düzenleme, yükleme, indirme, arşivleme ve arşiv açma (hesabın kendi izinleriyle).', 'bool', true, 'panel'],
         'phpmyadmin' => ['phpMyAdmin', 'Müşteri panelinden tek tıkla, yalnızca kendi veritabanlarıyla phpMyAdmin. Kapalıyken veritabanlarına yalnızca kendi kullanıcı adı ve parolasıyla bağlanılır.', 'bool', true, 'panel'],
         'backup_restore' => ['Yedekten geri yükleme', 'Müşteri, sunucu yedeklerinden kendi hesabının dosyalarını ve veritabanlarını kendisi geri yükleyebilir. Hesabın yedeklemeye dahil olup olmadığı Yedekleme → Ayarlar\'dan belirlenir.', 'bool', true, 'panel'],
@@ -33,7 +33,7 @@ return [
         'databases' => ['Veritabanı', 'Hesabın açabileceği en fazla veritabanı. -1 sınırsız.', 'int', 5, 'now'],
         'remote_db_ips' => ['Uzaktan veritabanı erişimi (IP)', 'Veritabanı kullanıcılarına uzaktan bağlanma izni verilebilecek en fazla IP ya da ağ. 0 kapalı, -1 sınırsız. "Her yerden" izni bu sınıra girmez; onu yalnızca sunucu yöneticisi verebilir.', 'int', 5, 'now'],
         'mail_accounts' => ['E-posta hesabı', '', 'int', 10, 'later'],
-        'ftp_accounts' => ['Ek FTP hesabı', '', 'int', 2, 'later'],
+        'ftp_accounts' => ['FTP hesabı', 'Hesabın açabileceği en fazla FTP hesabı. -1 sınırsız.', 'int', 2, 'now'],
         'backups' => ['Yedek tutma (gün)', 'Otomatik yedeklerin kaç gün saklanacağı.', 'int', 7, 'later'],
     ],
 ];

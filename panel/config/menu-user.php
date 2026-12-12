@@ -12,6 +12,7 @@ return [
     ['key' => 'php', 'label' => 'PHP', 'icon' => 'code', 'route' => 'u.php'],
     ['key' => 'files', 'label' => 'Dosya yöneticisi', 'icon' => 'folder', 'route' => 'u.files'],
     ['key' => 'terminal', 'label' => 'Terminal', 'icon' => 'terminal', 'route' => 'u.terminal'],
+    ['key' => 'ftp', 'label' => 'FTP hesapları', 'icon' => 'folder', 'route' => 'u.ftp'],
     ['key' => 'cron', 'label' => 'Zamanlanmış görevler', 'icon' => 'clock', 'route' => 'u.cron'],
     ['key' => 'backups', 'label' => 'Yedekler', 'icon' => 'box', 'route' => 'u.backups', 'also' => ['u.backups.*']],
     ['key' => 'mail', 'label' => 'E-posta', 'icon' => 'mail'],

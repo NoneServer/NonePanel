@@ -569,3 +569,37 @@
 568	not enough temporary space for the download (%s needed)
 569	the account record in the backup could not be read
 570	encryption key not found
+571	FTP account not found: %s
+572	the FTP server is not installed (Services → Components)
+573	the name must use lowercase letters, digits, dot, hyphen or underscore (at most 32)
+574	component not found: %s
+575	this FTP account already exists: %s
+576	this component is part of the panel and cannot be removed
+577	at most %d FTP accounts can be created
+578	invalid FTP mode
+579	invalid folder
+580	not installed
+581	the password must be 10–128 characters without line breaks
+582	pure-pw: %s
+583	already installed
+584	FTP server (Pure-FTPd)
+585	File uploads through customers' FTP accounts. Encrypted connections only (FTPS) by default; accounts are confined to their folder.
+586	SFTP is always available and more secure; install FTP only if needed.
+587	ClamAV virus scanner
+588	Malware scanning of account files (Security → Malware scan). The signature database is updated daily.
+589	Uses about 1 GB of memory; the first signature download takes a few minutes.
+590	PostgreSQL
+591	Optional second database server (127.0.0.1 only). Per-account database management comes in a later release.
+592	When removed, data stays under /var/lib/pgsql.
+593	ImageMagick
+594	Command-line image processing (convert / magick). For the PHP extension (imagick), see PHP → Extensions.
+595	WP-CLI
+596	Manage WordPress from the command line (plugins, updates, backups). Available in the terminal and scheduled tasks.
+597	Composer
+598	PHP package manager.
+599	Git
+600	Version control; available in the terminal and scheduled tasks.
+601	Node.js
+602	JavaScript runtime (also used to build the panel).
+603	Bubblewrap
+604	The jail for the web terminal and scheduled tasks.

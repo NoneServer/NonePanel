@@ -57,7 +57,8 @@ return [
     ]],
     ['key' => 'services', 'label' => 'Servisler', 'icon' => 'cog', 'children' => [
         ['label' => 'Tüm servisler', 'route' => 'services.index'],
-        'Bileşenler', 'FTP ayarları',
+        ['label' => 'Bileşenler', 'route' => 'services.components'],
+        ['label' => 'FTP', 'route' => 'services.ftp'],
     ]],
     ['key' => 'server', 'label' => 'Sunucu işlemleri', 'icon' => 'server', 'children' => [
         ['label' => 'Güç yönetimi', 'route' => 'server.power'],

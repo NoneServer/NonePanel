@@ -90,7 +90,7 @@ func jobStatus(ctx context.Context, unit string) (running bool, result string) {
 
 // anyPackageJob: aynı anda tek dnf işlemi (OS güncellemesi dahil)
 func anyPackageJob(ctx context.Context) bool {
-	if updatesRunning(ctx) {
+	if updatesRunning(ctx) || compRunning(ctx) {
 		return true
 	}
 	phpJobsMu.Lock()
