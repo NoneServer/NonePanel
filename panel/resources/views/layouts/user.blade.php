@@ -8,7 +8,8 @@
 @php
     $npMe = auth('customer')->user();
     // paket özelliği kapalı modüller menüde görünmez (sayfaları da açılmaz)
-    $npMenu = array_values(array_filter(config('menu-user'), fn ($i) => ! isset($i['feature']) || \App\Services\Features::effective($npMe, $i['feature'])));
+    $npOn = fn ($i) => ! isset($i['feature']) || \App\Services\Features::effective($npMe, $i['feature']);
+    $npMenu = array_values(array_map(fn ($i) => isset($i['children']) ? ['children' => array_values(array_filter($i['children'], fn ($c) => ! is_array($c) || $npOn($c)))] + $i : $i, array_filter(config('menu-user'), $npOn)));
     $npImp = session('np_impersonator');
 @endphp
 @if ($npImp)

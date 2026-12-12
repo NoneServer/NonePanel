@@ -17,6 +17,7 @@ return [
         ['label' => 'SSL sertifikaları', 'route' => 'domains.ssl'],
         ['label' => 'Web sunucusu kuralları', 'route' => 'domains.rules'],
         ['label' => 'Erişim koruması', 'route' => 'domains.access'],
+        ['label' => 'Apache modu', 'route' => 'domains.apache'],
     ]],
     ['key' => 'dns', 'label' => 'DNS', 'icon' => 'dns', 'children' => [
         ['label' => 'DNS bölgeleri', 'route' => 'dns.zones'],

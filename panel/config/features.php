@@ -22,7 +22,7 @@ return [
         'ssl' => ['Ücretsiz SSL', 'Let\'s Encrypt sertifikası, otomatik yenileme.', 'bool', true, 'later'],
         'python' => ['Python uygulamaları', 'Django, Flask, FastAPI gibi uygulamaları çalıştırma.', 'bool', false, 'later'],
         'git' => ['Git ile yayınlama', 'Depodan çekip siteye yayınlama.', 'bool', false, 'later'],
-        'apache_compat' => ['.htaccess uyumluluğu', 'Apache kurallarına ihtiyaç duyan eski siteler için.', 'bool', false, 'later'],
+        'apache_compat' => ['Apache modu (.htaccess)', 'Müşteri sitelerini kendisi Apache arkasına alabilir, .htaccess dosyalarını denetleyip düzeltebilir ve hazır kurallar yazabilir (sunucuda Apache bileşeni kuruluysa). Kapatılınca açık siteler çalışmaya devam eder; müşteri yalnızca nginx\'e döndürebilir.', 'bool', false, 'panel'],
     ],
     'Ağ' => [
         'outbound_db' => ['Dış veritabanı bağlantısı', 'Başka sunuculardaki SQL Server (1433), MySQL (3306) ve PostgreSQL (5432) veritabanlarına bağlanma. Kapalıyken dışarıya yalnızca web (80/443) açık.', 'bool', false, 'now'],

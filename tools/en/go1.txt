@@ -649,3 +649,24 @@
 648	the validation record couldn't be synced to Cloudflare: %v
 649	the validation record couldn't be written: %v
 650	for a wildcard certificate the DNS zone of %s must be on this server (DNS → Zones) and its nameservers must point to this server (or the linked Cloudflare account)
+651	the %s account has sites behind Apache; switch them back to nginx first
+652	%d site(s) are behind Apache (%s); switch them back to nginx under Domains → Apache mode first
+653	the Apache component is not installed
+654	the Apache component is not installed (Services → Components)
+655	Apache configuration test failed: %w
+656	PHP-FPM did not start with the new setting; reverted: %v
+657	unknown template: %s
+658	the site already has an .htaccess file
+659	could not read the scan response
+660	the web server rejected this setting; reverted: %v
+661	Apache compatibility mode (httpd)
+662	Sites that need .htaccess files (WordPress, OpenCart, PrestaShop, sites moved from CWP/cPanel) are put behind Apache, which sits behind nginx, per domain. PHP still runs in the account's own pool. Setting: Domains → Apache mode.
+663	Apache listens only on 127.0.0.1; TLS, WAF and blocks stay in nginx. Switch all sites back to nginx before removing it.
+664	For permalinks.
+665	The domain's root folder must be the project's public folder.
+666	SEO-friendly URLs; also turn on SEO URLs in the admin panel.
+667	Basic rules; PrestaShop writes its own file when you save "Friendly URL" in its admin panel.
+668	Apache could not be started: %w
+669	no free port left for Apache (%d-%d)
+670	no Apache port is assigned
+671	Each account gets its own Apache process (as the account's user, only on 127.0.0.1); TLS, WAF and blocks stay in nginx. Switch all sites back to nginx before removing it.

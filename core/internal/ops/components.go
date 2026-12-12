@@ -47,6 +47,10 @@ var components = []compDef{
 		Desc:    "Sitelere gelen saldırıları (SQL enjeksiyonu, XSS, dosya yolu ve komut enjeksiyonu, tarayıcı botlar) nginx'te durdurur. Ayarlar: Güvenlik → Web güvenlik duvarı.",
 		Note:    "Sunucuda kaynak koddan derlenir (5–10 dakika); derleme araçları iş bitince kaldırılır. İlk kurulumda yalnızca izleme modunda açılır.",
 		Rebuild: wafNeedsBuild, post: wafInstall, preRemove: wafRemove},
+	{Key: "apache", Title: "Apache uyumluluk modu (httpd)", Group: "server", Packages: []string{"httpd"}, Check: apacheModules,
+		Desc:  ".htaccess dosyası gereken siteler (WordPress, OpenCart, PrestaShop, CWP/cPanel'den taşınanlar) alan adı bazında nginx'in arkasındaki Apache'ye alınır. PHP yine hesabın kendi havuzunda çalışır. Ayar: Alan adları → Apache modu.",
+		Note:  "Her hesabın kendi Apache süreci olur (hesabın kullanıcısıyla, yalnızca 127.0.0.1'de); TLS, WAF ve engeller nginx'te kalır. Kaldırmadan önce tüm siteler nginx'e döndürülmeli.",
+		Units: []string{"httpd.service"}, post: apacheSetup, preRemove: apacheTeardown},
 	{Key: "postgresql", Title: "PostgreSQL", Group: "server", Packages: []string{"postgresql-server", "postgresql-contrib"}, Check: "/usr/bin/postgres",
 		Desc:  "İsteğe bağlı ikinci veritabanı sunucusu (yalnızca 127.0.0.1). Hesap bazında veritabanı yönetimi sonraki sürümde.",
 		Units: []string{"postgresql.service"}, post: postgresSetup, Note: "Kaldırılınca veriler /var/lib/pgsql altında kalır."},
@@ -157,6 +161,11 @@ func componentAction(op string) func(context.Context, json.RawMessage) (any, *Er
 		}
 		if op == "remove" && !compInstalled(c) {
 			return nil, Errf("conflict", "kurulu değil")
+		}
+		if op == "remove" && c.Key == "apache" {
+			if in := apacheInUse(); len(in) > 0 {
+				return nil, Errf("in_use", "Apache arkasında %d site var (%s); önce Alan adları → Apache modu'ndan nginx'e döndür", len(in), strings.Join(in, ", "))
+			}
 		}
 		if anyPackageJob(ctx) {
 			return nil, Errf("busy", "başka bir paket işlemi sürüyor; bitmesini bekle")

@@ -1,5 +1,11 @@
 {
-    "The provided two factor authentication code was invalid.": "Doğrulama kodu geçersiz.",
+    ":n .htaccess dosyası düzeltildi; özgünleri :s uzantısıyla yanında.|:n .htaccess dosyası düzeltildi; özgünleri :s uzantısıyla yanında.": ":n .htaccess dosyası düzeltildi; özgünleri :s uzantısıyla yanında.|:n .htaccess dosyası düzeltildi; özgünleri :s uzantısıyla yanında.",
+    ":n .htaccess dosyası incelendi.|:n .htaccess dosyası incelendi.": ":n .htaccess dosyası incelendi.|:n .htaccess dosyası incelendi.",
+    ":n hesap|:n hesap": ":n hesap|:n hesap",
+    ":n kullanıcı|:n kullanıcı": ":n kullanıcı|:n kullanıcı",
+    ":n oturum kapatıldı.|:n oturum kapatıldı.": ":n oturum kapatıldı.|:n oturum kapatıldı.",
+    "Hesap listesi (?status=active|suspended, ?domain=)": "Hesap listesi (?status=active|suspended, ?domain=)",
+    "The provided password does not match your current password.": "Mevcut parolan hatalı.",
     "The provided password was incorrect.": "Parola hatalı.",
-    "The provided password does not match your current password.": "Mevcut parolan hatalı."
+    "The provided two factor authentication code was invalid.": "Doğrulama kodu geçersiz."
 }

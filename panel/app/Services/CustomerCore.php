@@ -36,6 +36,12 @@ class CustomerCore extends NoneCore
         'domain.access.get' => ['username', ['host']],
         'domain.hotlink.set' => ['username', ['host', 'enabled', 'search', 'allow']],
         'domain.protect.set' => ['username', ['host', 'path', 'realm', 'users', 'remove']],
+        // Apache modu (karar #109): yalnızca kendi siteleri; açmak paket özelliği ister
+        'domain.apache.get' => ['username', []],
+        'domain.apache.set' => ['username', ['host', 'on']],
+        'domain.apache.scan' => ['username', ['host']],
+        'domain.apache.fix' => ['username', ['host']],
+        'domain.apache.template' => ['username', ['host', 'name', 'overwrite']],
         'redirect.add' => ['username', ['host', 'path', 'to', 'code', 'keep_path']],
         'redirect.remove' => ['username', ['id']],
         'ssl.issue' => ['username', ['domain', 'include_www', 'wildcard']],
@@ -105,6 +111,8 @@ class CustomerCore extends NoneCore
         'files.chmod' => 'file_manager', 'files.extract' => 'file_manager', 'files.compress' => 'file_manager', 'files.upload' => 'file_manager',
         'files.download' => 'file_manager',
         'term.open' => 'terminal',
+        'domain.apache.fix' => 'apache_compat', 'domain.apache.template' => 'apache_compat',
+        // domain.apache.set yalnızca açarken (call() içinde); scan salt okunur, nginx'e dönmek her zaman serbest
         'ftp.user.list' => 'ftp', 'ftp.user.add' => 'ftp', 'ftp.user.update' => 'ftp',
         'acron.list' => 'cron', 'acron.add' => 'cron', 'acron.update' => 'cron', 'acron.run' => 'cron',
         // acron.remove bilerek yok: özellik kapatılsa da müşteri görevini silebilmeli (görevler zaten çalışmaz)
@@ -136,7 +144,8 @@ class CustomerCore extends NoneCore
             throw new NoneCoreException('forbidden', __('Bu işlem müşteri panelinde yapılamaz.'));
         }
         [$scope, $allowed] = self::OPS[$op];
-        if (isset(self::FEATURE[$op]) && ! Features::effective(Auth::guard('customer')->user(), self::FEATURE[$op])) {
+        $feature = self::FEATURE[$op] ?? ($op === 'domain.apache.set' && ! empty($params['on']) ? 'apache_compat' : null);
+        if ($feature && ! Features::effective(Auth::guard('customer')->user(), $feature)) {
             throw new NoneCoreException('forbidden', __('Bu özellik paketinde yok; hizmet sağlayıcınla görüş.'));
         }
         if (in_array($op, ['backup.runs', 'backup.restore', 'backup.download'], true) && $this->backupExcluded()) {

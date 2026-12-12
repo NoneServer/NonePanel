@@ -1008,6 +1008,8 @@ func Main() {
 		reply(w.writeFile(cl(q.Path), in, false, q.Overwrite, 0))
 	case "mkdir":
 		reply(w.mkdir(cl(q.Path)))
+	case "htfind":
+		reply(w.htfind(cl(q.Path)))
 	case "rename":
 		reply(w.rename(cl(q.Path), cl(q.To)))
 	case "copy":

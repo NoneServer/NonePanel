@@ -21,6 +21,14 @@ for f in sorted([x for x in glob.glob(os.path.join(root, 'en', '*.json')) if 'ke
     out.update(json.load(open(f, encoding='utf-8')))
 p = os.path.join(root, '..', 'panel', 'lang', 'en.json')
 json.dump(out, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=4, sort_keys=True)
+# trans_choice anahtar Türkçe dosyada yoksa doğrudan yedek dile (en) geçer: çoğul anahtarlar tr.json'da kendileriyle eşlenir
+tp = os.path.join(root, '..', 'panel', 'lang', 'tr.json')
+tr = json.load(open(tp, encoding='utf-8'))
+tr = {k: v for k, v in tr.items() if '|' not in k or k in out}
+for k in out:
+    if '|' in k:
+        tr[k] = k
+json.dump(tr, open(tp, 'w', encoding='utf-8'), ensure_ascii=False, indent=4, sort_keys=True)
 print(len(out), 'çeviri →', p)
 
 # --- NoneCore (Go) kataloğu: tools/en/go*.txt + go-keys-v1.json → core/internal/ops/catalog_en.go

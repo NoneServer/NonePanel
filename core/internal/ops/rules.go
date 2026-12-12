@@ -54,12 +54,17 @@ func (r SiteRules) headRules() string {
 }
 
 // locationRules gizli dosya engelinden sonra, site konumlarından önce
-func (r SiteRules) locationRules() string {
+func (r SiteRules) locationRules() string { return r.locationRulesMode(0) }
+
+// locationRulesMode apachePort > 0: statik dosyalar da hesabın Apache'sinden (önbellek başlığı nginx'te, #109)
+func (r SiteRules) locationRulesMode(apachePort int) string {
 	var b strings.Builder
 	if r.BlockXMLRPC {
 		b.WriteString("    location = /xmlrpc.php { deny all; }\n")
 	}
-	if r.StaticCache {
+	if r.StaticCache && apachePort > 0 {
+		b.WriteString("    location ~* \\.(?:css|js|mjs|jpe?g|png|gif|webp|avif|svg|ico|woff2?|ttf|otf|eot|mp4|webm)$ {\n        expires 30d; add_header Cache-Control \"public\"; access_log off;\n" + apacheProxy(apachePort, "        ") + "    }\n")
+	} else if r.StaticCache {
 		b.WriteString("    location ~* \\.(?:css|js|mjs|jpe?g|png|gif|webp|avif|svg|ico|woff2?|ttf|otf|eot|mp4|webm)$ { expires 30d; add_header Cache-Control \"public\"; access_log off; try_files $uri =404; }\n")
 	}
 	return b.String()

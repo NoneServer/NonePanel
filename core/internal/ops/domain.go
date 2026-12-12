@@ -199,6 +199,9 @@ func renderSiteBlocks(b *strings.Builder, s AccountState, st site) {
 	}
 	whole, paths := renderRedirects(s, st.Host)
 	body := siteBodyRules(st.Root, s.Username, s.Rules[st.Host], accessRules(s, st.Host, s.Rules[st.Host]))
+	if port := s.apachePortFor(st.Host); port > 0 {
+		body = apacheBody(st.Root, port, s.Rules[st.Host], accessRules(s, st.Host, s.Rules[st.Host]))
+	}
 	switch {
 	case s.Status == "suspended":
 		body, paths = suspendedBody, ""
@@ -252,6 +255,15 @@ func renderVhost(s AccountState) string {
 
 // writeVhostReload vhost'u yazar ve nginx'i yeniden yükler; başarısızsa eskisini geri koyar.
 func writeVhostReload(ctx context.Context, s AccountState) error {
+	// Apache arkasındaki siteler (#109): nginx onlara yönlendirmeden önce hazır olmalı
+	if err := writeApache(ctx, s); err != nil {
+		return err
+	}
+	return writeVhostOnly(ctx, s)
+}
+
+// writeVhostOnly yalnızca nginx vhost'unu yazar ve yeniden yükler; başarısızsa eskisini geri koyar.
+func writeVhostOnly(ctx context.Context, s AccountState) error {
 	vh := filepath.Join(vhostDir, s.Username+".conf")
 	old, _ := os.ReadFile(vh)
 	if err := writeFileAtomic(vh, []byte(renderVhost(s)), 0o644); err != nil {
@@ -538,6 +550,12 @@ func domainRemove(rctx context.Context, raw json.RawMessage) (any, *Error) {
 			}
 		}
 		s.Access = ac
+	}
+	if slices.Contains(s.Apache, p.Name) {
+		s.Apache = slices.DeleteFunc(slices.Clone(s.Apache), func(h string) bool { return h == p.Name })
+		if !s.usesApache() {
+			s.ApachePort = 0 // son Apache sitesi: hesabın Apache'si durur (#109)
+		}
 	}
 	if err := writeVhostReload(ctx, s); err != nil {
 		return nil, Errf("failed", "nginx: %v", err)

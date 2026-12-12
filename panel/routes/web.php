@@ -46,6 +46,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/alan-adlari/yonlendirmeler', \App\Livewire\Domains\Redirects::class)->name('domains.redirects');
         Route::get('/alan-adlari/kurallar', \App\Livewire\Domains\Rules::class)->name('domains.rules');
         Route::get('/alan-adlari/erisim-korumasi', \App\Livewire\Domains\Access::class)->name('domains.access');
+        Route::get('/alan-adlari/apache', \App\Livewire\Domains\Apache::class)->name('domains.apache');
         Route::get('/alan-adlari/ssl', \App\Livewire\Domains\Ssl::class)->name('domains.ssl');
         Route::get('/servisler', \App\Livewire\Services::class)->name('services.index');
         Route::get('/servisler/bilesenler', \App\Livewire\Services\Components::class)->name('services.components');
