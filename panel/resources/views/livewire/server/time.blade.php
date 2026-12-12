@@ -16,8 +16,8 @@
 
     @if ($i)
     <section class="np-card np-rise grid gap-5 md:grid-cols-[auto_1fr] md:items-center">
-        <div x-data="{ t: new Date(@js($i['now'])).getTime(), d: Date.now(), tz: @js($i['timezone']) }" x-init="setInterval(() => $refs.c.textContent = new Date(t + Date.now() - d).toLocaleTimeString('{{ app()->getLocale() === 'en' ? 'en-GB' : 'tr-TR' }}', { timeZone: tz }), 1000)">
-            <div class="font-mono text-[44px] font-bold leading-none tracking-tight" style="color:var(--signal)" x-ref="c">{{ \Illuminate\Support\Carbon::parse($i['now'])->format('H:i:s') }}</div>
+        <div x-data="npClock" data-time="{{ $i['now'] }}" data-tz="{{ $i['timezone'] }}">
+            <div class="font-mono text-[44px] font-bold leading-none tracking-tight" style="color:var(--signal)" x-text="now">{{ \Illuminate\Support\Carbon::parse($i['now'])->format('H:i:s') }}</div>
             <div class="mt-2 text-sm np-muted">{{ \Illuminate\Support\Carbon::parse($i['now'])->timezone($i['timezone'])->translatedFormat('j F Y, l') }} · {{ $i['timezone'] }}</div>
         </div>
         <dl class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">

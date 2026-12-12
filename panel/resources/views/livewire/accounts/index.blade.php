@@ -172,7 +172,7 @@
                         <input id="cname" wire:model="confirmName" autocomplete="off" autocapitalize="off" spellcheck="false" class="np-input font-mono" autofocus>
                         @error('confirmName')<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@enderror</div>
                     <div class="mt-3 flex flex-col gap-2"><label for="otp" class="text-[13px] font-semibold">{{ __('İki adımlı doğrulama kodu') }}</label>
-                        <input id="otp" wire:model="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 6)" class="np-input font-mono text-lg tracking-[6px]">
+                        <input id="otp" wire:model="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" x-np-digits="6" class="np-input font-mono text-lg tracking-[6px]">
                         @error('otp')<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@enderror</div>
                 @endif
 

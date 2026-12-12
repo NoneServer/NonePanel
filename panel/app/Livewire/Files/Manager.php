@@ -215,7 +215,7 @@ class Manager extends Component
             $downs = array_slice($downs, -19, null, true);
             $downs[$r['token']] = ['name' => $r['name']];
             session(['np-down' => $downs]);
-            $this->js('window.location.href = '.json_encode($this->downloadUrl($r['token'])));
+            $this->dispatch('np-go', url: $this->downloadUrl($r['token'])); // CSP: $this->js() eval ister (#108)
         } catch (NoneCoreException $e) {
             $this->dispatch('toast', type: 'error', message: $e->getMessage());
         }

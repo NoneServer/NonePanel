@@ -33,7 +33,7 @@
                 <p class="mt-1 text-[12px] np-muted">{{ __('Telefonunu kaybedersen bu kodlarla girersin; her biri bir kez kullanılır. Güvenli bir yere kaydet — bu ekran bir daha gösterilmez.') }}</p>
                 <div class="mt-3 grid grid-cols-2 gap-1.5 font-mono text-[14px]">@foreach ($codes as $c)<span>{{ $c }}</span>@endforeach</div>
                 <div class="mt-3 flex gap-2" x-data>
-                    <button type="button" class="np-btn !py-1.5 text-[13px]" data-v="{{ implode("\n", $codes) }}" x-on:click="navigator.clipboard.writeText($el.dataset.v).then(() => $dispatch('toast', { type: 'ok', message: @js(__('Kopyalandı.')) }))">{{ __('Kopyala') }}</button>
+                    <button type="button" class="np-btn !py-1.5 text-[13px]" data-v="{{ implode("\n", $codes) }}" x-on:click="$copy($el.dataset.v)">{{ __('Kopyala') }}</button>
                     <button type="button" class="np-btn !py-1.5 text-[13px]" wire:click="$set('codes', [])">{{ __('Kaydettim') }}</button>
                 </div>
             </div>

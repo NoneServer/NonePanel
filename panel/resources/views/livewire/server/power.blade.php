@@ -16,19 +16,18 @@
 
     {{-- Durum --}}
     @if ($startedIn)
-        <section class="np-card np-rise flex flex-col items-center gap-3 py-10 text-center" x-data="{ n: {{ $startedIn }} }" x-init="setInterval(() => n > 0 && n--, 1000)">
+        <section class="np-card np-rise flex flex-col items-center gap-3 py-10 text-center" x-data="npCountdown" data-seconds="{{ (int) $startedIn }}">
             <div class="grid h-16 w-16 place-items-center rounded-2xl" style="background:var(--warning-soft);color:var(--warning)"><x-icon name="refresh" :size="30" /></div>
-            <h2 class="text-xl font-bold" x-text="n > 0 ? @js(__('İşlem :n saniye içinde başlıyor')).replace(':n', n) : @js(__('Sunucu bağlantısı kesiliyor'))"></h2>
+            <h2 class="text-xl font-bold" x-text="left > 0 ? @js(__('İşlem :n saniye içinde başlıyor')).replace(':n', left) : @js(__('Sunucu bağlantısı kesiliyor'))"></h2>
             <p class="max-w-md text-sm np-muted">{{ __('Yeniden başlatmada sunucu genellikle 1–2 dakikada geri gelir; sonra bu sayfayı yenile. Kapatmada sunucuyu sanallaştırma ya da veri merkezi panelinden açman gerekir.') }}</p>
         </section>
     @elseif (! empty($s['scheduled']))
         <section class="np-card np-rise flex flex-wrap items-center gap-5" style="border-color:var(--warning)"
-            x-data="{ left: {{ max(0, (int) ($s['in_sec'] ?? 0)) }}, fmt(t) { const d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (d ? d + ' ' + @js(__('gün')) + ' ' : '') + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') } }"
-            x-init="setInterval(() => left > 0 && left--, 1000)">
+            x-data="npCountdown" data-seconds="{{ max(0, (int) ($s['in_sec'] ?? 0)) }}" data-day="{{ __('gün') }}">
             <div class="grid h-14 w-14 flex-none place-items-center rounded-2xl" style="background:var(--warning-soft);color:var(--warning)"><x-icon name="{{ $s['mode'] === 'reboot' ? 'refresh' : 'pause' }}" :size="26" /></div>
             <div class="min-w-0 flex-1">
                 <div class="text-[13px] font-semibold" style="color:var(--warning)">{{ __('Planlanmış :s', ['s' => mb_strtolower($mode[$s['mode']] ?? $s['mode'])]) }}</div>
-                <div class="font-mono text-[28px] font-bold tracking-tight" x-text="fmt(left)">—</div>
+                <div class="font-mono text-[28px] font-bold tracking-tight" x-text="long">—</div>
                 <div class="text-sm np-muted">{{ $at?->translatedFormat('j F Y, l H:i') }} @if (! empty($s['message'])) · “{{ $s['message'] }}” @endif</div>
             </div>
             <button type="button" wire:click="ask('cancel')" class="np-btn">{{ __('İptal et') }}</button>
@@ -108,7 +107,7 @@
                         <label class="mt-4 flex items-start gap-2.5 rounded-xl p-3.5 text-sm" style="background:var(--warning-soft)"><input type="checkbox" wire:model="force" class="mt-0.5 h-[18px] w-[18px] flex-none" style="accent-color:var(--accent)"><span>{{ $message }}</span></label>
                     @enderror
                     <div class="mt-4 flex flex-col gap-2"><label for="pw-otp" class="text-[13px] font-semibold">{{ __('İki adımlı doğrulama kodu') }}</label>
-                        <input id="pw-otp" wire:model="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 6)" class="np-input font-mono text-lg tracking-[6px]">
+                        <input id="pw-otp" wire:model="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" x-np-digits="6" class="np-input font-mono text-lg tracking-[6px]">
                         @error('otp')<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@enderror</div>
                     <div class="mt-6 flex justify-end gap-2.5">
                         <button type="button" wire:click="close" class="np-btn">{{ __('Vazgeç') }}</button>

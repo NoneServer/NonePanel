@@ -7,7 +7,7 @@
             @csrf
             <div class="flex flex-col gap-2" x-show="!recovery">
                 <label for="code" class="text-[13px] font-semibold" style="color:#D6D3E2">{{ __('Doğrulama kodu') }}</label>
-                <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" autofocus x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 6)" x-bind:disabled="recovery" class="np-input font-mono text-xl tracking-[8px]" style="background:#211E2C;border-color:rgba(255,255,255,.12);color:#F4F3F8">
+                <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" autofocus x-np-digits="6" x-bind:disabled="recovery" class="np-input font-mono text-xl tracking-[8px]" style="background:#211E2C;border-color:rgba(255,255,255,.12);color:#F4F3F8">
             </div>
             <div class="flex flex-col gap-2" x-show="recovery" x-cloak>
                 <label for="recovery_code" class="text-[13px] font-semibold" style="color:#D6D3E2">{{ __('Kurtarma kodu') }}</label>

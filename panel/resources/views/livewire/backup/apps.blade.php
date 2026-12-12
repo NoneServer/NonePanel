@@ -1,6 +1,6 @@
 @php
     $err = fn ($k) => $errors->has($k) ? '<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">'.e($errors->first($k)).'</p>' : '';
-    $copy = "navigator.clipboard.writeText(\$el.dataset.v).then(() => \$dispatch('toast', { type: 'ok', message: ".json_encode(__('Kopyalandı.'))." }))";
+    $copy = '$copy($el.dataset.v)'; // CSP uyumlu yardımcı (#108)
     $val = fn ($v) => '<button type="button" class="np-badge inline-flex items-center gap-1 font-mono !py-0.5" style="background:var(--surface-2)" data-v="'.e($v).'" x-on:click="'.e($copy).'" title="'.e(__('Kopyala')).'">'.e($v).'</button>';
     $ok = fn ($p) => $cfg['configured'][$p] ?? false;
     $badge = function ($p) use ($ok, $tested) {

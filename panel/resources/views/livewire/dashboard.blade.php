@@ -80,7 +80,7 @@
             </dl>
         </article>
 
-        <article class="np-card min-w-0 flex-[1_1_300px]" x-data="{ t: new Date('{{ $info['server_time'] }}').getTime(), s: Date.now(), tz: '{{ $info['timezone'] }}', now: '' }" x-init="const tick=()=>{ now = new Date(t + (Date.now()-s)).toLocaleTimeString('{{ app()->getLocale() === 'en' ? 'en-GB' : 'tr-TR' }}',{timeZone: tz}) }; tick(); setInterval(tick,1000)">
+        <article class="np-card min-w-0 flex-[1_1_300px]" x-data="npClock" data-time="{{ $info['server_time'] }}" data-tz="{{ $info['timezone'] }}">
             <div class="mb-3.5 flex items-baseline justify-between gap-2"><h2 class="text-lg font-bold">{{ __('Sistem bilgisi') }}</h2><span class="font-mono text-[22px] font-bold" style="color:var(--accent-text)" x-text="now"></span></div>
             <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 text-[13px]">
                 <dt class="np-muted">{{ __('Dağıtım') }}</dt><dd class="text-right font-semibold">{{ $info['os'] }}</dd>
@@ -250,7 +250,7 @@
                 <p class="text-sm leading-relaxed np-muted">{{ $mb }}</p>
                 @if (($pending['critical'] ?? false))
                     <div class="mt-4 flex flex-col gap-2"><label for="otp" class="text-[13px] font-semibold">{{ __('İki adımlı doğrulama kodu') }}</label>
-                        <input id="otp" wire:model="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 6)" class="np-input font-mono text-lg tracking-[6px]" autofocus>
+                        <input id="otp" wire:model="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" x-np-digits="6" class="np-input font-mono text-lg tracking-[6px]" autofocus>
                         @error('otp')<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@enderror</div>
                 @endif
                 <div class="mt-6 flex justify-end gap-2.5">

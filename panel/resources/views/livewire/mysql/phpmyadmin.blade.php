@@ -57,7 +57,7 @@
                     <p class="text-sm leading-relaxed np-muted">{{ __('Bu oturum bütün müşterilerin veritabanlarını değiştirebilir ve silebilir. Devam etmek için iki adımlı doğrulama kodunu gir.') }}</p>
                     <form wire:submit="verifyRoot" wire:key="pr-step-otp" class="mt-4 flex flex-col gap-2">
                         <label for="pr-otp" class="text-[13px] font-semibold">{{ __('İki adımlı doğrulama kodu') }}</label>
-                        <input id="pr-otp" wire:model="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 6)" class="np-input font-mono text-lg tracking-[6px]" autofocus>
+                        <input id="pr-otp" wire:model="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" x-np-digits="6" class="np-input font-mono text-lg tracking-[6px]" autofocus>
                         @error('otp')<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@enderror
                         <div class="mt-4 flex justify-end gap-2">
                             <button type="button" wire:click="$set('rootModal', false)" class="np-btn">{{ __('Vazgeç') }}</button>
@@ -67,7 +67,7 @@
                 @else
                     <p class="text-sm leading-relaxed np-muted">{{ __('Kod doğrulandı. phpMyAdmin yeni sekmede açılacak; bu onay 2 dakika ve tek giriş için geçerli.') }}</p>
                     {{-- ayrı wire:key: Livewire bu formu kod formunun yerine "eşleştirip" kod kutusunun değerini gizli alanlara taşımasın --}}
-                    <form method="POST" wire:key="pr-step-open-{{ $rootNonce }}" action="{{ route('mysql.phpmyadmin.open', ['nonce' => $rootNonce]) }}" target="_blank" class="mt-5 flex justify-end gap-2" x-on:submit="setTimeout(() => $wire.set('rootModal', false), 300)">
+                    <form method="POST" wire:key="pr-step-open-{{ $rootNonce }}" action="{{ route('mysql.phpmyadmin.open', ['nonce' => $rootNonce]) }}" target="_blank" class="mt-5 flex justify-end gap-2" x-on:submit="$setLater('rootModal', false, 300)">
                         @csrf
                         <input type="hidden" name="account" value="*">
                         <button type="button" wire:click="$set('rootModal', false)" class="np-btn">{{ __('Kapat') }}</button>

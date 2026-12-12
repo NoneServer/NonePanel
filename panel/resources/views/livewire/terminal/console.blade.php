@@ -3,18 +3,9 @@
     $mstyle = 'background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-modal)';
 @endphp
 <div class="flex flex-col gap-5"
-     x-data="{ t: null, live: false,
-        size() { const el = this.$refs.screen; return { c: Math.max(40, Math.floor((el.clientWidth - 24) / 7.8)), r: Math.max(10, Math.floor((el.clientHeight - 24) / 17)) } },
-        async start(token) {
-            if (this.t) { this.t.close(); this.t = null }
-            const m = await window.npTerminal();
-            this.$refs.screen.innerHTML = '';
-            this.t = m.open(this.$refs.screen, token, { onOpen: () => this.live = true, onClose: () => { this.live = false; this.$wire.closed() } });
-        },
-        stop() { if (this.t) { this.t.close(); this.t = null } this.live = false; this.$wire.closed() },
-     }"
+     x-data="npTerminal"
      x-on:np-term-open.window="start($event.detail.token)"
-     x-on:livewire:navigating.window="if (t) { t.close(); t = null }">
+     x-on:livewire:navigating.window="cleanup()">
     <section class="np-rise flex flex-wrap items-start justify-between gap-4">
         <div>
             <h1 class="text-[30px] font-bold tracking-[-0.6px]">{{ __('Terminal') }}</h1>
@@ -29,7 +20,7 @@
                     @foreach ($accounts as $a)<option value="{{ $a->username }}" @disabled($a->status === 'suspended')>{{ $a->username }} · {{ $a->domain }}</option>@endforeach
                 </select>
             @endunless
-            <button type="button" x-show="!live" class="np-btn np-btn-primary inline-flex items-center gap-2" x-on:click="const s = size(); $wire.connect(s.c, s.r)" wire:loading.attr="disabled" wire:target="connect"><x-icon name="terminal" :size="16" />{{ __('Bağlan') }}</button>
+            <button type="button" x-show="!live" class="np-btn np-btn-primary inline-flex items-center gap-2" x-on:click="connect()" wire:loading.attr="disabled" wire:target="connect"><x-icon name="terminal" :size="16" />{{ __('Bağlan') }}</button>
             @unless ($isUser)
                 <button type="button" x-show="!live" wire:click="openRoot" class="np-btn inline-flex items-center gap-2"><x-icon name="shield" :size="16" />{{ __('Sunucu (root) kabuğu') }}</button>
             @endunless
@@ -55,7 +46,7 @@
 
     @if ($rootModal)
         <div class="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-start sm:pt-[14vh]" style="background:var(--scrim)" x-on:keydown.escape.window="$wire.set('rootModal', false)" wire:key="m-root">
-            <form x-on:submit.prevent="const s = size(); $wire.connectRoot(s.c, s.r)" role="dialog" aria-modal="true" aria-labelledby="rt-title" class="np-rise w-full max-w-[440px] rounded-3xl border p-7" style="{{ $mstyle }}" x-trap.noscroll="true">
+            <form x-on:submit.prevent="connectRoot()" role="dialog" aria-modal="true" aria-labelledby="rt-title" class="np-rise w-full max-w-[440px] rounded-3xl border p-7" style="{{ $mstyle }}" x-trap.noscroll="true">
                 <h2 id="rt-title" class="text-xl font-bold">{{ __('Sunucu (root) kabuğu') }}</h2>
                 <p class="mt-2 text-sm np-muted">{{ __('Root kabuğu sunucunun tamamında yetkilidir. Devam etmek için kimlik doğrulama uygulamandaki kodu gir.') }}</p>
                 <input wire:model="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" class="np-input mt-5 font-mono text-lg tracking-[0.3em]" placeholder="000000" autofocus aria-label="{{ __('Doğrulama kodu') }}">

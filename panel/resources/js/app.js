@@ -1,4 +1,14 @@
-// Tema: localStorage'da tutulur. Yanıp sönmeyi önleyen ilk okuma layout'un <head>'indedir.
+import './np-alpine.js'; // CSP uyumlu Alpine bileşenleri (karar #108)
+
+// Sunucudan yönlendirme (indirme bağlantısı vb.): $this->dispatch('np-go', url: ...). Yalnızca aynı köken.
+window.addEventListener('np-go', (e) => {
+    try { const u = new URL(e.detail?.url, location.href); if (u.origin === location.origin) location.href = u.href; } catch (_) {}
+});
+
+// JS metinleri <meta name="np-t"> içinde (satır içi betik yok)
+try { window.npT = JSON.parse(document.querySelector('meta[name="np-t"]')?.content || '{}'); } catch (e) { window.npT = {}; }
+
+// Tema: localStorage'da tutulur. Yanıp sönmeyi önleyen ilk okuma /np-theme.js'tedir.
 window.npTheme = {
     get: () => document.documentElement.dataset.theme || 'dark',
     toggle() {
@@ -42,7 +52,8 @@ document.addEventListener('livewire:init', () => npGuardLivewire(window.Livewire
 // wire:navigate sayfa geçişinde yeni sayfanın <html data-theme="dark"> değeri mevcudun yerine geçer ve
 // <head>'deki tema betiği yeniden çalışmaz: seçilen temayı her geçişte (görüntü değişmeden önce) yeniden uygula.
 function npApplyTheme() {
-    try { document.documentElement.dataset.theme = localStorage.getItem('np-theme') || 'dark'; } catch (e) {}
+    const def = document.querySelector('meta[name="np-theme-default"]')?.content || 'dark';
+    try { document.documentElement.dataset.theme = localStorage.getItem('np-theme') || def; } catch (e) {}
 }
 document.addEventListener('livewire:navigating', (e) => e.detail?.onSwap?.(npApplyTheme));
 document.addEventListener('livewire:navigated', npApplyTheme);

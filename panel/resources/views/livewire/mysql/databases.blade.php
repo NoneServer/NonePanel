@@ -117,7 +117,7 @@
                         <label for="dbm-name" class="text-[13px] font-semibold">{{ $modal === 'create' ? __('Veritabanı adı') : __('Kullanıcı adı') }}</label>
                         <div class="flex items-stretch overflow-hidden rounded-[var(--radius-lg)] border" style="border-color:var(--border);background:var(--surface-2)">
                             <span class="flex items-center border-r px-3.5 font-mono text-[15px] np-muted" style="border-color:var(--border)">{{ $mAccount }}_</span>
-                            <input id="dbm-name" wire:model="{{ $field }}" class="np-input !rounded-none !border-0 font-mono" maxlength="32" placeholder="wordpress" autocomplete="off" spellcheck="false" x-on:input="$el.value = $el.value.toLowerCase().replace(/[^a-z0-9_]/g, '')" autofocus>
+                            <input id="dbm-name" wire:model="{{ $field }}" class="np-input !rounded-none !border-0 font-mono" maxlength="32" placeholder="wordpress" autocomplete="off" spellcheck="false" x-np-ident autofocus>
                         </div>
                         {!! $err($field) ?: '<p class="text-[12px] np-muted">'.e(__('Küçük harf, rakam ve alt çizgi.')).'</p>' !!}
                     </div>

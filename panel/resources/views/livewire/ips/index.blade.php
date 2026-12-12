@@ -80,7 +80,7 @@
                     </div>
                     @include('livewire.ips.type-picker')
                     {!! $otpField !!}
-                        <input id="ip-otp" wire:model="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 6)" class="np-input font-mono text-lg tracking-[6px]">{!! $err('otp') !!}</div>
+                        <input id="ip-otp" wire:model="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" x-np-digits="6" class="np-input font-mono text-lg tracking-[6px]">{!! $err('otp') !!}</div>
                     <div class="mt-6 flex justify-end gap-2.5"><button type="button" wire:click="close" class="np-btn">{{ __('Vazgeç') }}</button>
                         <button type="submit" class="np-btn np-btn-primary" wire:loading.attr="disabled"><span wire:loading.remove wire:target="save">{{ __('Ekle') }}</span><span wire:loading wire:target="save">{{ __('Denetleniyor…') }}</span></button></div>
 
@@ -123,7 +123,7 @@
                         <span>{{ __('Sunucuda bırak, yalnızca havuzdan çıkar') }}<span class="block text-[13px] np-muted">{{ __('Adres başka bir amaçla kullanılıyorsa.') }}</span></span>
                     </label>
                     {!! $otpField !!}
-                        <input id="ip-otp" wire:model="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 6)" class="np-input font-mono text-lg tracking-[6px]">{!! $err('otp') !!}</div>
+                        <input id="ip-otp" wire:model="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" x-np-digits="6" class="np-input font-mono text-lg tracking-[6px]">{!! $err('otp') !!}</div>
                     <div class="mt-6 flex justify-end gap-2.5"><button type="button" wire:click="close" class="np-btn">{{ __('Vazgeç') }}</button><button type="submit" class="np-btn np-btn-primary" wire:loading.attr="disabled">{{ __('Kaldır') }}</button></div>
                 @endif
             </form>

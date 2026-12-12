@@ -1,0 +1,227 @@
+// CSP uyumlu Alpine bileşenleri (karar #108). Panel Livewire'ın CSP derlemesiyle çalışır: HTML özniteliklerinde
+// ok fonksiyonu, düzenli ifade, birden çok deyim, şablon dizgisi ve window/document/Math gibi genel nesneler
+// kullanılamaz. Bu tür mantık burada adlandırılmış bileşen, yardımcı ($...) ve yönerge (x-np-...) olarak durur.
+// Sunucudan gelen değerler data-* öznitelikleriyle okunur. Denetim: tools/cspcheck (Blade ifadelerini
+// Livewire'ın kendi CSP ayrıştırıcısından geçirir).
+
+const t = (k, fb) => (window.npT && window.npT[k]) || fb;
+
+function livewireOf(el) {
+    const root = el.closest('[wire\\:id]');
+    return root && window.Livewire ? window.Livewire.find(root.getAttribute('wire:id')) : null;
+}
+
+function download(name, text, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' }));
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function fmtClock(ms, tz) {
+    const loc = document.documentElement.lang === 'en' ? 'en-GB' : 'tr-TR';
+    try { return new Date(ms).toLocaleTimeString(loc, { timeZone: tz || undefined }); } catch (e) { return new Date(ms).toLocaleTimeString(loc); }
+}
+
+const pad = (n) => String(n).padStart(2, '0');
+
+document.addEventListener('alpine:init', () => {
+    const Alpine = window.Alpine;
+
+    // ---- yardımcılar
+    Alpine.magic('reload', () => () => window.location.reload());
+    Alpine.magic('download', () => (name, text, type) => download(name, text, type));
+    Alpine.magic('copy', (el) => (text) => {
+        const done = () => window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'ok', message: t('copied', 'Kopyalandı.') } }));
+        if (navigator.clipboard) navigator.clipboard.writeText(String(text ?? '')).then(done);
+    });
+    // Livewire özelliğini gecikmeli ayarla (ör. form gönderildikten sonra pencereyi kapat)
+    Alpine.magic('setLater', (el) => (prop, value, ms) => setTimeout(() => livewireOf(el)?.set(prop, value), ms || 0));
+
+    // ---- yönergeler
+    // x-np-digits="6": yalnızca rakam, en fazla n karakter (doğrulama kodları)
+    Alpine.directive('np-digits', (el, { expression }) => {
+        const max = parseInt(expression, 10) || 6;
+        el.addEventListener('input', () => {
+            const v = el.value.replace(/\D/g, '').slice(0, max);
+            if (v !== el.value) el.value = v;
+        });
+    });
+    // x-np-ident: küçük harf, rakam ve alt çizgi (veritabanı adları)
+    Alpine.directive('np-ident', (el) => {
+        el.addEventListener('input', () => {
+            const v = el.value.toLowerCase().replace(/[^a-z0-9_]/g, '');
+            if (v !== el.value) el.value = v;
+        });
+    });
+
+    // ---- yerleşim
+    Alpine.data('npThemeToggle', () => ({
+        dark: (window.npTheme ? window.npTheme.get() : 'dark') !== 'light',
+        toggle() { this.dark = window.npTheme.toggle() === 'dark'; },
+    }));
+
+    Alpine.data('npToasts', () => ({
+        items: [],
+        add(d) {
+            const id = Date.now() + Math.random();
+            this.items.push(Object.assign({ id }, d));
+            if (d.type !== 'error') setTimeout(() => this.remove(id), 4000);
+            while (this.items.length > 3) this.items.shift();
+        },
+        remove(id) { this.items = this.items.filter((i) => i.id !== id); },
+    }));
+
+    // oturum flaşını toast olarak göster: data-type, data-message
+    Alpine.data('npFlash', () => ({
+        init() {
+            const d = { type: this.$el.dataset.type || 'ok', message: this.$el.dataset.message || '' };
+            if (d.message) this.$nextTick(() => this.$dispatch('toast', d));
+        },
+    }));
+
+    // menüde açık grup: data-open
+    Alpine.data('npNav', () => ({ open: null, init() { this.open = this.$el.dataset.open || null; } }));
+
+    // komut paleti (Ctrl K)
+    Alpine.data('npSheet', () => ({
+        sheet: false, q: '',
+        show() { this.sheet = true; this.$nextTick(() => this.$refs.q && this.$refs.q.focus()); },
+        match(text) { return String(text || '').includes(this.q.toLocaleLowerCase(document.documentElement.lang === 'en' ? 'en' : 'tr')); },
+    }));
+
+    // ---- saatler ve sayaçlar
+    // canlı sunucu saati: data-time (ISO), data-tz
+    Alpine.data('npClock', () => ({
+        now: '',
+        init() {
+            const base = new Date(this.$el.dataset.time).getTime(), start = Date.now(), tz = this.$el.dataset.tz;
+            const tick = () => { this.now = fmtClock(base + (Date.now() - start), tz); };
+            tick();
+            this._i = setInterval(tick, 1000);
+        },
+        destroy() { clearInterval(this._i); },
+    }));
+
+    // geri sayım: data-seconds; label: "1 gün 02:03:04" ya da "02:03"
+    Alpine.data('npCountdown', () => ({
+        left: 0,
+        init() {
+            this.left = parseInt(this.$el.dataset.seconds, 10) || 0;
+            this._i = setInterval(() => { if (this.left > 0) this.left--; }, 1000);
+        },
+        destroy() { clearInterval(this._i); },
+        get mmss() { return Math.floor(this.left / 60) + ':' + pad(this.left % 60); },
+        get long() {
+            const s = this.left, d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+            return (d ? d + ' ' + (this.$el.dataset.day || t('day', 'gün')) + ' ' : '') + pad(h) + ':' + pad(m) + ':' + pad(s % 60);
+        },
+    }));
+
+    // ---- küçük araçlar
+    Alpine.data('npCopyField', () => ({
+        done: false,
+        copy() {
+            if (!navigator.clipboard) return;
+            navigator.clipboard.writeText(this.$el.dataset.value || '').then(() => { this.done = true; setTimeout(() => { this.done = false; }, 1600); });
+        },
+    }));
+
+    Alpine.data('npDownload', () => ({
+        got: false,
+        dl(name, text, type) { download(name, text, type); this.got = true; },
+    }));
+
+    // php.ini metin düzenleyici: satır numaraları, Tab, imleç konumu
+    Alpine.data('npIniEditor', () => ({
+        lines: 1, pos: '1:1',
+        get numbers() { return Array.from({ length: this.lines }, (_, i) => i + 1).join('\n'); },
+        count() { this.lines = (this.$refs.ta.value.match(/\n/g) || []).length + 1; },
+        tab(e) { const el = e.target, s = el.selectionStart; el.setRangeText('    ', s, el.selectionEnd, 'end'); el.dispatchEvent(new Event('input')); },
+        caret() { const el = this.$refs.ta, b = el.value.slice(0, el.selectionStart).split('\n'); this.pos = b.length + ':' + (b[b.length - 1].length + 1); },
+        syncScroll() { this.$refs.gut.scrollTop = this.$refs.ta.scrollTop; },
+    }));
+
+    // e-posta şablonu: değişkeni imleç konumuna ekle
+    Alpine.data('npTplEditor', () => ({
+        target: 'body',
+        insert(v) {
+            const el = this.$refs[this.target];
+            if (!el) return;
+            const s = el.selectionStart ?? el.value.length, e = el.selectionEnd ?? s, ins = '{' + v + '}';
+            el.value = el.value.slice(0, s) + ins + el.value.slice(e);
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+            el.focus();
+            el.setSelectionRange(s + ins.length, s + ins.length);
+        },
+    }));
+
+    // web terminali (karar #94)
+    Alpine.data('npTerminal', () => ({
+        t: null, live: false,
+        size() {
+            const el = this.$refs.screen;
+            return { c: Math.max(40, Math.floor((el.clientWidth - 24) / 7.8)), r: Math.max(10, Math.floor((el.clientHeight - 24) / 17)) };
+        },
+        connect() { const s = this.size(); this.$wire.connect(s.c, s.r); },
+        connectRoot() { const s = this.size(); this.$wire.connectRoot(s.c, s.r); },
+        async start(token) {
+            this.cleanup();
+            const m = await window.npTerminal();
+            this.$refs.screen.innerHTML = '';
+            this.t = m.open(this.$refs.screen, token, { onOpen: () => { this.live = true; }, onClose: () => { this.live = false; this.$wire.closed(); } });
+        },
+        cleanup() { if (this.t) { this.t.close(); this.t = null; } },
+        stop() { this.cleanup(); this.live = false; this.$wire.closed(); },
+    }));
+
+    // dosya yöneticisi: parçalı yükleme (karar #93) — data-url, data-account, data-chunk
+    Alpine.data('npUploader', () => ({
+        items: [], busy: false, drag: false, overwrite: false, n: 0,
+        cfg() { return { url: this.$root.dataset.url, account: this.$root.dataset.account, chunk: parseInt(this.$root.dataset.chunk, 10) }; },
+        pick(e) { this.add(e.target.files); e.target.value = ''; },
+        drop(e) { this.drag = false; this.add(e.dataTransfer.files); },
+        barStyle(it) { return 'width:' + it.pct + '%;background:' + (it.error ? 'var(--accent)' : 'var(--success)'); },
+        add(files) {
+            for (const f of files) this.items.push({ key: ++this.n, file: f, name: f.name, pct: 0, done: false, error: '' });
+            if (!this.busy) this.next();
+        },
+        async next() {
+            const it = this.items.find((i) => !i.done && !i.error);
+            if (!it) { this.busy = false; this.$wire.load(); return; }
+            this.busy = true;
+            const cfg = this.cfg(), path = this.$wire.path, f = it.file, csrf = document.querySelector('meta[name=csrf-token]').content;
+            let id = null, offset = 0;
+            try {
+                do {
+                    const fd = new FormData();
+                    if (id) fd.append('id', id);
+                    fd.append('offset', offset); fd.append('total', f.size); fd.append('name', f.name); fd.append('path', path);
+                    fd.append('account', cfg.account); fd.append('overwrite', this.overwrite ? 1 : 0);
+                    if (f.size) fd.append('chunk', f.slice(offset, offset + cfg.chunk), 'chunk');
+                    const r = await fetch(cfg.url, { method: 'POST', body: fd, headers: { 'X-CSRF-TOKEN': csrf, Accept: 'application/json' }, credentials: 'same-origin' });
+                    let j = {};
+                    try { j = await r.json(); } catch (e) {}
+                    if (!r.ok || !j.ok) throw new Error(j.message || 'HTTP ' + r.status);
+                    id = j.id || id; offset = j.have ?? f.size;
+                    it.pct = f.size ? Math.min(100, Math.round((offset / f.size) * 100)) : 100;
+                    if (j.done) { it.done = true; it.pct = 100; }
+                } while (!it.done);
+            } catch (e) { it.error = e.message; }
+            this.next();
+        },
+    }));
+
+    // dosya yöneticisi düzenleyicisi: kaydedilmemiş değişiklik uyarısı
+    Alpine.data('npFileEditor', () => ({
+        dirty: false, ask: false,
+        close() { if (this.dirty) this.ask = true; else this.$wire.closeEditor(); },
+        esc() { if (!this.ask) this.close(); },
+        discard() { this.ask = false; this.$wire.closeEditor(); },
+        save() { this.$wire.save().then(() => { this.dirty = false; }); },
+        tab(e) { const el = e.target, s = el.selectionStart; el.setRangeText('\t', s, el.selectionEnd, 'end'); this.dirty = true; el.dispatchEvent(new Event('input')); },
+    }));
+});

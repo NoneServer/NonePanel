@@ -260,7 +260,7 @@ return [
     |
     */
 
-    'csp_safe' => false,
+    'csp_safe' => true, // karar #108: unsafe-eval olmadan çalışır; ifadeler tools/csp_extract.py + tools/csp_check.sh ile denetlenir
 
     /*
     |---------------------------------------------------------------------------

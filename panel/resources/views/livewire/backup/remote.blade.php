@@ -9,7 +9,7 @@
     $modal = 'np-rise w-full rounded-3xl border p-7';
     $mstyle = 'background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-modal)';
     $scrim = 'fixed inset-0 z-50 flex items-end justify-center overflow-y-auto p-4 sm:items-start sm:pt-[6vh]';
-    $copy = "navigator.clipboard.writeText(\$el.dataset.v).then(() => \$dispatch('toast', { type: 'ok', message: ".json_encode(__('Kopyalandı.'))." }))";
+    $copy = '$copy($el.dataset.v)'; // CSP uyumlu yardımcı (#108)
     $anyConfigured = ($oauth['configured']['gdrive'] ?? false) || ($oauth['configured']['onedrive'] ?? false);
     $isUser = \App\Support\Panel::isUser(); // müşteri paneli (karar #92): yalnızca kendi hesabı, kendi bulut hesabı
 @endphp
@@ -167,7 +167,7 @@
                     <h2 id="w-title" class="mt-3 text-xl font-bold">{{ __('Şifre anahtarını kaydet') }}</h2>
                     <div class="mt-4 rounded-xl px-4 py-3 text-[13px]" style="background:var(--surface-2)">{{ __('Yedekler bu anahtarla şifrelenir. Google ya da Microsoft bile içini göremez. Sunucu tamamen giderse yedeği yeni sunucuda açmanın tek yolu bu anahtardır; kaybolursa yedek açılamaz. Parola yöneticine ya da güvenli bir yere kaydet. Bu ekran bir daha gösterilmez.') }}</div>
                     <div class="mt-4 break-all rounded-2xl p-4 text-center font-mono text-[17px] font-bold" style="background:var(--surface-2)">{{ $newKey }}</div>
-                    <div class="mt-3 flex flex-wrap justify-center gap-2" x-data="{ dl(name, txt) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = name; document.body.appendChild(a); a.click(); a.remove() } }">
+                    <div class="mt-3 flex flex-wrap justify-center gap-2" x-data="npDownload">
                         <button type="button" class="np-btn" data-v="{{ $newKey }}" x-on:click="{{ $copy }}">{{ __('Kopyala') }}</button>
                         <button type="button" class="np-btn" x-on:click="dl('nonepanel-yedek-anahtari-{{ $f['folder'] ?: 'sunucu' }}.txt', @js(__('NonePanel dış yedek şifre anahtarı')."\n".($pname[$provider] ?? '').' '.$login."\n".__('Klasör').': '.($f['folder'] ?: '')."\n".__('Anahtar').': '.$newKey."\n"))">{{ __('Dosya olarak indir') }}</button>
                     </div>
@@ -264,7 +264,7 @@
                 <p class="mt-2 text-sm np-muted">{{ __(':n bağlantısı ve sunucudaki erişim bilgileri silinecek; yeni yedek gönderilmeyecek. Buluttaki yedekler silinmez: istersen oradan elle silebilir ya da şifre anahtarıyla yeniden bağlanabilirsin.', ['n' => $dd['name'] ?? '']) }}</p>
                 <div class="mt-6 flex justify-end gap-2">
                     <button type="button" wire:click="closeModals" class="np-btn">{{ __('Vazgeç') }}</button>
-                    <button type="button" wire:click="delete" class="np-btn np-btn-primary" wire:loading.attr="disabled" wire:target="delete">{{ __('Kaldır') }}</button>
+                    <button type="button" wire:click="doDelete" class="np-btn np-btn-primary" wire:loading.attr="disabled" wire:target="doDelete">{{ __('Kaldır') }}</button>
                 </div>
             </div>
         </div>

@@ -190,7 +190,7 @@
                 <p class="mt-2 text-sm np-muted">{{ __(':date yedeği ve içindeki tüm hesap arşivleri kalıcı olarak silinecek. Bu geri alınamaz.', ['date' => $fmt(collect($runs)->firstWhere('id', $deleting)['started'] ?? now())]) }}</p>
                 <div class="mt-6 flex justify-end gap-2">
                     <button type="button" wire:click="closeModals" class="np-btn">{{ __('Vazgeç') }}</button>
-                    <button type="button" wire:click="delete" class="np-btn np-btn-primary" wire:loading.attr="disabled" wire:target="delete">{{ __('Sil') }}</button>
+                    <button type="button" wire:click="doDelete" class="np-btn np-btn-primary" wire:loading.attr="disabled" wire:target="doDelete">{{ __('Sil') }}</button>
                 </div>
             </div>
         </div>
@@ -245,7 +245,7 @@
                 <div class="mt-4 break-all rounded-2xl p-4 text-center font-mono text-[17px] font-bold" style="background:var(--surface-2)">{{ $rcDone['password'] }}</div>
                 @if ($rcDone['warnings'])<div class="mt-3 rounded-xl px-4 py-3 text-[13px]" style="background:var(--warning-soft)">{{ implode(' · ', $rcDone['warnings']) }}</div>@endif
                 <div class="mt-6 flex justify-end gap-2" x-data>
-                    <button type="button" class="np-btn" data-v="{{ $rcDone['password'] }}" x-on:click="navigator.clipboard.writeText($el.dataset.v).then(() => $dispatch('toast', { type: 'ok', message: @js(__('Kopyalandı.')) }))">{{ __('Kopyala') }}</button>
+                    <button type="button" class="np-btn" data-v="{{ $rcDone['password'] }}" x-on:click="$copy($el.dataset.v)">{{ __('Kopyala') }}</button>
                     <button type="button" wire:click="$set('rcDone', null)" class="np-btn np-btn-primary">{{ __('Tamam') }}</button>
                 </div>
             </div>

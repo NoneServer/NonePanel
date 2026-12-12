@@ -92,7 +92,7 @@
                 <p class="mt-2 text-sm np-muted">{{ __('Görev bir daha çalışmaz. Günlükteki eski çıktılar silinmez.') }}</p>
                 <div class="mt-6 flex justify-end gap-2">
                     <button type="button" wire:click="$set('modal', null)" class="np-btn">{{ __('Vazgeç') }}</button>
-                    <button type="button" wire:click="delete" class="np-btn np-btn-primary">{{ __('Sil') }}</button>
+                    <button type="button" wire:click="doDelete" class="np-btn np-btn-primary">{{ __('Sil') }}</button>
                 </div>
             </div>
         </div>

@@ -50,7 +50,7 @@
             </div>
             <div class="hidden flex-1 lg:block"></div>
             <button type="button" class="grid h-[46px] w-[46px] place-items-center rounded-[14px] border" style="background:var(--surface);border-color:var(--border)"
-                x-data="{ dark: window.npTheme?.get() !== 'light' }" x-on:click="dark = window.npTheme.toggle() === 'dark'" x-bind:aria-label="dark ? @js(__('Açık temaya geç')) : @js(__('Koyu temaya geç'))">
+                x-data="npThemeToggle" x-on:click="toggle()" x-bind:aria-label="dark ? @js(__('Açık temaya geç')) : @js(__('Koyu temaya geç'))">
                 <x-icon name="sun" :size="20" x-show="dark" /><x-icon name="moon" :size="20" x-show="!dark" x-cloak />
             </button>
             <x-locale-switch />
@@ -76,7 +76,7 @@
     </div>
 </div>
 
-<div x-data="{ items: [], add(d) { const id = Date.now() + Math.random(); this.items.push({ id, ...d }); if (d.type !== 'error') setTimeout(() => this.remove(id), 4000); while (this.items.length > 3) this.items.shift(); }, remove(id) { this.items = this.items.filter(i => i.id !== id) } }"
+<div x-data="npToasts"
      x-on:toast.window="add($event.detail)" class="pointer-events-none fixed bottom-24 right-4 z-[60] lg:bottom-4 flex w-[min(380px,calc(100vw-2rem))] flex-col gap-2.5" aria-live="polite">
     <template x-for="t in items" :key="t.id">
         <div class="np-rise pointer-events-auto flex items-center gap-3 rounded-[14px] border px-4 py-3.5 text-sm" style="background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-float)" x-bind:role="t.type === 'error' ? 'alert' : 'status'">
@@ -93,10 +93,10 @@
     <div role="alertdialog" aria-modal="true" aria-labelledby="exp-title" x-trap.noscroll="open" class="np-rise w-full max-w-[460px] rounded-3xl border p-7" style="background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-modal)">
         <h2 id="exp-title" class="mb-2 text-xl font-bold">{{ __('Oturumun süresi doldu') }}</h2>
         <p class="text-sm leading-relaxed np-muted">{{ __('Güvenlik için oturum belirli bir süre sonra kapanır (bilgisayar uyku modundayken de olabilir). Kaldığın sayfaya dönmek için yeniden giriş yapman gerekiyor.') }}</p>
-        <div class="mt-6 flex justify-end"><button type="button" x-on:click="window.location.reload()" class="np-btn np-btn-primary">{{ __('Yeniden giriş yap') }}</button></div>
+        <div class="mt-6 flex justify-end"><button type="button" x-on:click="$reload()" class="np-btn np-btn-primary">{{ __('Yeniden giriş yap') }}</button></div>
     </div>
 </div>
-@if (session('np-toast'))@php $npt = session('np-toast'); $npt = is_array($npt) ? $npt : ['type' => 'ok', 'message' => $npt]; @endphp<div x-data x-init="$nextTick(() => $dispatch('toast', { type: @js($npt['type'] ?? 'ok'), message: @js($npt['message'] ?? '') }))"></div>@endif
+@if (session('np-toast'))@php $npt = session('np-toast'); $npt = is_array($npt) ? $npt : ['type' => 'ok', 'message' => $npt]; @endphp<div x-data="npFlash" data-type="{{ $npt['type'] ?? 'ok' }}" data-message="{{ $npt['message'] ?? '' }}"></div>@endif
 <style>[x-cloak]{display:none!important}</style>
 @livewireScripts
 </body>

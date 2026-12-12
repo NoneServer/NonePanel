@@ -1,7 +1,7 @@
 @php
     $err = fn ($k) => $errors->has($k) ? '<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">'.e($errors->first($k)).'</p>' : '';
     $mstyle = 'background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-modal)';
-    $copy = "navigator.clipboard.writeText(\$el.dataset.v).then(() => \$dispatch('toast', { type: 'ok', message: ".json_encode(__('Kopyalandı.'))." }))";
+    $copy = '$copy($el.dataset.v)'; // CSP uyumlu yardımcı (#108)
     $installed = $status['installed'] ?? false;
     $both = ($status['mode'] ?? 'ftps') === 'both';
 @endphp

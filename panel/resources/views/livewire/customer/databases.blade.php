@@ -3,7 +3,7 @@
     $levelName = ['all' => __('tam yetki'), 'readonly' => __('salt okunur'), 'custom' => __('özel')];
     $modalC = 'np-rise w-full rounded-3xl border p-7';
     $mstyle = 'background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-modal)';
-    $copy = "navigator.clipboard.writeText(\$el.dataset.v).then(() => \$dispatch('toast', { type: 'ok', message: ".json_encode(__('Kopyalandı.'))." }))";
+    $copy = '$copy($el.dataset.v)'; // CSP uyumlu yardımcı (#108)
 @endphp
 <div class="flex flex-col gap-6" x-data>
     <section class="np-rise flex flex-wrap items-start justify-between gap-4">

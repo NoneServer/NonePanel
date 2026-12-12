@@ -127,7 +127,7 @@ class Cron extends Component
         }
     }
 
-    public function delete(CustomerCore $core): void
+    public function doDelete(CustomerCore $core): void // "delete" CSP ayrıştırıcısında anahtar sözcük (#108)
     {
         try {
             $core->call('acron.remove', ['id' => $this->editing], timeout: 30);

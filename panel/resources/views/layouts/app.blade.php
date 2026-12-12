@@ -39,7 +39,7 @@
             @endif
             <livewire:notification-bell :mobile="true" />
             <button type="button" class="grid h-11 w-11 flex-none place-items-center rounded-[14px] border" style="background:var(--surface);border-color:var(--border)"
-                x-data="{ dark: window.npTheme?.get() !== 'light' }" x-on:click="dark = window.npTheme.toggle() === 'dark'" x-bind:aria-label="dark ? @js(__('Açık temaya geç')) : @js(__('Koyu temaya geç'))">
+                x-data="npThemeToggle" x-on:click="toggle()" x-bind:aria-label="dark ? @js(__('Açık temaya geç')) : @js(__('Koyu temaya geç'))">
                 <x-icon name="sun" :size="20" x-show="dark" /><x-icon name="moon" :size="20" x-show="!dark" x-cloak />
             </button>
         </header>
@@ -54,7 +54,7 @@
                 </a>
             @endif
             <button type="button" class="grid h-[46px] w-[46px] place-items-center rounded-[14px] border" style="background:var(--surface);border-color:var(--border)"
-                x-data="{ dark: window.npTheme?.get() !== 'light' }" x-on:click="dark = window.npTheme.toggle() === 'dark'" x-bind:aria-label="dark ? @js(__('Açık temaya geç')) : @js(__('Koyu temaya geç'))">
+                x-data="npThemeToggle" x-on:click="toggle()" x-bind:aria-label="dark ? @js(__('Açık temaya geç')) : @js(__('Koyu temaya geç'))">
                 <x-icon name="sun" :size="20" x-show="dark" /><x-icon name="moon" :size="20" x-show="!dark" x-cloak />
             </button>
             <x-locale-switch />
@@ -78,12 +78,12 @@
         : [['label' => $i['label'], 'group' => null, 'route' => $i['route'] ?? null, 'icon' => $i['icon']]]);
     $tab = fn ($r) => request()->routeIs($r) ? 'color:var(--accent-text)' : 'color:var(--text-muted)';
 @endphp
-<div class="lg:hidden" x-data="{ sheet: false, q: '' }" x-on:keydown.escape.window="sheet = false">
+<div class="lg:hidden" x-data="npSheet" x-on:keydown.escape.window="sheet = false">
     <nav aria-label="{{ __('Alt menü') }}" class="fixed inset-x-3 bottom-3.5 z-40 grid h-[68px] grid-cols-5 items-center rounded-[22px] border text-[10px] font-semibold"
          style="background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-float);padding-bottom:env(safe-area-inset-bottom)">
         <a href="{{ route('dashboard') }}" wire:navigate class="flex flex-col items-center gap-1" style="{{ $tab('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif><x-icon name="home" :size="22" />{{ __('Genel') }}</a>
         <a href="{{ route('accounts.index') }}" wire:navigate class="flex flex-col items-center gap-1" style="{{ $tab('accounts.*') }}" @if (request()->routeIs('accounts.*')) aria-current="page" @endif><x-icon name="users" :size="22" />{{ __('Hesaplar') }}</a>
-        <button type="button" x-on:click="sheet = true; $nextTick(() => $refs.q.focus())" aria-label="{{ __('Ara veya komut yaz') }}"
+        <button type="button" x-on:click="show()" aria-label="{{ __('Ara veya komut yaz') }}"
             class="grid h-[52px] w-[52px] place-items-center justify-self-center rounded-[18px] border-2" style="background:var(--ink);color:#fff;border-color:var(--signal)"><x-icon name="search" :size="22" /></button>
         <a href="{{ route('updates.index') }}" wire:navigate class="relative flex flex-col items-center gap-1 {{ request()->routeIs('updates.index') ? '' : 'np-muted' }}" title="{{ __('Güncellemeler') }}"><x-icon name="refresh" :size="22" />{{ __('Güncelle') }}
             @if ($npUpd)<span class="absolute -top-1 right-[14px] grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[10px]" style="background:var(--signal);color:#fff">{{ $npUpd }}</span>@endif</a>
@@ -100,7 +100,7 @@
             {{-- Arama: düz liste --}}
             <ul x-show="q" class="flex flex-col gap-1">
                 @foreach ($npFlat as $m)
-                    <li x-show="@js(mb_strtolower(__($m['label']).' '.($m['group'] ? __($m['group']) : ''))).includes(q.toLocaleLowerCase(@js(app()->getLocale())))">
+                    <li x-show="match(@js(mb_strtolower(__($m['label']).' '.($m['group'] ? __($m['group']) : ''))))">
                         <a href="{{ $m['route'] ? route($m['route']) : '#' }}" @if ($m['route']) wire:navigate x-on:click="sheet = false" @endif class="flex items-center gap-3 rounded-xl px-3 py-3 {{ $m['route'] ? '' : 'np-muted' }}">
                             <x-icon :name="$m['icon']" /><span class="flex-1">{{ __($m['label']) }}</span>@if ($m['group'])<span class="text-xs np-muted">{{ __($m['group']) }}</span>@endif
                             @unless ($m['route'])<span class="text-[11px] np-muted">{{ __('yakında') }}</span>@endunless
@@ -120,7 +120,7 @@
     </div>
 </div>
 {{-- Toast bildirimleri (karar #44: tarayıcı alert'i yok) --}}
-<div x-data="{ items: [], add(d) { const id = Date.now() + Math.random(); this.items.push({ id, ...d }); if (d.type !== 'error') setTimeout(() => this.remove(id), 4000); while (this.items.length > 3) this.items.shift(); }, remove(id) { this.items = this.items.filter(i => i.id !== id) } }"
+<div x-data="npToasts"
      x-on:toast.window="add($event.detail)" class="pointer-events-none fixed bottom-24 right-4 z-[60] lg:bottom-4 flex w-[min(380px,calc(100vw-2rem))] flex-col gap-2.5" aria-live="polite">
     <template x-for="t in items" :key="t.id">
         <div class="np-rise pointer-events-auto flex items-center gap-3 rounded-[14px] border px-4 py-3.5 text-sm" style="background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-float)" x-bind:role="t.type === 'error' ? 'alert' : 'status'">
@@ -133,7 +133,7 @@
         </div>
     </template>
 </div>
-@if (session('np-toast'))@php $npt = session('np-toast'); $npt = is_array($npt) ? $npt : ['type' => 'ok', 'message' => $npt]; @endphp<div x-data x-init="$nextTick(() => $dispatch('toast', { type: @js($npt['type'] ?? 'ok'), message: @js($npt['message'] ?? '') }))"></div>@endif
+@if (session('np-toast'))@php $npt = session('np-toast'); $npt = is_array($npt) ? $npt : ['type' => 'ok', 'message' => $npt]; @endphp<div x-data="npFlash" data-type="{{ $npt['type'] ?? 'ok' }}" data-message="{{ $npt['message'] ?? '' }}"></div>@endif
 {{-- Oturum süresi doldu (Livewire 419) — tarayıcı confirm() yerine --}}
 <div x-data="{ open: false }" x-on:np-session-expired.window="open = true" x-show="open" x-cloak
      class="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-start sm:pt-[18vh]" style="background:var(--scrim)">
@@ -145,7 +145,7 @@
         <h2 id="exp-title" class="mb-2 mt-4 text-xl font-bold">{{ __('Oturumun süresi doldu') }}</h2>
         <p id="exp-body" class="text-sm leading-relaxed np-muted">{{ __('Güvenlik için oturum belirli bir süre sonra kapanır (bilgisayar uyku modundayken de olabilir). Kaldığın sayfaya dönmek için yeniden giriş yapman gerekiyor.') }}</p>
         <div class="mt-6 flex justify-end gap-2.5">
-            <button type="button" x-on:click="window.location.reload()" class="np-btn np-btn-primary">{{ __('Yeniden giriş yap') }}</button>
+            <button type="button" x-on:click="$reload()" class="np-btn np-btn-primary">{{ __('Yeniden giriş yap') }}</button>
         </div>
     </div>
 </div>

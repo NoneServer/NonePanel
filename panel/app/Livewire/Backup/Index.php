@@ -160,7 +160,7 @@ class Index extends Component
         $this->deleting = $run;
     }
 
-    public function delete(NoneCore $core): void
+    public function doDelete(NoneCore $core): void // "delete" CSP ayrıştırıcısında anahtar sözcük (#108)
     {
         if (! $this->deleting) {
             return;
@@ -192,7 +192,7 @@ class Index extends Component
             $downs = array_slice(session('np-down', []), -19, null, true);
             $downs[$r['token']] = ['name' => $r['name']];
             session(['np-down' => $downs]);
-            $this->js('window.location.href = '.json_encode(route($this->downloadRoute(), ['token' => $r['token']])));
+            $this->dispatch('np-go', url: route($this->downloadRoute(), ['token' => $r['token']])); // CSP: $this->js() eval ister (#108)
         } catch (NoneCoreException $e) {
             $this->dispatch('toast', type: 'error', message: $e->getMessage());
         }

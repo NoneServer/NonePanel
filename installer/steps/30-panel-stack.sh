@@ -120,6 +120,12 @@ install -d -m 0755 /etc/nginx/nonepanel/panel.d
 cat > /etc/nginx/conf.d/00-nonepanel-http.conf <<'NGX'
 # NonePanel — http düzeyi ayarlar
 server_tokens off;
+# Panel CSP'si (karar #108): panel sayfalarında satır içi betik ve eval yok.
+# phpMyAdmin kendi satır içi betiklerini kullanır; yalnızca /phpmyadmin/ altında gevşek kalır.
+map $uri $np_panel_csp {
+    ~^/phpmyadmin/ "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.bunny.net; font-src 'self' https://fonts.bunny.net data:; img-src 'self' data: blob: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
+    default        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.bunny.net; font-src 'self' https://fonts.bunny.net data:; img-src 'self' data: blob: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
+}
 NGX
 
 cat > /etc/nginx/conf.d/nonepanel.conf <<NGX
@@ -143,7 +149,8 @@ server {
     add_header Referrer-Policy "same-origin" always;
     add_header Strict-Transport-Security "max-age=31536000" always;
     add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
-    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.bunny.net; font-src 'self' https://fonts.bunny.net data:; img-src 'self' data: blob: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" always;
+    # CSP yola göre 00-nonepanel-http.conf'taki map'ten gelir (karar #108)
+    add_header Content-Security-Policy \$np_panel_csp always;
 
     include /etc/nginx/nonepanel/panel.d/*.conf;
     location / { try_files \$uri \$uri/ /index.php?\$query_string; }

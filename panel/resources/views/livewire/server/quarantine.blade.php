@@ -55,7 +55,7 @@
                 <h2 id="qd-title" class="text-xl font-bold">{{ __('Kalıcı olarak silinsin mi?') }}</h2>
                 <p class="mt-2 text-sm np-muted"><span class="break-all font-mono font-semibold" style="color:var(--text)">{{ $del['name'] }}</span> ({{ $Q::size($del['bytes']) }}) {{ __('geri getirilemez şekilde silinir.') }}</p>
                 <div class="mt-4 flex flex-col gap-2"><label for="qd-otp" class="text-[13px] font-semibold">{{ __('İki adımlı doğrulama kodu') }}</label>
-                    <input id="qd-otp" wire:model="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 6)" class="np-input font-mono text-lg tracking-[6px]" autofocus>
+                    <input id="qd-otp" wire:model="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" x-np-digits="6" class="np-input font-mono text-lg tracking-[6px]" autofocus>
                     @error('otp')<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@enderror</div>
                 <div class="mt-6 flex justify-end gap-2.5"><button type="button" wire:click="$set('deleting', null)" class="np-btn">{{ __('Vazgeç') }}</button><button type="submit" class="np-btn np-btn-primary">{{ __('Kalıcı sil') }}</button></div>
             </form>

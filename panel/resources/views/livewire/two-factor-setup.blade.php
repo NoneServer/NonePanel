@@ -19,7 +19,7 @@
         </details>
         <form wire:submit="confirm" class="flex flex-col gap-3">
             <label for="code" class="text-[13px] font-semibold" style="color:#D6D3E2">{{ __('Doğrulama kodu') }}</label>
-            <input id="code" wire:model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 6)" class="np-input font-mono text-xl tracking-[8px]" style="background:#211E2C;border-color:rgba(255,255,255,.12);color:#F4F3F8">
+            <input id="code" wire:model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" x-np-digits="6" class="np-input font-mono text-xl tracking-[8px]" style="background:#211E2C;border-color:rgba(255,255,255,.12);color:#F4F3F8">
             @error('code')<p class="text-[13px] font-semibold" style="color:#FF7A7F" role="alert">{{ $message }}</p>@enderror
             <button type="submit" class="np-btn np-btn-primary h-[52px] text-base">{{ __('Doğrula ve etkinleştir') }}</button>
         </form>

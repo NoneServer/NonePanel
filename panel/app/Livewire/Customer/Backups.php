@@ -130,7 +130,7 @@ class Backups extends Component
             $downs = array_slice(session('np-down', []), -19, null, true);
             $downs[$r['token']] = ['name' => $r['name']];
             session(['np-down' => $downs]);
-            $this->js('window.location.href = '.json_encode(route('u.files.download', ['token' => $r['token']])));
+            $this->dispatch('np-go', url: route('u.files.download', ['token' => $r['token']])); // CSP: $this->js() eval ister (#108)
         } catch (NoneCoreException $e) {
             $this->dispatch('toast', type: 'error', message: $e->getMessage());
         }

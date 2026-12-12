@@ -10,38 +10,8 @@
     $titles = ['mkdir' => __('Yeni klasör'), 'newfile' => __('Yeni dosya'), 'rename' => __('Yeniden adlandır'), 'move' => __('Taşı'), 'copy' => __('Kopyala'),
         'delete' => __('Sil'), 'chmod' => __('İzinler'), 'compress' => __('Arşivle'), 'extract' => __('Arşivi aç')];
 @endphp
-<div class="flex flex-col gap-5" x-data="{
-        cfg: { url: @js($uploadUrl), account: @js($account), chunk: {{ \App\Http\Controllers\FileTransferController::CHUNK }} },
-        items: [], busy: false, drag: false, overwrite: false, n: 0,
-        add(files) {
-            for (const f of files) this.items.push({ key: ++this.n, file: f, name: f.name, pct: 0, done: false, error: '' });
-            if (!this.busy) this.next();
-        },
-        async next() {
-            const it = this.items.find(i => !i.done && !i.error);
-            if (!it) { this.busy = false; this.$wire.load(); return; }
-            this.busy = true;
-            const path = this.$wire.path, f = it.file, csrf = document.querySelector('meta[name=csrf-token]').content;
-            let id = null, offset = 0;
-            try {
-                do {
-                    const fd = new FormData();
-                    if (id) fd.append('id', id);
-                    fd.append('offset', offset); fd.append('total', f.size); fd.append('name', f.name); fd.append('path', path);
-                    fd.append('account', this.cfg.account); fd.append('overwrite', this.overwrite ? 1 : 0);
-                    if (f.size) fd.append('chunk', f.slice(offset, offset + this.cfg.chunk), 'chunk');
-                    const r = await fetch(this.cfg.url, { method: 'POST', body: fd, headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }, credentials: 'same-origin' });
-                    let j = {}; try { j = await r.json() } catch (e) {}
-                    if (!r.ok || !j.ok) throw new Error(j.message || 'HTTP ' + r.status);
-                    id = j.id || id; offset = j.have ?? f.size;
-                    it.pct = f.size ? Math.min(100, Math.round(offset / f.size * 100)) : 100;
-                    if (j.done) { it.done = true; it.pct = 100; }
-                } while (!it.done);
-            } catch (e) { it.error = e.message; }
-            this.next();
-        },
-    }"
-     x-on:dragover.prevent="drag = true" x-on:dragleave.self="drag = false" x-on:drop.prevent="drag = false; add($event.dataTransfer.files)">
+<div class="flex flex-col gap-5" x-data="npUploader" data-url="{{ $uploadUrl }}" data-account="{{ $account }}" data-chunk="{{ \App\Http\Controllers\FileTransferController::CHUNK }}"
+     x-on:dragover.prevent="drag = true" x-on:dragleave.self="drag = false" x-on:drop.prevent="drop($event)">
     <section class="np-rise flex flex-wrap items-start justify-between gap-4">
         <div>
             <h1 class="text-[30px] font-bold tracking-[-0.6px]">{{ __('Dosya yöneticisi') }}</h1>
@@ -67,7 +37,7 @@
             <button type="button" wire:click="open('mkdir')" class="np-btn inline-flex items-center gap-2 !py-2 text-[13px]"><x-icon name="folder" :size="15" />{{ __('Yeni klasör') }}</button>
             <button type="button" wire:click="open('newfile')" class="np-btn inline-flex items-center gap-2 !py-2 text-[13px]"><x-icon name="plus" :size="15" />{{ __('Yeni dosya') }}</button>
             <label class="np-btn np-btn-primary inline-flex cursor-pointer items-center gap-2 !py-2 text-[13px]"><x-icon name="external" :size="15" />{{ __('Yükle') }}
-                <input type="file" multiple class="sr-only" x-on:change="add($event.target.files); $event.target.value = ''"></label>
+                <input type="file" multiple class="sr-only" x-on:change="pick($event)"></label>
             <span class="mx-1 h-6 w-px" style="background:var(--border)"></span>
             @if ($nsel)
                 <span class="text-[13px] font-semibold">{{ __(':n seçili', ['n' => $nsel]) }}</span>
@@ -107,7 +77,7 @@
                 <template x-for="it in items" :key="it.key">
                     <div class="flex items-center gap-3 text-[13px]">
                         <span class="min-w-0 flex-1 truncate font-mono" x-text="it.name"></span>
-                        <span class="w-40 overflow-hidden rounded-full" style="background:var(--surface-2);height:6px"><span class="block h-full rounded-full" :style="`width:${it.pct}%;background:${it.error ? 'var(--accent)' : 'var(--success)'}`"></span></span>
+                        <span class="w-40 overflow-hidden rounded-full" style="background:var(--surface-2);height:6px"><span class="block h-full rounded-full" :style="barStyle(it)"></span></span>
                         <span class="w-56 truncate text-right" :style="it.error ? 'color:var(--accent-text)' : ''" x-text="it.error || (it.done ? @js(__('tamam')) : it.pct + '%')"></span>
                     </div>
                 </template>
@@ -220,20 +190,20 @@
     {{-- düzenleyici --}}
     @if ($editPath)
         <div class="fixed inset-0 z-50 flex flex-col p-3 sm:p-6" style="background:var(--scrim)" wire:key="ed-{{ md5($editPath) }}"
-             x-data="{ dirty: false, ask: false }" x-on:keydown.escape.window="if (!ask) { dirty ? ask = true : $wire.closeEditor() }">
+             x-data="npFileEditor" x-on:keydown.escape.window="esc()">
             <div role="dialog" aria-modal="true" aria-labelledby="ed-title" class="np-rise flex min-h-0 flex-1 flex-col rounded-3xl border" style="{{ $mstyle }}">
                 <div class="flex flex-wrap items-center gap-3 border-b px-5 py-3" style="border-color:var(--border)">
                     <h2 id="ed-title" class="min-w-0 flex-1 truncate font-mono text-sm font-semibold">~/{{ $editPath }}</h2>
                     <span class="text-[12px]" style="color:var(--warning)" x-show="dirty" x-cloak>{{ __('kaydedilmedi') }}</span>
                     <span class="hidden text-[12px] np-muted sm:inline">Ctrl+S</span>
-                    <button type="button" class="np-btn !py-1.5 text-[13px]" x-on:click="dirty ? ask = true : $wire.closeEditor()">{{ __('Kapat') }}</button>
-                    <button type="button" class="np-btn np-btn-primary !py-1.5 text-[13px]" x-on:click="$wire.save().then(() => dirty = false)" wire:loading.attr="disabled" wire:target="save">{{ __('Kaydet') }}</button>
+                    <button type="button" class="np-btn !py-1.5 text-[13px]" x-on:click="close()">{{ __('Kapat') }}</button>
+                    <button type="button" class="np-btn np-btn-primary !py-1.5 text-[13px]" x-on:click="save()" wire:loading.attr="disabled" wire:target="save">{{ __('Kaydet') }}</button>
                 </div>
                 <textarea wire:model="content" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="{{ __('Dosya içeriği') }}"
                           class="min-h-0 flex-1 resize-none rounded-b-3xl bg-transparent p-5 font-mono text-[13px] leading-[1.55] outline-none" style="tab-size:4"
                           x-on:input="dirty = true"
-                          x-on:keydown.ctrl.s.prevent="$wire.save().then(() => dirty = false)" x-on:keydown.meta.s.prevent="$wire.save().then(() => dirty = false)"
-                          x-on:keydown.tab.prevent="const t = $el, s = t.selectionStart; t.setRangeText('\t', s, t.selectionEnd, 'end'); dirty = true; t.dispatchEvent(new Event('input'))"></textarea>
+                          x-on:keydown.ctrl.s.prevent="save()" x-on:keydown.meta.s.prevent="save()"
+                          x-on:keydown.tab.prevent="tab($event)"></textarea>
             </div>
             <div x-show="ask" x-cloak class="fixed inset-0 z-[60] flex items-start justify-center p-4 pt-[18vh]" style="background:var(--scrim)">
                 <div role="alertdialog" aria-modal="true" class="{{ $modalC }} max-w-[440px]" style="{{ $mstyle }}" x-trap="ask">
@@ -241,7 +211,7 @@
                     <p class="mt-2 text-sm np-muted">{{ __('Kapatırsan yaptığın değişiklikler kaybolur.') }}</p>
                     <div class="mt-6 flex justify-end gap-2">
                         <button type="button" class="np-btn" x-on:click="ask = false">{{ __('Düzenlemeye dön') }}</button>
-                        <button type="button" class="np-btn np-btn-primary" x-on:click="ask = false; $wire.closeEditor()">{{ __('Kaydetmeden kapat') }}</button>
+                        <button type="button" class="np-btn np-btn-primary" x-on:click="discard()">{{ __('Kaydetmeden kapat') }}</button>
                     </div>
                 </div>
             </div>

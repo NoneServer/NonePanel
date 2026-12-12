@@ -29,23 +29,17 @@
         @endif
 
         <div class="np-card !p-0 overflow-hidden"
-            x-data="{
-                lines: 1,
-                count() { this.lines = ($refs.ta.value.match(/\n/g) || []).length + 1 },
-                tab(e) { const t = e.target, s = t.selectionStart; t.setRangeText('    ', s, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input')) },
-                pos: '1:1',
-                caret() { const t = $refs.ta, b = t.value.slice(0, t.selectionStart).split('\n'); this.pos = b.length + ':' + (b.at(-1).length + 1) },
-            }" x-init="count()">
+            x-data="npIniEditor" x-init="count()">
             <div class="flex items-center justify-between gap-3 border-b px-4 py-2.5 text-[12px] np-muted" style="border-color:var(--border)">
                 <span class="truncate font-mono">{{ $rawPath }}</span>
                 <span class="flex-none font-mono"><span x-text="lines"></span> {{ __('satır ·') }} <span x-text="pos"></span></span>
             </div>
             <div class="relative flex h-[62vh] min-h-[360px]">
                 <pre aria-hidden="true" x-ref="gut" class="pointer-events-none m-0 flex-none select-none overflow-hidden border-r px-3 py-3 text-right font-mono text-[12.5px] leading-[1.6] np-muted"
-                    style="border-color:var(--border);background:var(--surface-2);min-width:3.6rem" x-text="Array.from({ length: lines }, (_, i) => i + 1).join('\n')"></pre>
+                    style="border-color:var(--border);background:var(--surface-2);min-width:3.6rem" x-text="numbers"></pre>
                 <textarea x-ref="ta" wire:model="raw" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="{{ __('php.ini içeriği') }}"
                     class="np-scroll h-full min-w-0 flex-1 resize-none border-0 bg-transparent px-4 py-3 font-mono text-[12.5px] leading-[1.6] outline-none" style="color:var(--text);tab-size:4"
-                    x-on:input="count()" x-on:keyup="caret()" x-on:click="caret()" x-on:scroll="$refs.gut.scrollTop = $el.scrollTop"
+                    x-on:input="count()" x-on:keyup="caret()" x-on:click="caret()" x-on:scroll="syncScroll()"
                     x-on:keydown.tab.prevent="tab($event)" x-on:keydown.ctrl.s.prevent="$wire.askSaveRaw()" x-on:keydown.meta.s.prevent="$wire.askSaveRaw()">{{ $raw }}</textarea>
             </div>
         </div>

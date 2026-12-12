@@ -21,7 +21,7 @@
     @if ($pd)
         @php $left = max(0, \Illuminate\Support\Carbon::parse($pd['deadline'])->getTimestamp() - time()); @endphp
         <section class="np-card np-rise flex flex-col gap-4 !p-6" style="border-color:var(--warning)" role="alert"
-            x-data="{ s: {{ $left }}, init() { setInterval(() => { if (this.s > 0) this.s-- }, 1000) } }">
+            x-data="npCountdown" data-seconds="{{ $left }}">
             <div class="flex items-start gap-3">
                 <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl" style="background:var(--warning-soft);color:var(--warning)"><x-icon name="clock" :size="20" /></span>
                 <div class="min-w-0 flex-1">
@@ -30,7 +30,7 @@
                     <div class="mt-3 rounded-xl px-4 py-3 font-mono text-[14px]" style="background:var(--surface-2)">ssh -p {{ $pd['next']['port'] }} root@{{ $serverIp }}</div>
                     <div class="mt-2 text-[13px] np-muted">
                         @if ($pd['next']['port'] !== $pd['prev']['port']){{ __('Eski port (:p) onaylayana kadar açık kalır.', ['p' => $pd['prev']['port']]) }} @endif
-                        <span x-text="'{{ __('Kalan süre') }}: ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')"></span>
+                        <span>{{ __('Kalan süre') }}: <span x-text="mmss"></span></span>
                     </div>
                 </div>
             </div>
@@ -124,7 +124,7 @@
                 </ul>
                 <p class="mt-3 text-sm np-muted">{{ __('Ayarlar hemen uygulanır ve 3 dakika boyunca denemede kalır. Açık SSH oturumların kapanmaz.') }}</p>
                 <div class="mt-4 flex flex-col gap-2"><label for="sc-otp" class="text-[13px] font-semibold">{{ __('İki adımlı doğrulama kodu') }}</label>
-                    <input id="sc-otp" wire:model="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 6)" class="np-input font-mono text-lg tracking-[6px]" autofocus>{!! $err('otp') !!}</div>
+                    <input id="sc-otp" wire:model="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" x-np-digits="6" class="np-input font-mono text-lg tracking-[6px]" autofocus>{!! $err('otp') !!}</div>
                 <div class="mt-6 flex justify-end gap-2.5">
                     <button type="button" wire:click="$set('confirmModal', false)" class="np-btn">{{ __('Vazgeç') }}</button>
                     <button type="submit" class="np-btn np-btn-primary" wire:loading.attr="disabled" wire:target="apply"><span wire:loading.remove wire:target="apply">{{ __('Uygula') }}</span><span wire:loading wire:target="apply">{{ __('Uygulanıyor…') }}</span></button>
@@ -161,13 +161,13 @@
                     <div class="mt-6 flex justify-end gap-2.5"><button type="button" wire:click="closeKey" class="np-btn">{{ __('Vazgeç') }}</button>
                         <button type="submit" class="np-btn np-btn-primary" wire:loading.attr="disabled" wire:target="saveKey"><span wire:loading.remove wire:target="saveKey">{{ __('Üret') }}</span><span wire:loading wire:target="saveKey">{{ __('Çalışıyor…') }}</span></button></div>
                 @elseif ($keyModal === 'reveal' && $revealed)
-                    <div x-data="{ got: false, dl(name, txt) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/octet-stream' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); this.got = true } }">
+                    <div x-data="npDownload">
                         <div class="grid h-12 w-12 place-items-center rounded-[14px]" style="background:var(--success-soft);color:var(--success)"><x-icon name="key" :size="24" /></div>
                         <h2 id="sk-title" class="mb-2 mt-4 text-xl font-bold">{{ __('Anahtar hazır') }}</h2>
                         <p class="text-sm np-muted">{{ __('Özel anahtarı şimdi indir; bu pencere kapanınca bir daha gösterilemez. Anahtarı kaybedersen buradan silip yenisini üretirsin.') }}</p>
                         <div class="mt-4 grid gap-2.5 sm:grid-cols-2">
-                            <button type="button" class="np-btn np-btn-primary inline-flex items-center justify-center gap-2" x-on:click="dl(@js($revealed['name'].'.ppk'), @js($revealed['ppk']))"><x-icon name="external" :size="16" />{{ __('PuTTY için (.ppk)') }}</button>
-                            <button type="button" class="np-btn inline-flex items-center justify-center gap-2" x-on:click="dl(@js($revealed['name']), @js($revealed['openssh']))"><x-icon name="external" :size="16" />{{ __('OpenSSH için') }}</button>
+                            <button type="button" class="np-btn np-btn-primary inline-flex items-center justify-center gap-2" x-on:click="dl(@js($revealed['name'].'.ppk'), @js($revealed['ppk']), 'application/octet-stream')"><x-icon name="external" :size="16" />{{ __('PuTTY için (.ppk)') }}</button>
+                            <button type="button" class="np-btn inline-flex items-center justify-center gap-2" x-on:click="dl(@js($revealed['name']), @js($revealed['openssh']), 'application/octet-stream')"><x-icon name="external" :size="16" />{{ __('OpenSSH için') }}</button>
                         </div>
                         <div class="mt-4 rounded-xl px-4 py-3 text-[13px]" style="background:var(--surface-2)">
                             <div class="font-semibold">{{ __('PuTTY ile bağlanmak') }}</div>

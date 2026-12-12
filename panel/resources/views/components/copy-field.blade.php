@@ -1,6 +1,6 @@
 @props(['label', 'value'])
 {{-- Kopyalanabilir değer. Kopyalandı geri bildirimi düğmede gösterilir (tarayıcı alert'i yok, karar #44). --}}
-<div {{ $attributes->merge(['class' => 'flex flex-col gap-1.5']) }} x-data="{ done: false, copy() { navigator.clipboard?.writeText(@js($value)).then(() => { this.done = true; setTimeout(() => this.done = false, 1600) }) } }">
+<div {{ $attributes->merge(['class' => 'flex flex-col gap-1.5']) }} x-data="npCopyField" data-value="{{ $value }}">
     <span class="text-[12px] font-semibold np-muted">{{ __($label) }}</span>
     <div class="flex items-center gap-2 rounded-xl border px-3.5 py-2.5" style="background:var(--surface-2);border-color:var(--border)">
         <code class="flex-1 select-all break-all font-mono text-[14px]">{{ $value }}</code>

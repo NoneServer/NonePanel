@@ -87,7 +87,7 @@
                 @if ($pending['critical'])
                     <p class="mt-3 rounded-xl px-3.5 py-2.5 text-sm" style="background:var(--accent-soft);color:var(--accent-text)">{{ $pending['action'] === 'stop' ? __('SSH durdurulursa sunucuya uzaktan bağlanamayabilirsin. Devam etmek için doğrulama kodunu gir.') : __('SSH açılışta başlamazsa sunucuya uzaktan bağlanamayabilirsin. Devam etmek için doğrulama kodunu gir.') }}</p>
                     <div class="mt-3 flex flex-col gap-2"><label for="sa-otp" class="text-[13px] font-semibold">{{ __('İki adımlı doğrulama kodu') }}</label>
-                        <input id="sa-otp" wire:model="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 6)" class="np-input font-mono text-lg tracking-[6px]" autofocus></div>
+                        <input id="sa-otp" wire:model="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" x-np-digits="6" class="np-input font-mono text-lg tracking-[6px]" autofocus></div>
                 @endif
                 @error('otp')<p class="mt-2 text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@enderror
                 <div class="mt-6 flex justify-end gap-2.5"><button type="button" wire:click="$set('pending', null)" class="np-btn">{{ __('Vazgeç') }}</button>

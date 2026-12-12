@@ -7,9 +7,10 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#14121F">
 <title>{{ isset($title) ? __($title).' · ' : '' }}{{ \App\Support\Brand::name() }}</title>
-{{-- Tema yanıp sönmesin diye CSS'ten önce okunur --}}
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('np-theme')||@js(\App\Support\Brand::theme())}catch(e){document.documentElement.dataset.theme=@js(\App\Support\Brand::theme())}</script>
+{{-- Tema yanıp sönmesin diye CSS'ten önce okunur; satır içi betik yok (CSP, karar #108) --}}
+<meta name="np-theme-default" content="{{ \App\Support\Brand::theme() }}">
+<script src="/np-theme.js"></script>
 {{-- JS'teki metinler (toast, hata) için çeviriler --}}
-<script>window.npT=@js(['serverError' => __('Sunucu bir hata döndürdü (:status). İşlem kaydı audit\'te.'), 'emptyResponse' => __('Sunucudan boş yanıt geldi. Sayfayı yenilemeyi dene.'), 'requestFailed' => __('İstek başarısız oldu (:status).')]);</script>
+<meta name="np-t" content="{{ json_encode(['serverError' => __('Sunucu bir hata döndürdü (:status). İşlem kaydı audit\'te.'), 'emptyResponse' => __('Sunucudan boş yanıt geldi. Sayfayı yenilemeyi dene.'), 'requestFailed' => __('İstek başarısız oldu (:status).'), 'copied' => __('Kopyalandı.'), 'day' => __('gün')], JSON_UNESCAPED_UNICODE) }}">
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 @if ($npAccent = \App\Support\Brand::accentCss())<style>{!! $npAccent !!}</style>@endif

@@ -2,16 +2,7 @@
     $err = fn ($k) => $errors->has($k) ? '<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">'.e($errors->first($k)).'</p>' : '';
     $c = $catalog[$key];
 @endphp
-<div class="flex flex-col gap-6" x-data="{
-        target: 'body',
-        insert(v) {
-            const el = this.$refs[this.target]; if (!el) return;
-            const s = el.selectionStart ?? el.value.length, e = el.selectionEnd ?? s, t = '{' + v + '}';
-            el.value = el.value.slice(0, s) + t + el.value.slice(e);
-            el.dispatchEvent(new Event('input', { bubbles: true }));
-            el.focus(); el.setSelectionRange(s + t.length, s + t.length);
-        }
-    }">
+<div class="flex flex-col gap-6" x-data="npTplEditor">
     <section class="np-rise flex flex-wrap items-center justify-between gap-4">
         <div>
             <h1 class="text-[30px] font-bold tracking-[-0.6px]">{{ __('E-posta şablonları') }}</h1>

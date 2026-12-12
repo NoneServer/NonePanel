@@ -2,7 +2,7 @@
     $err = fn ($k) => $errors->has($k) ? '<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">'.e($errors->first($k)).'</p>' : '';
     $mstyle = 'background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-modal)';
     $fmt = fn ($t) => $t ? $t->timezone(config('app.timezone'))->translatedFormat('j M Y H:i') : '—';
-    $copy = "navigator.clipboard.writeText(\$el.dataset.v).then(() => \$dispatch('toast', { type: 'ok', message: ".json_encode(__('Kopyalandı.'))." }))";
+    $copy = '$copy($el.dataset.v)'; // CSP uyumlu yardımcı (#108)
     $abil = \App\Models\ApiToken::ABILITIES;
     $respNote = __('Yanıt: {"ok": true, "data": …} ya da {"ok": false, "error": {"code": …, "message": …}}. Hata kodları: unauthorized (401), forbidden / ip_not_allowed (403), not_found (404), conflict (409), invalid_params (422), rate_limited (429).');
     $endpoints = [

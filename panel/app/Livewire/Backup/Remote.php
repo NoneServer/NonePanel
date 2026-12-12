@@ -277,7 +277,7 @@ class Remote extends Component
         $this->deleting = $id;
     }
 
-    public function delete(NoneCore $core): void
+    public function doDelete(NoneCore $core): void // "delete" CSP ayrıştırıcısında anahtar sözcük (#108)
     {
         try {
             $core->call('backup.dest.delete', ['id' => $this->deleting], timeout: 30);
