@@ -1,10 +1,14 @@
 <?php
 
-// REST API v1 (karar #100): yalnızca root panelinin portunda (müşteri portunda yüklenmez).
+// REST API v1 (karar #100): yalnızca root panelinin portunda (müşteri portunda yüklenmez) — Git webhook'u hariç.
 // Kimlik: "Authorization: Bearer np_…" (Ayarlar → API anahtarları). Belgeler panelde aynı sayfada.
 
 use App\Http\Controllers\Api\AccountsApi;
 use Illuminate\Support\Facades\Route;
+
+// Git webhook'u (karar #111) her iki portta: müşterinin deposu müşteri portunu çağırır (yönetici portu kısıtlanabilir).
+// Adresteki gizli anahtar NoneCore'da sabit zamanlı doğrulanır; dakikada en fazla 30 istek.
+Route::post('/hook/git/{user}/{name}/{key}', \App\Http\Controllers\GitHookController::class)->middleware('throttle:30,1')->name('hook.git');
 
 if (\App\Support\Panel::isUser()) {
     return;

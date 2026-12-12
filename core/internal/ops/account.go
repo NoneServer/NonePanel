@@ -121,6 +121,7 @@ type AccountState struct {
 	Apache      []string              `json:"apache,omitempty"`      // Apache uyumluluk modundaki alan adları (#109)
 	ApachePort  int                   `json:"apache_port,omitempty"` // hesabın Apache'sinin 127.0.0.1 portu (#109)
 	Apps        []PyApp               `json:"apps,omitempty"`        // Python uygulamaları (#110)
+	Repos       []GitRepo             `json:"repos,omitempty"`       // Git ile yayınlama (#111)
 	Reason      string                `json:"reason,omitempty"`
 	CreatedAt   time.Time             `json:"created_at"`
 	UpdatedAt   time.Time             `json:"updated_at"`

@@ -33,6 +33,7 @@ Route::middleware('customer')->group(function () {
     Route::get('/erisim-korumasi', Customer\Access::class)->name('u.access');
     Route::get('/apache', Customer\Apache::class)->name('u.apache');
     Route::get('/uygulamalar', Customer\Apps::class)->name('u.apps');
+    Route::get('/git', Customer\Git::class)->name('u.git');
     Route::get('/dns', Customer\Dns::class)->name('u.dns');
     Route::get('/dns/{zone}', Customer\DnsZone::class)->where('zone', '[a-z0-9.-]+')->name('u.dns.zone');
     Route::get('/php', Customer\Php::class)->name('u.php');

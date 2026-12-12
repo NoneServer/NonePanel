@@ -36,6 +36,14 @@ class CustomerCore extends NoneCore
         'domain.access.get' => ['username', ['host']],
         'domain.hotlink.set' => ['username', ['host', 'enabled', 'search', 'allow']],
         'domain.protect.set' => ['username', ['host', 'path', 'realm', 'users', 'remove']],
+        // Git ile yayınlama (karar #111): yalnızca kendi hesabı
+        'git.list' => ['username', []],
+        'git.save' => ['username', ['name', 'create', 'url', 'branch', 'path', 'app', 'composer']],
+        'git.remove' => ['username', ['name']],
+        'git.deploy' => ['username', ['name', 'fresh']],
+        'git.log' => ['username', ['name']],
+        'git.key' => ['username', ['name']],
+        'git.hook.rotate' => ['username', ['name']],
         // Python uygulamaları (karar #110): yalnızca kendi hesabı
         'app.list' => ['username', []],
         'app.save' => ['username', ['name', 'create', 'host', 'root', 'python', 'kind', 'entry', 'workers', 'static_url', 'static_dir', 'env']],
@@ -120,6 +128,7 @@ class CustomerCore extends NoneCore
         'term.open' => 'terminal',
         'domain.apache.fix' => 'apache_compat', 'domain.apache.template' => 'apache_compat',
         'app.save' => 'python', 'app.install' => 'python',
+        'git.save' => 'git', 'git.deploy' => 'git', 'git.key' => 'git', 'git.hook.rotate' => 'git', // git.remove her zaman serbest
         // app.control yalnızca başlatırken (call() içinde); durdurmak ve kaldırmak her zaman serbest
         // domain.apache.set yalnızca açarken (call() içinde); scan salt okunur, nginx'e dönmek her zaman serbest
         'ftp.user.list' => 'ftp', 'ftp.user.add' => 'ftp', 'ftp.user.update' => 'ftp',

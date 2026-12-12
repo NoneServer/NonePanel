@@ -20,6 +20,7 @@ return [
         ['label' => 'Apache modu', 'route' => 'domains.apache'],
     ]],
     ['key' => 'apps', 'label' => 'Python uygulamaları', 'icon' => 'code', 'route' => 'apps.index'],
+    ['key' => 'git', 'label' => 'Git ile yayınlama', 'icon' => 'refresh', 'route' => 'git.index'],
     ['key' => 'dns', 'label' => 'DNS', 'icon' => 'dns', 'children' => [
         ['label' => 'DNS bölgeleri', 'route' => 'dns.zones'],
         ['label' => 'Kayıt şablonları', 'route' => 'dns.templates'],

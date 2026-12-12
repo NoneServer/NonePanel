@@ -13,6 +13,7 @@ return [
     ['key' => 'databases', 'label' => 'Veritabanları', 'icon' => 'db', 'route' => 'u.databases'],
     ['key' => 'php', 'label' => 'PHP', 'icon' => 'code', 'route' => 'u.php'],
     ['key' => 'apps', 'label' => 'Python uygulamaları', 'icon' => 'code', 'route' => 'u.apps', 'feature' => 'python'],
+    ['key' => 'git', 'label' => 'Git ile yayınlama', 'icon' => 'refresh', 'route' => 'u.git', 'feature' => 'git'],
     ['key' => 'files', 'label' => 'Dosya yöneticisi', 'icon' => 'folder', 'route' => 'u.files', 'feature' => 'file_manager'],
     ['key' => 'terminal', 'label' => 'Terminal', 'icon' => 'terminal', 'route' => 'u.terminal', 'feature' => 'terminal'],
     ['key' => 'ftp', 'label' => 'FTP hesapları', 'icon' => 'folder', 'route' => 'u.ftp', 'feature' => 'ftp'],

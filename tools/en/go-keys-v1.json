@@ -715,5 +715,21 @@
  "hazırlanıyor",
  "hesap %d/%d",
  "indiriliyor %d/%d",
- "kuruluyor %d/%d"
+ "kuruluyor %d/%d",
+ "Python uygulamasına yayında hedef klasör uygulamanın klasörü olmalı (%s)",
+ "SSH adresi için önce deploy anahtarı oluştur ve depoya ekle",
+ "ad küçük harf, rakam ve tire olmalı (2–30 karakter, harfle başlar)",
+ "anahtar üretilemedi: %s",
+ "bir hesapta en fazla %d yayın olabilir",
+ "bu adla bir yayın zaten var",
+ "bu klasör %s yayınıyla çakışıyor",
+ "depo adresi https://… ya da git@sunucu:kullanıcı/depo.git biçiminde olmalı",
+ "eski kopya karantinaya taşınamadı: %v",
+ "geçersiz dal adı",
+ "hedef klasör home'a göre bir yol olmalı (ör. public_html/site ya da apps/uygulama); .ssh, logs, tmp ve gizli klasörler olamaz",
+ "yayın başlatılamadı: %s",
+ "yayın sürüyor",
+ "yayın sürüyor; bitince kaldır",
+ "yayın yok: %s",
+ "anahtar üretilemedi: %v"
 ]

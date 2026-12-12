@@ -715,3 +715,19 @@
 714	account %d/%d
 715	downloading %d/%d
 716	installing %d/%d
+717	when deploying to a Python app the target folder must be the app's folder (%s)
+718	for an SSH URL, create a deploy key first and add it to the repository
+719	the name must use lowercase letters, digits and hyphens (2–30 characters, starting with a letter)
+720	could not generate the key: %s
+721	an account can have at most %d deployments
+722	a deployment with this name already exists
+723	this folder overlaps the %s deployment
+724	the repository URL must be https://… or git@host:user/repo.git
+725	could not move the old copy to quarantine: %v
+726	invalid branch name
+727	the target folder must be a path relative to home (e.g. public_html/site or apps/app); it cannot be .ssh, logs, tmp or a hidden folder
+728	could not start the deployment: %s
+729	a deployment is in progress
+730	a deployment is in progress; remove it when it finishes
+731	no such deployment: %s
+732	could not generate the key: %v
