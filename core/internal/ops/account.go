@@ -491,7 +491,11 @@ func syncVhosts(ctx context.Context) {
 			log.Printf("vhost %s yazılamadı: %v", s.Username, err)
 		}
 	}
-	if len(old) == 0 {
+	waf := false
+	if wafInstalled() && wafDisabledReason() == "" {
+		waf = wafWrite() == nil // WAF site dosyaları hesap kayıtlarıyla eşlenir (#103)
+	}
+	if len(old) == 0 && !waf {
 		return
 	}
 	if err := reloadNginx(ctx); err != nil {
@@ -534,7 +538,13 @@ func applyNft(ctx context.Context, extra *AccountState, without string) error {
 
 func reloadNginx(ctx context.Context) error {
 	if err := run(ctx, "/usr/sbin/nginx", "-t", "-q"); err != nil {
-		return errf("nginx yapılandırma testi başarısız: %w", err)
+		// WAF modülü nginx güncellemesiyle uyumsuz kaldıysa WAF kapatılır, siteler çalışmaya devam eder (#103)
+		if !wafGuardFix(ctx) {
+			return errf("nginx yapılandırma testi başarısız: %w", err)
+		}
+		if err := run(ctx, "/usr/sbin/nginx", "-t", "-q"); err != nil {
+			return errf("nginx yapılandırma testi başarısız: %w", err)
+		}
 	}
 	return systemctl(ctx, "reload", "nginx")
 }

@@ -621,5 +621,15 @@
  "zaten karantinada",
  "çok fazla yok sayılan kayıt",
  "geçersiz saat",
- "Hesap dosyalarında virüs ve web shell taraması (Güvenlik → Zararlı yazılım taraması). İmza veritabanı her gün güncellenir."
+ "Hesap dosyalarında virüs ve web shell taraması (Güvenlik → Zararlı yazılım taraması). İmza veritabanı her gün güncellenir.",
+ "%d numaralı kural kapatılamaz (WAF'ın karar kuralı)",
+ "WAF kurulu değil; Servisler → Bileşenler'den kur",
+ "bir sitede en fazla 200 kural kapatılabilir",
+ "geçersiz eşik",
+ "geçersiz hassasiyet düzeyi",
+ "geçersiz kural numarası: %s",
+ "site bulunamadı: %s",
+ "Web uygulama güvenlik duvarı (ModSecurity + OWASP CRS)",
+ "Sitelere gelen saldırıları (SQL enjeksiyonu, XSS, dosya yolu ve komut enjeksiyonu, tarayıcı botlar) nginx'te durdurur. Ayarlar: Güvenlik → Web güvenlik duvarı.",
+ "Sunucuda kaynak koddan derlenir (5–10 dakika); derleme araçları iş bitince kaldırılır. İlk kurulumda yalnızca izleme modunda açılır."
 ]

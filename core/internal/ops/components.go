@@ -31,6 +31,7 @@ type compDef struct {
 	Units     []string // kurulunca etkinleştirilen servisler
 	Builtin   bool     // panelin parçası, kaldırılamaz
 	Note      string
+	Rebuild   func() bool                     // kuruluyken yeniden kurulum (güncelleme/derleme) gerekiyor mu
 	post      func(ctx context.Context) error // kurulumdan sonra (birimin içinde)
 	preRemove func(ctx context.Context) error
 }
@@ -42,6 +43,10 @@ var components = []compDef{
 	{Key: "clamav", Title: "ClamAV virüs tarayıcı", Group: "security", Packages: []string{"clamav", "clamd", "clamav-freshclam"}, Check: "/usr/bin/clamscan",
 		Desc: "Hesap dosyalarında virüs ve web shell taraması (Güvenlik → Zararlı yazılım taraması). İmza veritabanı her gün güncellenir.",
 		Note: "Yaklaşık 1 GB bellek kullanır; ilk imza indirmesi birkaç dakika sürer.", Units: []string{"clamav-freshclam.service"}, post: clamavSetup},
+	{Key: "waf", Title: "Web uygulama güvenlik duvarı (ModSecurity + OWASP CRS)", Group: "security", Check: "/usr/lib64/nginx/modules/ngx_http_modsecurity_module.so",
+		Desc:    "Sitelere gelen saldırıları (SQL enjeksiyonu, XSS, dosya yolu ve komut enjeksiyonu, tarayıcı botlar) nginx'te durdurur. Ayarlar: Güvenlik → Web güvenlik duvarı.",
+		Note:    "Sunucuda kaynak koddan derlenir (5–10 dakika); derleme araçları iş bitince kaldırılır. İlk kurulumda yalnızca izleme modunda açılır.",
+		Rebuild: wafNeedsBuild, post: wafInstall, preRemove: wafRemove},
 	{Key: "postgresql", Title: "PostgreSQL", Group: "server", Packages: []string{"postgresql-server", "postgresql-contrib"}, Check: "/usr/bin/postgres",
 		Desc:  "İsteğe bağlı ikinci veritabanı sunucusu (yalnızca 127.0.0.1). Hesap bazında veritabanı yönetimi sonraki sürümde.",
 		Units: []string{"postgresql.service"}, post: postgresSetup, Note: "Kaldırılınca veriler /var/lib/pgsql altında kalır."},
@@ -109,7 +114,7 @@ func componentList(ctx context.Context, raw json.RawMessage) (any, *Error) {
 	out := []map[string]any{}
 	for _, c := range components {
 		m := map[string]any{"key": c.Key, "title": T(ctx, c.Title), "desc": T(ctx, c.Desc), "note": "", "group": c.Group,
-			"installed": compInstalled(c), "builtin": c.Builtin, "job": nil, "last": ""}
+			"installed": compInstalled(c), "builtin": c.Builtin, "job": nil, "last": "", "rebuild": c.Rebuild != nil && compInstalled(c) && c.Rebuild()}
 		if c.Note != "" {
 			m["note"] = T(ctx, c.Note)
 		}
@@ -147,7 +152,7 @@ func componentAction(op string) func(context.Context, json.RawMessage) (any, *Er
 		if c.Builtin {
 			return nil, Errf("forbidden", "bu bileşen panelin parçası; kaldırılamaz")
 		}
-		if op == "install" && compInstalled(c) {
+		if op == "install" && compInstalled(c) && (c.Rebuild == nil || !c.Rebuild()) {
 			return nil, Errf("conflict", "zaten kurulu")
 		}
 		if op == "remove" && !compInstalled(c) {

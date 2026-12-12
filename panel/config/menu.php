@@ -53,6 +53,7 @@ return [
         ['label' => 'Beyaz liste', 'route' => 'security.allow'],
         ['label' => 'Otomatik engelleme', 'route' => 'security.autoban'],
         ['label' => 'Ülke engelleme', 'route' => 'security.geo'],
+        ['label' => 'Web güvenlik duvarı', 'route' => 'security.waf'],
         ['label' => 'Zararlı yazılım taraması', 'route' => 'security.malware'],
         ['label' => 'SSH ayarları', 'route' => 'security.ssh'],
     ]],

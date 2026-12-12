@@ -48,6 +48,8 @@ func main() {
 		os.Exit(ops.ScanRun(os.Args[2:])) // tarama işi (karar #102): systemd birimi içinde
 	case "scan-cron":
 		os.Exit(ops.ScanCron(os.Args[2:])) // zamanlanmış tarama (karar #102): crond çalıştırır
+	case "waf-guard":
+		os.Exit(ops.WafGuard(os.Args[2:])) // WAF koruyucusu (karar #103): nginx ExecStartPre
 	case "pty":
 		ptyhost.Main(os.Args[2:]) // web terminali kabuk tarafı (karar #94): kafesli birimin içinde
 	case "version", "-v", "--version":

@@ -193,8 +193,9 @@ func renderSiteBlocks(b *strings.Builder, s AccountState, st site) {
 		names += " www." + st.Host
 	}
 	head := func(port string) string {
-		return fmt.Sprintf("server {\n%s    server_name %s;\n    access_log /var/log/nginx/vhosts/%s.access.log;\n    error_log /var/log/nginx/vhosts/%s.error.log warn;\n",
-			vhostListen(s, port), names, s.Username, s.Username)
+		// WAF (#103): site dosyası yoksa glob boş kalır (nginx hata vermez)
+		return fmt.Sprintf("server {\n%s    server_name %s;\n    access_log /var/log/nginx/vhosts/%s.access.log;\n    error_log /var/log/nginx/vhosts/%s.error.log warn;\n    include %s/%s.con[f];\n",
+			vhostListen(s, port), names, s.Username, s.Username, wafSiteDir, st.Host)
 	}
 	whole, paths := renderRedirects(s, st.Host)
 	body := siteBodyRules(st.Root, s.Username, s.Rules[st.Host])
@@ -254,6 +255,9 @@ func writeVhostReload(ctx context.Context, s AccountState) error {
 	old, _ := os.ReadFile(vh)
 	if err := writeFileAtomic(vh, []byte(renderVhost(s)), 0o644); err != nil {
 		return err
+	}
+	if wafInstalled() {
+		_ = wafWrite() // yeni/kaldırılan sitelerin WAF dosyaları
 	}
 	if err := reloadNginx(ctx); err != nil {
 		if old != nil {

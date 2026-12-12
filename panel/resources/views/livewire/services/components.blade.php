@@ -38,6 +38,8 @@
                             @unless ($c['builtin'])
                                 <div class="flex shrink-0 gap-2">
                                     @if ($c['key'] === 'ftp' && $c['installed'])<a href="{{ route('services.ftp') }}" wire:navigate class="np-btn !py-2 text-[13px]">{{ __('Ayarlar') }}</a>@endif
+                                    @if ($c['key'] === 'waf' && $c['installed'])<a href="{{ route('security.waf') }}" wire:navigate class="np-btn !py-2 text-[13px]">{{ __('Ayarlar') }}</a>@endif
+                                    @if ($c['installed'] && ($c['rebuild'] ?? false))<button type="button" wire:click="ask('{{ $c['key'] }}', 'install')" class="np-btn np-btn-primary !py-2 text-[13px]" @disabled($busy)>{{ __('Güncelle') }}</button>@endif
                                     @if ($c['installed'])
                                         <button type="button" wire:click="ask('{{ $c['key'] }}', 'remove')" class="np-btn !py-2 text-[13px]" @disabled($busy)>{{ __('Kaldır') }}</button>
                                     @else
