@@ -32,6 +32,8 @@ class Alerts
         'backup_failed' => ['Yedekleme başarısız', 'critical', true],
         'ip_banned' => ['IP adresleri otomatik engellendi', 'info', false],
         'reboot_required' => ['Yeniden başlatma gerekiyor', 'info', false],
+        'ticket_new' => ['Yeni destek talebi', 'info', true],
+        'ticket_reply' => ['Destek talebine müşteri yanıtı', 'info', true],
         'login_new_device' => ['Yeni cihazdan panel girişi', 'info', false], // e-posta ayrıca yalnızca giriş yapan yöneticiye (#104)
     ];
 

@@ -18,7 +18,12 @@
             </div>
         @else
             @php $active = isset($item['route']) && request()->routeIs($item['route'], ...($item['also'] ?? [])); @endphp
-            @php $badge = $item['key'] === 'updates' ? \Illuminate\Support\Facades\Cache::get('np.updates.total') : null; @endphp
+            @php $badge = match ($item['key']) {
+                'updates' => \Illuminate\Support\Facades\Cache::get('np.updates.total'),
+                'support' => auth()->guard('web')->check() ? \App\Services\Support::openCount() : null, // yanıt bekleyen talepler
+                'u-support' => auth('customer')->check() ? \App\Models\SupportTicket::where('account_id', auth('customer')->id())->where('status', 'answered')->count() : null, // müşteriye yeni yanıt
+                default => null,
+            }; @endphp
             @if (isset($item['route']))
                 <a href="{{ route($item['route']) }}" @class(['is-active' => $active]) wire:navigate>
                     <x-icon :name="$item['icon']" /><span class="flex-1">{{ __($item['label']) }}</span>

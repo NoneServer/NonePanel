@@ -19,6 +19,12 @@ class Panel
         return (int) config('nonepanel.user_port', 4644);
     }
 
+    /** Root panelinin tam adresi (APP_URL). Müşteri portunda root rotaları yüklenmediği için route() kullanılamaz. */
+    public static function rootUrl(string $path = '/'): string
+    {
+        return rtrim((string) config('app.url'), '/').'/'.ltrim($path, '/');
+    }
+
     /** Müşteri panelinin bu istekteki sunucu adıyla tam adresi */
     public static function userUrl(string $path = '/'): string
     {

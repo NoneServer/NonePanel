@@ -4,6 +4,7 @@
 return [
     ['key' => 'dashboard', 'label' => 'Genel bakış', 'icon' => 'home', 'route' => 'u.dashboard'],
     ['key' => 'ai', 'label' => 'Asistan', 'icon' => 'sparkle', 'route' => 'u.ai', 'feature' => 'ai_assistant'],
+    ['key' => 'u-support', 'label' => 'Destek', 'icon' => 'mail', 'route' => 'u.support'],
     ['key' => 'domains', 'label' => 'Alan adları', 'icon' => 'globe', 'children' => [
         ['label' => 'Alan adları ve SSL', 'route' => 'u.domains'],
         ['label' => 'Yönlendirmeler', 'route' => 'u.redirects'],

@@ -52,7 +52,7 @@ class Assistant extends RootAssistant
         return Cache::remember('ai.ctx.u.'.$me->id, 60, function () use ($core, $me) {
             try {
                 $acc = $core->call('domain.list', timeout: 30)['accounts'] ?? [];
-                $hosts = collect($acc)->pluck('domain')->filter()->implode(', ');
+                $hosts = collect($acc)->flatMap(fn ($a) => $a['domains'] ?? [])->map(fn ($d) => ($d['name'] ?? '').' ('.($d['kind'] ?? '').')')->implode(', ');
 
                 return "Context: the user's hosting account is \"{$me->username}\". Sites: {$hosts}.";
             } catch (NoneCoreException) {

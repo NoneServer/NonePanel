@@ -37,6 +37,9 @@ class MailTemplates
             'customer_login_new_device' => [__('Müşteri: yeni cihazdan giriş'), __('Müşteri paneline daha önce kullanılmamış bir cihazdan girildiğinde (müşteriye bildirim açıksa).'), __('Hesabın e-posta adresi'),
                 ['alan_adi' => __('Hesabın alan adı'), 'cihaz' => __('Tarayıcı ve işletim sistemi'), 'ip' => __('IP adresi'), 'zaman' => __('Giriş zamanı')] + $common,
                 __('{alan_adi}: hesabınıza yeni bir cihazdan giriş yapıldı'), __("Merhaba,\n\n{alan_adi} barındırma panelinize {zaman} tarihinde {cihaz} cihazından ({ip}) giriş yapıldı.\n\nBu siz değilseniz hemen parolanızı değiştirin ve Parola ve güvenlik sayfasından diğer oturumları kapatın."), ''],
+            'customer_ticket_reply' => [__('Müşteri: destek talebine yanıt'), __('Yönetici bir destek talebini yanıtladığında talebi açan hesaba (iç notlarda gönderilmez).'), __('Hesabın e-posta adresi'),
+                ['alan_adi' => __('Hesabın alan adı'), 'talep_no' => __('Talep numarası (#00012)'), 'konu' => __('Talebin konusu'), 'mesaj' => __('Yanıtın metni')] + $common,
+                __('{talep_no} {konu} — yanıt var'), __("Merhaba,\n\n{talep_no} numaralı destek talebinize yanıt verildi:\n\n{mesaj}\n\nYanıtlamak için panelinizdeki Destek sayfasını kullanın."), __('Talebi aç')],
             'test' => [__('Deneme e-postası'), __('SMTP ayarlarını sınamak için gönderilir.'), __('Giriş yapan yönetici'),
                 $common, __('[{sunucu}] NonePanel deneme e-postası'), __("Bu bir deneme e-postasıdır.\n\nNonePanel bildirimleri bu adrese gelecek."), ''],
         ];

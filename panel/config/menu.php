@@ -5,6 +5,7 @@
 return [
     ['key' => 'dashboard', 'label' => 'Genel bakış', 'icon' => 'home', 'route' => 'dashboard'],
     ['key' => 'ai', 'label' => 'Asistan', 'icon' => 'sparkle', 'route' => 'ai.index'],
+    ['key' => 'support', 'label' => 'Destek talepleri', 'icon' => 'mail', 'route' => 'support.index'],
     ['key' => 'accounts', 'label' => 'Hesaplar', 'icon' => 'users', 'children' => [
         ['label' => 'Hesap listesi', 'route' => 'accounts.index'],
         ['label' => 'Yeni hesap', 'route' => 'accounts.create'],
