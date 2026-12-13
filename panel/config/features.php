@@ -13,7 +13,7 @@ return [
         'backup_restore' => ['Yedekten geri yükleme', 'Müşteri, sunucu yedeklerinden kendi hesabının dosyalarını ve veritabanlarını kendisi geri yükleyebilir. Hesabın yedeklemeye dahil olup olmadığı Yedekleme → Ayarlar\'dan belirlenir.', 'bool', true, 'panel'],
         'backup_remote' => ['Kendi Drive / OneDrive yedeği', 'Müşteri kendi Google Drive ya da OneDrive hesabını bağlayıp hesabını oraya şifreli olarak yedekler (bulut alanı müşterinin).', 'bool', true, 'panel'],
         'terminal' => ['Web terminali', 'Kafesli kabuk: yalnızca kendi klasörü ve kaynak sınırları içinde komut çalıştırma.', 'bool', false, 'panel'],
-        'ai_assistant' => ['Yapay zekâ asistanı', 'Müşteri kendi Claude / Gemini anahtarını bağlayarak asistanı kullanır.', 'bool', true, 'panel'],
+        'ai_assistant' => ['Yapay zekâ asistanı', 'Müşteri kendi Claude, Gemini ya da OpenAI anahtarını bağlayarak asistanı kullanır (NonePanel ücret almaz). Asistan yalnızca müşterinin kendi hesabını görür; değişiklikleri müşterinin onayıyla, müşterinin yapabildiği işlemlerle yapar.', 'bool', true, 'panel'],
     ],
     'Web' => [
         'php_versions' => ['İzinli PHP sürümleri', 'Paket düzeyinde yeni hesap formunu süzer. Hesaba özel seçim, müşterinin PHP seçicisiyle (Faz 2) etkili olur; yönetici her sürümü seçebilir.', 'php', null, 'now'],

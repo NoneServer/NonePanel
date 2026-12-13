@@ -37,6 +37,19 @@
     .np-input { height: 50px; padding: 0 16px; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 15px; width: 100%; transition: border-color .18s, box-shadow .18s; }
     .np-input:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
     .np-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: var(--radius-pill); }
+    /* asistan (#114): model yanıtındaki markdown ve "yazıyor" göstergesi */
+    .np-md p { margin: 0 0 .6em; } .np-md p:last-child { margin-bottom: 0; }
+    .np-md ul, .np-md ol { margin: .3em 0 .6em; padding-left: 1.3em; } .np-md ul { list-style: disc; } .np-md ol { list-style: decimal; }
+    .np-md li { margin: .15em 0; }
+    .np-md code { font-family: var(--font-mono, ui-monospace, monospace); font-size: .88em; background: var(--surface-2); padding: 1px 5px; border-radius: 6px; }
+    .np-md pre { background: var(--surface-2); border-radius: var(--radius-md); padding: 10px 12px; overflow-x: auto; margin: .4em 0 .7em; font-size: 12.5px; line-height: 1.55; }
+    .np-md pre code { background: none; padding: 0; }
+    .np-md h1, .np-md h2, .np-md h3 { font-weight: 700; margin: .6em 0 .3em; font-size: 1.05em; }
+    .np-md a { text-decoration: underline; } .np-md strong { font-weight: 700; }
+    .np-md table { border-collapse: collapse; margin: .4em 0; font-size: 13px; } .np-md th, .np-md td { border: 1px solid var(--border); padding: 4px 8px; text-align: left; }
+    .np-dots { display: inline-flex; gap: 4px; } .np-dots i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .3; animation: np-dot 1s infinite ease-in-out; }
+    .np-dots i:nth-child(2) { animation-delay: .15s; } .np-dots i:nth-child(3) { animation-delay: .3s; }
+    @keyframes np-dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: .9; transform: translateY(-3px); } }
     .np-badge-ok { background: var(--success-soft); color: var(--success); }
     .np-badge-warn { background: var(--warning-soft); color: var(--warning); }
     .np-badge-off { background: var(--neutral-soft); color: var(--text-muted); }

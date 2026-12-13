@@ -291,4 +291,22 @@ document.addEventListener('alpine:init', () => {
         save() { this.$wire.save().then(() => { this.dirty = false; }); },
         tab(e) { const el = e.target, s = el.selectionStart; el.setRangeText('\t', s, el.selectionEnd, 'end'); this.dirty = true; el.dispatchEvent(new Event('input')); },
     }));
+    // ---- yapay zekâ asistanı (#114): Enter gönderir, Shift+Enter alt satır; kutu içeriğe göre büyür.
+    // Sunucu "np-ai-next" yayınlayınca bir sonraki model adımı istenir (her adım ayrı istek: zaman aşımı yok).
+    Alpine.data('npChat', () => ({
+        init() {
+            this.onNext = () => setTimeout(() => this.$wire.step(), 50);
+            window.addEventListener('np-ai-next', this.onNext);
+            if (this.$el.dataset.next === '1') this.onNext(); // yarıda kalan zincir (sayfa yenilendi)
+        },
+        destroy() { window.removeEventListener('np-ai-next', this.onNext); },
+        key(e) {
+            if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+                e.preventDefault();
+                const f = e.target.form;
+                if (f && e.target.value.trim() !== '') f.requestSubmit();
+            }
+        },
+        grow(e) { const el = e.target; el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 220) + 'px'; },
+    }));
 });

@@ -4,6 +4,7 @@
 // Alt öğe: metin (yakında) ya da ['label' => ..., 'route' => ...]. 'route' tanımlı değilse öğe "yakında" olarak gösterilir.
 return [
     ['key' => 'dashboard', 'label' => 'Genel bakış', 'icon' => 'home', 'route' => 'dashboard'],
+    ['key' => 'ai', 'label' => 'Asistan', 'icon' => 'sparkle', 'route' => 'ai.index'],
     ['key' => 'accounts', 'label' => 'Hesaplar', 'icon' => 'users', 'children' => [
         ['label' => 'Hesap listesi', 'route' => 'accounts.index'],
         ['label' => 'Yeni hesap', 'route' => 'accounts.create'],

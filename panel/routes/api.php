@@ -14,6 +14,10 @@ if (\App\Support\Panel::isUser()) {
     return;
 }
 
+// MCP sunucusu (karar #114): yapay zekâ istemcileri için; asistanla aynı araçlar. GET/DELETE (eski oturum akışı) 405.
+Route::post('/mcp', \App\Http\Controllers\Api\McpController::class)->middleware('api.auth:mcp:read')->name('mcp');
+Route::match(['get', 'delete'], '/mcp', fn () => response('', 405)->header('Allow', 'POST'));
+
 Route::prefix('v1')->group(function () {
     Route::get('/accounts', [AccountsApi::class, 'index'])->middleware('api.auth:accounts:read');
     Route::get('/accounts/{username}', [AccountsApi::class, 'show'])->middleware('api.auth:accounts:read');

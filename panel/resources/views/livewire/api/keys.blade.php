@@ -71,6 +71,25 @@
         </div>
     </details>
 
+    <details class="np-card !p-0">
+        <summary class="cursor-pointer px-5 py-4 text-[15px] font-bold">{{ __('MCP: yapay zekâ istemcilerini bağla') }}</summary>
+        <div class="flex flex-col gap-3 border-t px-5 py-4 text-[13px]" style="border-color:var(--border)">
+            <p>{{ __('Claude, Cursor ya da MCP destekleyen başka bir istemci sunucuya bu adresten bağlanır. Asistanla aynı araçlar sunulur; değişiklik araçları için anahtarda "mcp:write" yetkisi gerekir ve onayı istemci sorar. Silme, parola ve kabuk işlemleri yoktur.') }}</p>
+            <p>{{ __('Adres') }}: <span class="font-mono font-semibold">{{ url('/api/mcp') }}</span> · {{ __('Taşıma: Streamable HTTP. Kimlik: "Authorization: Bearer <anahtar>" (en az "mcp:read" yetkisi).') }}</p>
+            <div><p class="mb-1 font-semibold">{{ __('Örnek istemci ayarı') }}</p>
+                <pre class="overflow-x-auto rounded-xl p-3 font-mono text-[12px]" style="background:var(--surface-2)">{
+  "mcpServers": {
+    "nonepanel": {
+      "type": "http",
+      "url": "{{ url('/api/mcp') }}",
+      "headers": { "Authorization": "Bearer np_xxxxxxxx_…" }
+    }
+  }
+}</pre></div>
+            <p class="np-muted">{{ __('Panelin sertifikası güvenilir değilse (kendinden imzalı) istemci bağlanmayabilir; önce panele geçerli bir sertifika al. Anahtara IP kısıtı koyman önerilir.') }}</p>
+        </div>
+    </details>
+
     @if ($creating)
         <div class="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto p-4 sm:items-start sm:pt-[6vh]" style="background:var(--scrim)" x-data x-on:keydown.escape.window="$wire.set('creating', false)" wire:key="m-new">
             <div role="dialog" aria-modal="true" aria-labelledby="k-t" class="np-rise w-full max-w-[600px] rounded-3xl border p-7" style="{{ $mstyle }}" x-trap.noscroll="true">

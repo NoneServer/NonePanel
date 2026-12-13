@@ -746,3 +746,5 @@
 745	PostgreSQL: %v
 746	skipped (invalid user record): %.60s
 747	pg_restore: %s
+748	the log file is not safe (not a regular file or not owned by the account)
+749	the log kind must be access, error, php or apache

@@ -746,5 +746,7 @@
  "%s: %s (PostgreSQL) yedeklenemedi: %v",
  "PostgreSQL: %v",
  "atlandı (geçersiz kullanıcı kaydı): %.60s",
- "pg_restore: %s"
+ "pg_restore: %s",
+ "günlük dosyası güvenli değil (düz dosya değil ya da sahibi hesap değil)",
+ "günlük türü access, error, php ya da apache olmalı"
 ]

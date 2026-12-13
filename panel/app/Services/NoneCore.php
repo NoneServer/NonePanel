@@ -12,6 +12,9 @@ use Illuminate\Support\Str;
  */
 class NoneCore
 {
+    /** audit'te aktöre eklenecek kanal (ör. "AI": işlem asistan üzerinden onaylandı) */
+    public static ?string $via = null;
+
     public function call(string $op, array $params = [], ?string $requestId = null, ?int $timeout = null): array
     {
         $cfg = config('nonecore');
@@ -30,7 +33,7 @@ class NoneCore
                     'request_id' => $requestId ?? (string) Str::uuid(),
                     'params' => (object) $params,
                     // audit kaydında kimin yaptığı görünsün (zamanlanmış işler: "zamanlayıcı")
-                    'actor' => $this->actor(),
+                    'actor' => $this->actor().(self::$via ? ' · '.self::$via : ''),
                     'lang' => app()->getLocale() === 'en' ? 'en' : 'tr',
                 ]);
         } catch (ConnectionException $e) {

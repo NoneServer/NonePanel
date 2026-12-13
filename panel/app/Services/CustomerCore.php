@@ -44,6 +44,8 @@ class CustomerCore extends NoneCore
         'git.log' => ['username', ['name']],
         'git.key' => ['username', ['name']],
         'git.hook.rotate' => ['username', ['name']],
+        // hesap günlükleri (karar #114): yalnızca kendi hesabının nginx/PHP/Apache günlükleri
+        'logs.account' => ['username', ['kind', 'lines', 'grep']],
         // PostgreSQL (karar #113): yalnızca kendi hesabı; adlar NoneCore'da ön ekle denetlenir
         'pg.list' => ['username', []],
         'pg.db.create' => ['username', ['name']],

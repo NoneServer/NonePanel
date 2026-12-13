@@ -16,6 +16,8 @@ class ApiToken extends Model
         'accounts:login' => ['Müşteri paneline giriş bağlantısı', 'Tek kullanımlık, 60 saniyelik müşteri paneli giriş adresi üretir (faturalama sistemindeki "panele git" düğmesi için).'],
         'packages:read' => ['Paketleri görüntüleme', 'Paket listesi.'],
         'server:read' => ['Sunucu durumu', 'Sürüm, yük, bellek ve disk özeti.'],
+        'mcp:read' => ['MCP: okuma araçları', 'Claude, Cursor gibi yapay zekâ istemcileri MCP ile sunucu durumuna, günlüklere, hesaplara ve güvenlik olaylarına bakabilir (gizli değerler maskelenir).'],
+        'mcp:write' => ['MCP: değişiklik araçları', 'MCP istemcisi servis yeniden başlatma, SSL alma, IP engelleme gibi değişiklikleri de yapabilir (silme işlemleri yok). mcp:read ile birlikte verilmeli.'],
     ];
 
     protected $fillable = ['name', 'prefix', 'hash', 'abilities', 'allowed_ips', 'expires_at', 'created_by'];

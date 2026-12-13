@@ -17,7 +17,7 @@ class Account extends Model implements AuthenticatableContract
         return 'panel_password';
     }
 
-    protected $hidden = ['panel_password', 'two_factor_secret', 'two_factor_recovery_codes'];
+    protected $hidden = ['panel_password', 'two_factor_secret', 'two_factor_recovery_codes', 'ai'];
 
     public function getRememberTokenName()
     {
