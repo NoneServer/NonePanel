@@ -119,11 +119,12 @@ cat > /etc/nginx/conf.d/00-nonepanel-default.conf <<'N'
 server {
     listen 80 default_server;
     listen [::]:80 default_server;
-    server_name _;
+    server_name nonepanel-default.invalid; # default_server; ad önemsiz (dağıtımın nginx.conf bloğuyla "_" çakışmasın)
     root /usr/share/nonepanel/default-site;
     access_log off;
     error_page 404 /index.html;
-    location = /index.html { internal; }
+    # sayfayı NoneCore her açılışta yazar (#117); SSI istenen alan adını sayfaya yazar
+    location = /index.html { internal; ssi on; }
     location / { return 404; }
 }
 N

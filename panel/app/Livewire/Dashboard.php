@@ -13,6 +13,8 @@ use Livewire\Component;
 #[Title('Genel bakış')]
 class Dashboard extends Component
 {
+    use \App\Livewire\Concerns\WatchesService;
+
     use Concerns\VerifiesTwoFactor;
 
     public array $info = [];
@@ -186,8 +188,12 @@ class Dashboard extends Component
     {
         $title = collect($this->services)->firstWhere('unit', $unit)['title'] ?? $unit;
         try {
-            $core->call('service.action', ['unit' => $unit, 'action' => $action] + $extra);
-            $this->toast('ok', __(['start' => ':s başlatıldı', 'stop' => ':s durduruldu', 'restart' => ':s yeniden başlatıldı'][$action], ['s' => __($title)]));
+            $r = $core->call('service.action', ['unit' => $unit, 'action' => $action] + $extra);
+            if (! empty($r['scheduled'])) {
+                $this->startWatch($unit, $action, $title);
+            } else {
+                $this->toast('ok', __(['start' => ':s başlatıldı', 'stop' => ':s durduruldu', 'restart' => ':s yeniden başlatıldı'][$action], ['s' => __($title)]));
+            }
         } catch (NoneCoreException $e) {
             $this->toast('error', $e->getMessage());
         }
@@ -288,6 +294,11 @@ class Dashboard extends Component
     }
 
     /** Genel bakış kartında hesap başına Apache süreçleri yer almaz (Servisler sayfasında listelenir) */
+    protected function afterWatchList(array $list): void
+    {
+        $this->services = self::mainServices($list);
+    }
+
     private static function mainServices(array $list): array
     {
         return array_values(array_filter($list, fn ($s) => ($s['kind'] ?? '') !== 'account'));

@@ -60,11 +60,25 @@ abstract class Provider
 
     protected function send(callable $fn): array
     {
-        try {
-            /** @var Response $r */
-            $r = $fn();
-        } catch (ConnectionException $e) {
-            throw new AiException(__('Yapay zekâ sağlayıcısına bağlanılamadı (ağ ya da zaman aşımı).'), 0, $e);
+        // geçici hatalarda (bağlantı, 429, 5xx) bir kez, kısa bir beklemeyle yeniden denenir
+        for ($try = 0; ; $try++) {
+            try {
+                /** @var Response $r */
+                $r = $fn();
+            } catch (ConnectionException $e) {
+                if ($try === 0) {
+                    usleep(1500000);
+
+                    continue;
+                }
+                throw new AiException(__('Yapay zekâ sağlayıcısına bağlanılamadı (ağ ya da zaman aşımı).'), 0, $e);
+            }
+            if ($try === 0 && ($r->status() === 429 || $r->status() >= 500)) {
+                usleep(2000000);
+
+                continue;
+            }
+            break;
         }
         $body = $r->json();
         if ($r->successful() && is_array($body)) {

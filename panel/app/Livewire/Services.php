@@ -13,6 +13,8 @@ use Livewire\Component;
 #[Title('Servisler')]
 class Services extends Component
 {
+    use \App\Livewire\Concerns\WatchesService;
+
     use VerifiesTwoFactor;
 
     public const GROUPS = ['web' => 'Web', 'php' => 'PHP', 'db' => 'Veritabanı', 'dns' => 'DNS', 'ftp' => 'FTP', 'mail' => 'E-posta', 'sys' => 'Sistem'];
@@ -73,8 +75,12 @@ class Services extends Component
         }
         @set_time_limit(120);
         try {
-            $core->call('service.action', $params, timeout: 100);
-            $this->dispatch('toast', type: 'ok', message: __(':title: :action tamam.', ['title' => __($p['title']), 'action' => mb_strtolower(__(self::ACTIONS[$p['action']]))]));
+            $r = $core->call('service.action', $params, timeout: 100);
+            if (! empty($r['scheduled'])) {
+                $this->startWatch($p['unit'], $p['action'], $p['title']);
+            } else {
+                $this->dispatch('toast', type: 'ok', message: __(':title: :action tamam.', ['title' => __($p['title']), 'action' => mb_strtolower(__(self::ACTIONS[$p['action']]))]));
+            }
             $this->pending = null;
         } catch (NoneCoreException $e) {
             $this->addError('otp', $e->getMessage());

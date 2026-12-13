@@ -131,7 +131,7 @@ class Index extends Component
         $this->error = null;
         $this->working = $this->needsStep($this->conv());
         if ($this->working) {
-            $this->dispatch('np-ai-next');
+            $this->dispatch('np-ai-next', id: $this->getId());
         }
     }
 
@@ -166,7 +166,7 @@ class Index extends Component
         }
         if ($this->needsStep($c)) { // model önceki sonuçları henüz yanıtlamadı: önce o (yazılan metin kutuda kalır)
             $this->working = true;
-            $this->dispatch('np-ai-next');
+            $this->dispatch('np-ai-next', id: $this->getId());
 
             return;
         }
@@ -179,7 +179,7 @@ class Index extends Component
         $this->input = '';
         $this->error = null;
         $this->working = true;
-        $this->dispatch('np-ai-next');
+        $this->dispatch('np-ai-next', id: $this->getId());
     }
 
     /** Bir model adımı (tarayıcı np-ai-next ile ister) */
@@ -196,6 +196,7 @@ class Index extends Component
         try {
             $r = $e->step($c, 'ai:'.$t.':'.$id);
         } catch (AiException $ex) {
+            \Illuminate\Support\Facades\Log::warning('asistan: '.$this->scope().' '.($this->loadSettings()['provider'] ?? '?').'/'.($this->loadSettings()['model'] ?? '?').': '.$ex->getMessage());
             $this->error = $ex->getMessage();
             $this->working = false;
 
@@ -203,7 +204,7 @@ class Index extends Component
         }
         $this->working = $r === 'continue';
         if ($this->working) {
-            $this->dispatch('np-ai-next');
+            $this->dispatch('np-ai-next', id: $this->getId());
         }
     }
 
@@ -217,7 +218,7 @@ class Index extends Component
         $r = $e->resolve($c, $callId, $approve);
         if ($r === 'continue') {
             $this->working = true;
-            $this->dispatch('np-ai-next');
+            $this->dispatch('np-ai-next', id: $this->getId());
         }
     }
 

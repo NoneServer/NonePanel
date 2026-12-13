@@ -327,10 +327,10 @@ const acmeLocation = `    location ^~ /.well-known/acme-challenge/ {
     }
 `
 
-const suspendedBody = `    default_type text/html;
-    location / {
-        return 503 '<!doctype html><meta charset="utf-8"><title>Hizmet askıda</title><body style="font-family:system-ui;background:#14121F;color:#F4F3F8;display:grid;place-items:center;height:100vh;margin:0"><div style="text-align:center"><h1>Bu site geçici olarak askıya alındı</h1><p style="color:#A9A5BA">Site sahibi barındırma sağlayıcısıyla iletişime geçmelidir.</p></div>';
-    }
+// askı sayfası NonePanel sayfalarından (#117); 503 + Retry-After yok: askı süresi bilinmiyor
+const suspendedBody = `    error_page 503 ` + pagesLocation + `suspended.html;
+    location ^~ ` + pagesLocation + ` { internal; ssi on; alias ` + pagesDir + `/; }
+    location / { return 503; }
 `
 
 func siteBody(root, u string) string { return siteBodyRules(root, u, SiteRules{}, "") }
@@ -355,18 +355,6 @@ func siteBodyRules(root, u string, r SiteRules, extra string) string {
 	b.WriteString(phpLocation(u, "    "))
 	return b.String()
 }
-
-const welcomePage = `<!doctype html>
-<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Site hazır</title>
-<body style="font-family:system-ui,sans-serif;background:#14121F;color:#F4F3F8;display:grid;place-items:center;min-height:100vh;margin:0">
-<div style="text-align:center;padding:24px">
-<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="17" fill="none" stroke="#F0353D" stroke-width="7"/></svg>
-<h1 style="margin:16px 0 8px">Site hazır</h1>
-<p style="color:#A9A5BA">Dosyalarını <code>public_html</code> klasörüne yükleyerek başlayabilirsin.</p>
-</div>
-</body></html>
-`
 
 // resolvers /etc/resolv.conf'taki nameserver'ları döndürür (hesaplar yalnızca bunlara DNS sorgusu atabilir).
 func resolvers() (v4, v6 []string) {
@@ -695,7 +683,7 @@ func accountCreate(rctx context.Context, raw json.RawMessage) (any, *Error) {
 		}
 	}
 	idx := filepath.Join(home, "public_html", "index.html")
-	if err := os.WriteFile(idx, []byte(welcomePage), 0o644); err == nil {
+	if err := os.WriteFile(idx, []byte(welcomeFor(p.Domain)), 0o644); err == nil {
 		_ = os.Chmod(idx, 0o644) // NoneCore'un umask'ı dar (0077); izin açıkça verilir
 		_ = os.Chown(idx, uid, gid)
 	}

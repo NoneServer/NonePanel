@@ -204,6 +204,7 @@ func renderSiteBlocks(b *strings.Builder, s AccountState, st site) {
 	} else if port := s.apachePortFor(st.Host); port > 0 {
 		body = apacheBody(st.Root, port, s.Rules[st.Host], accessRules(s, st.Host, s.Rules[st.Host]))
 	}
+	body += sitePagesRules() // nginx'in ürettiği 403/404/50x için NonePanel sayfaları (#117)
 	switch {
 	case s.Status == "suspended":
 		body, paths = suspendedBody, ""
@@ -466,7 +467,7 @@ func domainAdd(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	pub := dir
 	if created {
 		idx := filepath.Join(pub, "index.html")
-		if err := writeFileAtomic(idx, []byte(welcomePage), 0o644); err == nil {
+		if err := writeFileAtomic(idx, []byte(welcomeFor(nd.Name)), 0o644); err == nil {
 			_ = os.Chown(idx, s.UID, s.GID)
 		}
 	}

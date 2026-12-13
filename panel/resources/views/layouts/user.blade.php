@@ -19,7 +19,7 @@
     </div>
 @endif
 <div class="flex min-h-screen flex-wrap">
-    <aside class="hidden flex-col gap-6 border-r px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[248px] lg:flex-none lg:overflow-y-auto np-scroll" style="background:var(--side);border-color:var(--border)"
+    <aside data-np-side class="hidden flex-col gap-6 border-r px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[248px] lg:flex-none lg:overflow-y-auto np-scroll" style="background:var(--side);border-color:var(--border)"
         x-data="{ open: @js(collect($npMenu)->first(fn ($i) => collect($i['children'] ?? [])->contains(fn ($c) => is_array($c) && isset($c['route']) && request()->routeIs($c['route'])))['key'] ?? null) }">
         <a href="{{ route('u.dashboard') }}" class="flex items-center gap-3 px-2" wire:navigate>
             <x-logo />
@@ -78,7 +78,7 @@
 </div>
 
 <div x-data="npToasts"
-     x-on:toast.window="add($event.detail)" class="pointer-events-none fixed bottom-24 right-4 z-[60] lg:bottom-4 flex w-[min(380px,calc(100vw-2rem))] flex-col gap-2.5" aria-live="polite">
+     x-on:toast.window="add($event.detail)" class="pointer-events-none fixed bottom-44 right-4 z-[60] lg:bottom-24 flex w-[min(380px,calc(100vw-2rem))] flex-col gap-2.5" aria-live="polite">
     <template x-for="t in items" :key="t.id">
         <div class="np-rise pointer-events-auto flex items-center gap-3 rounded-[14px] border px-4 py-3.5 text-sm" style="background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-float)" x-bind:role="t.type === 'error' ? 'alert' : 'status'">
             <span class="grid h-7 w-7 flex-none place-items-center rounded-full" x-bind:style="t.type === 'error' ? 'background:var(--accent-soft);color:var(--accent-text)' : 'background:var(--success-soft);color:var(--success)'">
@@ -99,6 +99,11 @@
 </div>
 @if (session('np-toast'))@php $npt = session('np-toast'); $npt = is_array($npt) ? $npt : ['type' => 'ok', 'message' => $npt]; @endphp<div x-data="npFlash" data-type="{{ $npt['type'] ?? 'ok' }}" data-message="{{ $npt['message'] ?? '' }}"></div>@endif
 <style>[x-cloak]{display:none!important}</style>
+@if (auth('customer')->check() && \App\Services\Features::effective(auth('customer')->user(), 'ai_assistant'))
+    @persist('ai-drawer')
+        <livewire:customer.assistant-drawer />
+    @endpersist
+@endif
 @livewireScripts
 </body>
 </html>

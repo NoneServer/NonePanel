@@ -21,10 +21,36 @@ class GeminiProvider extends Provider
             ->reject(fn ($m) => preg_match('/(embedding|tts|image|audio|robotics|live|veo|imagen|lyria)/i', $m['id']))->values()->all();
     }
 
-    /** Gemini şeması OpenAPI alt kümesi: boş nesne parametresiz bildirilir */
+    /** Gemini şeması OpenAPI alt kümesi: boş nesne parametresiz bildirilir; boş enum değerleri ve özelliksiz alt nesneler kabul edilmez */
     private static function schema(array $s): ?array
     {
-        return empty((array) ($s['properties'] ?? [])) ? null : $s;
+        if (empty((array) ($s['properties'] ?? []))) {
+            return null;
+        }
+
+        return self::clean($s);
+    }
+
+    private static function clean(array $s): array
+    {
+        if (isset($s['enum'])) {
+            $s['enum'] = array_values(array_filter($s['enum'], fn ($v) => $v !== '' && $v !== null));
+            if (! $s['enum']) {
+                unset($s['enum']);
+            }
+        }
+        if (($s['type'] ?? '') === 'object' && empty((array) ($s['properties'] ?? []))) {
+            // serbest anahtarlı nesne (ör. php.ini ayarları): Gemini'de JSON metni olarak istenir
+            return ['type' => 'string', 'description' => trim(($s['description'] ?? '').' (JSON object as a string)')];
+        }
+        foreach ((array) ($s['properties'] ?? []) as $k => $v) {
+            $s['properties'][$k] = self::clean((array) $v);
+        }
+        if (isset($s['items']) && is_array($s['items'])) {
+            $s['items'] = self::clean($s['items']);
+        }
+
+        return $s;
     }
 
     public function chat(string $system, array $messages, array $tools): Reply

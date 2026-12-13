@@ -169,7 +169,7 @@ else
     echo "HATA: hedef klasör boş değil ($DIR). Boş bir klasör seç ya da içindekileri taşı."
     exit 3
   fi
-  if [ -d "$DIR" ] && [ -f "$DIR/index.html" ] && grep -q "Site hazır" "$DIR/index.html"; then rm -f "$DIR/index.html"; fi
+  if [ -d "$DIR" ] && [ -f "$DIR/index.html" ] && grep -qE "np-welcome|<title>Site hazır</title>" "$DIR/index.html"; then rm -f "$DIR/index.html"; fi
   echo "== klonlanıyor: $URL ($BR)"
   rm -rf "$DIR.np-clone"
   git clone --branch "$BR" --single-branch "$URL" "$DIR.np-clone"

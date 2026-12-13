@@ -33,5 +33,7 @@ export function open(el, token, { onClose, onOpen } = {}) {
         term,
         close() { ro.disconnect(); try { ws.close(); } catch (e) {} term.dispose(); },
         focus() { term.focus(); },
+        // hazır komut: Enter'sız yazılır, çalıştırmayı kullanıcı onaylar (#117)
+        paste(s) { send('0' + s); term.focus(); },
     };
 }

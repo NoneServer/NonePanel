@@ -105,6 +105,7 @@ var catalogEN = map[string]string{
 	"%s: tamam (%s, %d veritabanı, %s)":                                           "%s: done (%s, databases: %d, %s)",
 	"%s: tamam, uyarılarla (%s, %s)":                                              "%s: done with warnings (%s, %s)",
 	"%s: uyarı: %s":                                                               "%s: warning: %s",
+	"%s: yapılandırma hatalı, işlem yapılmadı: %s":                                "%s: the configuration is invalid, nothing was done: %s",
 	"%s: zamanlanmış dış yedek":                                                   "%s: scheduled external backup",
 	"%s@%s zaten var":                                                             "%s@%s already exists",
 	".htaccess dosyası gereken siteler (WordPress, OpenCart, PrestaShop, CWP/cPanel'den taşınanlar) alan adı bazında nginx'in arkasındaki Apache'ye alınır. PHP yine hesabın kendi havuzunda çalışır. Ayar: Alan adları → Apache modu.": "Sites that need .htaccess files (WordPress, OpenCart, PrestaShop, sites moved from CWP/cPanel) are put behind Apache, which sits behind nginx, per domain. PHP still runs in the account's own pool. Setting: Domains → Apache mode.",

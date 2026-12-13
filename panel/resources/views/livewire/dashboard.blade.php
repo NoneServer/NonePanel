@@ -4,6 +4,12 @@
     $pill = fn ($s) => match ($s) { 'active' => ['np-badge-ok', __('çalışıyor')], 'activating', 'reloading' => ['np-badge-warn', __('başlıyor')], 'deactivating' => ['np-badge-warn', __('duruyor')], 'failed' => ['np-badge-accent', __('hata')], default => ['np-badge-off', __('durduruldu')] };
 @endphp
 <div @if (! $pending) wire:poll.5s="poll" @endif class="flex flex-col gap-6">
+    @if ($watch)
+        <div wire:poll.2s="watchTick" class="np-card hover:transform-none flex items-center gap-3 !py-3 text-[14px]" role="status" style="border-color:var(--warning)">
+            <span class="np-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>{{ __(':s: :a sürüyor…', ['s' => __($watch['title']), 'a' => mb_strtolower(['restart' => __('Yeniden başlatma'), 'reload' => __('Yeniden yükleme'), 'start' => __('Başlatma'), 'stop' => __('Durdurma')][$watch['action']] ?? $watch['action'])]) }}</span>
+        </div>
+    @endif
 
     {{-- Karşılama --}}
     <section class="np-rise flex flex-wrap items-center justify-between gap-3">

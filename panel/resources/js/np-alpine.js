@@ -236,6 +236,15 @@ document.addEventListener('alpine:init', () => {
         },
         cleanup() { if (this.t) { this.t.close(); this.t = null; } },
         stop() { this.cleanup(); this.live = false; this.$wire.closed(); },
+        // hazır komut (#117): {hesap} seçili hesapla değiştirilir; bağlı değilse panoya kopyalanır
+        insert(el) {
+            let cmd = el.dataset.cmd || '';
+            const sel = this.$root.querySelector('select[data-np-account]');
+            if (sel && sel.value) cmd = cmd.split('{hesap}').join(sel.value);
+            if (this.t && this.live) { this.t.paste(cmd); return; }
+            if (navigator.clipboard) navigator.clipboard.writeText(cmd).catch(() => {});
+            window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'info', message: this.$root.dataset.notLive || '' } }));
+        },
     }));
 
     // dosya yöneticisi: parçalı yükleme (karar #93) — data-url, data-account, data-chunk
@@ -294,8 +303,9 @@ document.addEventListener('alpine:init', () => {
     // ---- yapay zekâ asistanı (#114): Enter gönderir, Shift+Enter alt satır; kutu içeriğe göre büyür.
     // Sunucu "np-ai-next" yayınlayınca bir sonraki model adımı istenir (her adım ayrı istek: zaman aşımı yok).
     Alpine.data('npChat', () => ({
+        open: false,
         init() {
-            this.onNext = () => setTimeout(() => this.$wire.step(), 50);
+            this.onNext = (e) => { if (!e.detail || !e.detail.id || e.detail.id === this.$wire.$id) setTimeout(() => this.$wire.step(), 50); };
             window.addEventListener('np-ai-next', this.onNext);
             if (this.$el.dataset.next === '1') this.onNext(); // yarıda kalan zincir (sayfa yenilendi)
         },
@@ -308,5 +318,8 @@ document.addEventListener('alpine:init', () => {
             }
         },
         grow(e) { const el = e.target; el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 220) + 'px'; },
+        // yan panel (her sayfada): aç/kapat, açılınca yazma kutusuna odaklan
+        toggle() { this.open = !this.open; if (this.open) this.$nextTick(() => { const t = this.$el.querySelector('textarea'); if (t) t.focus(); }); },
+        close() { this.open = false; },
     }));
 });

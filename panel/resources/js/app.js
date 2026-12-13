@@ -94,3 +94,26 @@ document.addEventListener('livewire:navigated', npApplyTheme);
 
 // Web terminali yalnızca gerektiğinde yüklenir (ayrı parça)
 window.npTerminal = () => import('./terminal.js');
+
+// ---- Yan menü (#117): sayfa değişince (wire:navigate) kaydırma konumu korunur ve etkin öğe her zaman görünür
+// alanda olur (alttaki bir sayfaya gidince menü başa dönüp etkin öğe görünmez kalıyordu — kullanıcı bildirdi).
+function npSide() { return document.querySelector('aside[data-np-side]'); }
+function npSideReveal(restore) {
+    const side = npSide();
+    if (!side) return;
+    if (restore) {
+        try { const y = parseInt(sessionStorage.getItem('np-side-y') || '', 10); if (!isNaN(y)) side.scrollTop = y; } catch (_) {}
+    }
+    const a = side.querySelector('a.is-active');
+    if (!a) return;
+    const s = side.getBoundingClientRect(), r = a.getBoundingClientRect();
+    if (r.top < s.top + 8 || r.bottom > s.bottom - 8) {
+        side.scrollTop += (r.top - s.top) - (side.clientHeight / 2) + (r.height / 2);
+    }
+}
+document.addEventListener('livewire:navigating', () => {
+    const side = npSide();
+    try { if (side) sessionStorage.setItem('np-side-y', String(side.scrollTop)); } catch (_) {}
+});
+// açılır alt menü (x-collapse) yerleşince ölç
+document.addEventListener('livewire:navigated', () => requestAnimationFrame(() => setTimeout(() => npSideReveal(true), 60)));

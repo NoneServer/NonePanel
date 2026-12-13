@@ -183,9 +183,17 @@ func serviceAction(ctx context.Context, raw json.RawMessage) (any, *Error) {
 		return nil, Errf("not_installed", "%s kurulu değil", def.Title)
 	}
 
-	if def.Unit == "nonecore" {
-		// Kendini yeniden başlatırken yanıt kesilmesin: systemd'ye bırak, hemen dön.
-		if _, err := execx.Run(ctx, 10*time.Second, "/usr/bin/systemctl", "--no-block", "restart", "nonecore.service"); err != nil {
+	// Panelin kendi isteğinin geçtiği servisler: nginx (panel onun arkasında), PHP-FPM (panelin havuzu) ve NoneCore.
+	// systemctl'in bitmesini beklersek kilitlenir: nginx durdurulurken açık isteklerin bitmesini bekler, o isteklerden
+	// biri de bu işlemin bitmesini bekleyen panel isteğidir (systemd zaman aşımı dolana kadar takılı kalırdı — kullanıcı
+	// bildirdi). systemd'ye bırakılır, hemen dönülür; panel servisin durumunu birkaç saniye izleyip sonucu gösterir.
+	if def.Unit == "nonecore" || def.Unit == "nginx" || rePhpUnit.MatchString(def.Unit) {
+		if def.Unit == "nginx" && (p.Action == "restart" || p.Action == "reload" || p.Action == "start") {
+			if r, err := execx.Run(ctx, 20*time.Second, "/usr/sbin/nginx", "-t"); err == nil && r.ExitCode != 0 {
+				return nil, Errf("action_failed", "%s: yapılandırma hatalı, işlem yapılmadı: %s", def.Title, firstLine(r.Stderr))
+			}
+		}
+		if _, err := execx.Run(ctx, 10*time.Second, "/usr/bin/systemctl", "--no-block", p.Action, def.Unit+".service"); err != nil {
 			return nil, Errf("systemctl", "%v", err)
 		}
 		return map[string]any{"unit": def.Unit, "action": p.Action, "scheduled": true}, nil

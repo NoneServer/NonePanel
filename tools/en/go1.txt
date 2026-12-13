@@ -749,3 +749,4 @@
 748	the log file is not safe (not a regular file or not owned by the account)
 749	the log kind must be access, error, php or apache
 750	account %s is suspended or has no site in Apache mode
+751	%s: the configuration is invalid, nothing was done: %s

@@ -154,6 +154,9 @@ server {
 
     include /etc/nginx/nonepanel/panel.d/*.conf;
     location / { try_files \$uri \$uri/ /index.php?\$query_string; }
+    # panelin PHP-FPM'i çalışmıyorsa NonePanel sayfası (#117; sayfayı NoneCore yazar)
+    error_page 502 504 /__nonepanel/panel-down.html;
+    location ^~ /__nonepanel/ { internal; ssi on; alias /usr/share/nonepanel/pages/; }
     location ~ \.php\$ {
         try_files \$uri =404;
         fastcgi_pass unix:$SOCK;
