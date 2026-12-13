@@ -62,6 +62,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/veritabanlari/uzaktan-erisim', Mysql\Remote::class)->name('mysql.remote');
         Route::get('/veritabanlari/ayarlar', Mysql\Settings::class)->name('mysql.settings');
         Route::get('/veritabanlari/phpmyadmin', Mysql\PhpMyAdmin::class)->name('mysql.phpmyadmin');
+        Route::get('/postgresql', \App\Livewire\Pg\Index::class)->name('pg.index');
         Route::get('/dosya-yoneticisi', \App\Livewire\Files\Manager::class)->name('files.index');
         Route::get('/terminal', \App\Livewire\Terminal\Console::class)->name('terminal.index');
         Route::get('/api-anahtarlari', \App\Livewire\Api\Keys::class)->name('api.keys');

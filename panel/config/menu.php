@@ -45,6 +45,7 @@ return [
         ['label' => 'Ayarlar ve performans profilleri', 'route' => 'mysql.settings'],
         ['label' => 'phpMyAdmin', 'route' => 'mysql.phpmyadmin'],
     ]],
+    ['key' => 'postgresql', 'label' => 'PostgreSQL', 'icon' => 'db', 'route' => 'pg.index'],
     ['key' => 'backup', 'label' => 'Yedekleme', 'icon' => 'box', 'children' => [
         ['label' => 'Yedekler ve geri yükleme', 'route' => 'backup.index'],
         ['label' => 'Yedekleme ayarları', 'route' => 'backup.settings'],

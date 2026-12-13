@@ -11,6 +11,7 @@ return [
         ['label' => 'DNS kayıtları', 'route' => 'u.dns'],
     ]],
     ['key' => 'databases', 'label' => 'Veritabanları', 'icon' => 'db', 'route' => 'u.databases'],
+    ['key' => 'postgresql', 'label' => 'PostgreSQL', 'icon' => 'db', 'route' => 'u.pg', 'feature' => 'postgresql'],
     ['key' => 'php', 'label' => 'PHP', 'icon' => 'code', 'route' => 'u.php'],
     ['key' => 'apps', 'label' => 'Python uygulamaları', 'icon' => 'code', 'route' => 'u.apps', 'feature' => 'python'],
     ['key' => 'git', 'label' => 'Git ile yayınlama', 'icon' => 'refresh', 'route' => 'u.git', 'feature' => 'git'],

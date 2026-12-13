@@ -1154,7 +1154,7 @@ func destRestoreOp(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	switch p.What {
 	case "files":
 	case "db":
-		if !strings.HasPrefix(p.DB, acct+"_") || stage == "" {
+		if !strings.HasPrefix(strings.TrimPrefix(p.DB, "pg:"), acct+"_") || stage == "" {
 			return nil, Errf("not_found", "bu yedekte %s veritabanı yok", p.DB)
 		}
 		dbs = []string{p.DB}
@@ -1168,8 +1168,10 @@ func destRestoreOp(rctx context.Context, raw json.RawMessage) (any, *Error) {
 						Type string `json:"type"`
 						Name string `json:"name"`
 					}
-					if json.Unmarshal([]byte(line), &n) == nil && n.Type == "file" && strings.HasSuffix(n.Name, ".sql") {
-						dbs = append(dbs, strings.TrimSuffix(n.Name, ".sql"))
+					if json.Unmarshal([]byte(line), &n) == nil && n.Type == "file" {
+						if name := dbNameFromEntry(n.Name); name != "" {
+							dbs = append(dbs, name)
+						}
 					}
 				}
 			}
@@ -1232,9 +1234,10 @@ func destRestoreOp(rctx context.Context, raw json.RawMessage) (any, *Error) {
 		}
 		for _, db := range dbs {
 			j.progress("%s", db)
+			users, file := dbEntryPaths(db)
 			err := restoreDBFrom(ctx, j, st, db,
-				func(fn func(io.Reader) error) error { return dump(stage+"/meta/db-users.sql", fn, false) },
-				func(fn func(io.Reader) error) error { return dump(stage+"/db/"+db+".sql", fn, false) })
+				func(fn func(io.Reader) error) error { return dump(stage+"/"+users, fn, false) },
+				func(fn func(io.Reader) error) error { return dump(stage+"/"+file, fn, false) })
 			if err != nil {
 				failed++
 				j.logf("%s: BAŞARISIZ: %v", db, err)

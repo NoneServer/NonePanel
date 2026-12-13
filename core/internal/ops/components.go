@@ -54,8 +54,9 @@ var components = []compDef{
 	{Key: "python", Title: "Ek Python sürümleri (3.13, 3.14)", Group: "tool", Packages: []string{"python3.13", "python3.14"}, Check: "/usr/bin/python3.14",
 		Desc: "Python uygulamaları için 3.12'ye ek olarak 3.13 ve 3.14. Uygulama başına sürüm seçilir (Python uygulamaları)."},
 	{Key: "postgresql", Title: "PostgreSQL", Group: "server", Packages: []string{"postgresql-server", "postgresql-contrib"}, Check: "/usr/bin/postgres",
-		Desc:  "İsteğe bağlı ikinci veritabanı sunucusu (yalnızca 127.0.0.1). Hesap bazında veritabanı yönetimi sonraki sürümde.",
-		Units: []string{"postgresql.service"}, post: postgresSetup, Note: "Kaldırılınca veriler /var/lib/pgsql altında kalır."},
+		Desc:  "İkinci veritabanı sunucusu (yalnızca 127.0.0.1). Hesaplar kendi PostgreSQL veritabanlarını ve kullanıcılarını açar; yedeklemeye dahildir. Yönetim: Veritabanları → PostgreSQL.",
+		Units: []string{"postgresql.service"}, post: pgSetup, Rebuild: pgNeedsSetup,
+		Note: "Kaldırılınca veriler /var/lib/pgsql altında kalır."},
 	{Key: "imagemagick", Title: "ImageMagick", Group: "tool", Packages: []string{"ImageMagick"}, Check: "/usr/bin/magick",
 		Desc: "Komut satırından resim işleme (convert / magick). PHP eklentisi (imagick) için PHP → Eklentiler."},
 	{Key: "wpcli", Title: "WP-CLI", Group: "tool", Check: "/usr/local/bin/wp",
@@ -251,15 +252,6 @@ func clamavSetup(ctx context.Context) error {
 		fmt.Fprintln(os.Stderr, "freshclam (ilk indirme; servis yeniden deneyecek):", err)
 	}
 	return nil
-}
-
-func postgresSetup(ctx context.Context) error {
-	if _, err := os.Stat("/var/lib/pgsql/data/PG_VERSION"); err == nil {
-		return nil // önceki kurulumdan veri var: dokunma
-	}
-	cmd := exec.CommandContext(ctx, "/usr/bin/postgresql-setup", "--initdb")
-	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
-	return cmd.Run()
 }
 
 const (

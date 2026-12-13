@@ -86,8 +86,13 @@ class Databases extends Component
                 case 'create':
                     $this->validate(['mName' => ['required', 'regex:/^[a-z0-9][a-z0-9_]{0,31}$/']], ['mName.regex' => __('Küçük harf, rakam ve _ (en fazla 32 karakter).')], ['mName' => __('ad')]);
                     $limit = (int) Features::effective($me, 'databases');
-                    if ($limit !== -1 && count($this->dbs) >= $limit) {
-                        $this->addError('mName', __('Veritabanı sınırın dolu (:count/:limit). Daha fazlası için hizmet sağlayıcınla görüş.', ['count' => count($this->dbs), 'limit' => $limit]));
+                    $count = count($this->dbs);
+                    try { // sınır MySQL + PostgreSQL toplamı (karar #113)
+                        $count += count($core->call('pg.list')['databases'] ?? []);
+                    } catch (NoneCoreException) {
+                    }
+                    if ($limit !== -1 && $count >= $limit) {
+                        $this->addError('mName', __('Veritabanı sınırın dolu (:count/:limit). Daha fazlası için hizmet sağlayıcınla görüş.', ['count' => $count, 'limit' => $limit]));
 
                         return;
                     }

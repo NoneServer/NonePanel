@@ -540,7 +540,8 @@ func stageAccount(ctx context.Context, j *BackupJob, stage string, st AccountSta
 		}
 		dbs = append(dbs, d)
 	}
-	return dbs, warns, nil
+	pdbs, pwarns := pgStage(ctx, j, stage, u) // PostgreSQL (#113)
+	return append(dbs, pdbs...), append(warns, pwarns...), nil
 }
 
 // homeMembers hesabın ana dizinindeki öğeler (tmp hariç)
@@ -878,13 +879,17 @@ func restoreTar(ctx context.Context, rd io.Reader, st AccountState, rel string) 
 }
 
 func restoreDB(ctx context.Context, j *BackupJob, p string, st AccountState, db string) error {
+	users, dump := dbEntryPaths(db)
 	return restoreDBFrom(ctx, j, st, db,
-		func(fn func(io.Reader) error) error { return extractEntry(p, "meta/db-users.sql", fn) },
-		func(fn func(io.Reader) error) error { return extractEntry(p, "db/"+db+".sql", fn) })
+		func(fn func(io.Reader) error) error { return extractEntry(p, users, fn) },
+		func(fn func(io.Reader) error) error { return extractEntry(p, dump, fn) })
 }
 
 // restoreDBFrom kaynaktan bağımsız veritabanı geri yükleme (yerel arşiv ya da dış hedef)
 func restoreDBFrom(ctx context.Context, j *BackupJob, st AccountState, db string, users, dump func(func(io.Reader) error) error) error {
+	if n, ok := strings.CutPrefix(db, "pg:"); ok {
+		return restorePGFrom(ctx, j, st, n, users, dump)
+	}
 	if !strings.HasPrefix(db, st.Username+"_") {
 		return errf("veritabanı bu hesaba ait değil: %s", db)
 	}

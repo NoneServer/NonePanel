@@ -731,5 +731,20 @@
  "yayın sürüyor",
  "yayın sürüyor; bitince kaldır",
  "yayın yok: %s",
- "anahtar üretilemedi: %v"
+ "anahtar üretilemedi: %v",
+ "%s bu hesaba ait değil",
+ "PostgreSQL kullanıcısı yok",
+ "PostgreSQL kurulu değil (Servisler → Bileşenler)",
+ "ad küçük harf, rakam ve alt çizgi olmalı (en fazla 32 karakter)",
+ "bu adla bir kullanıcı zaten var",
+ "bu adla bir veritabanı zaten var",
+ "onay için veritabanının tam adını yaz",
+ "yetki all, readonly ya da none olmalı",
+ "İkinci veritabanı sunucusu (yalnızca 127.0.0.1). Hesaplar kendi PostgreSQL veritabanlarını ve kullanıcılarını açar; yedeklemeye dahildir. Yönetim: Veritabanları → PostgreSQL.",
+ "%s → %s: %v",
+ "%s: %.200s",
+ "%s: %s (PostgreSQL) yedeklenemedi: %v",
+ "PostgreSQL: %v",
+ "atlandı (geçersiz kullanıcı kaydı): %.60s",
+ "pg_restore: %s"
 ]

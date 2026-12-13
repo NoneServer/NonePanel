@@ -927,8 +927,9 @@ func accountSuspend(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	note(applyNft(ctx, &s, ""))
 	note(run(ctx, "/usr/sbin/usermod", "-e", "1", s.Username)) // hesap süresi doldu: parola + anahtar girişi kapalı
 	note(systemctl(ctx, "stop", "nonepanel-fpm@"+s.Username+".service"))
-	note(writeApache(ctx, s)) // askıda: hesabın Apache'si durur (#109); pkill'den önce, yoksa systemd yeniden başlatır
-	appsStop(ctx, s)          // Python uygulamaları da (#110)
+	note(writeApache(ctx, s))        // askıda: hesabın Apache'si durur (#109); pkill'den önce, yoksa systemd yeniden başlatır
+	appsStop(ctx, s)                 // Python uygulamaları da (#110)
+	pgSuspend(ctx, s.Username, true) // PostgreSQL kullanıcıları giriş yapamaz (#113)
 	_ = run(ctx, "/usr/bin/pkill", "-KILL", "-u", s.Username)
 	note(writeFileAtomic(filepath.Join(vhostDir, s.Username+".conf"), []byte(renderVhost(s)), 0o644))
 	note(reloadNginx(ctx))
@@ -963,6 +964,7 @@ func accountUnsuspend(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	note(systemctl(ctx, "start", "nonepanel-fpm@"+s.Username+".service"))
 	note(writeApache(ctx, s)) // Apache uyumluluk modu (#109)
 	appsStart(ctx, s)         // Python uygulamaları (#110)
+	pgSuspend(ctx, s.Username, false)
 	note(writeFileAtomic(filepath.Join(vhostDir, s.Username+".conf"), []byte(renderVhost(s)), 0o644))
 	note(reloadNginx(ctx))
 	note(applyNft(ctx, &s, ""))
@@ -1062,6 +1064,8 @@ func accountDelete(rctx context.Context, raw json.RawMessage) (any, *Error) {
 
 	// 2b. veritabanları: yedeklenip silinir, kullanıcılar kaldırılır
 	dbBackups, dbWarn := dropAccountDatabases(ctx, u)
+	pgBackups, pgWarn := pgDropAccount(ctx, u) // PostgreSQL (#113): dökümler karantinaya
+	dbBackups, dbWarn = append(dbBackups, pgBackups...), append(dbWarn, pgWarn...)
 	warn = append(warn, dbWarn...)
 
 	// 3. home → karantina. Sahiplik root'a çevrilir: uid ileride başka hesaba verilirse eski dosyalara erişemesin

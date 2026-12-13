@@ -36,15 +36,16 @@ var allowed = map[string]bool{
 	"/usr/bin/mariadb-dump":        true,
 	"/usr/bin/dnf":                 true,
 	// hesap yönetimi (Faz 1)
-	"/usr/sbin/usermod":    true,
-	"/usr/sbin/chpasswd":   true,
-	"/usr/sbin/semanage":   true,
-	"/usr/sbin/restorecon": true,
-	"/usr/bin/openssl":     true, // klasör koruması parola özeti (passwd -6, #106)
-	"/usr/sbin/httpd":      true, // Apache uyumluluk modu yapılandırma testi (-t, #109)
-	"/usr/bin/setfacl":     true,
-	"/usr/bin/getfacl":     true,
-	"/usr/bin/pkill":       true,
+	"/usr/sbin/usermod":         true,
+	"/usr/sbin/chpasswd":        true,
+	"/usr/sbin/semanage":        true,
+	"/usr/sbin/restorecon":      true,
+	"/usr/bin/postgresql-setup": true, // PostgreSQL bileşeninin ilk kurulumu (karar #113)
+	"/usr/bin/openssl":          true, // klasör koruması parola özeti (passwd -6, #106)
+	"/usr/sbin/httpd":           true, // Apache uyumluluk modu yapılandırma testi (-t, #109)
+	"/usr/bin/setfacl":          true,
+	"/usr/bin/getfacl":          true,
+	"/usr/bin/pkill":            true,
 	// sunucu işlemleri
 	"/usr/sbin/shutdown":   true,
 	"/usr/bin/timedatectl": true,

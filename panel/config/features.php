@@ -21,6 +21,7 @@ return [
         'cron' => ['Zamanlanmış görevler', 'Müşteri kendi cron görevlerini ekleyebilir; görevler hesap kullanıcısıyla, paketin kaynak sınırları içinde ve kafeste çalışır. Kapatılınca mevcut görevler duraklatılır.', 'bool', true, 'now'],
         'ssl' => ['Ücretsiz SSL', 'Let\'s Encrypt sertifikası, otomatik yenileme.', 'bool', true, 'later'],
         'python' => ['Python uygulamaları', 'Django, Flask, FastAPI gibi uygulamaları çalıştırma (hesap başına en fazla 10; her uygulama hesabın kaynak sınırları içinde). Kapatılınca çalışan uygulamalar durmaz; müşteri yalnızca durdurup kaldırabilir.', 'bool', false, 'panel'],
+        'postgresql' => ['PostgreSQL veritabanları', 'Müşteri kendi PostgreSQL veritabanlarını ve kullanıcılarını açar (sunucuda PostgreSQL bileşeni kuruluysa). Veritabanı sınırı MySQL ile toplam sayılır. Kapatılınca mevcut veritabanları çalışmaya devam eder; müşteri yalnızca silebilir.', 'bool', false, 'panel'],
         'git' => ['Git ile yayınlama', 'Depodan (GitHub, GitLab, Bitbucket…) sitenin klasörüne yayınlama; elle ya da webhook ile otomatik (hesap başına en fazla 20). Kapatılınca yeni yayın başlatılamaz; müşteri tanımlarını kaldırabilir.', 'bool', false, 'panel'],
         'apache_compat' => ['Apache modu (.htaccess)', 'Müşteri sitelerini kendisi Apache arkasına alabilir, .htaccess dosyalarını denetleyip düzeltebilir ve hazır kurallar yazabilir (sunucuda Apache bileşeni kuruluysa). Kapatılınca açık siteler çalışmaya devam eder; müşteri yalnızca nginx\'e döndürebilir.', 'bool', false, 'panel'],
     ],

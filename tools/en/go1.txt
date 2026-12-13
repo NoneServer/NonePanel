@@ -731,3 +731,18 @@
 730	a deployment is in progress; remove it when it finishes
 731	no such deployment: %s
 732	could not generate the key: %v
+733	%s does not belong to this account
+734	the postgres user does not exist
+735	PostgreSQL is not installed (Services → Components)
+736	the name must use lowercase letters, digits and underscores (at most 32 characters)
+737	a user with this name already exists
+738	a database with this name already exists
+739	type the database's full name to confirm
+740	the privilege must be all, readonly or none
+741	A second database server (127.0.0.1 only). Accounts create their own PostgreSQL databases and users; included in backups. Management: Databases → PostgreSQL.
+742	%s → %s: %v
+743	%s: %.200s
+744	%s: %s (PostgreSQL) could not be backed up: %v
+745	PostgreSQL: %v
+746	skipped (invalid user record): %.60s
+747	pg_restore: %s
