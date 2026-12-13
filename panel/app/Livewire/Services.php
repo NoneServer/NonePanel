@@ -49,7 +49,7 @@ class Services extends Component
     public function ask(string $unit, string $action): void
     {
         $s = collect($this->services)->firstWhere('unit', $unit);
-        if (! $s || ! isset(self::ACTIONS[$action]) || ($s['kind'] === 'locked' && $action !== 'restart')) {
+        if (! $s || ! isset(self::ACTIONS[$action]) || (in_array($s['kind'], ['locked', 'account'], true) && $action !== 'restart')) {
             return;
         }
         $this->resetErrorBag();

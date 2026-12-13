@@ -54,7 +54,7 @@ class Dashboard extends Component
         $this->loadJobs($core);
         try {
             $this->info = $core->call('system.info');
-            $this->services = $core->call('service.list');
+            $this->services = self::mainServices($core->call('service.list'));
             $this->loadHistory = array_slice([...$this->loadHistory, $this->info['usage']['load'][0] ?? 0], -24);
             if ($full || $this->tick % 2 === 0) {
                 $this->net = $core->call('net.info');
@@ -191,7 +191,7 @@ class Dashboard extends Component
         } catch (NoneCoreException $e) {
             $this->toast('error', $e->getMessage());
         }
-        $this->services = rescue(fn () => $core->call('service.list'), $this->services, false);
+        $this->services = self::mainServices(rescue(fn () => $core->call('service.list'), $this->services, false));
     }
 
     private function toast(string $type, string $message): void
@@ -285,5 +285,11 @@ class Dashboard extends Component
             'user' => auth()->user(),
             'nameservers' => config('nonepanel.nameservers'),
         ]);
+    }
+
+    /** Genel bakış kartında hesap başına Apache süreçleri yer almaz (Servisler sayfasında listelenir) */
+    private static function mainServices(array $list): array
+    {
+        return array_values(array_filter($list, fn ($s) => ($s['kind'] ?? '') !== 'account'));
     }
 }

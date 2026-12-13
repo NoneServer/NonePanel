@@ -49,7 +49,7 @@
                         </div>
                         @if ($s['installed'])
                             <div class="flex flex-wrap items-center gap-1.5 md:justify-end">
-                                @if ($s['kind'] === 'locked')
+                                @if (in_array($s['kind'], ['locked', 'account'], true))
                                     <button type="button" wire:click="ask('{{ $s['unit'] }}', 'restart')" class="np-btn !h-9 !px-3 text-[13px]">{{ __('Yeniden başlat') }}</button>
                                 @else
                                     @if ($on)

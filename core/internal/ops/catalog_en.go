@@ -42,6 +42,7 @@ var catalogEN = map[string]string{
 	"%s havuza eklenemez (loopback, multicast ya da link-local)": "%s can't be added to the pool (loopback, multicast or link-local)",
 	"%s havuzda değil": "%s is not in the pool",
 	"%s havuzda değil; önce IP adresleri sayfasından ekle":                                           "%s is not in the pool; add it on the IP addresses page first",
+	"%s hesabı askıda ya da Apache modunda sitesi yok":                                               "account %s is suspended or has no site in Apache mode",
 	"%s hesabında Apache arkasında site var; önce o siteleri nginx'e döndür":                         "the %s account has sites behind Apache; switch them back to nginx first",
 	"%s için %s zaten izinli":                                                                        "%s is already allowed from %s",
 	"%s için DNS bölgesi bu sunucuda yok; joker sertifika için alan adının DNS'i bu sunucuda olmalı": "there is no DNS zone for %s on this server; a wildcard certificate needs the domain's DNS on this server",

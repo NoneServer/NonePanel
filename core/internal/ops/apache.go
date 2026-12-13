@@ -452,8 +452,10 @@ func apacheSetup(ctx context.Context) error {
 	if err := systemctl(ctx, "daemon-reload"); err != nil {
 		return err
 	}
-	// dağıtımın ortak Apache servisi kullanılmaz (80 portunu nginx tutar)
+	// dağıtımın ortak Apache servisi kullanılmaz (80 portunu nginx tutar): maskelenir, hiçbir yoldan başlatılamaz
 	_ = systemctl(ctx, "disable", "--now", "httpd.service")
+	_ = systemctl(ctx, "mask", "httpd.service")
+	_ = systemctl(ctx, "reset-failed", "httpd.service")
 	// modules.conf bileşenin "kurulu" işaretidir: en son yazılır
 	if err := writeFileAtomic(apacheModules, []byte(apacheModulesConf), 0o644); err != nil {
 		return err
@@ -468,6 +470,7 @@ func apacheTeardown(ctx context.Context) error {
 	}
 	_ = os.RemoveAll(apacheDir)
 	_ = os.Remove(apacheUnitFile)
+	_ = systemctl(ctx, "unmask", "httpd.service")
 	_ = systemctl(ctx, "daemon-reload")
 	_ = run(ctx, "/usr/sbin/semanage", "port", "-d", "-t", "http_port_t", "-p", "tcp", fmt.Sprintf("%d-%d", apachePortMin, apachePortMax))
 	return nil
