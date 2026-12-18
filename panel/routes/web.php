@@ -37,6 +37,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/hesaplar/{username}/musteri-paneli', \App\Http\Controllers\CustomerPanelController::class)->where('username', '[a-z][a-z0-9]{0,15}')->middleware('throttle:20,1')->name('accounts.customer-panel');
         Route::get('/hesaplar/paketler', Accounts\Packages::class)->name('accounts.packages');
         Route::get('/hesaplar/ozellikler', Accounts\Features::class)->name('accounts.features');
+        Route::get('/hesaplar/tasima', Accounts\Migrate::class)->name('accounts.migrate');
+        Route::get('/izleme', \App\Livewire\Monitoring::class)->name('monitoring.index');
         Route::get('/php/surumler', Php\Versions::class)->name('php.versions');
         Route::get('/php/eklentiler', Php\Extensions::class)->name('php.extensions');
         Route::get('/php/ayarlar', Php\Ini::class)->name('php.ini');

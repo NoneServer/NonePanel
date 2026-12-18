@@ -63,6 +63,9 @@ var allowed = map[string]bool{
 	"/usr/bin/rclone":  true,
 	// FTP (karar #99)
 	"/usr/bin/pure-pw":    true,
+	// eski sunucudan taşıma (karar #122): geçici anahtarla SSH
+	"/usr/bin/ssh":        true,
+	"/usr/bin/ssh-keygen": true,
 	"/usr/sbin/setsebool": true,
 }
 

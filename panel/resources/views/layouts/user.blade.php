@@ -20,7 +20,7 @@
 @endif
 <div class="flex min-h-screen flex-wrap">
     <aside data-np-side class="np-side hidden flex-col gap-5 border-r px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[248px] lg:flex-none lg:overflow-y-auto np-scroll" style="background:var(--side);border-color:var(--border)"
-        x-data="npSide" data-open="{{ collect($npMenu)->first(fn ($i) => collect($i['children'] ?? [])->contains(fn ($c) => is_array($c) && isset($c['route']) && request()->routeIs($c['route'])))['key'] ?? null }}" x-on:click="onClick($event)" x-on:keydown.window="key($event)">
+        x-data="npSide" data-open="{{ collect($npMenu)->first(fn ($i) => collect($i['children'] ?? [])->contains(fn ($c) => is_array($c) && isset($c['route']) && request()->routeIs($c['route'])))['key'] ?? null }}" x-on:click="onClick($event)" x-on:keydown.window="key($event)" x-on:mouseover="tip($event)" x-on:focusin="tip($event)" x-on:mouseleave="untip()" x-on:focusout="untip()">
         <div class="np-side-head flex items-center gap-1">
         <a href="{{ route('u.dashboard') }}" class="np-side-brand flex min-w-0 flex-1 items-center gap-3 px-2" wire:navigate>
             <x-logo />
@@ -30,7 +30,7 @@
             </div>
         </a>
         <button type="button" x-on:click.stop="toggleMini()" class="np-side-toggle grid h-8 w-8 flex-none place-items-center rounded-lg np-muted"
-            x-bind:aria-label="mini ? @js(__('Menüyü genişlet')) : @js(__('Menüyü daralt'))" x-bind:aria-expanded="!mini" x-bind:title="mini ? @js(__('Menüyü genişlet (Ctrl+B)')) : @js(__('Menüyü daralt (Ctrl+B)'))">
+            x-bind:aria-label="mini ? @js(__('Menüyü genişlet')) : @js(__('Menüyü daralt'))" x-bind:aria-expanded="!mini" x-bind:data-np-tip="mini ? @js(__('Menüyü genişlet (Ctrl+B)')) : @js(__('Menüyü daralt (Ctrl+B)'))">
             <x-icon name="chevron" :size="18" class="np-side-chev" />
         </button>
         </div>

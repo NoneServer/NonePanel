@@ -48,6 +48,8 @@ func main() {
 		os.Exit(ops.ScanRun(os.Args[2:])) // tarama işi (karar #102): systemd birimi içinde
 	case "scan-cron":
 		os.Exit(ops.ScanCron(os.Args[2:])) // zamanlanmış tarama (karar #102): crond çalıştırır
+	case "migrate-run":
+		os.Exit(ops.MigrateRun(os.Args[2:])) // eski sunucudan taşıma işi (karar #122): systemd birimi içinde
 	case "waf-guard":
 		os.Exit(ops.WafGuard(os.Args[2:])) // WAF koruyucusu (karar #103): nginx ExecStartPre
 	case "pty":
@@ -90,6 +92,7 @@ func serve(args []string) {
 		log.Printf("UYARI: hesap ağ kuralları yüklenemedi: %v", err)
 	}
 	ops.StartRenewer(ctx)
+	ops.StartMetrics(ctx) // izleme geçmişi (#123)
 	ops.EnsureWebUp(ctx) // açılışta nginx başlayamadıysa bir kez dene (#120)
 	ops.StartHousekeeping(ctx)
 	ops.StartPmaCleaner(ctx)

@@ -35,6 +35,9 @@ class Alerts
         'ticket_new' => ['Yeni destek talebi', 'info', true],
         'ticket_reply' => ['Destek talebine müşteri yanıtı', 'info', true],
         'login_new_device' => ['Yeni cihazdan panel girişi', 'info', false], // e-posta ayrıca yalnızca giriş yapan yöneticiye (#104)
+        'site_down' => ['Site erişilemiyor', 'critical', true],   // izleme (#123)
+        'site_up' => ['Site yeniden erişilebilir', 'info', true],
+        'resource_high' => ['Sunucu kaynak kullanımı yüksek', 'warning', true],
     ];
 
     public static function mailEnabled(string $event): bool

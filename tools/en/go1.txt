@@ -766,3 +766,63 @@
 765	the item is not in quarantine
 766	the %s folder is used by the panel; it can't be deleted, moved or have its permissions changed (its contents are free)
 767	unsafe permission: %s. Permissions that let everyone write (e.g. 777, 666) can't be set; use 644 for files and 755 for folders
+768	A migration for %s is already queued
+769	%s could not be created: %s
+770	the address or port is wrong, or the old server's firewall blocks this server
+771	transfer did not start: %v
+772	archive could not be read: %v
+773	not found in the archive: %s
+774	the archive has too many files (%d+)
+775	the public key was not added to /root/.ssh/authorized_keys on the old server, or the IP restriction (from=) does not match this server's outgoing address
+776	could not connect: %s
+777	could not connect: %s (%s)
+778	could not connect: %v
+779	this folder cannot be used: %s
+780	this migration is closed
+781	this migration is closed; start a new one
+782	must be a file or a folder
+783	dump could not be taken: %v
+784	old server: %s
+785	the old server's host key changed since the first connection; close the migration and start again
+786	invalid port
+787	invalid server address
+788	invalid migration ID
+789	invalid database name
+790	import could not be prepared: %v
+791	import failed: %s
+792	no such operation: %s
+793	source account is not in the scan: %s
+794	mode must be ssh or archive
+795	the folder has too many files
+796	user %s could not be created: %v
+797	import could not be prepared for user %s (password hash could not be read)
+798	mysqldump: %s
+799	migration could not be started: %s
+800	migration not found
+801	cannot be closed while the migration is running
+802	cannot rescan while the migration is running
+803	xz compression is not supported; repack as .tar.gz
+804	no site folder (public_html) or database dump was found in the backup
+805	privileges could not be granted (%s): %s
+806	the path must start with / (e.g. /backup/ali.tar.gz)
+807	zstd compression is not supported; repack as .tar.gz
+808	%s %s %s: %s
+809	%s transferred
+810	%s jobs added, left disabled: turn them on in Cron jobs after pointing the domain to this server (so they don't run on both servers)
+811	%s could not be read: %s
+812	%s → %s (%s, %s s)
+813	%s: %s record sets imported (the old server's IP was replaced with %s)
+814	%s: there is no DNS zone on this server, records were not imported
+815	%s: the zone could not be read: %s
+816	@reboot job not imported: %s
+817	not imported (%s): %s
+818	these items in the root of the home folder were not imported (the account cannot write there; if needed, move them under public_html with the file manager): %s
+819	mailboxes are not migrated in this version (%s mailboxes: %s). They stay on the old server; keep the domain's MX record pointing to the old server.
+820	no accounts to migrate were found on the old server (no users under /home)
+821	could not be read: %s
+822	the backup has no site files; only databases are migrated
+823	the new names were written to these configuration files: %s
+824	the keyword can be at most 200 characters
+825	range must be 1h, 24h, 7d or 30d
+826	at most 200 addresses can be checked
+827	invalid address: %s (must start with http:// or https://)

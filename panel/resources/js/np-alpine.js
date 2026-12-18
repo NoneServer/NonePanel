@@ -89,7 +89,40 @@ document.addEventListener('alpine:init', () => {
             this.open = this.$el.dataset.open || null;
             try { this.mini = localStorage.getItem('np-side') === 'mini'; } catch (_) {}
         },
+        // Etiket balonu: daraltılmış menüde simgenin adı (gruplarda grup adı, rozet varsa sayısı) sağında görünür.
+        // Yan menü kaydırılabilir olduğundan balon body'de, sabit konumda durur (taşmada kırpılmaz).
+        tipEl() {
+            let el = document.querySelector('body > .np-tip');
+            if (!el) {
+                el = document.createElement('div');
+                el.className = 'np-tip';
+                el.setAttribute('role', 'tooltip');
+                document.body.appendChild(el);
+            }
+            return el;
+        },
+        tip(e) {
+            const t = e.target.closest ? e.target.closest('[data-np-tip], .np-nav a, .np-nav button, .np-nav .np-soon, .np-side-find label, .np-side-brand') : null;
+            if (!t || !this.$root.contains(t)) return this.untip();
+            let text = t.dataset.npTip || '';
+            if (!text && !this.mini) return this.untip();
+            if (!text) {
+                const g = t.tagName === 'BUTTON' && t.closest('[data-np-group]');
+                text = (g && g.dataset.npLabel) || t.dataset.npItem || t.getAttribute('aria-label') || '';
+                if (!text) { const i = t.querySelector('input'); text = (i && i.getAttribute('aria-label')) || t.textContent.trim(); }
+                const b = t.querySelector('[data-np-badge]');
+                if (b && b.textContent.trim()) text += ' · ' + b.textContent.trim();
+                if (g) text += '  ›';
+            }
+            const el = this.tipEl(), r = t.getBoundingClientRect();
+            el.textContent = text;
+            el.style.left = (this.$root.getBoundingClientRect().right + 8) + 'px';
+            el.style.top = (r.top + r.height / 2) + 'px';
+            el.classList.add('is-on');
+        },
+        untip() { const el = document.querySelector('body > .np-tip'); if (el) el.classList.remove('is-on'); },
         toggleMini() {
+            this.untip();
             this.mini = !this.mini;
             try { localStorage.setItem('np-side', this.mini ? 'mini' : 'full'); } catch (_) {}
             if (this.mini) document.documentElement.dataset.side = 'mini';
@@ -142,6 +175,43 @@ document.addEventListener('alpine:init', () => {
                 this.toggleMini();
             }
         },
+    }));
+
+    // İzleme grafiği (#123): fareyle en yakın örneğin zamanı ve değerleri. data-hover: [{x (0–1), t, v: []}],
+    // data-names: seri adları, data-unit: pct | load | bytes
+    Alpine.data('npChart', () => ({
+        on: false,
+        lineStyle: '',
+        tipStyle: '',
+        text: '',
+        init() {
+            try { this.pts = JSON.parse(this.$el.dataset.hover || '[]'); } catch (_) { this.pts = []; }
+            try { this.names = JSON.parse(this.$el.dataset.names || '[]'); } catch (_) { this.names = []; }
+            this.unit = this.$el.dataset.unit || 'pct';
+            this.nf = new Intl.NumberFormat(document.documentElement.lang || undefined, { maximumFractionDigits: 1 });
+        },
+        fmt(v) {
+            if (this.unit === 'pct') return '%' + this.nf.format(v);
+            if (this.unit === 'load') return new Intl.NumberFormat(document.documentElement.lang || undefined, { maximumFractionDigits: 2 }).format(v);
+            const u = [t('bps', 'B/sn'), t('kbps', 'KB/sn'), t('mbps', 'MB/sn'), t('gbps', 'GB/sn')];
+            let i = 0;
+            while (v >= 1024 && i < 3) { v /= 1024; i++; }
+            return this.nf.format(v) + ' ' + u[i];
+        },
+        move(e) {
+            if (!this.pts.length) return;
+            const plot = this.$refs.plot.getBoundingClientRect(), root = this.$root.getBoundingClientRect();
+            const fx = (e.clientX - plot.left) / plot.width;
+            let best = null, bd = 1;
+            for (const p of this.pts) { const d = Math.abs(p.x - fx); if (d < bd) { bd = d; best = p; } }
+            if (!best || bd > 0.04) { this.on = false; return; }
+            const left = plot.left - root.left + best.x * plot.width;
+            this.lineStyle = 'left:' + left + 'px';
+            this.tipStyle = 'left:' + Math.min(Math.max(left, 70), root.width - 70) + 'px';
+            this.text = best.t + ' · ' + best.v.map((v, i) => (this.names.length > 1 ? this.names[i] + ' ' : '') + this.fmt(v)).join(' · ');
+            this.on = true;
+        },
+        leave() { this.on = false; },
     }));
 
     Alpine.data('npToasts', () => ({

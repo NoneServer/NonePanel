@@ -11,3 +11,4 @@ Artisan::command('inspire', function () {
 Illuminate\Support\Facades\Schedule::command('accounts:expire')->hourly()->withoutOverlapping();
 Illuminate\Support\Facades\Schedule::command('panel:scan')->everyTenMinutes()->withoutOverlapping();
 Illuminate\Support\Facades\Schedule::command('support:maintain')->dailyAt('04:20')->withoutOverlapping(); // destek talepleri (#116)
+Illuminate\Support\Facades\Schedule::command('monitor:run')->everyMinute()->withoutOverlapping(5); // izleme (#123)
