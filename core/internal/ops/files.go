@@ -114,6 +114,10 @@ func fmFail(f fm.Fail) *Error {
 		return Errf("conflict", "klasör boş değil: %s", p)
 	case "invalid_name":
 		return Errf("invalid_params", "geçersiz ad: %s", p)
+	case "unsafe_mode":
+		return Errf("invalid_params", "güvenli olmayan izin: %s. Herkesin yazabileceği izinler (ör. 777, 666) verilemez; dosyalar için 644, klasörler için 755 kullan", f.Path)
+	case "protected":
+		return Errf("forbidden", "%s klasörü panel tarafından kullanılıyor; silinemez, taşınamaz ve izinleri değiştirilemez (içindekiler serbest)", p)
 	case "invalid_mode":
 		return Errf("invalid_params", "geçersiz izin: %s (ör. 644, 755)", f.Path)
 	case "root":

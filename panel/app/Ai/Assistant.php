@@ -37,7 +37,7 @@ final class Assistant
             return null;
         }
 
-        return $raw + ['model' => '', 'base_url' => '', 'write' => true];
+        return $raw + ['model' => '', 'fallback' => '', 'base_url' => '', 'write' => true];
     }
 
     public static function pack(array $s): array
@@ -47,9 +47,9 @@ final class Assistant
         return $s;
     }
 
-    public function provider(): Provider
+    public function provider(?string $model = null): Provider
     {
-        return Provider::make($this->settings['provider'], $this->settings['key'], (string) $this->settings['model'],
+        return Provider::make($this->settings['provider'], $this->settings['key'], $model ?? (string) $this->settings['model'],
             $this->scope === Tools::ROOT ? (string) ($this->settings['base_url'] ?? '') : '');
     }
 
@@ -122,12 +122,29 @@ TXT;
         RateLimiter::hit($limiterKey, 60);
 
         $tools = $this->tools();
-        $reply = $this->provider()->chat($this->system(), $this->history($c->messages ?? []), Tools::schemas($tools, $this->scope));
+        $used = (string) $this->settings['model'];
+        $fbModel = (string) ($this->settings['fallback'] ?? '');
+        $primary = $this->provider();
+        if ($fbModel !== '' && $fbModel !== $used) {
+            $primary->waits = [2];
+        }
+        try {
+            $reply = $primary->chat($this->system(), $this->history($c->messages ?? []), Tools::schemas($tools, $this->scope));
+        } catch (AiException $ex) {
+            // seçili model geçici olarak yanıt vermiyorsa (aşırı yük, kota) ayarlardaki yedek modelle bir kez denenir
+            $fb = (string) ($this->settings['fallback'] ?? '');
+            if (! $ex->transient || $fb === '' || $fb === $used) {
+                throw $ex;
+            }
+            \Illuminate\Support\Facades\Log::info('asistan: '.$used.' yanıt vermedi, yedek model: '.$fb.' ('.$ex->getMessage().')');
+            $reply = $this->provider($fb)->chat($this->system(), $this->history($c->messages ?? []), Tools::schemas($tools, $this->scope));
+            $used = $fb;
+        }
         $c->steps++;
         $c->tokens_in += $reply->in;
         $c->tokens_out += $reply->out;
         $c->provider = $this->settings['provider'];
-        $c->model = (string) $this->settings['model'];
+        $c->model = $used;
 
         $calls = array_slice($reply->calls, 0, 8);
         $this->append($c, ['role' => 'assistant', 'text' => $reply->text, 'calls' => $calls,

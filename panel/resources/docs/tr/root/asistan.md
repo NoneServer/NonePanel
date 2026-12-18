@@ -13,7 +13,7 @@ Asistan, seçtiğin yapay zekâ sağlayıcısını (Anthropic Claude, Google Gem
 
 1. **Anahtarı bağla** (ya da **Ayarlar**).
 2. **Sağlayıcı** seç. "Anahtarı buradan al" bağlantısı sağlayıcının anahtar sayfasını açar.
-3. **API anahtarı**'nı yapıştır, **Modelleri getir**, listeden **Model** seç.
+3. **API anahtarı**'nı yapıştır, **Modelleri getir**, listeden **Model** seç. **Yedek model (isteğe bağlı)**: seçili model aşırı yoğun olduğunda (503, kota) bu modelle denenir; ücretsiz modeller sık yoğunlaştığı için hafif bir model seçmen önerilir (ör. Gemini Flash-Lite). Panel önerileni kendisi seçer.
 4. **API adresi** (isteğe bağlı, yalnızca OpenAI): OpenAI uyumlu başka bir servis (ör. OpenRouter) için. Boşsa OpenAI.
 5. **Asistan değişiklik önerebilsin:** açıksa değişiklik önerebilir (her biri önce sana gösterilir); kapalıyken yalnızca bakar ve anlatır.
 6. **Kaydet**.

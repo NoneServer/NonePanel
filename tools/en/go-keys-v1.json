@@ -764,5 +764,7 @@
  "geçersiz öğe",
  "sistem dosyaları geri yüklenmez; NonePanel bunları hesap kayıtlarından yeniden üretir (Tutarlılık denetimi)",
  "~/%s bir klasör değil",
- "öğe karantinada yok"
+ "öğe karantinada yok",
+ "%s klasörü panel tarafından kullanılıyor; silinemez, taşınamaz ve izinleri değiştirilemez (içindekiler serbest)",
+ "güvenli olmayan izin: %s. Herkesin yazabileceği izinler (ör. 777, 666) verilemez; dosyalar için 644, klasörler için 755 kullan"
 ]

@@ -114,6 +114,14 @@
                             <p class="text-[13px] np-muted">{{ __('Anahtarı girip "Modelleri getir"e bas.') }}</p>
                         @endif
                         {!! $err('sModel') !!}</div>
+                    @if (count($models) > 1)
+                        <div class="flex flex-col gap-1.5"><label for="as-f" class="text-[12px] font-semibold np-muted">{{ __('Yedek model (isteğe bağlı)') }}</label>
+                            <select id="as-f" wire:model="sFallback" class="np-input">
+                                <option value="">{{ __('— yok —') }}</option>
+                                @foreach ($models as $m)<option value="{{ $m['id'] }}">{{ $m['name'] }}@if ($m['name'] !== $m['id']) ({{ $m['id'] }})@endif</option>@endforeach
+                            </select>
+                            <span class="text-[12px] np-muted">{{ __('Seçili model aşırı yoğun olduğunda (503, kota) bu modelle denenir. Ücretsiz modeller sık sık yoğunlaşır; hızlı ve kararlı bir model seç (ör. Gemini Flash).') }}</span></div>
+                    @endif
                     @if (! $customer && $sProvider === 'openai')
                         <div class="flex flex-col gap-1.5"><label for="as-b" class="text-[12px] font-semibold np-muted">{{ __('API adresi (isteğe bağlı)') }}</label>
                             <input id="as-b" wire:model="sBase" class="np-input font-mono" placeholder="https://api.openai.com/v1" spellcheck="false">

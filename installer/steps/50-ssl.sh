@@ -5,7 +5,8 @@ log() { echo "[50-ssl] $*"; }
 
 log "klasörler"
 install -d -m 0700 /etc/nonepanel/acme /etc/nonepanel/ssl
-install -d -m 0755 /var/lib/nonepanel /var/lib/nonepanel/acme-challenge
+install -d -m 0755 /var/lib/nonepanel/acme-challenge
+chmod 0711 /var/lib/nonepanel # içerik listelenmesin (#120); nginx acme-challenge'a geçebilir
 
 log "SELinux: sertifikalar cert_t, doğrulama dosyaları nginx'in okuyabileceği içerik"
 semanage fcontext -a -t cert_t '/etc/nonepanel/ssl(/.*)?' 2>/dev/null || semanage fcontext -m -t cert_t '/etc/nonepanel/ssl(/.*)?'

@@ -109,6 +109,12 @@ func Clean(p string) (string, *Fail) {
 	return c, nil
 }
 
+// protectedPaths ana klasörde NonePanel'in kullandığı klasörler (#120): silinemez, taşınamaz, izinleri
+// değiştirilemez (içindekiler serbest). Silinirse site, günlükler ya da uygulamalar bozulur.
+var protectedPaths = map[string]bool{"public_html": true, "logs": true, "tmp": true, "apps": true, ".ssh": true}
+
+func isProtected(rel string) bool { return protectedPaths[strings.Trim(rel, "/")] }
+
 // ValidName yeni oluşturulacak bir ad
 func ValidName(n string) bool {
 	return n != "" && n != "." && n != ".." && len(n) <= 255 && !strings.ContainsAny(n, "/\x00")
@@ -388,6 +394,12 @@ func (w *worker) rename(from, to string) (any, error) {
 	if to == from || strings.HasPrefix(to+"/", from+"/") {
 		return nil, fail("into_self", from)
 	}
+	if isProtected(from) {
+		return nil, fail("protected", from)
+	}
+	if isProtected(to) {
+		return nil, fail("protected", to)
+	}
 	a, an, err := w.parent(from)
 	if err != nil {
 		return nil, err
@@ -569,6 +581,9 @@ func (w *worker) remove(paths []string) (any, error) {
 		if p == "" {
 			return nil, fail("root", "")
 		}
+		if isProtected(p) {
+			return map[string]any{"deleted": done}, fail("protected", p)
+		}
 		dfd, name, err := w.parent(p)
 		if err != nil {
 			return map[string]any{"deleted": done}, err
@@ -587,6 +602,13 @@ func (w *worker) chmod(rel, mode string) (any, error) {
 	m, err := strconv.ParseUint(mode, 8, 32)
 	if err != nil || m > 0o777 {
 		return nil, fail("invalid_mode", mode)
+	}
+	// herkese yazma izni (ör. 777, 666) ve sahibinin okuyamadığı izin verilmez (#120)
+	if m&0o002 != 0 || m&0o400 == 0 {
+		return nil, fail("unsafe_mode", mode)
+	}
+	if isProtected(rel) {
+		return nil, fail("protected", rel)
 	}
 	dfd, name, err := w.parent(rel)
 	if err != nil {

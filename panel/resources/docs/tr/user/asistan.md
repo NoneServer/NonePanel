@@ -13,7 +13,7 @@ Asistan, seçtiğin sağlayıcıyı (Anthropic Claude, Google Gemini ya da OpenA
 
 1. **Anahtarı bağla**.
 2. **Sağlayıcı** seç; "Anahtarı buradan al" bağlantısından anahtar oluştur.
-3. **API anahtarı**'nı yapıştır → **Modelleri getir** → **Model** seç.
+3. **API anahtarı**'nı yapıştır → **Modelleri getir** → **Model** seç. İstersen **Yedek model** de seç: seçili model aşırı yoğun olduğunda (503, kota) onunla denenir.
 4. **Asistan değişiklik önerebilsin** (kapalıyken yalnızca bakar ve anlatır).
 5. **Kaydet**.
 

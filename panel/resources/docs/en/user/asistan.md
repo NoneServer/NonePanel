@@ -13,7 +13,7 @@ The assistant uses the provider you choose (Anthropic Claude, Google Gemini or O
 
 1. **Connect key**.
 2. Choose a **Provider**; create a key from the "Get a key here" link.
-3. Paste the **API key** → **Fetch models** → choose a **Model**.
+3. Paste the **API key** → **Fetch models** → choose a **Model**. Optionally choose a **Fallback model** too: it is used when the selected model is overloaded (503, quota).
 4. **The assistant may suggest changes** (when off it only looks and explains).
 5. **Save**.
 

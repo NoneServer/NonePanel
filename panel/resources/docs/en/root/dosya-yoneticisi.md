@@ -48,10 +48,12 @@ Select with the boxes at the start of rows (**Select all** too); "n selected" ap
 | Move | Moves to a target folder (path relative to home; the folder must exist). |
 | Copy | Copies to a target folder. |
 | Compress | Collects the selection into one zip file. |
-| Permissions | Changes permissions. Usually **644** for files and **755** for folders. Permissions that let others write (e.g. 777) are not recommended. |
+| Permissions | Changes permissions. Usually **644** for files and **755** for folders. Permissions that let everyone write (e.g. 777, 666) can't be set. |
 | Delete | The selection and everything in its folders is deleted **permanently**; it can't be undone. If you have a backup you can go back to it. |
 
 For a single item there is also **Rename**.
+
+**Security rules:** permissions that let everyone write (e.g. 777, 666) can't be set. The `public_html`, `logs`, `tmp`, `apps` and `.ssh` folders in the home folder are used by the panel; they can't be deleted, moved or have their permissions changed (the files inside them are free).
 
 ## Extracting archives
 

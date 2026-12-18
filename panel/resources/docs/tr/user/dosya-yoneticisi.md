@@ -34,7 +34,9 @@ Satırların başındaki kutularla seç (**Tümünü seç**):
 |---|---|
 | Taşı / Kopyala | Hedef klasöre (ana klasöre göre yol; klasör var olmalı). |
 | Arşivle | Seçilenleri bir zip dosyasında toplar. |
-| İzinler | Dosyalar için genelde **644**, klasörler için **755**. 777 önerilmez. |
+| İzinler | Dosyalar için genelde **644**, klasörler için **755**. 777 ve 666 gibi herkesin yazabileceği izinler verilemez. |
 | Sil | **Kalıcı olarak** siler; geri alınamaz. Yedekten dönebilirsin ([Yedekler](yedekler)). |
 
 Tek öğede **Yeniden adlandır**. Zip/tar.gz satırında **Arşivi aç**: hedef klasörü seç. Arşivdeki sembolik bağlantılar ve klasör dışına çıkmaya çalışan girdiler güvenlik için atlanır.
+
+**Güvenlik kuralları:** herkesin yazabileceği izinler (ör. 777, 666) verilemez. Ana klasördeki `public_html`, `logs`, `tmp`, `apps` ve `.ssh` klasörleri panel tarafından kullanılır; silinemez, taşınamaz ve izinleri değiştirilemez (içlerindeki dosyalar serbest).

@@ -173,7 +173,7 @@
                     @endif
                     @if ($modal === 'chmod')
                         <input wire:model="mMode" class="np-input font-mono" inputmode="numeric" maxlength="4" aria-label="{{ __('İzin') }}" placeholder="644">
-                        <p class="text-[12px] np-muted">{{ __('Dosyalar için genelde 644, klasörler için 755. Başkalarının yazabileceği izinler (ör. 777) önerilmez.') }}</p>
+                        <p class="text-[12px] np-muted">{{ __('Dosyalar için genelde 644, klasörler için 755. Güvenlik için herkesin yazabileceği izinler (ör. 777, 666) verilemez.') }}</p>
                     @endif
                     @if ($modal === 'delete')
                         <div class="rounded-xl px-4 py-3 text-[13px]" style="background:var(--accent-soft);color:var(--accent-text)">{{ __('Seçilen öğeler ve klasörlerin içindeki her şey kalıcı olarak silinir. Bu geri alınamaz; yedeğin varsa oradan dönebilirsin.') }}</div>

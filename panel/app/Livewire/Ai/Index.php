@@ -37,6 +37,7 @@ class Index extends Component
     public string $sModel = '';
     public string $sBase = '';
     public bool $sWrite = true;
+    public string $sFallback = '';
     public bool $hasKey = false;
     public array $models = [];
     public int $target = 0;
@@ -253,9 +254,10 @@ class Index extends Component
         $this->sModel = $s['model'] ?? '';
         $this->sBase = $s['base_url'] ?? '';
         $this->sWrite = (bool) ($s['write'] ?? true);
+        $this->sFallback = (string) ($s['fallback'] ?? '');
         $this->hasKey = (bool) $s;
         $this->sKey = '';
-        $this->models = $this->sModel !== '' ? [['id' => $this->sModel, 'name' => $this->sModel]] : [];
+        $this->models = collect([$this->sModel, $this->sFallback])->filter()->unique()->map(fn ($m) => ['id' => $m, 'name' => $m])->values()->all();
         $this->modal = 'settings';
     }
 
@@ -297,6 +299,11 @@ class Index extends Component
         if ($this->sModel === '' || ! collect($list)->contains('id', $this->sModel)) {
             $this->sModel = self::suggest($this->sProvider, $list);
         }
+        // yedek model önerisi: hafif ve az yoğun model (Gemini'de Flash-Lite, Claude'da Haiku, OpenAI'da mini)
+        if ($this->sFallback === '' || ! collect($list)->contains('id', $this->sFallback)) {
+            $sug = self::suggestFallback($this->sProvider, $list);
+            $this->sFallback = $sug !== $this->sModel ? $sug : '';
+        }
     }
 
     /** Önerilen varsayılan model: Claude'da Sonnet, Gemini'de Flash (ücretsiz katmanı olan), OpenAI'da ilk */
@@ -304,12 +311,29 @@ class Index extends Component
     {
         $ids = array_column($list, 'id');
         $pick = fn (string $re) => collect($ids)->first(fn ($i) => preg_match($re, $i));
+        // aynı kalıptaki en yeni sürüm (listede eskiler de olur; eski modeller yeni hesaplara kapanabiliyor)
+        $newest = fn (string $re) => collect($ids)->filter(fn ($i) => preg_match($re, $i))
+            ->sort(fn ($a, $b) => version_compare(preg_replace($re, '$1', $b), preg_replace($re, '$1', $a)))->first();
 
         return match ($provider) {
             'anthropic' => $pick('/sonnet/') ?? $ids[0],
-            'gemini' => $pick('/^gemini-[\d.]+-flash$/') ?? $pick('/flash(?!-lite)/') ?? $ids[0],
+            'gemini' => $pick('/^gemini-flash-latest$/') ?? $newest('/^gemini-([\d.]+)-flash$/') ?? $pick('/flash(?!-lite)/') ?? $ids[0],
             default => $pick('/^gpt-[\d.]+(-[a-z]+)?$/') ?? $ids[0],
         };
+    }
+
+    public static function suggestFallback(string $provider, array $list): string
+    {
+        $ids = array_column($list, 'id');
+        $pick = fn (string $re) => collect($ids)->first(fn ($i) => preg_match($re, $i));
+        $newest = fn (string $re) => collect($ids)->filter(fn ($i) => preg_match($re, $i))
+            ->sort(fn ($a, $b) => version_compare(preg_replace($re, '$1', $b), preg_replace($re, '$1', $a)))->first();
+
+        return match ($provider) {
+            'anthropic' => $pick('/haiku/') ?? '',
+            'gemini' => $pick('/^gemini-flash-lite-latest$/') ?? $newest('/^gemini-([\d.]+)-flash-lite$/') ?? '',
+            default => $pick('/^gpt-[\d.]+-mini$/') ?? '',
+        } ?? '';
     }
 
     protected function base(): string
@@ -348,7 +372,8 @@ class Index extends Component
 
             return;
         }
-        $this->storeSettings(Assistant::pack(['provider' => $this->sProvider, 'key' => $key, 'model' => $this->sModel, 'base_url' => $base, 'write' => $this->sWrite]));
+        $fb = ($this->sFallback !== '' && $this->sFallback !== $this->sModel && preg_match('/^[A-Za-z0-9._:\/@-]{1,120}$/', $this->sFallback)) ? $this->sFallback : '';
+        $this->storeSettings(Assistant::pack(['provider' => $this->sProvider, 'key' => $key, 'model' => $this->sModel, 'fallback' => $fb, 'base_url' => $base, 'write' => $this->sWrite]));
         $this->sKey = '';
         $this->modal = null;
         $this->dispatch('toast', type: 'ok', message: __('Asistan ayarları kaydedildi.'));

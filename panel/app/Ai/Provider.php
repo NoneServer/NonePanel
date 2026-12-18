@@ -21,6 +21,9 @@ abstract class Provider
         'openai' => ['OpenAI', 'https://platform.openai.com/api-keys'],
     ];
 
+    /** Geçici hatada bekleme süreleri (sn). Yedek model tanımlıyken kısa tutulur: uzun beklemek yerine yedeğe geçilir. */
+    public array $waits = [2, 5];
+
     public function __construct(protected string $key, protected string $model = '', protected string $baseUrl = '') {}
 
     public static function make(string $provider, string $key, string $model = '', string $baseUrl = ''): self
@@ -60,21 +63,24 @@ abstract class Provider
 
     protected function send(callable $fn): array
     {
-        // geçici hatalarda (bağlantı, 429, 5xx) bir kez, kısa bir beklemeyle yeniden denenir
+        // geçici hatalarda (bağlantı, 429, 5xx) artan beklemeyle iki kez daha denenir; sağlayıcı Retry-After
+        // gönderirse (en fazla 10 sn) ona uyulur. Yine olmazsa hata "geçici" işaretlenir: yedek model devreye girer.
+        $waits = $this->waits;
         for ($try = 0; ; $try++) {
             try {
                 /** @var Response $r */
                 $r = $fn();
             } catch (ConnectionException $e) {
-                if ($try === 0) {
-                    usleep(1500000);
+                if ($try < count($waits)) {
+                    sleep($waits[$try]);
 
                     continue;
                 }
-                throw new AiException(__('Yapay zekâ sağlayıcısına bağlanılamadı (ağ ya da zaman aşımı).'), 0, $e);
+                throw new AiException(__('Yapay zekâ sağlayıcısına bağlanılamadı (ağ ya da zaman aşımı).'), true, $e);
             }
-            if ($try === 0 && ($r->status() === 429 || $r->status() >= 500)) {
-                usleep(2000000);
+            if ($try < count($waits) && ($r->status() === 429 || $r->status() >= 500)) {
+                $ra = (int) $r->header('Retry-After');
+                sleep($ra > 0 && $ra <= 10 ? $ra : $waits[$try]);
 
                 continue;
             }
@@ -86,13 +92,14 @@ abstract class Provider
         }
         $msg = is_array($body) ? (string) ($body['error']['message'] ?? $body['message'] ?? '') : '';
         $msg = mb_substr(trim($msg), 0, 300);
+        $transient = $r->status() === 429 || $r->status() >= 500;
         throw new AiException(match (true) {
             in_array($r->status(), [401, 403], true) => __('Anahtar geçersiz ya da bu işleme yetkisi yok.').($msg ? ' ('.$msg.')' : ''),
             $r->status() === 404 => __('Model bulunamadı; ayarlardan başka bir model seç.').($msg ? ' ('.$msg.')' : ''),
             $r->status() === 429 => __('Sağlayıcının kullanım sınırına ulaşıldı (kota ya da dakika sınırı). Biraz sonra tekrar dene.'),
-            $r->status() >= 500 => __('Sağlayıcı şu an yanıt vermiyor (:s). Biraz sonra tekrar dene.', ['s' => $r->status()]),
+            $r->status() >= 500 => __('Seçili model şu an aşırı yoğun ya da yanıt vermiyor (:s). Biraz sonra tekrar dene ya da asistan ayarlarından bir yedek model seç.', ['s' => $r->status()]),
             default => __('Sağlayıcı isteği reddetti (:s).', ['s' => $r->status()]).($msg ? ' '.$msg : ''),
-        });
+        }, $transient);
     }
 
     /** araç sonucu metni: tüm sağlayıcılarda düz metin (JSON) */

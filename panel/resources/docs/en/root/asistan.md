@@ -13,7 +13,7 @@ The assistant uses the AI provider you choose (Anthropic Claude, Google Gemini o
 
 1. **Connect key** (or **Settings**).
 2. Choose a **Provider**. The "Get a key here" link opens the provider's key page.
-3. Paste the **API key**, press **Fetch models**, pick a **Model** from the list.
+3. Paste the **API key**, press **Fetch models**, pick a **Model** from the list. **Fallback model (optional)**: used when the selected model is overloaded (503, quota); free models are often overloaded, so a light model is recommended (e.g. Gemini Flash-Lite). The panel preselects one.
 4. **API address** (optional, OpenAI only): for another OpenAI-compatible service (e.g. OpenRouter). Empty means OpenAI.
 5. **The assistant may suggest changes:** when on it can suggest changes (each shown to you first); when off it only looks and explains.
 6. **Save**.

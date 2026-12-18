@@ -48,10 +48,12 @@ Satırların başındaki kutularla seç (**Tümünü seç** de var); üstte "n s
 | Taşı | Hedef klasöre taşır (ana klasöre göre yol; klasör var olmalı). |
 | Kopyala | Hedef klasöre kopyalar. |
 | Arşivle | Seçilenleri tek bir zip dosyasında toplar. |
-| İzinler | İzinleri değiştirir. Dosyalar için genelde **644**, klasörler için **755**. Başkalarının yazabileceği izinler (ör. 777) önerilmez. |
+| İzinler | İzinleri değiştirir. Dosyalar için genelde **644**, klasörler için **755**. Herkesin yazabileceği izinler (ör. 777, 666) verilemez. |
 | Sil | Seçilen öğeler ve klasörlerin içindeki her şey **kalıcı olarak** silinir; geri alınamaz. Yedeğin varsa oradan dönebilirsin. |
 
 Tek öğede ayrıca **Yeniden adlandır**.
+
+**Güvenlik kuralları:** herkesin yazabileceği izinler (ör. 777, 666) verilemez. Ana klasördeki `public_html`, `logs`, `tmp`, `apps` ve `.ssh` klasörleri panel tarafından kullanılır; silinemez, taşınamaz ve izinleri değiştirilemez (içlerindeki dosyalar serbest).
 
 ## Arşiv açmak
 

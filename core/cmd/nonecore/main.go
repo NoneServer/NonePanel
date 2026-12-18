@@ -84,11 +84,13 @@ func serve(args []string) {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 	log.Printf("nonecore %s başlıyor, işlemler: %v", ops.Version, ops.Names())
-	ops.EnsurePages() // sitelerin hata/askı/karşılama sayfaları (#117)
+	ops.EnsurePages()     // sitelerin hata/askı/karşılama sayfaları (#117)
+	ops.EnsurePathPerms() // hesaplar diğer hesapların yapılandırmalarını ve panel dosyalarını listeleyemesin (#120)
 	if err := ops.SyncAccounts(ctx); err != nil {
 		log.Printf("UYARI: hesap ağ kuralları yüklenemedi: %v", err)
 	}
 	ops.StartRenewer(ctx)
+	ops.EnsureWebUp(ctx) // açılışta nginx başlayamadıysa bir kez dene (#120)
 	ops.StartHousekeeping(ctx)
 	ops.StartPmaCleaner(ctx)
 	ops.StartFirewallJanitor(ctx)

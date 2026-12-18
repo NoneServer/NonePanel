@@ -2292,5 +2292,10 @@
  "Klasör sahibi hesabın ~/geri-yuklenen/ klasörüne taşınır; var olan dosyaların üzerine yazılmaz.": "The folder is moved to the owner account's ~/geri-yuklenen/ folder; existing files are never overwritten.",
  "Dosyaları sonra dosya yöneticisiyle istediğin yere taşıyabilirsin. Dosyalar hesabın disk kotasına sayılır.": "You can then move the files wherever you want with the file manager. The files count toward the account's disk quota.",
  "Geri yüklenen öğe karantinadan kalkar.": "The restored item leaves the quarantine.",
- "Geri yükleniyor…": "Restoring…"
+ "Geri yükleniyor…": "Restoring…",
+ "Seçili model şu an aşırı yoğun ya da yanıt vermiyor (:s). Biraz sonra tekrar dene ya da asistan ayarlarından bir yedek model seç.": "The selected model is overloaded or not responding right now (:s). Try again later or choose a fallback model in the assistant settings.",
+ "Yedek model (isteğe bağlı)": "Fallback model (optional)",
+ "— yok —": "— none —",
+ "Seçili model aşırı yoğun olduğunda (503, kota) bu modelle denenir. Ücretsiz modeller sık sık yoğunlaşır; hızlı ve kararlı bir model seç (ör. Gemini Flash).": "Used when the selected model is overloaded (503, quota). Free models are often overloaded; pick a fast, stable model (e.g. Gemini Flash).",
+ "Dosyalar için genelde 644, klasörler için 755. Güvenlik için herkesin yazabileceği izinler (ör. 777, 666) verilemez.": "Usually 644 for files and 755 for folders. For security, permissions that let everyone write (e.g. 777, 666) can't be set."
 }

@@ -764,3 +764,5 @@
 763	system files aren't restored; NonePanel regenerates them from the account records (Consistency check)
 764	~/%s is not a folder
 765	the item is not in quarantine
+766	the %s folder is used by the panel; it can't be deleted, moved or have its permissions changed (its contents are free)
+767	unsafe permission: %s. Permissions that let everyone write (e.g. 777, 666) can't be set; use 644 for files and 755 for folders

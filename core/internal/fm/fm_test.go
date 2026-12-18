@@ -69,8 +69,17 @@ func TestBasicOps(t *testing.T) {
 	if _, err := w.rename("kopya", "tasindi"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := w.rename("tasindi", "public_html"); code(err) != "exists" {
-		t.Fatalf("üzerine taşıma: %v", err)
+	if _, err := w.rename("tasindi", "public_html"); code(err) != "protected" {
+		t.Fatalf("panel klasörünün üzerine taşıma: %v", err)
+	}
+	if _, err := w.remove([]string{"public_html"}); code(err) != "protected" {
+		t.Fatalf("panel klasörü silinmemeli: %v", err)
+	}
+	if _, err := w.rename("public_html", "baska"); code(err) != "protected" {
+		t.Fatalf("panel klasörü taşınmamalı: %v", err)
+	}
+	if _, err := w.chmod("tasindi/index.php", "777"); code(err) != "unsafe_mode" {
+		t.Fatalf("herkese yazma izni verilmemeli: %v", err)
 	}
 	if _, err := w.chmod("tasindi/index.php", "600"); err != nil {
 		t.Fatal(err)
@@ -122,7 +131,7 @@ func TestEscape(t *testing.T) {
 	if _, err := w.writeFile("passwd", strings.NewReader("x"), false, true, 0); code(err) != "symlink" {
 		t.Fatalf("bağlantının üzerine yazılmamalı: %v", err)
 	}
-	if _, err := w.chmod("passwd", "777"); code(err) != "symlink" {
+	if _, err := w.chmod("passwd", "755"); code(err) != "symlink" {
 		t.Fatalf("bağlantıda izin değişmemeli: %v", err)
 	}
 	// bağlantıyı silmek hedefi silmez
