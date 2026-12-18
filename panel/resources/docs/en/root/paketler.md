@@ -1,0 +1,39 @@
+---
+title: Packages
+section: Accounts
+order: 21
+routes: accounts.packages
+summary: Packages that set account resource limits (disk, CPU, RAM, processes, PHP).
+---
+A package is a set of resource limits for an account. You choose a package when creating an account; when you change a package you can apply it to the accounts using it. Package features (SFTP, file manager, number of domains…) are on a separate page: [Features](ozellikler).
+
+## List
+
+Each package shows its name, description, limits and how many accounts use it. The **default** label marks the package preselected in the new account form.
+
+## Creating or editing a package
+
+**New package** or the package's **Edit** button:
+
+| Field | Meaning |
+|---|---|
+| Package name, Description | Shown in the account form and the customer panel. |
+| Name / Description (English) | Shown when the panel is used in English. If empty the Turkish text is shown. |
+| Disk | The account's disk quota. |
+| CPU | As a percentage; 100 = 1 core, 200 = 2 cores. |
+| RAM | Total memory of all the account's processes. |
+| File count | Maximum number of files (inodes). |
+| Process limit | Maximum processes the account can run at once. |
+| PHP workers | PHP requests handled at the same time (concurrent requests). Increase for busy sites, and give enough RAM. |
+| Disk I/O priority | 1–10000, default 100. A higher value gets priority for disk access. |
+| PHP versions the customer can choose | Pick versions or **All installed versions** (including newly installed ones). |
+| Default package | Preselected in the new account form. |
+| Also apply to the n accounts using this package | If ticked, the new limits are applied to those accounts immediately. |
+
+> If you set the disk quota below what an account already uses, the account can't write new files. Check usage first.
+
+After saving, the number of accounts it was applied to is shown; any accounts it couldn't be applied to are listed.
+
+## Deleting a package
+
+A package used by accounts can't be deleted; move those accounts to another package first. Deleting an unused package doesn't affect existing accounts.

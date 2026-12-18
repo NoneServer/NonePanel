@@ -35,6 +35,22 @@ final class Tools
         $b = fn (string $d) => ['type' => 'boolean', 'description' => $d];
 
         return [
+            // ------------------------------------------------------------ kılavuz (#118): NoneCore'a gitmez
+            'panel_help' => ['op' => null, 'scope' => [self::ROOT, self::CUSTOMER], 'write' => false,
+                'desc' => 'Read the official NonePanel user guide. Use it whenever the user asks how a panel page or feature works, what a setting means, or where to do something. Without arguments: list of topics. With "topic": the full topic. With "search": matching topics. Always prefer this over guessing about the panel.',
+                'params' => ['topic' => $s('Topic slug from the list (optional)'), 'search' => $s('Search words (optional)')],
+                'local' => function (array $a, string $scope) {
+                    $panel = $scope === self::ROOT ? 'root' : 'user';
+                    if (! empty($a['topic']) && ($d = \App\Support\Docs::find($panel, (string) $a['topic']))) {
+                        return ['topic' => $d['slug'], 'title' => $d['title'], 'section' => $d['section'], 'page_routes' => $d['routes'], 'content' => $d['body']];
+                    }
+                    if (! empty($a['search'])) {
+                        return ['results' => \App\Support\Docs::search($panel, (string) $a['search'], 8)];
+                    }
+
+                    return ['topics' => array_values(array_map(fn ($d) => ['topic' => $d['slug'], 'title' => $d['title'], 'section' => $d['section'], 'summary' => $d['summary']], \App\Support\Docs::all($panel)))];
+                }],
+
             // ------------------------------------------------------------ okuma
             'server_overview' => ['op' => 'system.info', 'scope' => [self::ROOT], 'write' => false,
                 'desc' => 'Server overview: hostname, OS, NonePanel/NoneCore version, CPU/RAM/disk usage, load, uptime and core service states.'],
@@ -229,6 +245,7 @@ final class Tools
             'htaccess_scan' => __('.htaccess denetimi'), 'apache_mode' => __('Apache modu'), 'python_apps' => __('Python uygulamaları'),
             'python_app_log' => __('Uygulama günlüğü'), 'git_deployments' => __('Git yayınları'), 'git_log' => __('Yayın günlüğü'),
             'cron_jobs' => __('Zamanlanmış görevler'), 'components' => __('Bileşenler'), 'audit_log' => __('İşlem kayıtları'),
+            'panel_help' => __('Kullanım kılavuzu'),
             default => $name,
         };
     }
@@ -266,7 +283,7 @@ final class Tools
             if (! in_array($scope, $t['scope'], true) || (! $allowWrite && $t['write'])) {
                 continue;
             }
-            if ($scope === self::CUSTOMER) {
+            if ($scope === self::CUSTOMER && $t['op'] !== null) {
                 if (! array_key_exists($t['op'], CustomerCore::OPS)) {
                     continue;
                 }
@@ -329,6 +346,11 @@ final class Tools
         $t = self::for($scope)[$name] ?? null;
         if (! $t) {
             return [json_encode(['error' => 'unknown or unavailable tool: '.$name]), true];
+        }
+        if (isset($t['local'])) {
+            $json = json_encode(($t['local'])($args, $scope), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+            return [mb_strlen($json) > 30000 ? mb_substr($json, 0, 30000).'… [truncated]' : $json, false];
         }
         $params = isset($t['call']) ? ($t['call'])($args) : $args;
         if (! empty($t['account'])) {

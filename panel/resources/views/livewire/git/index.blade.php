@@ -91,7 +91,7 @@
                 </details>
 
                 <div class="flex flex-wrap gap-2 border-t pt-4" style="border-color:var(--border)">
-                    <button type="button" wire:click="openLog('{{ $r['name'] }}')" class="np-btn !py-1.5 text-[13px]">{{ __('Günlük') }}</button>
+                    <button type="button" wire:click="openLog('{{ $r['name'] }}')" class="np-btn !py-1.5 text-[13px]">{{ \App\Support\Locale::c('Günlük', 'kayıt') }}</button>
                     @if (! $r['running'] && $r['result'] !== '')
                         <button type="button" wire:click="askFresh('{{ $r['name'] }}')" class="np-btn !py-1.5 text-[13px]">{{ __('Sıfırdan klonla') }}</button>
                     @endif
@@ -150,7 +150,7 @@
             <div role="dialog" aria-modal="true" aria-labelledby="gl-title" class="np-rise flex w-full max-w-[860px] flex-col rounded-3xl border p-7" style="{{ $mstyle }}" x-trap.noscroll="true">
                 <div class="flex flex-wrap items-center gap-3">
                     <h2 id="gl-title" class="min-w-0 flex-1 text-xl font-bold">{{ __(':n · yayın günlüğü', ['n' => $target]) }}</h2>
-                    <button type="button" wire:click="refreshLog" class="np-btn !px-2.5 !py-1.5" aria-label="{{ __('Yenile') }}"><x-icon name="refresh" :size="15" /></button>
+                    <button type="button" wire:click="refreshLog" class="np-btn !px-2.5 !py-1.5" aria-label="{{ \App\Support\Locale::c('Yenile', 'liste') }}"><x-icon name="refresh" :size="15" /></button>
                 </div>
                 @if ($logRunning)<x-progress class="mt-4" :label="__('Yayınlanıyor…')" />@endif
                 <pre x-data x-np-scroll-end class="mt-4 max-h-[60vh] min-h-[200px] overflow-auto whitespace-pre-wrap break-all rounded-2xl p-4 font-mono text-[12px] leading-[1.6]" style="background:var(--surface-2)">{{ count($logLines) ? implode("\n", $logLines) : __('Kayıt yok.') }}</pre>

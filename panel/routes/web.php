@@ -65,6 +65,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/postgresql', \App\Livewire\Pg\Index::class)->name('pg.index');
         Route::get('/asistan', \App\Livewire\Ai\Index::class)->name('ai.index');
         Route::get('/destek', \App\Livewire\Support\Index::class)->name('support.index');
+        Route::get('/yardim/{slug?}', \App\Livewire\Help::class)->where('slug', '[a-z0-9-]+')->name('help');
         Route::get('/destek/ek/{message}/{file}', \App\Http\Controllers\SupportFileController::class)->whereNumber('message')->where('file', '[A-Za-z0-9]{32}\.[a-z]{3,4}')->name('support.file');
         Route::get('/dosya-yoneticisi', \App\Livewire\Files\Manager::class)->name('files.index');
         Route::get('/terminal', \App\Livewire\Terminal\Console::class)->name('terminal.index');

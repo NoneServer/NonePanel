@@ -598,7 +598,16 @@ func ipAssign(rctx context.Context, raw json.RawMessage) (any, *Error) {
 		_ = applyAccountIP(ctx, old)
 		return nil, Errf("failed", "%v", err)
 	}
-	return map[string]any{"username": s.Username, "ip": s.IP, "dedicated": s.DedicatedIP, "changed": true}, nil
+	// hesabın bu sunucudaki DNS bölgelerinde eski IP'yi gösteren A kayıtları yeni IP'ye çevrilir (#118)
+	from, to := old.IP, s.IP
+	if from == "" {
+		from = primaryIP()
+	}
+	if to == "" {
+		to = primaryIP()
+	}
+	dnsN := dnsRepoint(ctx, s.Username, from, to)
+	return map[string]any{"username": s.Username, "ip": s.IP, "dedicated": s.DedicatedIP, "changed": true, "dns_updated": dnsN}, nil
 }
 
 // applyAccountIP durumu kaydeder, vhost'u yazar, nginx'i yeniler ve çıkış (snat) kurallarını üretir.

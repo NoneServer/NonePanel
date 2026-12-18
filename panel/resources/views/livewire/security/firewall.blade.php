@@ -87,7 +87,7 @@
                         <p class="rounded-xl px-3.5 py-2.5 text-[13px]" style="background:var(--warning-soft)">{{ __('Port açmak yalnızca güvenlik duvarına izin verir; o portta bir programın dinliyor olması gerekir. Veritabanı portlarını (3306, 5432) buradan açma; veritabanları için Uzaktan erişim sayfasını kullan.') }}</p>
                     </div>
                     <div class="mt-6 flex justify-end gap-2.5"><button type="button" wire:click="close" class="np-btn">{{ __('Vazgeç') }}</button>
-                        <button type="submit" class="np-btn np-btn-primary" wire:loading.attr="disabled" wire:target="save"><span wire:loading.remove wire:target="save">{{ __('Aç') }}</span><span wire:loading wire:target="save">{{ __('Uygulanıyor…') }}</span></button></div>
+                        <button type="submit" class="np-btn np-btn-primary" wire:loading.attr="disabled" wire:target="save"><span wire:loading.remove wire:target="save">{{ \App\Support\Locale::c('Aç', 'port') }}</span><span wire:loading wire:target="save">{{ __('Uygulanıyor…') }}</span></button></div>
                 @elseif ($target)
                     <h2 id="fw-title" class="text-xl font-bold">{{ __('Port kapatılsın mı?') }}</h2>
                     <p class="mt-2 text-sm np-muted">{!! \App\Support\Locale::html(':p portuna artık dışarıdan bağlanılamaz; açık bağlantılar sürer.', ['p' => '<span class="font-mono font-semibold" style="color:var(--text)">'.e($target['port'].'/'.$target['proto']).($target['source'] ? ' ← '.e($target['source']) : '').'</span>']) !!}</p>

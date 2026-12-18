@@ -8,7 +8,7 @@
         'light' => [__('Hafif'), __('Az sayıda küçük site; RAM\'in büyük kısmı PHP\'ye kalır.')],
         'balanced' => [__('Dengeli'), __('Çoğu sunucu için: WordPress ve orta boy e-ticaret siteleri.')],
         'heavy' => [__('Yoğun veritabanı'), __('Büyük veritabanları, çok sorgu; diske yazma saniyede bir.')],
-        'custom' => [__('Özel'), __('Değerleri kendin belirle.')],
+        'custom' => [\App\Support\Locale::c('Özel', 'profil'), __('Değerleri kendin belirle.')],
     ];
 @endphp
 <div class="flex flex-col gap-6">

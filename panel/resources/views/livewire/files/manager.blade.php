@@ -53,7 +53,7 @@
             <div class="ml-auto flex items-center gap-2">
                 <label class="flex cursor-pointer items-center gap-2 whitespace-nowrap text-[13px] np-muted"><input type="checkbox" wire:model.live="hidden">{{ __('Gizli dosyalar') }}</label>
                 <input type="search" wire:model.live.debounce.250ms="q" class="np-input !py-2 text-[13px]" placeholder="{{ __('Bu klasörde ara') }}" aria-label="{{ __('Bu klasörde ara') }}">
-                <button type="button" wire:click="load" class="np-btn !py-2" aria-label="{{ __('Yenile') }}"><x-icon name="refresh" :size="15" /></button>
+                <button type="button" wire:click="load" class="np-btn !py-2" aria-label="{{ \App\Support\Locale::c('Yenile', 'liste') }}"><x-icon name="refresh" :size="15" /></button>
             </div>
         </section>
 
@@ -72,7 +72,7 @@
                 <div class="flex items-center gap-3 text-[13px]">
                     <span class="font-semibold">{{ __('Yüklemeler') }}</span>
                     <label class="flex cursor-pointer items-center gap-2 np-muted"><input type="checkbox" x-model="overwrite">{{ __('Aynı adlı dosyaların üzerine yaz') }}</label>
-                    <button type="button" class="ml-auto underline np-muted" x-show="!busy" x-on:click="items = []">{{ __('Temizle') }}</button>
+                    <button type="button" class="ml-auto underline np-muted" x-show="!busy" x-on:click="items = []">{{ \App\Support\Locale::c('Temizle', 'liste') }}</button>
                 </div>
                 <template x-for="it in items" :key="it.key">
                     <div class="flex items-center gap-3 text-[13px]">

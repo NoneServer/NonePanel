@@ -47,6 +47,14 @@
     .np-md h1, .np-md h2, .np-md h3 { font-weight: 700; margin: .6em 0 .3em; font-size: 1.05em; }
     .np-md a { text-decoration: underline; } .np-md strong { font-weight: 700; }
     .np-md table { border-collapse: collapse; margin: .4em 0; font-size: 13px; } .np-md th, .np-md td { border: 1px solid var(--border); padding: 4px 8px; text-align: left; }
+    /* kullanım kılavuzu (#118) */
+    .np-doc h2 { font-size: 1.3em; font-weight: 700; margin: 1.8em 0 .5em; letter-spacing: -.2px; }
+    .np-doc h3 { font-size: 1.08em; font-weight: 700; margin: 1.4em 0 .4em; }
+    .np-doc p { margin: 0 0 .9em; } .np-doc li { margin: .3em 0; }
+    .np-doc table { width: 100%; font-size: 14px; } .np-doc th { background: var(--surface-2); }
+    .np-doc blockquote { margin: 1em 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 0 12px 12px 0; }
+    .np-doc blockquote p { margin: 0; } .np-doc a { color: var(--accent-text); }
+    .np-doc kbd { font-family: var(--font-mono); font-size: .85em; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 6px; padding: 0 5px; background: var(--surface-2); }
     .np-dots { display: inline-flex; gap: 4px; } .np-dots i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .3; animation: np-dot 1s infinite ease-in-out; }
     .np-dots i:nth-child(2) { animation-delay: .15s; } .np-dots i:nth-child(3) { animation-delay: .3s; }
     @keyframes np-dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: .9; transform: translateY(-3px); } }

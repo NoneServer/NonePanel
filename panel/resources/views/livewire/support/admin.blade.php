@@ -2,7 +2,7 @@
     use App\Models\SupportTicket as T;
     $err = fn ($k) => $errors->has($k) ? '<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">'.e($errors->first($k)).'</p>' : '';
     $badge = fn ($s) => match ($s) { 'open' => 'np-badge-warn', 'answered' => 'np-badge-ok', default => 'np-badge-off' };
-    $label = fn ($s) => match ($s) { 'open' => __('Yanıt bekliyor'), 'answered' => __('Müşteride'), default => __('Kapalı') };
+    $label = fn ($s) => match ($s) { 'open' => __('Yanıt bekliyor'), 'answered' => __('Müşteride'), default => \App\Support\Locale::c('Kapalı', 'talep') };
     $prio = fn ($p) => match ($p) { 'high' => 'np-badge-accent', 'low' => 'np-badge-off', default => '' };
 @endphp
 <div class="flex flex-col gap-6">
@@ -59,7 +59,7 @@
         </div>
     @else
         <div class="flex flex-wrap items-center gap-2">
-            @foreach (['open' => __('Yanıt bekleyen'), 'answered' => __('Müşteride'), 'closed' => __('Kapalı'), 'all' => __('Tümü')] as $k => $v)
+            @foreach (['open' => __('Yanıt bekleyen'), 'answered' => __('Müşteride'), 'closed' => \App\Support\Locale::c('Kapalı', 'talep'), 'all' => __('Tümü')] as $k => $v)
                 <button type="button" wire:click="$set('filter', '{{ $k }}')" class="np-btn !h-9 !px-3 text-[13px] {{ $filter === $k ? 'np-btn-primary' : '' }}">{{ $v }}@if ($k !== 'all') ({{ $counts[$k] ?? 0 }})@endif</button>
             @endforeach
             <input type="search" wire:model.live.debounce.400ms="search" class="np-input !h-9 ml-auto sm:!w-[260px] text-[13px]" placeholder="{{ __('Konu, hesap, alan adı ya da #numara') }}" aria-label="{{ __('Taleplerde ara') }}">

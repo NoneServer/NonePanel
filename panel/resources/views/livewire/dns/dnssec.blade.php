@@ -27,7 +27,7 @@
                 </div>
                 @if ($z['dnssec'])
                     <button type="button" wire:click="open('ds', '{{ $z['name'] }}')" class="np-btn !py-2 text-[13px]">{{ __('DS kaydı') }}</button>
-                    <button type="button" wire:click="open('disable', '{{ $z['name'] }}')" class="np-btn !py-2 text-[13px]">{{ __('Kapat') }}</button>
+                    <button type="button" wire:click="open('disable', '{{ $z['name'] }}')" class="np-btn !py-2 text-[13px]">{{ \App\Support\Locale::c('Kapat', 'dnssec') }}</button>
                 @else
                     <button type="button" wire:click="open('enable', '{{ $z['name'] }}')" class="np-btn np-btn-primary !py-2 text-[13px]">{{ __('Aç') }}</button>
                 @endif
@@ -52,7 +52,7 @@
                     <label class="mt-4 flex cursor-pointer items-start gap-2.5 text-sm"><input type="checkbox" wire:model="ack" class="mt-1"><span class="font-semibold">{{ __('DS kaydını alan adı firmasından kaldırdım (ya da hiç eklemedim)') }}</span></label>
                     {!! $err('ack') !!}
                     <div class="mt-6 flex justify-end gap-2.5"><button type="button" wire:click="close" class="np-btn">{{ __('Vazgeç') }}</button>
-                        <button type="button" wire:click="apply" class="np-btn np-btn-primary" wire:loading.attr="disabled">{{ __('Kapat') }}</button></div>
+                        <button type="button" wire:click="apply" class="np-btn np-btn-primary" wire:loading.attr="disabled">{{ \App\Support\Locale::c('Kapat', 'dnssec') }}</button></div>
                 @elseif ($modal === 'ds' && $info)
                     <h2 id="dsm-title" class="text-xl font-bold">{{ __(':z — DS kaydı', ['z' => $target]) }}</h2>
                     <p class="mt-2 text-sm np-muted">{{ __('Alan adı firmasının panelinde DNSSEC / DS kaydı bölümüne aşağıdaki değerleri gir. Çoğu firma ayrı alanlar ister: Anahtar etiketi, Algoritma, Özet türü, Özet.') }}</p>

@@ -2,7 +2,7 @@
     use App\Models\SupportTicket as T;
     $err = fn ($k) => $errors->has($k) ? '<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">'.e($errors->first($k)).'</p>' : '';
     $badge = fn ($s) => match ($s) { 'open' => 'np-badge-warn', 'answered' => 'np-badge-ok', default => 'np-badge-off' };
-    $label = fn ($s) => match ($s) { 'open' => __('Yanıt bekleniyor'), 'answered' => __('Yanıtlandı'), default => __('Kapalı') };
+    $label = fn ($s) => match ($s) { 'open' => __('Yanıt bekleniyor'), 'answered' => __('Yanıtlandı'), default => \App\Support\Locale::c('Kapalı', 'talep') };
 @endphp
 <div class="flex flex-col gap-6">
     <section class="np-rise flex flex-wrap items-start justify-between gap-4">

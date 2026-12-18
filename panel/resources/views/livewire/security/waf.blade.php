@@ -106,7 +106,7 @@
                 <h2 class="text-[16px] font-bold">{{ __('Son olaylar') }}</h2>
                 <div class="flex items-center gap-2">
                     <select wire:model.live="filter" class="np-input !py-1.5 text-[13px]" aria-label="{{ __('Site') }}"><option value="">{{ __('Tüm siteler') }}</option>@foreach ($sites as $s)<option value="{{ $s['host'] }}">{{ $s['host'] }}</option>@endforeach</select>
-                    <button type="button" wire:click="load" class="np-btn !px-2.5 !py-2" aria-label="{{ __('Yenile') }}"><x-icon name="refresh" :size="15" /></button>
+                    <button type="button" wire:click="load" class="np-btn !px-2.5 !py-2" aria-label="{{ \App\Support\Locale::c('Yenile', 'liste') }}"><x-icon name="refresh" :size="15" /></button>
                 </div>
             </div>
             @forelse ($events as $e)
@@ -143,7 +143,7 @@
                 <p class="mt-2 text-sm np-muted">{{ __(':id numaralı kural :h sitesinde artık uygulanmaz. Yalnızca yanlış alarm olduğundan eminsen kapat; diğer kurallar korumaya devam eder.', ['id' => $confirm['id'], 'h' => $confirm['host']]) }}</p>
                 <div class="mt-6 flex justify-end gap-2">
                     <button type="button" wire:click="$set('confirm', null)" class="np-btn">{{ __('Vazgeç') }}</button>
-                    <button type="button" wire:click="doExclude" class="np-btn np-btn-primary">{{ __('Kapat') }}</button>
+                    <button type="button" wire:click="doExclude" class="np-btn np-btn-primary">{{ \App\Support\Locale::c('Kapat', 'kural') }}</button>
                 </div>
             </div>
         </div>

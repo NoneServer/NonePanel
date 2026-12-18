@@ -103,7 +103,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div><h2 class="text-[16px] font-bold">{{ __('Son Apache hataları') }}</h2>
                     <p class="mt-0.5 text-[13px] np-muted">{{ __('Hesabın tüm Apache sitelerinin hataları (~/logs/apache-error.log). 500 hatasının nedeni genellikle burada yazar.') }}</p></div>
-                <button type="button" wire:click="loadInfo" class="np-btn !px-2.5 !py-2" aria-label="{{ __('Yenile') }}"><x-icon name="refresh" :size="15" /></button>
+                <button type="button" wire:click="loadInfo" class="np-btn !px-2.5 !py-2" aria-label="{{ \App\Support\Locale::c('Yenile', 'liste') }}"><x-icon name="refresh" :size="15" /></button>
             </div>
             @if (count($info['log']))
                 <pre class="max-h-[320px] overflow-auto whitespace-pre-wrap break-all rounded-2xl p-4 font-mono text-[12px] leading-[1.6]" style="background:var(--surface-2)">{{ implode("\n", $info['log']) }}</pre>

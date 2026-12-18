@@ -60,7 +60,7 @@
                         </div>
                     </div>
                     <div class="flex gap-2">
-                        <button type="button" wire:click="openGrant('{{ $d['name'] }}')" class="np-btn !py-1.5 text-[13px]" @disabled(! count($users))>{{ __('Yetkiler') }}</button>
+                        <button type="button" wire:click="openGrant('{{ $d['name'] }}')" class="np-btn !py-1.5 text-[13px]" @disabled(! count($users))>{{ \App\Support\Locale::c('Yetkiler', 'db') }}</button>
                         <button type="button" wire:click="askDeleteDb('{{ $d['name'] }}')" class="np-btn !px-2.5 !py-1.5" aria-label="{{ __('Sil') }}"><x-icon name="trash" :size="15" /></button>
                     </div>
                 </div>

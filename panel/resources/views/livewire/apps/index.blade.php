@@ -68,7 +68,7 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap gap-2 border-t pt-4" style="border-color:var(--border)">
-                    <button type="button" wire:click="openLog('{{ $a['name'] }}')" class="np-btn !py-1.5 text-[13px]">{{ __('Günlük') }}</button>
+                    <button type="button" wire:click="openLog('{{ $a['name'] }}')" class="np-btn !py-1.5 text-[13px]">{{ \App\Support\Locale::c('Günlük', 'kayıt') }}</button>
                     @if ($a['installed'] && ! ($a['install']['running'] ?? false))
                         <button type="button" wire:click="install('{{ $a['name'] }}')" class="np-btn !py-1.5 text-[13px]">{{ __('Bağımlılıkları güncelle') }}</button>
                         <button type="button" wire:click="reinstall('{{ $a['name'] }}')" class="np-btn !py-1.5 text-[13px]">{{ __('Yeniden kur') }}</button>
@@ -152,7 +152,7 @@
                     <div class="flex gap-1">
                         <button type="button" wire:click="openLog('{{ $target }}', 'run')" class="np-btn !py-1.5 text-[13px] {{ $logKind === 'run' ? 'np-btn-primary' : '' }}" aria-pressed="{{ $logKind === 'run' ? 'true' : 'false' }}">{{ __('Uygulama') }}</button>
                         <button type="button" wire:click="openLog('{{ $target }}', 'install')" class="np-btn !py-1.5 text-[13px] {{ $logKind === 'install' ? 'np-btn-primary' : '' }}" aria-pressed="{{ $logKind === 'install' ? 'true' : 'false' }}">{{ __('Kurulum') }}</button>
-                        <button type="button" wire:click="refreshLog" class="np-btn !px-2.5 !py-1.5" aria-label="{{ __('Yenile') }}"><x-icon name="refresh" :size="15" /></button>
+                        <button type="button" wire:click="refreshLog" class="np-btn !px-2.5 !py-1.5" aria-label="{{ \App\Support\Locale::c('Yenile', 'liste') }}"><x-icon name="refresh" :size="15" /></button>
                     </div>
                 </div>
                 <pre x-data x-np-scroll-end class="mt-4 max-h-[60vh] min-h-[200px] overflow-auto whitespace-pre-wrap break-all rounded-2xl p-4 font-mono text-[12px] leading-[1.6]" style="background:var(--surface-2)">{{ count($logLines) ? implode("\n", $logLines) : __('Kayıt yok.') }}</pre>

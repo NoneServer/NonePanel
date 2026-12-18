@@ -28,7 +28,7 @@
                             @if ($r['current'])<span class="np-badge" style="background:var(--success-soft);color:var(--success)">{{ __('bu oturum') }}</span>@endif</div>
                         <div class="mt-0.5 text-[13px] np-muted" title="{{ $r['ua'] }}">{{ $r['device'] }} · <span class="font-mono">{{ $r['ip'] }}</span> · {{ __('son etkinlik :t', ['t' => $ago($r['last'])]) }}</div>
                     </div>
-                    @unless ($r['current'])<button type="button" wire:click="ask('root', '{{ $r['id'] }}', @js($r['who']))" class="np-btn !py-2 text-[13px]">{{ __('Kapat') }}</button>@endunless
+                    @unless ($r['current'])<button type="button" wire:click="ask('root', '{{ $r['id'] }}', @js($r['who']))" class="np-btn !py-2 text-[13px]">{{ \App\Support\Locale::c('Kapat', 'oturum') }}</button>@endunless
                 </article>
             @endforeach
         </section>
@@ -46,7 +46,7 @@
                             @if ($r['admin'])<span class="np-badge" style="background:var(--surface-2)">{{ __('yönetici görüntülemesi') }}</span>@endif</div>
                         <div class="mt-0.5 text-[13px] np-muted" title="{{ $r['ua'] }}">{{ $r['device'] }} · <span class="font-mono">{{ $r['ip'] }}</span> · {{ __('son etkinlik :t', ['t' => $ago($r['last'])]) }}</div>
                     </div>
-                    <button type="button" wire:click="ask('user', '{{ $r['id'] }}', @js($r['who']))" class="np-btn !py-2 text-[13px]">{{ __('Kapat') }}</button>
+                    <button type="button" wire:click="ask('user', '{{ $r['id'] }}', @js($r['who']))" class="np-btn !py-2 text-[13px]">{{ \App\Support\Locale::c('Kapat', 'oturum') }}</button>
                 </article>
             @empty
                 <p class="text-sm np-muted">{{ __('Şu anda açık müşteri oturumu yok.') }}</p>
@@ -99,7 +99,7 @@
                 ][$confirm['kind']] ?? '' }}</p>
                 <div class="mt-6 flex justify-end gap-2">
                     <button type="button" wire:click="$set('confirm', null)" class="np-btn">{{ __('Vazgeç') }}</button>
-                    <button type="button" wire:click="doConfirm" class="np-btn np-btn-primary">{{ __('Kapat') }}</button>
+                    <button type="button" wire:click="doConfirm" class="np-btn np-btn-primary">{{ \App\Support\Locale::c('Kapat', 'oturum') }}</button>
                 </div>
             </div>
         </div>

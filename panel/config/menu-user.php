@@ -25,4 +25,5 @@ return [
     ['key' => 'mail', 'label' => 'E-posta', 'icon' => 'mail'],
     ['key' => 'malware', 'label' => 'Virüs taraması', 'icon' => 'shield', 'route' => 'u.malware', 'feature' => 'malware_scan'],
     ['key' => 'password', 'label' => 'Parola ve güvenlik', 'icon' => 'key', 'route' => 'u.password'],
+    ['key' => 'help', 'label' => 'Yardım', 'icon' => 'info', 'route' => 'u.help'],
 ];

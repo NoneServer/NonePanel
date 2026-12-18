@@ -50,6 +50,7 @@
                 <div class="min-w-0"><div class="truncate text-[17px] font-bold">{{ isset($title) ? __($title) : \App\Support\Brand::name() }}</div><div class="truncate font-mono text-[11px] np-muted">{{ $npMe->domain }}</div></div>
             </div>
             <div class="hidden flex-1 lg:block"></div>
+            <x-help-link panel="user" :big="true" />
             <button type="button" class="grid h-[46px] w-[46px] place-items-center rounded-[14px] border" style="background:var(--surface);border-color:var(--border)"
                 x-data="npThemeToggle" x-on:click="toggle()" x-bind:aria-label="dark ? @js(__('Açık temaya geç')) : @js(__('Koyu temaya geç'))">
                 <x-icon name="sun" :size="20" x-show="dark" /><x-icon name="moon" :size="20" x-show="!dark" x-cloak />

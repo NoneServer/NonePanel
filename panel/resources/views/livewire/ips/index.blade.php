@@ -111,7 +111,7 @@
                         <button type="button" wire:click="$set('assignTo', [])" class="mt-2 text-[13px] font-semibold underline np-muted">{{ __('Atamayı kaldır (ana IP\'ye döndür)') }}</button>
                     @endif
                     {!! $err('assignTo') !!}
-                    <p class="mt-3 text-[12px] np-muted">{{ __('Not: alan adının DNS kaydı yeni IP\'yi göstermeden site o IP\'den açılmaz. DNS modülü geldiğinde kayıtlar otomatik güncellenecek.') }}</p>
+                    <p class="mt-3 text-[12px] np-muted">{{ __('DNS bu sunucudaysa hesabın bölgelerinde eski IP\'yi gösteren kayıtlar yeni IP\'ye kendiliğinden çevrilir. DNS başka yerdeyse kayıtları orada güncelle; DNS yeni IP\'yi göstermeden site o IP\'den açılmaz.') }}</p>
                     <div class="mt-6 flex justify-end gap-2.5"><button type="button" wire:click="close" class="np-btn">{{ __('Vazgeç') }}</button><button type="submit" class="np-btn np-btn-primary" wire:loading.attr="disabled">{{ __('Uygula') }}</button></div>
 
                 @elseif ($modal === 'remove' && $cur)

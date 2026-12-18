@@ -48,7 +48,7 @@
             </ol>
             <div class="flex flex-wrap items-center gap-5">
                 <div class="rounded-xl bg-white p-2">{!! $qr !!}</div>
-                <div class="min-w-0 flex-1"><p class="text-[12px] np-muted">{{ __('Anahtar') }}</p><p class="break-all font-mono text-[14px] font-semibold">{{ trim(chunk_split($secret, 4, ' ')) }}</p></div>
+                <div class="min-w-0 flex-1"><p class="text-[12px] np-muted">{{ \App\Support\Locale::c('Anahtar', '2fa') }}</p><p class="break-all font-mono text-[14px] font-semibold">{{ trim(chunk_split($secret, 4, ' ')) }}</p></div>
             </div>
             <form wire:submit="confirm2fa" class="flex flex-col gap-2">
                 <input wire:model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" class="np-input font-mono text-lg tracking-[6px]" placeholder="000000" aria-label="{{ __('Doğrulama kodu') }}">{!! $err('code') !!}
@@ -60,7 +60,7 @@
                 <input id="t-code" wire:model="code" autocomplete="one-time-code" class="np-input font-mono" placeholder="000000">{!! $err('code') !!}
                 <div class="flex flex-wrap justify-end gap-2">
                     <button type="button" wire:click="regenCodes" class="np-btn">{{ __('Yeni kurtarma kodları') }}</button>
-                    <button type="submit" class="np-btn">{{ __('Kapat') }}</button>
+                    <button type="submit" class="np-btn">{{ \App\Support\Locale::c('Kapat', '2fa') }}</button>
                 </div>
             </form>
         @else
@@ -106,7 +106,7 @@
                 <p class="mt-2 text-sm np-muted">{{ __('Bu tarayıcı dışındaki tüm oturumların kapanır; o cihazlarda yeniden giriş gerekir.') }}</p>
                 <div class="mt-6 flex justify-end gap-2">
                     <button type="button" wire:click="$set('askSessions', false)" class="np-btn">{{ __('Vazgeç') }}</button>
-                    <button type="button" wire:click="closeOthers" class="np-btn np-btn-primary">{{ __('Kapat') }}</button>
+                    <button type="button" wire:click="closeOthers" class="np-btn np-btn-primary">{{ \App\Support\Locale::c('Kapat', 'oturum') }}</button>
                 </div>
             </div>
         </div>

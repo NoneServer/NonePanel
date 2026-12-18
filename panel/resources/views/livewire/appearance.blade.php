@@ -38,7 +38,7 @@
             <fieldset class="flex flex-col gap-2"><legend class="mb-1 text-[13px] font-semibold">{{ __('Varsayılan tema') }}</legend>
                 <div class="flex gap-4 text-sm">
                     <label class="flex cursor-pointer items-center gap-2"><input type="radio" wire:model="theme" value="dark">{{ __('Koyu') }}</label>
-                    <label class="flex cursor-pointer items-center gap-2"><input type="radio" wire:model="theme" value="light">{{ __('Açık') }}</label>
+                    <label class="flex cursor-pointer items-center gap-2"><input type="radio" wire:model="theme" value="light">{{ \App\Support\Locale::c('Açık', 'tema') }}</label>
                 </div>
                 <span class="text-[12px] np-muted">{{ __('Kullanıcı üstteki düğmeyle temasını değiştirmediyse bu kullanılır.') }}</span>
             </fieldset>

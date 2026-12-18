@@ -38,6 +38,7 @@
                 <a href="{{ route('server.power') }}" wire:navigate class="grid h-11 w-11 flex-none place-items-center rounded-[14px]" style="background:var(--warning-soft);color:var(--warning)" aria-label="{{ $npPower['mode'] === 'reboot' ? __('Planlanmış yeniden başlatma') : __('Planlanmış kapatma') }}: {{ $npAt->translatedFormat('j M H:i') }}"><x-icon name="{{ $npPower['mode'] === 'reboot' ? 'refresh' : 'pause' }}" :size="20" /></a>
             @endif
             <livewire:notification-bell :mobile="true" />
+            <x-help-link panel="root" :big="false" />
             <button type="button" class="grid h-11 w-11 flex-none place-items-center rounded-[14px] border" style="background:var(--surface);border-color:var(--border)"
                 x-data="npThemeToggle" x-on:click="toggle()" x-bind:aria-label="dark ? @js(__('Açık temaya geç')) : @js(__('Koyu temaya geç'))">
                 <x-icon name="sun" :size="20" x-show="dark" /><x-icon name="moon" :size="20" x-show="!dark" x-cloak />
@@ -53,6 +54,7 @@
                     <x-icon name="{{ $npPower['mode'] === 'reboot' ? 'refresh' : 'pause' }}" :size="18" />{{ $npPower['mode'] === 'reboot' ? __('Yeniden başlatma') : __('Kapatma') }} · {{ $npAt->isToday() ? $npAt->format('H:i') : $npAt->translatedFormat('j M H:i') }}
                 </a>
             @endif
+            <x-help-link panel="root" :big="true" />
             <button type="button" class="grid h-[46px] w-[46px] place-items-center rounded-[14px] border" style="background:var(--surface);border-color:var(--border)"
                 x-data="npThemeToggle" x-on:click="toggle()" x-bind:aria-label="dark ? @js(__('Açık temaya geç')) : @js(__('Koyu temaya geç'))">
                 <x-icon name="sun" :size="20" x-show="dark" /><x-icon name="moon" :size="20" x-show="!dark" x-cloak />

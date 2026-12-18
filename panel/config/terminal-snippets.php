@@ -46,6 +46,7 @@ return [
     'Kurtarma' => [
         ['Sunucu kayıtlarla uyumlu mu', 'nonecore call system.reconcile', 'Hesap, site ve servis yapılandırmalarını kayıtlarla karşılaştırır (değiştirmez).', 'root', false],
         ['Uyumsuzlukları düzelt', 'nonecore call system.reconcile.fix', 'Eksik ya da bozuk yapılandırmaları kayıtlardan yeniden üretir.', 'root', true],
+        ['Bir IP\'nin engelini kaldır', "nonecore call fw.block.remove '{\"net\":\"203.0.113.10\"}'", 'Kendini ya da bir müşteriyi yanlışlıkla engellediysen: IP\'yi yazıp çalıştır (kara listeden ve otomatik engelden çıkar).', 'root', true],
         ['NoneCore\'u yeniden başlat', 'systemctl restart nonecore', 'Panel işlemleri yanıt vermiyorsa. Birkaç saniye sürer.', 'root', true],
         ['Hesap dosya izinlerini onar', 'restorecon -R /home/{hesap}', 'Seçili hesabın SELinux etiketlerini düzeltir (site 403 veriyorsa).', 'root', true],
         ['Güvenlik güncellemeleri', 'dnf check-update --security', 'Bekleyen güvenlik güncellemeleri (kurmaz).', 'root', false],

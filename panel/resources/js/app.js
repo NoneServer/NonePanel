@@ -116,4 +116,9 @@ document.addEventListener('livewire:navigating', () => {
     try { if (side) sessionStorage.setItem('np-side-y', String(side.scrollTop)); } catch (_) {}
 });
 // açılır alt menü (x-collapse) yerleşince ölç
-document.addEventListener('livewire:navigated', () => requestAnimationFrame(() => setTimeout(() => npSideReveal(true), 60)));
+document.addEventListener('livewire:navigated', () => requestAnimationFrame(() => setTimeout(() => {
+    npSideReveal(true);
+    // kılavuzun konu listesi (#118): açık konu görünür alanda olsun
+    const nav = document.querySelector('nav[data-np-doc-nav]'), cur = nav && nav.querySelector('a[aria-current="page"]');
+    if (nav && cur && nav.scrollHeight > nav.clientHeight) nav.scrollTop = cur.offsetTop - nav.clientHeight / 2;
+}, 60)));

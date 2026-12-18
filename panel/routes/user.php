@@ -37,6 +37,7 @@ Route::middleware('customer')->group(function () {
     Route::get('/postgresql', Customer\Postgres::class)->name('u.pg');
     Route::get('/asistan', Customer\Assistant::class)->name('u.ai');
     Route::get('/destek', Customer\Support::class)->name('u.support');
+    Route::get('/yardim/{slug?}', Customer\Help::class)->where('slug', '[a-z0-9-]+')->name('u.help');
     Route::get('/destek/ek/{message}/{file}', \App\Http\Controllers\SupportFileController::class)->whereNumber('message')->where('file', '[A-Za-z0-9]{32}\.[a-z]{3,4}')->name('u.support.file');
     Route::get('/dns', Customer\Dns::class)->name('u.dns');
     Route::get('/dns/{zone}', Customer\DnsZone::class)->where('zone', '[a-z0-9.-]+')->name('u.dns.zone');

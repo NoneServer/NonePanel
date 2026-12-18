@@ -954,3 +954,54 @@ func dnsSubRecord(ctx context.Context, sub, ip string, add bool) {
 	defer dnsMu.Unlock()
 	_ = pdns(ctx, "PATCH", "/zones/"+zoneID(best), map[string]any{"rrsets": []pdnsRRSet{rs}}, nil)
 }
+
+// dnsRepoint hesabın bu sunucudaki bölgelerinde içeriği from olan A kayıtlarını to yapar; değişen kayıt kümesi sayısını döner.
+// Başka adresleri gösteren kayıtlara dokunmaz. Hata hesabı durdurmaz.
+func dnsRepoint(ctx context.Context, username, from, to string) int {
+	if !dnsInstalled() || from == "" || to == "" || from == to || strings.Contains(from, ":") != strings.Contains(to, ":") {
+		return 0
+	}
+	typ := "A"
+	if strings.Contains(to, ":") {
+		typ = "AAAA"
+	}
+	states, _ := allStates()
+	var zs []pdnsZone
+	if pdns(ctx, "GET", "/zones", nil, &zs) != nil {
+		return 0
+	}
+	dnsMu.Lock()
+	defer dnsMu.Unlock()
+	n := 0
+	for _, zl := range zs {
+		zone := strings.TrimSuffix(zl.Name, ".")
+		if domainOwner(states, zone) != username {
+			continue
+		}
+		var z pdnsZone
+		if pdns(ctx, "GET", "/zones/"+zoneID(zone), nil, &z) != nil {
+			continue
+		}
+		var ch []pdnsRRSet
+		for _, r := range z.RRSets {
+			if r.Type != typ {
+				continue
+			}
+			hit := false
+			recs := make([]pdnsRecord, 0, len(r.Records))
+			for _, rec := range r.Records {
+				if rec.Content == from {
+					rec.Content, hit = to, true
+				}
+				recs = append(recs, rec)
+			}
+			if hit {
+				ch = append(ch, pdnsRRSet{Name: r.Name, Type: r.Type, TTL: r.TTL, ChangeType: "REPLACE", Records: recs})
+			}
+		}
+		if len(ch) > 0 && pdns(ctx, "PATCH", "/zones/"+zoneID(zone), map[string]any{"rrsets": ch}, nil) == nil {
+			n += len(ch) // pdns() Cloudflare eşitlemesini kendisi tetikler
+		}
+	}
+	return n
+}
