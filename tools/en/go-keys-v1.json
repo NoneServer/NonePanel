@@ -750,5 +750,19 @@
  "günlük dosyası güvenli değil (düz dosya değil ya da sahibi hesap değil)",
  "günlük türü access, error, php ya da apache olmalı",
  "%s hesabı askıda ya da Apache modunda sitesi yok",
- "%s: yapılandırma hatalı, işlem yapılmadı: %s"
+ "%s: yapılandırma hatalı, işlem yapılmadı: %s",
+ "%s için DNS kaydı bulunamadı. Sunucu adının A kaydı bu sunucunun IP'sini göstermeli.",
+ "%s şu adresleri gösteriyor: %s — bu sunucu değil. DNS kaydını düzelt.",
+ "kurulum sertifikasının yedeği yok",
+ "sunucu adı (%s) tam bir ad değil; önce Sunucu adı sayfasından sunucu1.ornek.com gibi bir ad ver",
+ "%s adında bir veritabanı zaten var; üzerine yazılmaz. Önce onu sil ya da yedekle.",
+ "%s hesabı yok; silinen bir hesabın dosyaları ancak aynı adla bir hesap varken geri yüklenebilir (önce yedekten yeniden oluştur ya da hesabı aç)",
+ "%s hesabı yok; veritabanı ancak sahibi hesap varken geri yüklenebilir",
+ "döküm adı tanınmadı",
+ "döküm okunamadı: %v",
+ "geri yüklenemedi: %v",
+ "geçersiz öğe",
+ "sistem dosyaları geri yüklenmez; NonePanel bunları hesap kayıtlarından yeniden üretir (Tutarlılık denetimi)",
+ "~/%s bir klasör değil",
+ "öğe karantinada yok"
 ]

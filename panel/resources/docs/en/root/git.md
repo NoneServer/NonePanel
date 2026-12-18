@@ -47,10 +47,10 @@ GitHub, GitLab and Bitbucket are reached over port 443. For other Git servers ou
 
 The URL contains a secret key; don't share it. If you think it leaked, **Create new URL**: the old one stops working immediately; update the repository setting.
 
-> Because the panel uses the certificate generated at installation, GitHub sees this address as having an "untrusted certificate". When adding the webhook you must choose **SSL verification → Disable**. Thanks to the secret in the URL, only someone who knows the URL can trigger a deploy.
+> If the panel still uses the certificate generated at installation, GitHub sees this address as having an "untrusted certificate"; when adding the webhook you must choose **SSL verification → Disable**. Get a Let's Encrypt certificate for the panel on the [Hostname](sunucu-ayarlari) page and this isn't needed.
 
 ## Other buttons
 
 - **Edit:** name, repository URL, branch, Python application, composer option.
-- **Clone from scratch:** the folder's current state is moved to [Quarantine](karantina) (not deleted; it stays there for the retention period) and the repository is cloned again. Files changed by hand on the server are not in the new copy.
+- **Clone from scratch:** the folder's current state is moved to [Quarantine](karantina) (not deleted; it can be restored from there) and the repository is cloned again. Files changed by hand on the server are not in the new copy.
 - **Remove:** the deployment and its webhook URL are deleted. The site's files stay in the folder.

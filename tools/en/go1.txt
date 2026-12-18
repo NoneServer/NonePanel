@@ -750,3 +750,17 @@
 749	the log kind must be access, error, php or apache
 750	account %s is suspended or has no site in Apache mode
 751	%s: the configuration is invalid, nothing was done: %s
+752	No DNS record found for %s. The hostname's A record must point to this server's IP.
+753	%s points to %s — not this server. Fix the DNS record.
+754	there is no backup of the installation certificate
+755	the hostname (%s) is not a full name; first set a name like server1.example.com on the Hostname page
+756	A database named %s already exists; it won't be overwritten. Delete or back it up first.
+757	The account %s doesn't exist; a deleted account's files can only be restored while an account with the same name exists (recreate it from a backup or create the account first)
+758	The account %s doesn't exist; a database can only be restored while its owner account exists
+759	dump name not recognised
+760	couldn't read the dump: %v
+761	couldn't restore: %v
+762	invalid item
+763	system files aren't restored; NonePanel regenerates them from the account records (Consistency check)
+764	~/%s is not a folder
+765	the item is not in quarantine

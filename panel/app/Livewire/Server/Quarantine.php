@@ -20,6 +20,7 @@ class Quarantine extends Component
     public int $totalBytes = 0;
     public ?string $error = null;
     public ?string $deleting = null; // öğe kimliği
+    public ?string $restoring = null; // öğe kimliği (#119)
     public string $otp = '';
 
     public function mount(NoneCore $core): void
@@ -57,6 +58,32 @@ class Quarantine extends Component
         $this->resetErrorBag();
         $this->otp = '';
         $this->deleting = collect($this->items)->contains('id', $id) ? $id : null;
+    }
+
+    public function askRestore(string $id): void
+    {
+        $this->resetErrorBag();
+        $this->restoring = collect($this->items)->contains(fn ($i) => $i['id'] === $id && $i['kind'] !== 'file') ? $id : null;
+    }
+
+    /** Klasörler hesabın ~/geri-yuklenen/ klasörüne taşınır; veritabanı aynı adla yeniden oluşturulur (#119) */
+    public function restore(NoneCore $core): void
+    {
+        if (! $this->restoring) {
+            return;
+        }
+        @set_time_limit(0);
+        try {
+            $r = $core->call('quarantine.restore', ['id' => $this->restoring], timeout: 7200);
+            $msg = ($r['kind'] ?? '') === 'database'
+                ? __(':db veritabanı geri yüklendi (:u hesabı). Kullanıcı yetkileri geri gelmez; Veritabanları sayfasından ver.', ['db' => $r['database'], 'u' => $r['username']])
+                : __(':u hesabına geri yüklendi: ~/:p — dosyaları dosya yöneticisiyle yerine taşı.', ['u' => $r['username'], 'p' => $r['path']]);
+            $this->dispatch('toast', type: 'ok', message: $msg);
+            $this->restoring = null;
+        } catch (NoneCoreException $e) {
+            $this->addError('restore', $e->getMessage());
+        }
+        $this->load($core);
     }
 
     public function destroy(NoneCore $core): void

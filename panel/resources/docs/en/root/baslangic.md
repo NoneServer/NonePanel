@@ -16,7 +16,7 @@ This guide covers the root panel. The customer panel has its own guide on its **
 
 ## First login
 
-1. Open the address shown at the end of the installation. The panel comes with its own certificate generated during installation; the browser may show a "connection is not private" warning on first visit. Continue if you are sure the address is correct.
+1. Open the address shown at the end of the installation. The panel comes with its own certificate generated during installation; the browser may show a "connection is not private" warning on first visit. Continue if you are sure the address is correct. After installation, get a Let's Encrypt certificate for the panel on the [Hostname](sunucu-ayarlari) page and the warning goes away.
 2. Sign in with the admin email and password you created during installation.
 3. **Two-factor authentication is mandatory** in the root panel. The setup screen opens on first login; you cannot use the panel until it is set up.
 
@@ -53,7 +53,7 @@ On later logins the app code is asked after your password. If your phone isn't w
 
 ## Recommended first steps
 
-1. [Hostname and time](sunucu-ayarlari): check the hostname and time zone.
+1. [Hostname and time](sunucu-ayarlari): check the hostname and time zone; get a Let's Encrypt certificate for the panel.
 2. [Nameservers](dns): set ns1/ns2 (if this server will host DNS).
 3. [Email settings](bildirimler): set up and test SMTP so notifications reach you.
 4. [Packages](paketler): create the resource packages you will give customers.

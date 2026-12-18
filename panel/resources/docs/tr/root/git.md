@@ -47,10 +47,10 @@ GitHub, GitLab ve Bitbucket'a 443 portundan bağlanılır. Başka Git sunucular�
 
 Adres gizli bir anahtar içerir; paylaşma. Sızdığını düşünürsen **Yeni adres oluştur**: eskisi hemen çalışmaz olur, depodaki ayarı güncelle.
 
-> Panel kurulumda üretilen kendi sertifikasını kullandığı için GitHub bu adresi "güvenilmeyen sertifika" olarak görür. Webhook eklerken **SSL verification → Disable** seçmen gerekir. Adresteki gizli anahtar sayesinde yayını yalnızca adresi bilen tetikleyebilir.
+> Panel hâlâ kurulumda üretilen sertifikayı kullanıyorsa GitHub bu adresi "güvenilmeyen sertifika" olarak görür; webhook eklerken **SSL verification → Disable** seçmen gerekir. [Sunucu adı](sunucu-ayarlari) sayfasından panele Let's Encrypt sertifikası alırsan buna gerek kalmaz.
 
 ## Diğer düğmeler
 
 - **Düzenle:** ad, depo adresi, dal, Python uygulaması, composer seçeneği.
-- **Sıfırdan klonla:** klasörün şu anki hâli [Karantina](karantina)'ya taşınır (silinmez, saklama süresince orada durur) ve depo yeniden klonlanır. Sunucuda elle değiştirilmiş dosyalar yeni hâlde yer almaz.
+- **Sıfırdan klonla:** klasörün şu anki hâli [Karantina](karantina)'ya taşınır (silinmez, oradan geri yüklenebilir) ve depo yeniden klonlanır. Sunucuda elle değiştirilmiş dosyalar yeni hâlde yer almaz.
 - **Kaldır:** yayın tanımı ve webhook adresi silinir. Sitenin dosyaları klasöründe kalır.

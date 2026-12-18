@@ -125,6 +125,8 @@ server {
     error_page 404 /index.html;
     # sayfayı NoneCore her açılışta yazar (#117); SSI istenen alan adını sayfaya yazar
     location = /index.html { internal; ssi on; }
+    # panelin kendi sertifikası (#119): sunucu adı için Let's Encrypt HTTP-01 doğrulaması
+    location ^~ /.well-known/acme-challenge/ { default_type text/plain; alias /var/lib/nonepanel/acme-challenge/; }
     location / { return 404; }
 }
 N

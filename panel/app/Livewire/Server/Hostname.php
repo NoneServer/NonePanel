@@ -16,11 +16,49 @@ class Hostname extends Component
     public string $hostname = '';
     public bool $confirming = false;
     public ?array $dns = null;
+    public ?array $pc = null;          // panel sertifikası durumu (#119)
+    public bool $confirmReset = false;
 
-    public function mount(): void
+    public function mount(NoneCore $core): void
     {
         $this->current = $this->hostname = gethostname();
         $this->checkDns();
+        $this->loadCert($core);
+    }
+
+    private function loadCert(NoneCore $core): void
+    {
+        try {
+            $this->pc = $core->call('panel.cert.status');
+        } catch (NoneCoreException $e) {
+            $this->pc = ['error' => $e->getMessage()];
+        }
+    }
+
+    /** Sunucu adı için Let's Encrypt sertifikası alır; panel ve müşteri paneli bu sertifikayla açılır */
+    public function issueCert(NoneCore $core): void
+    {
+        @set_time_limit(400);
+        try {
+            $r = $core->call('panel.cert.issue', [], timeout: 380);
+            $na = \Carbon\Carbon::parse($r['cert']['not_after'] ?? now())->translatedFormat('j F Y');
+            $this->dispatch('toast', type: 'ok', message: __('Panel sertifikası alındı, :t tarihine kadar geçerli. Tarayıcıda sayfayı yenile.', ['t' => $na]));
+        } catch (NoneCoreException $e) {
+            $this->dispatch('toast', type: 'error', message: $e->getMessage());
+        }
+        $this->loadCert($core);
+    }
+
+    public function resetCert(NoneCore $core): void
+    {
+        try {
+            $core->call('panel.cert.reset');
+            $this->dispatch('toast', type: 'ok', message: __('Panel yeniden kurulum sertifikasını kullanıyor.'));
+        } catch (NoneCoreException $e) {
+            $this->dispatch('toast', type: 'error', message: $e->getMessage());
+        }
+        $this->confirmReset = false;
+        $this->loadCert($core);
     }
 
     /** Sunucu adının DNS'te bu sunucuyu gösterip göstermediği (mail ve SSL için önemli) */
@@ -59,6 +97,7 @@ class Hostname extends Component
             $core->call('system.hostname.set', ['hostname' => $this->hostname]);
             $this->current = $this->hostname;
             $this->checkDns();
+            $this->loadCert($core);
             $this->dispatch('toast', type: 'ok', message: __('Sunucu adı :hostname oldu.', ['hostname' => $this->hostname]));
         } catch (NoneCoreException $e) {
             $this->dispatch('toast', type: 'error', message: $e->getMessage());

@@ -62,4 +62,4 @@ Claude, Cursor ya da MCP destekleyen başka bir istemci sunucuya `https://sunucu
 - MCP ile yapılan işlemler audit kayıtlarına "· MCP" ekiyle yazılır.
 - Sayfada örnek istemci ayarı (JSON) vardır.
 
-> Panel kurulumda üretilen kendi sertifikasını kullandığı için bazı istemciler bağlanmayı reddedebilir. Anahtara IP kısıtı koyman önerilir.
+> Panel kurulumda üretilen sertifikayı kullanıyorsa bazı istemciler bağlanmayı reddeder; [Sunucu adı](sunucu-ayarlari) sayfasından panele Let's Encrypt sertifikası al ve istemcide sunucu adını kullan. Anahtara IP kısıtı koyman önerilir.

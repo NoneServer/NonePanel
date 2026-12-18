@@ -38,7 +38,12 @@
                         </div>
                     </div>
                 </div>
-                <button type="button" wire:click="askDelete('{{ $it['id'] }}')" class="grid h-10 w-10 place-items-center justify-self-end rounded-xl" style="background:var(--accent-soft);color:var(--accent-text)" aria-label="{{ __('Kalıcı sil') }}" title="{{ __('Kalıcı sil') }}"><x-icon name="trash" :size="17" /></button>
+                <div class="flex items-center gap-2 justify-self-end">
+                @if ($it['kind'] !== 'file')
+                    <button type="button" wire:click="askRestore('{{ $it['id'] }}')" class="np-btn !py-2 text-[13px]">{{ __('Geri yükle') }}</button>
+                @endif
+                <button type="button" wire:click="askDelete('{{ $it['id'] }}')" class="grid h-10 w-10 place-items-center rounded-xl" style="background:var(--accent-soft);color:var(--accent-text)" aria-label="{{ __('Kalıcı sil') }}" title="{{ __('Kalıcı sil') }}"><x-icon name="trash" :size="17" /></button>
+                </div>
             </article>
         @empty
             <div class="np-card flex flex-col items-center gap-3 py-12 text-center">
@@ -47,7 +52,30 @@
             </div>
         @endforelse
     </section>
-    <p class="text-[13px] np-muted">{!! \App\Support\Locale::html('Geri yükleme şimdilik elle yapılır: hesap klasörleri ve :ext yedekleri sunucuda :dir altındadır.', ['ext' => '<span class="font-mono">.sql.gz</span>', 'dir' => '<span class="font-mono">/home/.nonepanel-quarantine</span>']) !!}</p>
+    <p class="text-[13px] np-muted">{{ __('Klasörler sahibi hesabın ~/geri-yuklenen/ klasörüne geri yüklenir (var olan dosyaların üzerine yazılmaz); veritabanları aynı adla yeniden oluşturulur. Sistem dosyaları geri yüklenmez, NonePanel onları kayıtlardan üretir.') }}</p>
+
+    @php $res = $restoring ? collect($items)->firstWhere('id', $restoring) : null; @endphp
+    @if ($res)
+        <div class="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-start sm:pt-[16vh]" style="background:var(--scrim)" x-data x-on:keydown.escape.window="$wire.set('restoring', null)" wire:key="q-res">
+            <form wire:submit="restore" role="dialog" aria-modal="true" aria-labelledby="qr-title" class="np-rise w-full max-w-[480px] rounded-3xl border p-7" style="background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-modal)" x-trap.noscroll="true">
+                <h2 id="qr-title" class="text-xl font-bold">{{ __('Geri yüklensin mi?') }}</h2>
+                <p class="mt-2 break-all text-sm"><span class="font-mono font-semibold">{{ $res['name'] }}</span> <span class="np-muted">({{ $Q::size($res['bytes']) }})</span></p>
+                <ul class="mt-4 flex list-disc flex-col gap-1.5 pl-5 text-sm np-muted">
+                    @if ($res['kind'] === 'database')
+                        <li>{{ __('Veritabanı aynı adla yeniden oluşturulur ve döküm içine yüklenir. Aynı adda bir veritabanı varsa geri yükleme yapılmaz.') }}</li>
+                        <li>{{ __('Veritabanı kullanıcılarının yetkileri geri gelmez; sonra Veritabanları sayfasından ver.') }}</li>
+                    @else
+                        <li>{{ __('Klasör sahibi hesabın ~/geri-yuklenen/ klasörüne taşınır; var olan dosyaların üzerine yazılmaz.') }}</li>
+                        <li>{{ __('Dosyaları sonra dosya yöneticisiyle istediğin yere taşıyabilirsin. Dosyalar hesabın disk kotasına sayılır.') }}</li>
+                    @endif
+                    <li>{{ __('Geri yüklenen öğe karantinadan kalkar.') }}</li>
+                </ul>
+                @error('restore')<p class="mt-3 text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@enderror
+                <div class="mt-6 flex justify-end gap-2.5"><button type="button" wire:click="$set('restoring', null)" class="np-btn">{{ __('Vazgeç') }}</button>
+                    <button type="submit" class="np-btn np-btn-primary" wire:loading.attr="disabled" wire:target="restore"><span wire:loading.remove wire:target="restore">{{ __('Geri yükle') }}</span><span wire:loading wire:target="restore">{{ __('Geri yükleniyor…') }}</span></button></div>
+            </form>
+        </div>
+    @endif
 
     @if ($del)
         <div class="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-start sm:pt-[16vh]" style="background:var(--scrim)" x-data x-on:keydown.escape.window="$wire.set('deleting', null)" wire:key="q-del">

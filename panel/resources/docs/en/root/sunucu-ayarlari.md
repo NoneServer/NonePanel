@@ -1,9 +1,9 @@
 ---
-title: Power, time and hostname
+title: Power, time, hostname and panel certificate
 section: Server
 order: 93
 routes: server.power, server.time, server.hostname
-summary: Restarting or shutting down the server (scheduled), time zone and NTP, hostname.
+summary: Restarting or shutting down the server (scheduled), time zone and NTP, hostname and the panel certificate.
 ---
 ## Power management
 
@@ -42,3 +42,18 @@ The server's full name. Used when sending email and in server certificates.
 2. **Change…** and confirm.
 
 **DNS check** shows whether the name resolves to the server's IP. There must be a DNS A record pointing this name to the server's IP; for email, the IP's [reverse DNS (PTR)](ters-dns) record should point to this name too. Because the panel certificate also works with the IP address, changing the name doesn't affect access to the panel.
+
+## Panel certificate
+
+The certificate of the panel (4643) and customer panel (4644) address. At installation NonePanel generates its own certificate; browsers don't trust it and show a warning. With a Let's Encrypt certificate the panel opens at `https://hostname:4643` without warnings, and GitHub webhooks and MCP clients connect without problems. FTP uses the same certificate.
+
+1. The hostname's A record must point to this server's IP and port 80 must be open (validation happens over it).
+2. An ACME email address must be set in [SSL settings](ssl).
+3. **Get a Let's Encrypt certificate**. "Getting…" can take up to a minute. When done, refresh the page in your browser.
+
+The card shows the address, issuer and expiry date. The certificate renews itself before it expires; **Renew now** renews it immediately. If the last attempt failed, the reason is shown.
+
+- If you change the hostname, the certificate stays for the old name; the card warns you, get it again for the new name.
+- The certificate is only for the hostname: if you open the panel by IP address, the browser still warns.
+- **Back to the installation certificate:** the panel uses the certificate generated at installation again and the Let's Encrypt certificate is no longer renewed.
+

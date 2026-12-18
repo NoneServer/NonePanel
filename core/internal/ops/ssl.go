@@ -267,7 +267,8 @@ func acmeClient(ctx context.Context) (*acme.Client, error) {
 		return nil, err
 	}
 	cl := &acme.Client{Key: key, DirectoryURL: c.Directory, HTTPClient: hc, UserAgent: "NonePanel/" + Version}
-	if _, err := os.Stat(filepath.Join(acmeDir, "registered")); err != nil {
+	// kayıt, ACME sunucusuna özeldir: sağlayıcı değişince (test ortamı → Let's Encrypt) yeniden kaydolunur
+	if b, err := os.ReadFile(filepath.Join(acmeDir, "registered")); err != nil || strings.TrimSpace(string(b)) != c.Directory {
 		_, err := cl.Register(ctx, &acme.Account{Contact: []string{"mailto:" + c.Email}}, acme.AcceptTOS)
 		if err != nil && !errors.Is(err, acme.ErrAccountAlreadyExists) {
 			return nil, errf("ACME hesabı açılamadı: %w", err)
@@ -311,24 +312,34 @@ func writeChallenge(token, body string) error {
 
 // issueACME sertifika alır ve dosyalara yazar. acctMu tutulurken çağrılır.
 func issueACME(ctx context.Context, s *AccountState, domain string, names []string) error {
-	cl, err := acmeClient(ctx)
+	chain, keyPEM, err := acmeObtain(ctx, names)
 	if err != nil {
 		return err
 	}
+	return installCert(ctx, s, domain, "acme", chain, keyPEM)
+}
+
+// acmeObtain ACME ile sertifika alır; zincir ve anahtarı PEM olarak döner (dosyaya yazmaz).
+// Hesap sertifikaları ve panelin kendi sertifikası (#119) bunu kullanır.
+func acmeObtain(ctx context.Context, names []string) ([]byte, []byte, error) {
+	cl, err := acmeClient(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
 	order, err := cl.AuthorizeOrder(ctx, acme.DomainIDs(names...))
 	if err != nil {
-		return errf("sipariş oluşturulamadı: %w", err)
+		return nil, nil, errf("sipariş oluşturulamadı: %w", err)
 	}
 	// joker ad varsa tüm yetkilendirmeler DNS-01 ile (#107); kalan döngü yalnızca geçerli olanları atlar
 	if hasWildcard(names) {
 		if err := solveDNS01(ctx, cl, order.AuthzURLs); err != nil {
-			return err
+			return nil, nil, err
 		}
 	}
 	for _, u := range order.AuthzURLs {
 		z, err := cl.GetAuthorization(ctx, u)
 		if err != nil {
-			return err
+			return nil, nil, err
 		}
 		if z.Status == acme.StatusValid {
 			continue
@@ -340,14 +351,14 @@ func issueACME(ctx context.Context, s *AccountState, domain string, names []stri
 			}
 		}
 		if ch == nil {
-			return errf("%s için HTTP-01 doğrulaması sunulmadı", z.Identifier.Value)
+			return nil, nil, errf("%s için HTTP-01 doğrulaması sunulmadı", z.Identifier.Value)
 		}
 		body, err := cl.HTTP01ChallengeResponse(ch.Token)
 		if err != nil {
-			return err
+			return nil, nil, err
 		}
 		if err := writeChallenge(ch.Token, body); err != nil {
-			return err
+			return nil, nil, err
 		}
 		_, err = cl.Accept(ctx, ch)
 		if err == nil {
@@ -357,14 +368,14 @@ func issueACME(ctx context.Context, s *AccountState, domain string, names []stri
 		if err != nil {
 			var ae *acme.AuthorizationError
 			if errors.As(err, &ae) {
-				return errf("%s doğrulanamadı: %s", z.Identifier.Value, acmeProblem(ae))
+				return nil, nil, errf("%s doğrulanamadı: %s", z.Identifier.Value, acmeProblem(ae))
 			}
-			return errf("%s doğrulanamadı: %w", z.Identifier.Value, err)
+			return nil, nil, errf("%s doğrulanamadı: %w", z.Identifier.Value, err)
 		}
 	}
 	ready, err := cl.WaitOrder(ctx, order.URI)
 	if err != nil {
-		return errf("sipariş tamamlanmadı: %w", err)
+		return nil, nil, errf("sipariş tamamlanmadı: %w", err)
 	}
 	finalize := ready.FinalizeURL
 	if finalize == "" {
@@ -372,11 +383,11 @@ func issueACME(ctx context.Context, s *AccountState, domain string, names []stri
 	}
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
-		return err
+		return nil, nil, err
 	}
 	csr, err := x509.CreateCertificateRequest(rand.Reader, &x509.CertificateRequest{Subject: pkix.Name{CommonName: names[0]}, DNSNames: names}, key)
 	if err != nil {
-		return err
+		return nil, nil, err
 	}
 	ders, _, err := cl.CreateOrderCert(ctx, finalize, csr, true)
 	if err != nil {
@@ -384,10 +395,10 @@ func issueACME(ctx context.Context, s *AccountState, domain string, names []stri
 		// siparişi izleyemez. Sipariş adresinden durum okunup sertifika doğrudan indirilir.
 		o, werr := cl.WaitOrder(ctx, order.URI)
 		if werr != nil || o.CertURL == "" {
-			return errf("sertifika alınamadı: %w", err)
+			return nil, nil, errf("sertifika alınamadı: %w", err)
 		}
 		if ders, err = cl.FetchCert(ctx, o.CertURL, true); err != nil {
-			return errf("sertifika indirilemedi: %w", err)
+			return nil, nil, errf("sertifika indirilemedi: %w", err)
 		}
 	}
 	var chain []byte
@@ -395,7 +406,7 @@ func issueACME(ctx context.Context, s *AccountState, domain string, names []stri
 		chain = append(chain, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: d})...)
 	}
 	kder, _ := x509.MarshalECPrivateKey(key)
-	return installCert(ctx, s, domain, "acme", chain, pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: kder}))
+	return chain, pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: kder}), nil
 }
 
 func acmeProblem(ae *acme.AuthorizationError) string {
@@ -766,6 +777,7 @@ func StartRenewer(ctx context.Context) {
 }
 
 func renewDue(ctx context.Context) {
+	panelCertRenewDue(ctx) // panelin kendi sertifikası (#119)
 	states, err := allStates()
 	if err != nil {
 		return

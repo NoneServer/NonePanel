@@ -62,4 +62,4 @@ Claude, Cursor or another client that supports MCP connects to the server at `ht
 - Actions done over MCP are written to the audit log with a "· MCP" suffix.
 - The page has an example client configuration (JSON).
 
-> Because the panel uses the certificate generated at installation, some clients may refuse to connect. Restricting the key by IP is recommended.
+> If the panel uses the certificate generated at installation, some clients refuse to connect; get a Let's Encrypt certificate for the panel on the [Hostname](sunucu-ayarlari) page and use the hostname in the client. Restricting the key by IP is recommended.

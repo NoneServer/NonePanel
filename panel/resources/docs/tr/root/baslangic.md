@@ -16,7 +16,7 @@ Bu kılavuz root paneli anlatır. Müşteri panelinin kendi kılavuzu, müşteri
 
 ## İlk giriş
 
-1. Kurulumun sonunda verilen adresi tarayıcıda aç. Panel, kurulumda üretilen kendi sertifikasıyla gelir; tarayıcı ilk açılışta "bağlantı gizli değil" uyarısı gösterebilir. Adresin doğru olduğundan eminsen devam et.
+1. Kurulumun sonunda verilen adresi tarayıcıda aç. Panel, kurulumda üretilen kendi sertifikasıyla gelir; tarayıcı ilk açılışta "bağlantı gizli değil" uyarısı gösterebilir. Adresin doğru olduğundan eminsen devam et. Kurulumdan sonra [Sunucu adı](sunucu-ayarlari) sayfasından panele Let's Encrypt sertifikası alınca bu uyarı kalkar.
 2. Kurulumda oluşturduğun yönetici e-postası ve parolasıyla giriş yap.
 3. Root panelde **iki adımlı doğrulama zorunludur**. İlk girişte kurulum ekranı açılır; kurulmadan panele geçilemez.
 
@@ -53,7 +53,7 @@ Sonraki girişlerde parolandan sonra uygulamadaki kodu istenir. Telefon yanında
 
 ## Önerilen ilk adımlar
 
-1. [Sunucu adı ve saat](sunucu-ayarlari): hostname ve saat dilimini kontrol et.
+1. [Sunucu adı ve saat](sunucu-ayarlari): hostname ve saat dilimini kontrol et; panel için Let's Encrypt sertifikası al.
 2. [Nameserver'lar](dns): ns1/ns2 adlarını ayarla (DNS'i bu sunucuda tutacaksan).
 3. [E-posta ayarları](bildirimler): bildirimlerin sana ulaşması için SMTP'yi ayarla ve test et.
 4. [Paketler](paketler): müşterilere vereceğin kaynak paketlerini oluştur.

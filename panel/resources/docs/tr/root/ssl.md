@@ -7,7 +7,7 @@ summary: Let's Encrypt ile ücretsiz sertifika, joker sertifika, kendi sertifika
 ---
 Her site için Let's Encrypt'ten ücretsiz sertifika alınabilir; sertifika 90 gün geçerlidir ve bitişine 30 gün kala kendiliğinden yenilenir. İstersen kendi aldığın sertifikayı da yükleyebilirsin.
 
-Bu sayfa sitelerin sertifikalarını yönetir. Panelin kendi adresi (4643 / 4644 portları) kurulumda üretilen NonePanel sertifikasıyla çalışır.
+Bu sayfa sitelerin sertifikalarını yönetir. Panelin kendi adresinin (4643 / 4644 portları) sertifikası [Sunucu adı](sunucu-ayarlari) sayfasındadır.
 
 ## SSL ayarları (ilk iş)
 

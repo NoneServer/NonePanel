@@ -1,9 +1,9 @@
 ---
-title: Güç, saat ve sunucu adı
+title: Güç, saat, sunucu adı ve panel sertifikası
 section: Sunucu
 order: 93
 routes: server.power, server.time, server.hostname
-summary: Sunucuyu yeniden başlatma ya da kapatma (planlı), saat dilimi ve NTP, sunucu adı (hostname).
+summary: Sunucuyu yeniden başlatma ya da kapatma (planlı), saat dilimi ve NTP, sunucu adı (hostname) ve panel sertifikası.
 ---
 ## Güç yönetimi
 
@@ -42,3 +42,18 @@ Sunucunun tam adı. E-posta gönderiminde ve sunucu sertifikalarında kullanıl�
 2. **Değiştir…** ve onayla.
 
 **DNS kontrolü** adın sunucunun IP'sine çözülüp çözülmediğini gösterir. Bu ad için DNS'te sunucunun IP'sini gösteren bir A kaydı olmalı; e-posta için IP'nin [ters DNS (PTR)](ters-dns) kaydı da bu adı göstermeli. Panel sertifikası IP adresiyle de çalıştığı için ad değişikliği panele erişimi etkilemez.
+
+## Panel sertifikası
+
+Panelin (4643) ve müşteri panelinin (4644) adresinin sertifikası. Kurulumda NonePanel kendi sertifikasını üretir; tarayıcılar buna güvenmez ve uyarı gösterir. Let's Encrypt sertifikası alınca panel `https://sunucu-adı:4643` adresinden uyarısız açılır; GitHub webhook'ları ve MCP istemcileri de sorunsuz bağlanır. FTP aynı sertifikayı kullanır.
+
+1. Sunucu adının A kaydı bu sunucunun IP'sini göstermeli ve 80 portu açık olmalı (doğrulama bu porttan yapılır).
+2. [SSL ayarları](ssl)'nda ACME e-posta adresi girilmiş olmalı.
+3. **Let's Encrypt sertifikası al**. "Alınıyor…" 1 dakikayı bulabilir. Bitince tarayıcıda sayfayı yenile.
+
+Kartta adres, veren kuruluş ve geçerlilik tarihi görünür. Sertifika süresi dolmadan kendiliğinden yenilenir; **Şimdi yenile** hemen yeniler. Son deneme başarısız olduysa nedeni yazar.
+
+- Sunucu adını değiştirirsen sertifika eski ad için kalır; kart uyarır, yeni ad için yeniden al.
+- Sertifika yalnızca sunucu adı içindir: panele IP adresiyle girersen tarayıcı yine uyarır.
+- **Kurulum sertifikasına dön:** panel yeniden kurulumda üretilen sertifikayı kullanır, Let's Encrypt sertifikası artık yenilenmez.
+

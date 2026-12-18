@@ -55,7 +55,10 @@ if [ ! -f "$PKI/web-ca.key" ]; then
       -addext "basicConstraints=critical,CA:TRUE,pathlen:0" -addext "keyUsage=critical,keyCertSign,cRLSign" -out "$PKI/web-ca.crt" )
   chmod 0644 "$PKI/web-ca.crt"
 fi
-if [ ! -f "$SEC/web.crt" ] || ! openssl verify -CAfile "$PKI/web-ca.crt" "$SEC/web.crt" >/dev/null 2>&1; then
+# Panelden Let's Encrypt sertifikası alındıysa (#119) dokunulmaz; yenilemeyi NoneCore yapar
+if grep -qs '"type": "acme"' /etc/nonepanel/acme/panel-cert.json; then
+  log "panel sertifikası: Let's Encrypt (NoneCore yönetiyor)"
+elif [ ! -f "$SEC/web.crt" ] || ! openssl verify -CAfile "$PKI/web-ca.crt" "$SEC/web.crt" >/dev/null 2>&1; then
   FQDN=$(hostname -f); IP=$(ip -4 route get 1.1.1.1 | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}')
   ( umask 077
     openssl ecparam -name prime256v1 -genkey -noout -out "$SEC/web.key"

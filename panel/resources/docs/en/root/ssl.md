@@ -7,7 +7,7 @@ summary: Free certificates from Let's Encrypt, wildcard certificates, uploading 
 ---
 Every site can get a free certificate from Let's Encrypt; it is valid for 90 days and renews itself 30 days before expiry. You can also upload a certificate you bought.
 
-This page manages the sites' certificates. The panel's own address (ports 4643 / 4644) uses the NonePanel certificate generated during installation.
+This page manages the sites' certificates. The certificate of the panel's own address (ports 4643 / 4644) is on the [Hostname](sunucu-ayarlari) page.
 
 ## SSL settings (do this first)
 
