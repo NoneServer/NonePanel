@@ -8,3 +8,9 @@
 (portcon tcp 7443 (system_u object_r nonecore_port_t ((s0) (s0))))
 ; Web terminali (karar #94): nginx yalnızca 127.0.0.1:7444'e (NoneCore terminal sunucusu) bağlanabilir
 (portcon tcp 7444 (system_u object_r nonecore_port_t ((s0) (s0))))
+; nginx -t, yapılandırmayı sınarken /run/nginx.pid yoksa boş bir tane oluşturur. NoneCore (unconfined_service_t)
+; ya da root kabuğu (unconfined_t) bunu çalıştırınca dosya var_run_t etiketi alır ve nginx (httpd_t) açılışta
+; "open() /run/nginx.pid failed (13: Permission denied)" ile başlayamaz (güncelleme sonrası yeniden başlatmada
+; kullanıcı bildirdi). Bu adla oluşan dosya her zaman nginx'in kendi etiketini alır.
+(typetransition unconfined_service_t var_run_t file "nginx.pid" httpd_var_run_t)
+(typetransition unconfined_t var_run_t file "nginx.pid" httpd_var_run_t)

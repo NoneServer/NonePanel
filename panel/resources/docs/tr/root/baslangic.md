@@ -36,6 +36,8 @@ Sonraki girişlerde parolandan sonra uygulamadaki kodu istenir. Telefon yanında
 ## Panelin düzeni
 
 - **Sol menü:** tüm bölümler gruplar halinde. Bulunduğun sayfa vurgulanır; uzun menüde aşağıdaki bir sayfaya geçtiğinde menü o sayfayı görünür tutar. Telefonda menü sol üstteki düğmeyle açılır.
+- **Menüde ara:** menünün üstündeki kutuya yazınca yalnızca eşleşen sayfalar kalır (Türkçe harf duyarsız: "guvenlik" de "Güvenlik"i bulur); eşleşen grup kendiliğinden açılır. `Enter` ilk sonuca gider, `Esc` aramayı temizler.
+- **Menüyü daraltma:** logonun yanındaki ok düğmesi ya da `Ctrl B` menüyü yalnızca simgelere indirir, içeriğe daha çok yer kalır. Simgenin üzerine gelince adı görünür; bir gruba ya da aramaya basınca menü yeniden açılır. Seçim tarayıcında hatırlanır.
 - **Arama / komut kutusu (Ctrl K):** üst çubuktaki arama kutusu ya da klavyede `Ctrl K`. Sayfa adı, hesap, alan adı yazıp doğrudan oraya gidebilirsin.
 - **? düğmesi:** bulunduğun sayfanın kılavuz konusunu açar. Her sayfada var.
 - **Tema düğmesi (güneş / ay):** koyu ve açık tema arasında geçiş. Seçim tarayıcında hatırlanır.

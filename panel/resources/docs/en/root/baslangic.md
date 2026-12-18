@@ -36,6 +36,8 @@ On later logins the app code is asked after your password. If your phone isn't w
 ## Panel layout
 
 - **Left menu:** all sections in groups. The current page is highlighted; when you go to a page far down a long menu, the menu keeps it in view. On phones the menu opens with the button at the top left.
+- **Search the menu:** type in the box at the top of the menu and only matching pages remain (accent-insensitive); a matching group opens by itself. `Enter` goes to the first result, `Esc` clears the search.
+- **Collapsing the menu:** the arrow button next to the logo or `Ctrl B` shrinks the menu to icons only, leaving more room for the content. Hover an icon to see its name; clicking a group or the search icon opens the menu again. Your choice is remembered in the browser.
 - **Search / command box (Ctrl K):** the search box in the top bar or `Ctrl K` on the keyboard. Type a page name, account or domain to jump straight there.
 - **? button:** opens the guide topic for the page you are on. It is on every page.
 - **Theme button (sun / moon):** switches between dark and light theme. Your choice is remembered in the browser.

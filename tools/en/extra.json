@@ -2297,5 +2297,12 @@
  "Yedek model (isteğe bağlı)": "Fallback model (optional)",
  "— yok —": "— none —",
  "Seçili model aşırı yoğun olduğunda (503, kota) bu modelle denenir. Ücretsiz modeller sık sık yoğunlaşır; hızlı ve kararlı bir model seç (ör. Gemini Flash).": "Used when the selected model is overloaded (503, quota). Free models are often overloaded; pick a fast, stable model (e.g. Gemini Flash).",
- "Dosyalar için genelde 644, klasörler için 755. Güvenlik için herkesin yazabileceği izinler (ör. 777, 666) verilemez.": "Usually 644 for files and 755 for folders. For security, permissions that let everyone write (e.g. 777, 666) can't be set."
+ "Dosyalar için genelde 644, klasörler için 755. Güvenlik için herkesin yazabileceği izinler (ör. 777, 666) verilemez.": "Usually 644 for files and 755 for folders. For security, permissions that let everyone write (e.g. 777, 666) can't be set.",
+ "Menüde ara": "Search menu",
+ "Menüde eşleşen sayfa yok.": "No matching page in the menu.",
+ "Menüyü genişlet": "Expand menu",
+ "Menüyü daralt": "Collapse menu",
+ "Menüyü genişlet (Ctrl+B)": "Expand menu (Ctrl+B)",
+ "Menüyü daralt (Ctrl+B)": "Collapse menu (Ctrl+B)",
+ "Panel birkaç saniyeliğine yanıt veremedi (servisler yeniden başlıyor olabilir, ör. sistem güncellemesi sırasında). Kendiliğinden düzelir.": "The panel didn't respond for a few seconds (services may be restarting, e.g. during a system update). It recovers on its own."
 }

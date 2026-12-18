@@ -20,7 +20,7 @@ var jailEtc = []string{
 	"resolv.conf", "hosts", "nsswitch.conf", "host.conf", "gai.conf", "localtime", "services", "protocols",
 	"profile", "profile.d", "bashrc", "inputrc", "DIR_COLORS", "terminfo", "vimrc", "virc", "nanorc",
 	"gitconfig", "mime.types", "magic", "os-release", "redhat-release", "system-release", "almalinux-release",
-	"php.ini", "php.d", "clamd.d", "freshclam.conf", "pip.conf", "npmrc", "wgetrc",
+	"php.ini", "php.d", "clamd.d", "freshclam.conf", "pip.conf", "npmrc", "wgetrc", "environment-modules", "scl",
 }
 
 // jailDir hesabın kafes dosyaları (sahte passwd/group); root'a ait, yalnızca bağlama kaynağı

@@ -18,6 +18,8 @@ After many wrong attempts your IP address may be blocked for a while; wait a few
 ## Panel layout
 
 - **Left menu:** all sections. Sections not enabled in your package are hidden. Your provider's support details (email, phone) may be shown at the bottom left.
+- **Search the menu:** type in the box at the top of the menu and only matching pages remain. `Enter` goes to the first result, `Esc` clears it.
+- **Collapsing the menu:** the arrow next to the logo or `Ctrl B` shrinks the menu to icons only; your choice is remembered in the browser.
 - **? button:** opens the guide for the page you are on.
 - **Theme button** (dark/light), **language switch** (Türkçe/English), **sign out**.
 - **Assistant button** (bottom right): opens the AI assistant if your package includes it ([Assistant](asistan)).

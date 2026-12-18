@@ -11,6 +11,6 @@
 <meta name="np-theme-default" content="{{ \App\Support\Brand::theme() }}">
 <script src="/np-theme.js"></script>
 {{-- JS'teki metinler (toast, hata) için çeviriler --}}
-<meta name="np-t" content="{{ json_encode(['serverError' => __('Sunucu bir hata döndürdü (:status). İşlem kaydı audit\'te.'), 'emptyResponse' => __('Sunucudan boş yanıt geldi. Sayfayı yenilemeyi dene.'), 'requestFailed' => __('İstek başarısız oldu (:status).'), 'copied' => __('Kopyalandı.'), 'day' => __('gün')], JSON_UNESCAPED_UNICODE) }}">
+<meta name="np-t" content="{{ json_encode(['serverError' => __('Sunucu bir hata döndürdü (:status). İşlem kaydı audit\'te.'), 'serverBusy' => __('Panel birkaç saniyeliğine yanıt veremedi (servisler yeniden başlıyor olabilir, ör. sistem güncellemesi sırasında). Kendiliğinden düzelir.'), 'emptyResponse' => __('Sunucudan boş yanıt geldi. Sayfayı yenilemeyi dene.'), 'requestFailed' => __('İstek başarısız oldu (:status).'), 'copied' => __('Kopyalandı.'), 'day' => __('gün')], JSON_UNESCAPED_UNICODE) }}">
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 @if ($npAccent = \App\Support\Brand::accentCss())<style>{!! $npAccent !!}</style>@endif

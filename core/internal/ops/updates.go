@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -96,6 +97,20 @@ var (
 )
 
 const updTTL = 30 * time.Minute
+
+const updJobFile = "/var/lib/nonepanel/update-job"
+
+// loadUpdJob son güncelleme işinin adını (NoneCore yeniden başladıysa) dosyadan geri okur.
+func loadUpdJob() {
+	if updJob != "" {
+		return
+	}
+	if b, err := os.ReadFile(updJobFile); err == nil {
+		if j := strings.TrimSpace(string(b)); reUnitJob.MatchString(j) {
+			updJob = j
+		}
+	}
+}
 
 func init() {
 	register(Op{Name: "system.updates.check", ReadOnly: true, Run: updatesCheck})
@@ -242,27 +257,36 @@ func updatesApply(ctx context.Context, raw json.RawMessage) (any, *Error) {
 		return nil, Errf("busy", "zaten süren bir güncelleme var")
 	}
 	unit := fmt.Sprintf("nonepanel-update-%d", time.Now().Unix())
-	args := []string{"--unit=" + unit, "--property=Type=oneshot", "--no-block", "--", "/usr/bin/dnf", "-y", "upgrade"} // -q yok: ilerleme günlükten okunur
+	// -q yok: ilerleme günlükten okunur. İndirmede ayna/ağ hatası olursa (kullanıcı bildirdi: 64 paketin 20'sinde
+	// durdu, ikinci denemede bitti) dnf kendi içinde yeniden dener; yine olmazsa iş 15 sn sonra bir kez daha çalışır.
+	dnf := "/usr/bin/dnf -y --setopt=retries=10 --setopt=timeout=60 upgrade"
 	if p.SecurityOnly {
-		args = append(args, "--security")
+		dnf += " --security"
 	}
+	script := dnf + " || { echo 'NonePanel: ilk deneme tamamlanamadı, 15 sn sonra yeniden deneniyor'; sleep 15; " + dnf + "; }"
+	args := []string{"--unit=" + unit, "--property=Type=oneshot", "--no-block", "--", "/bin/sh", "-c", script}
 	r, err := execx.Run(ctx, 15*time.Second, "/usr/bin/systemd-run", args...)
 	if err != nil || r.ExitCode != 0 {
 		return nil, Errf("start_failed", "güncelleme başlatılamadı: %s", firstLine(r.Stderr))
 	}
 	updJob = unit
-	updCache = nil // bittiğinde yeniden taranacak
+	_ = os.WriteFile(updJobFile, []byte(unit), 0o600) // NoneCore yeniden başlasa da iş takip edilir
+	updCache = nil                                    // bittiğinde yeniden taranacak
 	return map[string]any{"job": unit, "security_only": p.SecurityOnly}, nil
 }
 
 // jobState son güncelleme işinin durumunu döndürür.
 func jobState(ctx context.Context) (running bool, result string) {
+	loadUpdJob()
 	if updJob == "" || !reUnitJob.MatchString(updJob) {
 		return false, ""
 	}
 	r, err := execx.Run(ctx, 10*time.Second, "/usr/bin/systemctl", "show", "-p", "ActiveState,Result", updJob+".service")
-	if err != nil {
-		return false, ""
+	if err != nil || r.ExitCode != 0 || !strings.Contains(r.Stdout, "ActiveState=") {
+		// Güncelleme dbus/systemd paketlerini yenilerken systemctl birkaç saniye yanıt veremez. Bunu "iş bitti"
+		// sanmak paneli yanlışlıkla "güncelleme başarısız" dedirtiyordu (kullanıcı bildirdi: 64 paketin ~20'sinde,
+		// dbus-libs sırasında). Emin olunamayınca iş sürüyor sayılır; bir sonraki yoklamada gerçek durum okunur.
+		return true, ""
 	}
 	kv := map[string]string{}
 	for _, line := range strings.Split(r.Stdout, "\n") {

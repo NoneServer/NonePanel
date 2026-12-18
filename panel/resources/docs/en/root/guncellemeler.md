@@ -18,7 +18,7 @@ Updates for the operating system and installed packages (dnf).
 - **Security only:** security updates only. Doing this regularly is recommended.
 - **Update all:** all packages.
 
-It runs in the background and can take a few minutes. Updated services (e.g. the web server, PHP) may restart briefly. Progress stages: Preparing → Downloading packages → Installing packages → Verifying the installation. You can leave the page; you are notified when it is done. **Don't restart the server meanwhile.** If it fails, see [Logs](gunlukler).
+It runs in the background and can take a few minutes. Updated services (e.g. the web server, PHP) may restart briefly. Progress stages: Preparing → Downloading packages → Installing packages → Verifying the installation. You can leave the page; you are notified when it is done. **Don't restart the server meanwhile.** If a mirror or network error happens while downloading, the update retries by itself (dnf's own retries first, then one more round after 15 seconds). While services restart the panel may not respond for a few seconds; the "panel didn't respond for a few seconds" notice is why, it clears by itself and the update keeps running in the background. If it still fails, see [Logs](gunlukler).
 
 ## Packages
 

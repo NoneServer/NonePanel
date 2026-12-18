@@ -75,6 +75,75 @@ document.addEventListener('alpine:init', () => {
         toggle() { this.dark = window.npTheme.toggle() === 'dark'; },
     }));
 
+    // Yan menü: daraltma (yalnızca simgeler, tarayıcıda hatırlanır, Ctrl+B) ve menü içinde arama.
+    // Arama etiketlerde ve grup adlarında Türkçe harf duyarsız eşleşir; eşleşen grup kendiliğinden açılır,
+    // Enter ilk sonuca gider, Esc aramayı temizler. Aynı bileşen mobil "Diğer" panelindeki menüde de durum taşır.
+    const npFold = (v) => String(v || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+    Alpine.data('npSide', () => ({
+        open: null,
+        hits: {},
+        q: '',
+        none: false,
+        mini: false,
+        init() {
+            this.open = this.$el.dataset.open || null;
+            try { this.mini = localStorage.getItem('np-side') === 'mini'; } catch (_) {}
+        },
+        toggleMini() {
+            this.mini = !this.mini;
+            try { localStorage.setItem('np-side', this.mini ? 'mini' : 'full'); } catch (_) {}
+            if (this.mini) document.documentElement.dataset.side = 'mini';
+            else delete document.documentElement.dataset.side;
+            if (this.mini) this.clear();
+        },
+        // daraltılmışken bir grup ya da arama simgesine basılınca menü açılır
+        onClick(e) {
+            if (!this.mini) return;
+            const g = e.target.closest('[data-np-group] > button, [data-np-find]');
+            if (!g) return;
+            this.toggleMini();
+            if (g.hasAttribute('data-np-find')) this.$nextTick(() => this.$refs.find && this.$refs.find.focus());
+        },
+        search() {
+            const q = npFold(this.q).trim();
+            const hits = {};
+            let any = false;
+            this.$root.querySelectorAll('[data-np-item]').forEach((el) => {
+                const grp = el.closest('[data-np-group]');
+                const ok = !q || npFold(el.dataset.npItem).includes(q) || (grp && npFold(grp.dataset.npLabel).includes(q));
+                el.classList.toggle('np-nohit', !ok); // [hidden] .np-nav a {display:flex} karşısında etkisiz
+                if (ok && q) any = true;
+                if (ok && q && grp) hits[grp.dataset.npGroup] = true;
+            });
+            this.$root.querySelectorAll('[data-np-group]').forEach((g) => {
+                g.classList.toggle('np-nohit', !!q && !hits[g.dataset.npGroup]);
+            });
+            this.hits = hits;
+            this.none = !!q && !any;
+        },
+        clear() { this.q = ''; this.search(); },
+        go() {
+            const a = Array.from(this.$root.querySelectorAll('[data-np-item]')).find((el) => el.tagName === 'A' && !el.closest('.np-nohit'));
+            if (!a) return;
+            this.clear();
+            this.$refs.find && this.$refs.find.blur();
+            // bağlantıya gerçek bir tıklama gibi bas/bırak/tıkla: wire:navigate kendi gezinmesini yapar
+            // (Livewire.navigate'i tuş olayından çağırmak bazen düşüyordu)
+            setTimeout(() => {
+                ['mousedown', 'mouseup', 'click'].forEach((type) => a.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, view: window, button: 0 })));
+            }, 30);
+        },
+        key(e) {
+            // yazı alanlarında ve web terminalinde Ctrl+B kendi işini yapar (ör. tmux önek tuşu)
+            const t = e.target;
+            if (t && t.closest && t.closest('input, textarea, select, [contenteditable], .xterm')) return;
+            if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'b' || e.key === 'B')) {
+                e.preventDefault();
+                this.toggleMini();
+            }
+        },
+    }));
+
     Alpine.data('npToasts', () => ({
         items: [],
         add(d) {

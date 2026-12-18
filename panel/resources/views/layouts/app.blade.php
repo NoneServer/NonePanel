@@ -6,17 +6,29 @@
 </head>
 <body class="min-h-screen font-sans antialiased">
 <div class="flex min-h-screen flex-wrap">
-    <aside data-np-side class="hidden flex-col gap-6 border-r px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[248px] lg:flex-none lg:overflow-y-auto np-scroll" style="background:var(--side);border-color:var(--border)"
-        x-data="{ open: @js(collect(config('menu'))->first(fn ($i) => collect($i['children'] ?? [])->contains(fn ($c) => is_array($c) && isset($c['route']) && (request()->routeIs($c['route']) || request()->routeIs(\Illuminate\Support\Str::before($c['route'], '.').'.*'))))['key'] ?? null) }">
-        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-2" wire:navigate>
+    <aside data-np-side class="np-side hidden flex-col gap-5 border-r px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[248px] lg:flex-none lg:overflow-y-auto np-scroll" style="background:var(--side);border-color:var(--border)"
+        x-data="npSide" data-open="{{ collect(config('menu'))->first(fn ($i) => collect($i['children'] ?? [])->contains(fn ($c) => is_array($c) && isset($c['route']) && (request()->routeIs($c['route']) || request()->routeIs(\Illuminate\Support\Str::before($c['route'], '.').'.*'))))['key'] ?? null }}" x-on:click="onClick($event)" x-on:keydown.window="key($event)">
+        <div class="np-side-head flex items-center gap-1">
+        <a href="{{ route('dashboard') }}" class="np-side-brand flex min-w-0 flex-1 items-center gap-3 px-2" wire:navigate>
             <x-logo />
             <div class="leading-tight">
                 <x-wordmark />
                 <div class="text-[11px] tracking-[1.4px] np-muted">{{ __('ROOT') }}</div>
             </div>
         </a>
+        <button type="button" x-on:click.stop="toggleMini()" class="np-side-toggle grid h-8 w-8 flex-none place-items-center rounded-lg np-muted"
+            x-bind:aria-label="mini ? @js(__('Menüyü genişlet')) : @js(__('Menüyü daralt'))" x-bind:aria-expanded="!mini" x-bind:title="mini ? @js(__('Menüyü genişlet (Ctrl+B)')) : @js(__('Menüyü daralt (Ctrl+B)'))">
+            <x-icon name="chevron" :size="18" class="np-side-chev" />
+        </button>
+        </div>
+        <div class="np-side-find" data-np-find>
+            <label class="flex h-10 items-center gap-2 rounded-xl border px-3 np-muted" style="background:var(--surface);border-color:var(--border)">
+                <x-icon name="search" :size="17" /><input x-ref="find" x-model="q" x-on:input="search()" x-on:keydown.enter.prevent="go()" x-on:keydown.escape="clear()" type="search" placeholder="{{ __('Menüde ara') }}" aria-label="{{ __('Menüde ara') }}" class="min-w-0 flex-1 bg-transparent text-[13px] outline-none" style="color:var(--text)">
+            </label>
+            <p x-show="none" x-cloak class="px-2 pt-2 text-[12px] np-muted" role="status">{{ __('Menüde eşleşen sayfa yok.') }}</p>
+        </div>
         @include('layouts.partials.nav')
-        <div class="mt-auto rounded-2xl border p-4" style="background:var(--surface);border-color:var(--border)">
+        <div class="np-side-foot mt-auto rounded-2xl border p-4" style="background:var(--surface);border-color:var(--border)">
             <div class="flex items-center gap-2 text-[13px] font-semibold">
                 <span class="relative h-2.5 w-2.5"><span class="np-beat absolute inset-0 rounded-full" style="background:var(--success)"></span><span class="absolute inset-0 rounded-full" style="background:var(--success)"></span></span>
                 {{ __('NoneCore bağlı') }}
@@ -122,7 +134,7 @@
                 @endforeach
             </ul>
             {{-- Tam menü --}}
-            <div x-show="!q" x-data="{ open: null }">@include('layouts.partials.nav')</div>
+            <div x-show="!q" x-data="{ open: null, hits: {} }">@include('layouts.partials.nav')</div>
             <div class="flex items-center gap-3 rounded-2xl border p-3.5" style="background:var(--surface);border-color:var(--border)">
                 <div class="grid h-10 w-10 flex-none place-items-center rounded-xl border-2 text-sm font-bold" style="background:var(--ink);color:#fff;border-color:var(--signal)">{{ mb_strtoupper(collect(explode(' ', auth()->user()->name))->map(fn ($p) => mb_substr($p, 0, 1))->take(2)->join('')) }}</div>
                 <a href="{{ route('profile') }}" wire:navigate class="min-w-0 flex-1"><div class="truncate text-sm font-bold">{{ auth()->user()->name }}</div><div class="flex items-center gap-1.5 text-xs np-muted"><span class="h-2 w-2 rounded-full" style="background:var(--success)"></span>{{ __('NoneCore bağlı') }} · mTLS</div></a>

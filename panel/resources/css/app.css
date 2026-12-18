@@ -100,3 +100,30 @@
 
 /* Livewire 4 "yükleniyor" öğelerini JS yüklenince gizliyor; o ana kadar görünmesinler */
 [wire\:loading], [wire\:loading\.delay], [wire\:loading\.flex], [wire\:loading\.inline-flex], [wire\:loading\.block], [wire\:loading\.inline-block], [wire\:loading\.grid] { display: none; }
+
+/* Yan menü daraltma (#121): yalnızca simgeler; durum tarayıcıda (np-side) ve <html data-side="mini"> */
+@media (min-width: 1024px) {
+    .np-side { overflow-x: hidden; transition: width .22s ease, padding .22s ease; }
+    .np-side-toggle { transition: background .18s, color .18s; }
+    .np-side-toggle:hover { background: var(--surface-2); color: var(--text); }
+    .np-side-chev { transform: rotate(180deg); transition: transform .22s ease; }
+    html[data-side="mini"] .np-side { width: 76px; padding-left: 12px; padding-right: 12px; }
+    html[data-side="mini"] .np-side-chev { transform: none; }
+    html[data-side="mini"] .np-side-head { flex-direction: column; gap: 10px; }
+    html[data-side="mini"] .np-side-brand { flex: none; justify-content: center; padding: 0; }
+    html[data-side="mini"] .np-side-brand > div,
+    html[data-side="mini"] .np-side-foot,
+    html[data-side="mini"] .np-side .np-sub,
+    html[data-side="mini"] .np-side .np-nav a > span:not([data-np-badge]),
+    html[data-side="mini"] .np-side .np-nav button > span,
+    html[data-side="mini"] .np-side .np-nav .np-soon > span,
+    html[data-side="mini"] .np-side .np-nav button > svg:last-child,
+    html[data-side="mini"] .np-side-find input,
+    html[data-side="mini"] .np-side-find p { display: none !important; }
+    html[data-side="mini"] .np-side-find label { justify-content: center; padding: 0; cursor: pointer; }
+    html[data-side="mini"] .np-side .np-nav a,
+    html[data-side="mini"] .np-side .np-nav button,
+    html[data-side="mini"] .np-side .np-nav .np-soon { justify-content: center; padding: 11px 0; position: relative; }
+    html[data-side="mini"] .np-side .np-nav [data-np-badge] { position: absolute; top: 6px; right: 10px; width: 8px; height: 8px; padding: 0; font-size: 0; }
+}
+.np-nohit { display: none !important; }

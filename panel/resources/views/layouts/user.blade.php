@@ -19,17 +19,29 @@
     </div>
 @endif
 <div class="flex min-h-screen flex-wrap">
-    <aside data-np-side class="hidden flex-col gap-6 border-r px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[248px] lg:flex-none lg:overflow-y-auto np-scroll" style="background:var(--side);border-color:var(--border)"
-        x-data="{ open: @js(collect($npMenu)->first(fn ($i) => collect($i['children'] ?? [])->contains(fn ($c) => is_array($c) && isset($c['route']) && request()->routeIs($c['route'])))['key'] ?? null) }">
-        <a href="{{ route('u.dashboard') }}" class="flex items-center gap-3 px-2" wire:navigate>
+    <aside data-np-side class="np-side hidden flex-col gap-5 border-r px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[248px] lg:flex-none lg:overflow-y-auto np-scroll" style="background:var(--side);border-color:var(--border)"
+        x-data="npSide" data-open="{{ collect($npMenu)->first(fn ($i) => collect($i['children'] ?? [])->contains(fn ($c) => is_array($c) && isset($c['route']) && request()->routeIs($c['route'])))['key'] ?? null }}" x-on:click="onClick($event)" x-on:keydown.window="key($event)">
+        <div class="np-side-head flex items-center gap-1">
+        <a href="{{ route('u.dashboard') }}" class="np-side-brand flex min-w-0 flex-1 items-center gap-3 px-2" wire:navigate>
             <x-logo />
             <div class="min-w-0 leading-tight">
                 <x-wordmark />
                 <div class="truncate text-[11px] tracking-[0.4px] np-muted">{{ $npMe->domain }}</div>
             </div>
         </a>
+        <button type="button" x-on:click.stop="toggleMini()" class="np-side-toggle grid h-8 w-8 flex-none place-items-center rounded-lg np-muted"
+            x-bind:aria-label="mini ? @js(__('Menüyü genişlet')) : @js(__('Menüyü daralt'))" x-bind:aria-expanded="!mini" x-bind:title="mini ? @js(__('Menüyü genişlet (Ctrl+B)')) : @js(__('Menüyü daralt (Ctrl+B)'))">
+            <x-icon name="chevron" :size="18" class="np-side-chev" />
+        </button>
+        </div>
+        <div class="np-side-find" data-np-find>
+            <label class="flex h-10 items-center gap-2 rounded-xl border px-3 np-muted" style="background:var(--surface);border-color:var(--border)">
+                <x-icon name="search" :size="17" /><input x-ref="find" x-model="q" x-on:input="search()" x-on:keydown.enter.prevent="go()" x-on:keydown.escape="clear()" type="search" placeholder="{{ __('Menüde ara') }}" aria-label="{{ __('Menüde ara') }}" class="min-w-0 flex-1 bg-transparent text-[13px] outline-none" style="color:var(--text)">
+            </label>
+            <p x-show="none" x-cloak class="px-2 pt-2 text-[12px] np-muted" role="status">{{ __('Menüde eşleşen sayfa yok.') }}</p>
+        </div>
         @include('layouts.partials.nav', ['menu' => $npMenu])
-        <div class="mt-auto rounded-2xl border p-4 text-[13px]" style="background:var(--surface);border-color:var(--border)">
+        <div class="np-side-foot mt-auto rounded-2xl border p-4 text-[13px]" style="background:var(--surface);border-color:var(--border)">
             <div class="font-semibold">{{ $npMe->username }}</div>
             <div class="mt-0.5 truncate np-muted">{{ $npMe->package?->label() ?? __('Paket yok') }}</div>
             @if ($npSup = \App\Support\Brand::support())
@@ -65,7 +77,7 @@
 </div>
 
 {{-- mobil menü --}}
-<div class="lg:hidden" x-data="{ sheet: false, open: null }" x-on:keydown.escape.window="sheet = false">
+<div class="lg:hidden" x-data="{ sheet: false, open: null, hits: {} }" x-on:keydown.escape.window="sheet = false">
     <nav aria-label="{{ __('Alt menü') }}" class="fixed inset-x-3 bottom-3.5 z-40 grid h-[64px] grid-cols-3 items-center rounded-[22px] border text-[10px] font-semibold" style="background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-float)">
         <a href="{{ route('u.dashboard') }}" wire:navigate class="flex flex-col items-center gap-1 {{ request()->routeIs('u.dashboard') ? '' : 'np-muted' }}"><x-icon name="home" :size="22" />{{ __('Genel') }}</a>
         <a href="{{ route('u.databases') }}" wire:navigate class="flex flex-col items-center gap-1 {{ request()->routeIs('u.databases') ? '' : 'np-muted' }}"><x-icon name="db" :size="22" />{{ __('Veritabanı') }}</a>

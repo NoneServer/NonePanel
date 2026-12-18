@@ -39,7 +39,11 @@ function npGuardLivewire(Livewire) {
             }
             if (expired || Date.now() - lastToast < 30000) return; // 5 sn'lik yenilemede toast yağmasın
             lastToast = Date.now();
-            const message = response.status >= 500
+            // 502/503/504: panelin PHP-FPM'i ya da nginx yeniden başlıyor (ör. sistem güncellemesi paketleri yeniliyor);
+            // kısa sürer ve kendiliğinden geçer — "hata" diye korkutmak yerine bunu söyle.
+            const message = [502, 503, 504].includes(response.status)
+                ? window.npT.serverBusy
+                : response.status >= 500
                 ? window.npT.serverError.replace(':status', response.status)
                 : (response.ok ? window.npT.emptyResponse : window.npT.requestFailed.replace(':status', response.status));
             window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'error', message } }));
@@ -88,6 +92,10 @@ document.addEventListener('livewire:init', () => npProgress(window.Livewire));
 function npApplyTheme() {
     const def = document.querySelector('meta[name="np-theme-default"]')?.content || 'dark';
     try { document.documentElement.dataset.theme = localStorage.getItem('np-theme') || def; } catch (e) {}
+    try {
+        if (localStorage.getItem('np-side') === 'mini') document.documentElement.dataset.side = 'mini';
+        else delete document.documentElement.dataset.side;
+    } catch (e) {}
 }
 document.addEventListener('livewire:navigating', (e) => e.detail?.onSwap?.(npApplyTheme));
 document.addEventListener('livewire:navigated', npApplyTheme);

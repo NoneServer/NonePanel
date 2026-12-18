@@ -18,6 +18,8 @@ Bu panel, barındırma hesabını kendin yönetmen içindir: alan adları, SSL, 
 ## Panelin düzeni
 
 - **Sol menü:** tüm bölümler. Paketinde açık olmayan bölümler görünmez. Sol altta hizmet sağlayıcının destek bilgileri (e-posta, telefon) olabilir.
+- **Menüde ara:** menünün üstündeki kutuya yaz, yalnızca eşleşen sayfalar kalır. `Enter` ilk sonuca gider, `Esc` temizler.
+- **Menüyü daraltma:** logonun yanındaki ok ya da `Ctrl B` menüyü yalnızca simgelere indirir; seçim tarayıcında hatırlanır.
 - **? düğmesi:** bulunduğun sayfanın kılavuzunu açar.
 - **Tema düğmesi** (koyu/açık), **dil seçici** (Türkçe/English), **çıkış**.
 - **Asistan düğmesi** (sağ alt): paketinde varsa yapay zekâ asistanını açar ([Asistan](asistan)).
