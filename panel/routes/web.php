@@ -58,6 +58,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/servisler/bilesenler', \App\Livewire\Services\Components::class)->name('services.components');
         Route::get('/servisler/ftp', \App\Livewire\Ftp\Accounts::class)->name('services.ftp');
         Route::get('/guncellemeler', \App\Livewire\Updates::class)->name('updates.index');
+        Route::get('/guncellemeler/nonepanel-durum', [\App\Http\Controllers\PanelUpdateController::class, 'status'])->name('updates.np-status');
         Route::get('/audit', \App\Livewire\Audit::class)->name('audit.index');
         Route::get('/ip-adresleri', \App\Livewire\Ips\Index::class)->name('ips.index');
         Route::get('/veritabanlari', Mysql\Databases::class)->name('mysql.databases');

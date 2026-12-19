@@ -294,6 +294,31 @@ document.addEventListener('alpine:init', () => {
 
     // ---- saatler ve sayaçlar
     // canlı sunucu saati: data-time (ISO), data-tz
+    // NonePanel kendini güncellerken/geri alırken durum yoklayıcı (karar #126): panel o sırada yeniden kurulduğu
+    // için hata ve bakım (503) yanıtları "sürüyor" sayılır; iş bitince sayfa yeniden yüklenir (yeni dosyalar gelsin)
+    Alpine.data('npSelfUpd', () => ({
+        phase: '', since: 0, timer: null, url: '', labels: {},
+        init() {
+            this.labels = { ...this.$el.dataset };
+            this.url = this.$el.dataset.url;
+            this.phase = this.$el.dataset.phase || '';
+            this.since = Date.now();
+            this.timer = setInterval(() => this.tick(), 4000);
+        },
+        destroy() { clearInterval(this.timer); },
+        async tick() {
+            try {
+                const r = await fetch(this.url, { headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store' });
+                if (r.status === 401 || r.status === 419 || r.redirected) { location.reload(); return; }
+                if (!r.ok) return;
+                const j = await r.json();
+                if (j.phase) this.phase = j.phase;
+                if (!j.running && Date.now() - this.since > 3000) { clearInterval(this.timer); location.reload(); }
+            } catch (e) { /* panel yeniden başlıyor */ }
+        },
+        label() { return this.labels['l' + this.phase] || this.labels.ldefault || ''; },
+    }));
+
     Alpine.data('npClock', () => ({
         now: '',
         init() {

@@ -29,6 +29,8 @@ class Alerts
         'ssl_renew_failed' => ['SSL yenileme başarısız', 'warning', true],
         'reconcile' => ['Sunucu kayıtlarla uyumsuz', 'critical', true],
         'security_updates' => ['Güvenlik güncellemesi var', 'info', false],
+        'panel_update' => ['Yeni NonePanel sürümü', 'info', true],        // karar #126
+        'panel_update_failed' => ['NonePanel güncellemesi başarısız', 'critical', true],
         'backup_failed' => ['Yedekleme başarısız', 'critical', true],
         'ip_banned' => ['IP adresleri otomatik engellendi', 'info', false],
         'reboot_required' => ['Yeniden başlatma gerekiyor', 'info', false],

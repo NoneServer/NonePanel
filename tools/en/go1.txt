@@ -871,3 +871,12 @@
 870	Ports 25, 465, 587, 143, 993, 110 and 995 are opened. The server IP's reverse DNS (PTR) must show the server name, or sent mail may land in spam.
 871	at most 10 forwarding addresses are allowed
 872	the mailbox is disabled; webmail sign-in is not allowed
+873	not enough free space in /var/lib (about %d MB needed)
+874	update to %s first to move to this version
+875	restore point not found
+876	invalid restore point
+877	the installed version is already up to date
+878	a NonePanel update is already running
+879	a system update is running; try again when it finishes
+880	the release information changed; reload the page
+881	no release information yet; check for updates first

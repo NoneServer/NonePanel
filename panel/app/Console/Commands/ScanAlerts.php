@@ -160,6 +160,25 @@ class ScanAlerts extends Command
             Log::warning('tarama: güncellemeler alınamadı: '.$e->getMessage());
         }
 
+        // 6. NonePanel'in kendi güncellemesi (karar #126): yeni sürüm ve sonuçlanan iş
+        try {
+            $np = $core->call('panel.update.status', timeout: 60);
+            if (! empty($np['available']) && ! empty($np['latest']['version'])) {
+                $v = $np['latest']['version'];
+                $n += (int) Alerts::raise('panel_update', "npupd:{$v}",
+                    ! empty($np['latest']['security']) ? Alerts::tr('NonePanel :v çıktı (güvenlik düzeltmesi)', ['v' => $v]) : Alerts::tr('NonePanel :v çıktı', ['v' => $v]),
+                    Alerts::tr('Güncellemeler sayfasından tek tıkla kurabilirsin; sorun çıkarsa kendiliğinden geri döner.'), route('updates.index'));
+            }
+            $j = $np['job'] ?? null;
+            if ($j && in_array($j['status'] ?? '', ['failed', 'rolled_back'], true)) {
+                $n += (int) Alerts::raise('panel_update_failed', "npjob:{$j['id']}",
+                    ($j['status'] === 'rolled_back') ? Alerts::tr('NonePanel güncellemesi geri alındı') : Alerts::tr('NonePanel güncellemesi tamamlanamadı'),
+                    (string) ($j['error'] ?? ''), route('updates.index'));
+            }
+        } catch (NoneCoreException $e) {
+            Log::warning('tarama: NonePanel sürüm bilgisi alınamadı: '.$e->getMessage());
+        }
+
         $this->line(__(':n yeni bildirim', ['n' => $n]));
 
         return self::SUCCESS;

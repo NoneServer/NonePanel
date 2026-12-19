@@ -5,6 +5,7 @@
 //	nonepanel preflight         kurulum uygunluk kontrolü
 //	nonepanel audit [-n 20]     son audit kayıtları
 //	nonepanel ops               NoneCore'un kabul ettiği işlemler
+//	nonepanel update [...]      NonePanel'in kendi güncellemesi ve geri alma (panel açılmasa da SSH'tan)
 //	nonepanel version           sürümler
 //
 // Her komut --json ile makine okunur çıktı verir.
@@ -62,6 +63,8 @@ func main() {
 		err = cmdAudit(cargs)
 	case "ops":
 		err = cmdOps()
+	case "update":
+		err = cmdUpdate(cargs)
 	case "version", "-v", "--version":
 		err = cmdVersion()
 	case "repair", "uninstall":
@@ -91,6 +94,7 @@ Kullanım: nonepanel <komut> [--json]
   preflight    Kurulum uygunluk kontrolü
   audit [-n N] Son N audit kaydı (varsayılan 20)
   ops          NoneCore'un kabul ettiği işlemler
+  update       NonePanel güncellemesi: update (durum) | update check | update apply | update rollback <nokta>
   version      Sürüm bilgisi
 `)
 	os.Exit(code)
@@ -352,4 +356,78 @@ func printJSON(v any) error {
 func isTTY() bool {
 	fi, err := os.Stdout.Stat()
 	return err == nil && fi.Mode()&os.ModeCharDevice != 0 && os.Getenv("NO_COLOR") == ""
+}
+
+// ---------------------------------------------------------------- update (karar #126)
+
+func cmdUpdate(a []string) error {
+	sub := "status"
+	if len(a) > 0 {
+		sub = a[0]
+	}
+	var st map[string]any
+	switch sub {
+	case "status", "check":
+		op := "panel.update.status"
+		if sub == "check" {
+			op = "panel.update.check"
+		}
+		if err := nc().Call(op, nil, &st); err != nil {
+			return err
+		}
+	case "apply":
+		if err := nc().Call("panel.update.check", nil, &st); err != nil {
+			return err
+		}
+		l, _ := st["latest"].(map[string]any)
+		if st["available"] != true || l == nil {
+			fmt.Println("NonePanel güncel.")
+			return nil
+		}
+		var j map[string]any
+		if err := nc().Call("panel.update.apply", map[string]any{"version": l["version"]}, &j); err != nil {
+			return err
+		}
+		fmt.Printf("Güncelleme başladı (%v). İzlemek için: journalctl -fu %v\n", l["version"], j["unit"])
+		return nil
+	case "rollback":
+		if len(a) != 2 {
+			return errors.New("kullanım: nonepanel update rollback <nokta> (noktalar: nonepanel update)")
+		}
+		var j map[string]any
+		if err := nc().Call("panel.update.rollback", map[string]any{"snapshot": a[1]}, &j); err != nil {
+			return err
+		}
+		fmt.Printf("Geri dönülüyor. İzlemek için: journalctl -fu %v\n", j["unit"])
+		return nil
+	default:
+		return fmt.Errorf("bilinmeyen alt komut: %s", sub)
+	}
+	if asJSON {
+		return printJSON(st)
+	}
+	row("Kurulu sürüm", fmt.Sprint(st["current"]))
+	if l, ok := st["latest"].(map[string]any); ok {
+		v := fmt.Sprint(l["version"])
+		if st["available"] == true {
+			v = paint(yellow, v+"  ← kurulabilir: nonepanel update apply")
+		}
+		row("Son yayın", v)
+	}
+	if e, _ := st["error"].(string); e != "" {
+		row("Denetim hatası", paint(red, e))
+	}
+	if j, ok := st["job"].(map[string]any); ok && j != nil {
+		e, _ := j["error"].(string)
+		row("Son iş", strings.TrimSpace(fmt.Sprintf("%v %v → %v: %v %s", j["kind"], j["from"], j["to"], j["status"], e)))
+	}
+	if sn, ok := st["snapshots"].([]any); ok && len(sn) > 0 {
+		fmt.Println()
+		fmt.Println(paint(bold, "Geri dönüş noktaları"))
+		for _, x := range sn {
+			m, _ := x.(map[string]any)
+			fmt.Printf("  %v  sürüm %v  (%v öncesi, sonrasında %v değişiklik)\n", m["id"], m["version"], m["to"], m["changes"])
+		}
+	}
+	return nil
 }

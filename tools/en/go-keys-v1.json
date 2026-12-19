@@ -871,5 +871,14 @@
  "Alan adlarına e-posta: kutular (IMAP/POP3), gönderim (SMTP), spam süzgeci ve DKIM imzası (Rspamd), webmail (Roundcube, mail.<alan adı>). Kutular hesabın klasöründe durur ve disk kotasından düşer. Yönetim: E-posta.",
  "25, 465, 587, 143, 993, 110 ve 995 portları açılır. Sunucunun IP'si için ters DNS (PTR) kaydı sunucu adını göstermeli; yoksa gönderilen e-postalar spama düşebilir.",
  "en fazla 10 adrese yönlendirilebilir",
- "kutu kapalı; webmail'e girilemez"
+ "kutu kapalı; webmail'e girilemez",
+ "/var/lib için yeterli boş alan yok (gereken ~%d MB)",
+ "bu sürüme geçmek için önce %s sürümüne güncellenmeli",
+ "geri dönüş noktası bulunamadı",
+ "geçersiz geri dönüş noktası",
+ "kurulu sürüm zaten güncel",
+ "süren bir NonePanel güncellemesi var",
+ "süren bir sistem güncellemesi var; bitince yeniden dene",
+ "sürüm bilgisi değişti; sayfayı yenile",
+ "yeni sürüm bilgisi yok; önce denetle"
 ]

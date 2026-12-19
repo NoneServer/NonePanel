@@ -1,0 +1,4 @@
+# NonePanel yayın anahtarları (karar #126). Her satır: np1:<kimlik>:<açık anahtar>
+# Bu anahtarlardan biriyle imzalanmamış sürüm bildirimi sunucularda yok sayılır.
+# Özel anahtar yalnızca geliştiricinin bilgisayarında, çevrimdışı durur (core/cmd/npsign keygen).
+# Anahtar değişiminde yeni anahtar önce eklenir, bir sürüm boyunca ikisi birlikte kalır, sonra eskisi çıkarılır.

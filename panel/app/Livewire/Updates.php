@@ -20,10 +20,65 @@ class Updates extends Component
     public ?bool $ask = null; // null: kapalı, true: yalnızca güvenlik, false: tümü
     public bool $wasRunning = false;
 
+    /** NonePanel'in kendi sürümü (karar #126) */
+    public array $np = [];
+    public ?string $npError = null;
+    public ?string $npAsk = null; // null | 'update' | geri dönüş noktası kimliği
+
     public function mount(NoneCore $core): void
     {
         $this->load($core);
         $this->wasRunning = $this->info['running'] ?? false;
+        $this->loadNp($core);
+    }
+
+    public function loadNp(NoneCore $core): void
+    {
+        try {
+            $this->np = $core->call('panel.update.status', timeout: 60);
+            $this->npError = null;
+        } catch (NoneCoreException $e) {
+            $this->npError = $e->getMessage();
+        }
+    }
+
+    public function npCheck(NoneCore $core): void
+    {
+        try {
+            $this->np = $core->call('panel.update.check', timeout: 120);
+            $this->npError = null;
+            $msg = ! empty($this->np['available']) ? __('NonePanel :v kurulabilir.', ['v' => $this->np['latest']['version'] ?? '']) : (($this->np['error'] ?? '') !== '' ? __('Sürüm bilgisi alınamadı.') : __('NonePanel güncel.'));
+            $this->dispatch('toast', type: ($this->np['error'] ?? '') !== '' && empty($this->np['latest']) ? 'error' : 'ok', message: $msg);
+        } catch (NoneCoreException $e) {
+            $this->dispatch('toast', type: 'error', message: $e->getMessage());
+        }
+    }
+
+    public function npAskRollback(string $id): void
+    {
+        if (collect($this->np['snapshots'] ?? [])->contains('id', $id)) {
+            $this->npAsk = $id;
+        }
+    }
+
+    public function npRun(NoneCore $core): void
+    {
+        $ask = $this->npAsk;
+        $this->npAsk = null;
+        try {
+            if ($ask === 'update') {
+                $core->call('panel.update.apply', ['version' => (string) ($this->np['latest']['version'] ?? '')], timeout: 60);
+            } elseif ($ask !== null) {
+                $core->call('panel.update.rollback', ['snapshot' => $ask], timeout: 60);
+            } else {
+                return;
+            }
+        } catch (NoneCoreException $e) {
+            $this->dispatch('toast', type: 'error', message: $e->getMessage());
+
+            return;
+        }
+        $this->loadNp($core);
     }
 
     public function load(NoneCore $core, bool $refresh = false): void

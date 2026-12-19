@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 VER=${VERSION:-0.1.0-dev+$(date -u +%Y%m%d%H%M)}
 NAME=nonepanel-${VER//+/-}
-OUT=dist; STAGE=$(mktemp -d)
+OUT=${NP_OUT:-dist}; STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 
 echo "NoneCore derleniyor ($VER)"
@@ -28,12 +28,43 @@ fi
 mkdir -p "$OUT"
 tar -C "$STAGE" -czf "$OUT/$NAME.tar.gz" "$NAME"
 (cd "$OUT" && sha256sum "$NAME.tar.gz" > "$NAME.tar.gz.sha256")
-# Yayın dosyaları (GitHub Releases'e yüklenecek sabit adlar): get.sh bunları "latest" adresinden indirir
+# Yayın dosyaları (karar #126). GitHub Releases'e sürüm etiketiyle (v<sürüm>) yüklenir:
+#   nonepanel-<sürüm>.tar.gz  nonepanel.json  nonepanel.json.sig  nonepanel-install.sh
+# nonepanel.json(.sig) ayrıca site/release/ altına (GitHub Pages: nonepanel.noneserver.com/release/) kopyalanır.
+# İmza: NP_SIGN_KEY (üretim anahtarı, çevrimdışı). Geliştirme sürümlerinde varsayılan .devkeys/release-dev.key.
+# NP_RELEASE_URL: paketin indirileceği klasör adresi; NP_SECURITY=1 güvenlik sürümü; NP_NOTES_TR / NP_NOTES_EN not dosyaları.
 REL=$OUT/release; rm -rf "$REL"; mkdir -p "$REL"
-cp "$OUT/$NAME.tar.gz" "$REL/nonepanel.tar.gz"
-(cd "$REL" && sha256sum nonepanel.tar.gz > nonepanel.tar.gz.sha256)
-install -m 0755 installer/get.sh "$REL/nonepanel-install.sh"
-# GitHub Pages'teki kurulum betiği (nonepanel.noneserver.com/install.sh) her zaman installer/get.sh ile aynı
-install -m 0755 installer/get.sh site/install.sh
-ls -la "$OUT/$NAME.tar.gz" "$REL"
-echo "Sunucuda:  cd /usr/local/src && curl -fsSLO <adres>/nonepanel-install.sh && sh nonepanel-install.sh"
+FILE=nonepanel-${VER//+/-}.tar.gz
+cp "$OUT/$NAME.tar.gz" "$REL/$FILE"
+KEY=${NP_SIGN_KEY:-}
+if [ -z "$KEY" ] && [[ $VER == *-dev* ]]; then KEY=.devkeys/release-dev.key; fi
+[ -n "$KEY" ] && [ -f "$KEY" ] || { echo "HATA: imza anahtarı yok (NP_SIGN_KEY)" >&2; exit 1; }
+URL=${NP_RELEASE_URL:-https://github.com/NoneServer/NonePanel/releases/download/v$VER/}
+SIGN=$(mktemp -d); (cd core && go build -o "$SIGN/npsign" ./cmd/npsign)
+"$SIGN/npsign" manifest -key "$KEY" -file "$REL/$FILE" -version "$VER" -url "${URL%/}/$FILE" -out "$REL" \
+  ${NP_SECURITY:+-security} ${NP_NOTES_TR:+-notes-tr "$NP_NOTES_TR"} ${NP_NOTES_EN:+-notes-en "$NP_NOTES_EN"}
+rm -rf "$SIGN"
+# kurulum betiği: güvenilen anahtarlar PEM olarak gömülür (sunucuda openssl ile doğrulanır)
+PEMS=""
+for line in $( (grep -v '^\s*#' packaging/release-keys.txt || true) ) $( [[ $VER == *-dev* ]] && cat .devkeys/release-dev.pub 2>/dev/null ); do
+  b64=${line##*:}
+  der=$( { printf '\x30\x2a\x30\x05\x06\x03\x2b\x65\x70\x03\x21\x00'; printf '%s' "$b64" | base64 -d; } | base64 -w0)
+  PEMS+="-----BEGIN PUBLIC KEY-----\n$der\n-----END PUBLIC KEY-----\n"
+done
+[ -n "$PEMS" ] || { echo "HATA: kurulum betiği için anahtar yok" >&2; exit 1; }
+python3 - "$PEMS" "$REL/nonepanel-install.sh" <<'PY'
+import sys,re
+pems=sys.argv[1].replace('\\n','\n')
+s=open('installer/get.sh').read()
+s=re.sub(r"(?s)# >>> NP_KEYS\n.*?# <<< NP_KEYS", "# >>> NP_KEYS\nNP_KEYS='"+pems+"'\n# <<< NP_KEYS", s)
+open(sys.argv[2],'w').write(s)
+PY
+chmod 0755 "$REL/nonepanel-install.sh"
+# GitHub Pages'e yalnızca yayın sürümleri gider (geliştirme anahtarı ve deneme adresleri depoya girmesin)
+if [[ $VER != *-dev* ]]; then
+  mkdir -p site/release
+  cp "$REL/nonepanel-install.sh" site/install.sh
+  cp "$REL/nonepanel.json" "$REL/nonepanel.json.sig" site/release/
+fi
+ls -la "$REL"
+echo "Sunucuda:  cd /usr/local/src && curl -fsSLO https://nonepanel.noneserver.com/install.sh && sh install.sh"

@@ -21,7 +21,7 @@ func init() {
 
 // panelin periyodik okumaları (başarısız olsalar bile) listeyi doldurmasın
 var auditNoise = map[string]bool{"system.info": true, "service.list": true, "net.info": true, "mysql.info": true,
-	"audit.recent": true, "audit.search": true, "system.updates.check": true, "php.list": true}
+	"audit.recent": true, "audit.search": true, "system.updates.check": true, "php.list": true, "panel.update.job": true, "panel.update.status": true}
 
 func auditRecent(ctx context.Context, raw json.RawMessage) (any, *Error) {
 	var p auditRecentParams

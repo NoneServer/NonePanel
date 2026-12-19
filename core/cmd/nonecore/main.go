@@ -48,6 +48,8 @@ func main() {
 		os.Exit(ops.ScanRun(os.Args[2:])) // tarama işi (karar #102): systemd birimi içinde
 	case "scan-cron":
 		os.Exit(ops.ScanCron(os.Args[2:])) // zamanlanmış tarama (karar #102): crond çalıştırır
+	case "selfupdate-run":
+		os.Exit(ops.SelfUpdateRun(os.Args[2:])) // NonePanel güncellemesi / geri alma (karar #126): systemd birimi içinde
 	case "migrate-run":
 		os.Exit(ops.MigrateRun(os.Args[2:])) // eski sunucudan taşıma işi (karar #122): systemd birimi içinde
 	case "waf-guard":
@@ -93,8 +95,9 @@ func serve(args []string) {
 	}
 	ops.StartRenewer(ctx)
 	ops.StartMetrics(ctx) // izleme geçmişi (#123)
-	ops.StartMailPolicy(ctx) // e-posta gönderim sınırı (#124)
-	ops.EnsureWebUp(ctx) // açılışta nginx başlayamadıysa bir kez dene (#120)
+	ops.StartMailPolicy(ctx)
+	ops.StartSelfUpdateCheck(ctx) // e-posta gönderim sınırı (#124)
+	ops.EnsureWebUp(ctx)          // açılışta nginx başlayamadıysa bir kez dene (#120)
 	ops.StartHousekeeping(ctx)
 	ops.StartPmaCleaner(ctx)
 	ops.StartFirewallJanitor(ctx)

@@ -146,6 +146,8 @@ server {
     ssl_prefer_server_ciphers off;
 
     server_tokens off;
+    # https portuna düz http ile gelen isteği https'e çevir (nginx'in "400 plain HTTP" sayfası yerine)
+    error_page 497 =301 https://\$host:\$server_port\$request_uri;
     client_max_body_size 64m;
     add_header X-Frame-Options "DENY" always;
     add_header X-Content-Type-Options "nosniff" always;
