@@ -90,6 +90,8 @@ type MigAccount struct {
 	DiskMB   int               `json:"disk_mb,omitempty"`
 	Cron     int               `json:"cron"`
 	Mail     []string          `json:"mail,omitempty"`
+	MailBox  []MigMailBox      `json:"mail_boxes,omitempty"` // ssh: CWP postfix veritabanından (parola özeti, kota, klasör)
+	MailAl   []MigMailAlias    `json:"mail_aliases,omitempty"`
 	Home     MigSrc            `json:"home"`
 	Strip    int               `json:"strip,omitempty"` // arşiv üyesinin önekindeki bileşen sayısı
 	Dot      bool              `json:"dot,omitempty"`   // arşivdeki adlar "./" ile başlıyor
@@ -120,6 +122,19 @@ type MigWhat struct {
 	DBs   bool `json:"dbs"`
 	DNS   bool `json:"dns"`
 	Cron  bool `json:"cron"`
+	Mail  bool `json:"mail"`
+}
+
+type MigMailBox struct {
+	Addr   string `json:"addr"`
+	Hash   string `json:"hash"`
+	QuotaB int64  `json:"quota_b"`
+	Dir    string `json:"dir"` // eski sunucuda Maildir yolu
+}
+
+type MigMailAlias struct {
+	Addr string   `json:"addr"`
+	To   []string `json:"to"`
 }
 
 type MigSession struct {
@@ -284,7 +299,7 @@ func migView(ctx context.Context, s *MigSession) map[string]any {
 			a.Mail = []string{}
 		}
 		accts = append(accts, map[string]any{"username": a.Username, "domain": a.Domain, "email": a.Email, "domains": a.Domains,
-			"dbs": dbs, "disk_mb": a.DiskMB, "cron": a.Cron, "mail": a.Mail, "zones": zones, "notes": tr(a.Notes), "has_home": a.Home.File != "" || a.Home.Remote != ""})
+			"dbs": dbs, "disk_mb": a.DiskMB, "cron": a.Cron, "mail": a.Mail, "mail_movable": len(a.MailBox) > 0, "mail_aliases": len(a.MailAl), "zones": zones, "notes": tr(a.Notes), "has_home": a.Home.File != "" || a.Home.Remote != ""})
 	}
 	items := []map[string]any{}
 	for _, it := range s.Items {
@@ -378,7 +393,8 @@ echo '#DBSIZE'; mysql -N -B -e 'SELECT table_schema, ROUND(SUM(data_length+index
 echo '#DBS'; mysql -N -B -e 'SELECT schema_name FROM information_schema.schemata' 2>/dev/null
 echo '#GRANTS'; mysql -N -B -e 'SELECT Db,User,Host FROM mysql.db' 2>/dev/null
 echo '#CRON'; for f in /var/spool/cron/*; do [ -f "$f" ] && printf '%s\t%s\n' "$(basename "$f")" "$(grep -cvE '^[[:space:]]*(#|$|[A-Za-z_]+=)' "$f")"; done
-echo '#MAIL'; mysql -N -B postfix -e 'SELECT username FROM mailbox' 2>/dev/null
+echo '#MAIL'; mysql -N -B postfix -e 'SELECT username, password, quota, maildir FROM mailbox' 2>/dev/null
+echo '#MAILALIAS'; mysql -N -B postfix -e 'SELECT address, goto FROM alias WHERE address <> goto' 2>/dev/null
 echo '#ZONES'; ls -1 /var/named/ 2>/dev/null | grep -E '\.db$'
 echo '#DU'; for h in /home/*/; do timeout 20 du -sm "$h" 2>/dev/null; done
 echo '#END'`
@@ -632,15 +648,43 @@ func migBuildSSH(sec map[string][]string) []MigAccount {
 		zones[strings.TrimSuffix(strings.TrimSpace(l), ".db")] = true
 	}
 	for _, l := range sec["MAIL"] {
-		box := strings.ToLower(strings.TrimSpace(l))
+		f := strings.Split(l, "\t")
+		box := strings.ToLower(strings.TrimSpace(f[0]))
 		at := strings.LastIndex(box, "@")
-		if at < 0 {
+		if at < 0 || !reMailAddr.MatchString(box) {
 			continue
 		}
 		for _, u := range order {
 			a := byUser[u]
 			if a.ownsDomain(box[at+1:]) {
 				a.Mail = append(a.Mail, box)
+				if len(f) >= 4 {
+					q, _ := strconv.ParseInt(strings.TrimSpace(f[2]), 10, 64)
+					dir := strings.Trim(strings.TrimSpace(f[3]), "/")
+					a.MailBox = append(a.MailBox, MigMailBox{Addr: box, Hash: strings.TrimSpace(f[1]), QuotaB: q, Dir: dir})
+				}
+			}
+		}
+	}
+	for _, l := range sec["MAILALIAS"] {
+		f := strings.Split(l, "\t")
+		if len(f) != 2 {
+			continue
+		}
+		addr := strings.ToLower(strings.TrimSpace(f[0]))
+		at := strings.LastIndex(addr, "@")
+		if at <= 0 || !reMailAddr.MatchString(addr) {
+			continue
+		}
+		to := []string{}
+		for _, t := range strings.Split(f[1], ",") {
+			if t = strings.ToLower(strings.TrimSpace(t)); t != "" && t != addr && reMailAddr.MatchString(t) {
+				to = append(to, t)
+			}
+		}
+		for _, u := range order {
+			if a := byUser[u]; a.ownsDomain(addr[at+1:]) && len(to) > 0 {
+				a.MailAl = append(a.MailAl, MigMailAlias{Addr: addr, To: to})
 			}
 		}
 	}
@@ -1130,6 +1174,9 @@ func migrateClose(ctx context.Context, raw json.RawMessage) (any, *Error) {
 		_ = os.Remove(migPath(s.ID, f))
 	}
 	_ = os.RemoveAll(migPath(s.ID, "work"))
+	for i := range s.Accounts {
+		s.Accounts[i].MailBox = nil // e-posta parola özetleri saklanmaz
+	}
 	s.Closed, s.KeyRemoved = true, remote || s.Mode != "ssh" || s.Host == ""
 	_ = saveMig(s)
 	return map[string]any{"closed": true, "remote_key_removed": remote}, nil

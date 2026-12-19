@@ -14,3 +14,9 @@
 ; kullanıcı bildirdi). Bu adla oluşan dosya her zaman nginx'in kendi etiketini alır.
 (typetransition unconfined_service_t var_run_t file "nginx.pid" httpd_var_run_t)
 (typetransition unconfined_t var_run_t file "nginx.pid" httpd_var_run_t)
+; E-posta (karar #124): Postfix gönderim sınırı için NoneCore'un politika soketine bağlanır; webmail (Roundcube, httpd_t)
+; Dovecot IMAP (143), ManageSieve (4190) ve SMTP gönderim (587) portlarına yerelde bağlanır.
+(allow postfix_smtpd_t unconfined_service_t (unix_stream_socket (connectto)))
+(allow httpd_t pop_port_t (tcp_socket (name_connect)))
+(allow httpd_t sieve_port_t (tcp_socket (name_connect)))
+(allow httpd_t smtp_port_t (tcp_socket (name_connect)))

@@ -22,7 +22,7 @@ return [
     ['key' => 'ftp', 'label' => 'FTP hesapları', 'icon' => 'folder', 'route' => 'u.ftp', 'feature' => 'ftp'],
     ['key' => 'cron', 'label' => 'Zamanlanmış görevler', 'icon' => 'clock', 'route' => 'u.cron', 'feature' => 'cron'],
     ['key' => 'backups', 'label' => 'Yedekler', 'icon' => 'box', 'route' => 'u.backups', 'also' => ['u.backups.*']],
-    ['key' => 'mail', 'label' => 'E-posta', 'icon' => 'mail'],
+    ['key' => 'mail', 'label' => 'E-posta', 'icon' => 'mail', 'route' => 'u.mail', 'feature' => 'mail'],
     ['key' => 'malware', 'label' => 'Virüs taraması', 'icon' => 'shield', 'route' => 'u.malware', 'feature' => 'malware_scan'],
     ['key' => 'password', 'label' => 'Parola ve güvenlik', 'icon' => 'key', 'route' => 'u.password'],
     ['key' => 'help', 'label' => 'Yardım', 'icon' => 'info', 'route' => 'u.help'],

@@ -1,0 +1,296 @@
+<?php
+
+namespace App\Livewire\Mail;
+
+use App\Models\Account;
+use App\Services\Features;
+use App\Services\NoneCore;
+use App\Services\NoneCoreException;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
+use Livewire\Component;
+
+/**
+ * E-posta (karar #124). Root: sunucu durumu, kuyruk ve seçilen hesabın kutuları. Müşteri paneli alt sınıfı
+ * (Customer\Mail) yalnızca kendi hesabını yönetir; sınırları paket/hesap özellikleri belirler, NoneCore da denetler.
+ * Parolalar panelde saklanmaz; açarken ya da değiştirirken bir kez gösterilir.
+ */
+#[Layout('layouts::app')]
+class Index extends Component
+{
+    #[Url(as: 'hesap', except: '')]
+    public string $account = '';
+
+    public array $status = [];
+
+    public array $mail = [];      // mail.list sonucu
+
+    public array $domains = [];   // hesabın tüm alan adları
+
+    public array $queue = [];
+
+    public bool $showQueue = false;
+
+    public ?string $error = null;
+
+    public ?string $modal = null; // box | password | quota | delete | alias | aliasdel | info | disable
+
+    public string $mDomain = '';
+
+    public string $mLocal = '';
+
+    public string $mPassword = '';
+
+    public int $mQuota = 1024;
+
+    public string $mTo = '';
+
+    public ?string $target = null;
+
+    public ?array $shown = null;
+
+    public function mount(NoneCore $core): void
+    {
+        if ($this->account !== '' && ! Account::where('username', $this->account)->exists()) {
+            $this->account = '';
+        }
+        $this->load($core);
+    }
+
+    protected function isUser(): bool
+    {
+        return false;
+    }
+
+    protected function acc(): ?Account
+    {
+        return $this->account !== '' ? Account::with('package')->where('username', $this->account)->first() : null;
+    }
+
+    public function load(NoneCore $core): void
+    {
+        $this->error = null;
+        try {
+            $this->status = $this->isUser() ? ['installed' => true] : $core->call('mail.status', timeout: 30);
+            $this->mail = $this->domains = [];
+            if ($this->account !== '' && ($this->status['installed'] ?? false)) {
+                if ($a = $this->acc()) {
+                    Features::applyMail($core, $a); // sınırlar her açılışta güncel (paket değişmiş olabilir)
+                }
+                $this->mail = $core->call('mail.list', ['username' => $this->account, 'usage' => true], timeout: 40);
+                $this->domains = collect($core->call('domain.list', ['username' => $this->account], timeout: 30)['accounts'][0]['domains'] ?? [])
+                    ->pluck('name')->all();
+            }
+        } catch (NoneCoreException $e) {
+            if ($e->errorCode === 'not_installed') {
+                $this->status['installed'] = false;
+            } else {
+                $this->error = $e->getMessage();
+            }
+        }
+    }
+
+    public function updatedAccount(NoneCore $core): void
+    {
+        if (! Account::where('username', $this->account)->exists()) {
+            $this->account = '';
+        }
+        $this->load($core);
+    }
+
+    public function toggleQueue(NoneCore $core): void
+    {
+        $this->showQueue = ! $this->showQueue;
+        $this->loadQueue($core);
+    }
+
+    public function loadQueue(NoneCore $core): void
+    {
+        if ($this->isUser() || ! $this->showQueue) {
+            return;
+        }
+        try {
+            $this->queue = $core->call('mail.queue', timeout: 30)['items'] ?? [];
+        } catch (NoneCoreException $e) {
+            $this->dispatch('toast', type: 'error', message: $e->getMessage());
+        }
+    }
+
+    public function queueAction(NoneCore $core, string $action, string $id = ''): void
+    {
+        if ($this->isUser() || ! in_array($action, ['flush', 'delete', 'delete_all'], true)) {
+            return;
+        }
+        try {
+            $core->call('mail.queue.action', ['action' => $action, 'ids' => $id !== '' ? [$id] : []], timeout: 120);
+            $this->dispatch('toast', type: 'ok', message: $action === 'flush' ? __('Kuyruktaki iletiler yeniden deneniyor.') : __('İleti kuyruktan silindi.'));
+        } catch (NoneCoreException $e) {
+            $this->dispatch('toast', type: 'error', message: $e->getMessage());
+        }
+        $this->loadQueue($core);
+        $this->load($core);
+    }
+
+    public function open(string $modal, string $target = '', string $domain = ''): void
+    {
+        $this->resetErrorBag();
+        $this->modal = $modal;
+        $this->target = $target ?: null;
+        $this->mDomain = $domain ?: ($this->domains[0] ?? '');
+        $this->mLocal = '';
+        $this->mTo = '';
+        $this->mPassword = \App\Livewire\Accounts\Index::newPassword();
+        $lim = (int) ($this->mail['limits']['box_mb'] ?? 1024);
+        $this->mQuota = $lim > 0 ? min(1024, $lim) : 1024;
+        if ($modal === 'quota') {
+            $this->mQuota = (int) ($this->box($target)['quota_mb'] ?? $this->mQuota);
+        }
+        if ($modal === 'alias' && $target) {
+            $al = $this->alias($target);
+            $this->mLocal = $al['local'] ?? '';
+            $this->mDomain = substr(strrchr($target, '@'), 1);
+            $this->mTo = implode("\n", $al['to'] ?? []);
+        }
+    }
+
+    protected function box(?string $addr): array
+    {
+        foreach ($this->mail['domains'] ?? [] as $d) {
+            foreach ($d['boxes'] as $b) {
+                if ($b['address'] === $addr) {
+                    return $b;
+                }
+            }
+        }
+
+        return [];
+    }
+
+    protected function alias(?string $addr): array
+    {
+        foreach ($this->mail['domains'] ?? [] as $d) {
+            foreach ($d['aliases'] as $a) {
+                if ($a['address'] === $addr) {
+                    return $a;
+                }
+            }
+        }
+
+        return [];
+    }
+
+    public function newPassword(): void
+    {
+        $this->mPassword = \App\Livewire\Accounts\Index::newPassword();
+    }
+
+    public function save(NoneCore $core): void
+    {
+        $this->resetErrorBag();
+        if ($this->account === '' || ! $this->modal) {
+            return;
+        }
+        if (in_array($this->modal, ['box', 'password'], true)) {
+            $v = \Illuminate\Support\Facades\Validator::make(['p' => $this->mPassword], ['p' => \App\Support\PasswordPolicy::rules('customer', [$this->account, $this->mLocal])], [], ['p' => __('parola')]);
+            if ($v->fails()) {
+                $this->addError('modal', $v->errors()->first('p'));
+
+                return;
+            }
+        }
+        $u = ['username' => $this->account];
+        try {
+            switch ($this->modal) {
+                case 'box':
+                    if (! in_array($this->mDomain, $this->domains, true)) {
+                        $this->addError('modal', __('Alan adını seç.'));
+
+                        return;
+                    }
+                    $r = $core->call('mail.box.create', $u + ['domain' => $this->mDomain, 'local' => strtolower(trim($this->mLocal)),
+                        'password' => $this->mPassword, 'quota_mb' => max(0, $this->mQuota)], timeout: 60);
+                    $this->shown = ['address' => $r['address'], 'password' => $this->mPassword, 'host' => 'mail.'.$this->mDomain];
+                    break;
+                case 'password':
+                    $core->call('mail.box.update', $u + ['address' => $this->target, 'password' => $this->mPassword], timeout: 60);
+                    $this->shown = ['address' => $this->target, 'password' => $this->mPassword, 'host' => 'mail.'.substr(strrchr($this->target, '@'), 1)];
+                    break;
+                case 'quota':
+                    $core->call('mail.box.update', $u + ['address' => $this->target, 'quota_mb' => max(0, $this->mQuota)], timeout: 60);
+                    $this->dispatch('toast', type: 'ok', message: __('Kota değişti.'));
+                    break;
+                case 'delete':
+                    $core->call('mail.box.delete', $u + ['address' => $this->target, 'confirm' => $this->target], timeout: 60);
+                    $this->dispatch('toast', type: 'ok', message: __(':a silindi; iletiler 30 gün karantinada.', ['a' => $this->target]));
+                    break;
+                case 'alias':
+                    $to = collect(preg_split('/[\s,;]+/', $this->mTo))->map(fn ($x) => strtolower(trim($x)))->filter()->values()->all();
+                    if (! $to) {
+                        $this->addError('modal', __('En az bir hedef adres yaz.'));
+
+                        return;
+                    }
+                    $core->call('mail.alias.set', $u + ['domain' => $this->mDomain, 'local' => strtolower(trim($this->mLocal)), 'to' => $to], timeout: 60);
+                    $this->dispatch('toast', type: 'ok', message: __('Yönlendirme kaydedildi.'));
+                    break;
+                case 'aliasdel':
+                    $al = $this->alias($this->target);
+                    $core->call('mail.alias.set', $u + ['domain' => substr(strrchr($this->target, '@'), 1), 'local' => $al['local'] ?? '', 'to' => []], timeout: 60);
+                    $this->dispatch('toast', type: 'ok', message: __('Yönlendirme silindi.'));
+                    break;
+                case 'disable':
+                    $core->call('mail.domain.disable', $u + ['domain' => $this->target], timeout: 60);
+                    $this->dispatch('toast', type: 'ok', message: __(':d için e-posta kapatıldı.', ['d' => $this->target]));
+                    break;
+            }
+        } catch (NoneCoreException $e) {
+            $this->addError('modal', $e->getMessage());
+
+            return;
+        }
+        $this->modal = null;
+        $this->load($core);
+    }
+
+    public function toggleBox(NoneCore $core, string $addr): void
+    {
+        $b = $this->box($addr);
+        try {
+            $core->call('mail.box.update', ['username' => $this->account, 'address' => $addr, 'disabled' => ! ($b['disabled'] ?? false)], timeout: 60);
+        } catch (NoneCoreException $e) {
+            $this->dispatch('toast', type: 'error', message: $e->getMessage());
+        }
+        $this->load($core);
+    }
+
+    public function issueCert(NoneCore $core, string $domain): void
+    {
+        @set_time_limit(400);
+        try {
+            $core->call('mail.cert.issue', ['username' => $this->account, 'domain' => $domain], timeout: 380);
+            $this->dispatch('toast', type: 'ok', message: __('mail.:d için sertifika alındı.', ['d' => $domain]));
+        } catch (NoneCoreException $e) {
+            $this->dispatch('toast', type: 'error', message: $e->getMessage());
+        }
+        $this->load($core);
+    }
+
+    public function closeShown(): void
+    {
+        $this->shown = null;
+        $this->modal = null;
+    }
+
+    public function render()
+    {
+        $by = collect($this->mail['domains'] ?? [])->keyBy('name');
+
+        return view('livewire.mail.index', [
+            'accounts' => $this->isUser() ? [] : Account::orderBy('username')->pluck('username')->all(),
+            'isUser' => $this->isUser(),
+            'byDomain' => $by,
+            'lim' => $this->mail['limits'] ?? null,
+            'used' => $this->mail['used'] ?? ['boxes' => 0, 'aliases' => 0],
+        ])->title(__('E-posta'));
+    }
+}

@@ -93,6 +93,7 @@ func serve(args []string) {
 	}
 	ops.StartRenewer(ctx)
 	ops.StartMetrics(ctx) // izleme geçmişi (#123)
+	ops.StartMailPolicy(ctx) // e-posta gönderim sınırı (#124)
 	ops.EnsureWebUp(ctx) // açılışta nginx başlayamadıysa bir kez dene (#120)
 	ops.StartHousekeeping(ctx)
 	ops.StartPmaCleaner(ctx)

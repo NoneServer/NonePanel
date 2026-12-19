@@ -11,6 +11,9 @@ class Features
     /** NoneCore'da şu an uygulanan anahtarlar → account.access parametresi */
     public const ENFORCED = ['sftp' => 'sftp', 'outbound_db' => 'outbound_db', 'cron' => 'cron', 'ftp' => 'ftp'];
 
+    /** ENFORCED dışında NoneCore'a aktarılanlar (apply içinde ayrıca) */
+    public const MAIL = ['mail', 'mail_accounts', 'mail_box_mb', 'mail_aliases', 'mail_send_hour'];
+
     /** anahtar → [ad, açıklama, tür, varsayılan, durum, grup] */
     public static function all(): array
     {
@@ -55,7 +58,7 @@ class Features
     {
         $params = ['username' => $a->username];
         foreach (self::ENFORCED as $key => $param) {
-            if (! in_array($key, ['cron', 'ftp'], true)) {
+            if (! in_array($key, ['cron', 'ftp'], true)) { // ayrı işlemlerle aşağıda
                 $params[$param] = (bool) self::effective($a, $key);
             }
         }
@@ -64,5 +67,18 @@ class Features
         $core->call('acron.pause', ['username' => $a->username, 'paused' => ! self::effective($a, 'cron')], timeout: 30);
         // FTP hesapları: özellik kapalıysa bağlantılar reddedilir (karar #99)
         $core->call('ftp.access', ['username' => $a->username, 'allowed' => (bool) self::effective($a, 'ftp')], timeout: 60);
+        self::applyMail($core, $a);
+    }
+
+    /** E-posta sınırları (karar #124): NoneCore da denetler; -1 sınırsız */
+    public static function applyMail(NoneCore $core, Account $a): void
+    {
+        $core->call('mail.limits', ['username' => $a->username, 'limits' => [
+            'enabled' => (bool) self::effective($a, 'mail'),
+            'boxes' => (int) self::effective($a, 'mail_accounts'),
+            'box_mb' => (int) self::effective($a, 'mail_box_mb'),
+            'aliases' => (int) self::effective($a, 'mail_aliases'),
+            'send_hour' => (int) self::effective($a, 'mail_send_hour'),
+        ]], timeout: 30);
     }
 }

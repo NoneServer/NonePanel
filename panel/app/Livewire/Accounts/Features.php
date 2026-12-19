@@ -91,9 +91,9 @@ class Features extends Component
                     $new[$k] = F::normalize($k, $v);
                 }
             }
-            $enforcedBefore = collect(F::ENFORCED)->keys()->mapWithKeys(fn ($k) => [$k => F::packageValue($p, $k)])->all();
+            $enforcedBefore = collect(F::ENFORCED)->keys()->merge(F::MAIL)->mapWithKeys(fn ($k) => [$k => F::packageValue($p, $k)])->all();
             $p->update(['features' => $new]);
-            $enforcedAfter = collect(F::ENFORCED)->keys()->mapWithKeys(fn ($k) => [$k => F::packageValue($p->fresh(), $k)])->all();
+            $enforcedAfter = collect(F::ENFORCED)->keys()->merge(F::MAIL)->mapWithKeys(fn ($k) => [$k => F::packageValue($p->fresh(), $k)])->all();
             if ($enforcedBefore != $enforcedAfter) {
                 $changedPkgs[] = $p->id;
             }

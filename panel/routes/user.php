@@ -47,6 +47,7 @@ Route::middleware('customer')->group(function () {
     Route::get('/zamanlanmis-gorevler', Customer\Cron::class)->name('u.cron');
     Route::get('/virus-taramasi', Customer\Malware::class)->name('u.malware');
     Route::get('/ftp', Customer\Ftp::class)->name('u.ftp');
+    Route::get('/e-posta', Customer\Mail::class)->name('u.mail');
     Route::post('/dosyalar/yukle', [\App\Http\Controllers\FileTransferController::class, 'upload'])->middleware('throttle:900,1')->name('u.files.upload');
     Route::get('/dosyalar/indir/{token}', [\App\Http\Controllers\FileTransferController::class, 'download'])->where('token', '[a-f0-9]{32}')->name('u.files.download');
     Route::get('/yedekler', Customer\Backups::class)->name('u.backups');

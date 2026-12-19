@@ -924,8 +924,9 @@ func accountSuspend(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	if err := saveState(s); err != nil {
 		return nil, Errf("internal", "durum kaydedilemedi: %v", err)
 	}
-	acronSync(s.Username)     // askıdaki hesabın zamanlanmış görevleri çalışmaz (#96)
-	ftpApply(ctx, s.Username) // FTP girişleri reddedilir (#99)
+	acronSync(s.Username)                              // askıdaki hesabın zamanlanmış görevleri çalışmaz (#96)
+	ftpApply(ctx, s.Username)                          // FTP girişleri reddedilir (#99)
+	go func() { _ = mailSync(context.Background()) }() // askıda hesabın kutuları giriş yapamaz (#124)
 	return map[string]any{"account": s, "warnings": warn}, nil
 }
 
@@ -959,8 +960,9 @@ func accountUnsuspend(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	if err := saveState(s); err != nil {
 		return nil, Errf("internal", "durum kaydedilemedi: %v", err)
 	}
-	acronSync(s.Username)     // müşteri zamanlanmış görevleri yeniden etkin (#96)
-	ftpApply(ctx, s.Username) // FTP hesapları yeniden açık (#99)
+	acronSync(s.Username)                              // müşteri zamanlanmış görevleri yeniden etkin (#96)
+	ftpApply(ctx, s.Username)                          // FTP hesapları yeniden açık (#99)
+	go func() { _ = mailSync(context.Background()) }() // askıda hesabın kutuları giriş yapamaz (#124)
 	return map[string]any{"account": s, "warnings": warn}, nil
 }
 
@@ -1099,6 +1101,7 @@ func accountDelete(rctx context.Context, raw json.RawMessage) (any, *Error) {
 			dnsAutoDelete(ctx, d.Name)
 		}
 	}
+	MailAccountGone(context.Background(), u, "") // e-posta kayıtları (#124); kutuların dosyaları ana dizinle karantinada
 	return map[string]any{"username": u, "deleted": true, "quarantine": moved, "db_backups": dbBackups, "warnings": warn}, nil
 }
 

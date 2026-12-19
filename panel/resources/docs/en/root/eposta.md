@@ -1,0 +1,53 @@
+---
+title: Email
+section: Domains and sites
+order: 45
+routes: mail.index
+summary: The mail component, mailboxes, forwarders, webmail (mail.yourdomain), DKIM/SPF/DMARC, sending limit and queue.
+---
+First install the **Mail** component from **Services → Components**. It installs:
+
+- **Postfix:** receiving (25) and sending (465 SSL, 587 STARTTLS; only with a mailbox password, only from the mailbox's own address).
+- **Dovecot:** IMAP (993, 143), POP3 (995, 110), quotas, filters and auto-reply (Sieve).
+- **Rspamd:** spam filter and DKIM signing. Spam goes to the mailbox's **Junk** folder; very high scores are rejected. If ClamAV is installed, attachments are scanned for viruses too.
+- **Roundcube:** webmail at `https://mail.yourdomain` for every domain.
+
+Mailboxes live in the account's own folder (`/home/account/mail/domain/mailbox`) as the account itself: they count towards its disk quota and are included in backups. Sites (PHP) and other accounts can't read them.
+
+## Mailboxes and forwarders
+
+Page: **Email**. Select an account; each domain (primary, addon and subdomains) has its own card.
+
+- **Add mailbox:** address, password (a strong one is suggested) and quota. The password is shown only once and isn't stored in the panel. IMAP/SMTP details are shown after creating.
+- **Password**, **Quota**, **Disable/Enable** (a disabled mailbox still receives mail but can't sign in), **Delete** (messages are kept for 30 days in [Quarantine](karantina)).
+- **Add forwarder:** forwards mail for an address to one or more addresses (mailboxes on this server or external ones, up to 20). Only mailboxes of this account that are its destinations can send from a forwarder address.
+- Each row shows usage (MB, message count) and recipients sent in the last hour.
+- When the last mailbox and forwarder on a domain are deleted, a **Disable mail** button appears (the DKIM key and the mail. certificate are deleted).
+
+## Enabling mail on a domain
+
+The first mailbox or forwarder on a domain enables mail there:
+
+- A **DKIM** key is generated (selector `np`); if the domain's DNS is on this server, the `np._domainkey` TXT record is added. **MX**, **mail** A, **SPF** and **DMARC** records are added if missing; existing ones aren't touched.
+- A Let's Encrypt certificate is issued for `mail.yourdomain` (it must point to this server in DNS). If that fails, the card shows a warning and a **Get it now** button; the renewer retries daily and renews before expiry. Until then the server's own certificate is used (clients may warn).
+- If DNS is elsewhere, add the records from the **Connection and DNS** window at your registrar. If public DNS has an MX pointing to another server, the card warns you (mail won't arrive here).
+
+**Connection details** (Outlook, phone): incoming `mail.yourdomain` IMAP 993 SSL or POP3 995 SSL; outgoing `mail.yourdomain` 465 SSL or 587 STARTTLS with authentication; the username is the full email address.
+
+## Limits
+
+The **Email** group in [Account features](ozellikler): mail on/off, number of mailboxes, max MB per mailbox, number of forwarders, hourly sending per mailbox (recipients). -1 is unlimited. Set per package or per account; NoneCore enforces them too. Over the hourly limit, mail is temporarily refused (the client retries later): this stops a mailbox with a stolen password from spamming and getting the server's IP blacklisted.
+
+When an account is suspended or its mail feature is turned off, mailboxes can't sign in or send but keep receiving mail.
+
+## Queue
+
+**Queue** at the top shows messages waiting to be delivered, with the reason: **Retry all**, delete one by one, or **Empty queue**.
+
+## Deliverability
+
+- The server IP's **reverse DNS (PTR)** must show the server name, or sent mail may land in spam (your hosting provider sets this).
+- SPF, DKIM and DMARC records should be in place. DMARC starts with `p=none`; once things look fine it can be `p=quarantine`.
+- Sites can send mail with PHP `mail()` or, better, over SMTP (587) with a mailbox's credentials.
+
+When migrating from CWP, mailboxes come over with their messages and old passwords: [Migrating from an old server](tasima).

@@ -826,3 +826,46 @@
 825	range must be 1h, 24h, 7d or 30d
 826	at most 200 addresses can be checked
 827	invalid address: %s (must start with http:// or https://)
+828	%s belongs to another account
+829	%s is not a domain of this account
+830	mail is not enabled for %s
+831	%s@%s is a mailbox; a forwarder needs a different address
+832	%s@%s is used as a forwarder
+833	DKIM key could not be generated: %v
+834	an address can't forward to itself
+835	the address may contain lowercase letters, digits and . _ + -
+836	the domain was removed
+837	a forwarder can have at most 20 destinations
+838	mail is disabled for this account
+839	the mail component is not installed (Server → Components)
+840	invalid address
+841	invalid destination address: %s
+842	invalid folder: %s
+843	invalid quota
+844	invalid queue ID
+845	invalid limit
+846	action must be flush, delete or delete_all
+847	folder could not be created: %v
+848	the mailbox name may contain lowercase letters, digits and . _ + - (e.g. info)
+849	unsuitable mailbox name: %s
+850	no such mailbox: %s
+851	certificate for mail.%s could not be obtained: %v
+852	package limit: at most %d mailboxes
+853	package limit: at most %d forwarders
+854	package limit: at most %d MB per mailbox
+855	the password must be 8–128 characters and must not contain :
+856	the password could not be processed
+857	postmap %s: %s
+858	to delete, the confirm field must match the address
+859	the webmail configuration failed the nginx test: %s
+860	first delete the mailboxes and forwarders on this domain
+861	%s mailboxes created, messages of %s mailboxes moved, %s forwarders. Mailboxes keep their old passwords; once the MX record points here, new mail arrives on this server.
+862	%s: the domain is not in this account, skipped
+863	%s: the old password format wasn't recognised; the mailbox was created disabled, set a new password in the panel
+864	%s: messages could not be fetched (folder missing or empty)
+865	the mail component isn't installed on this server; %s mailboxes were not migrated
+866	mailboxes can't be migrated from a backup (%s mailboxes: %s); migrate over SSH or create the mailboxes again
+867	%s (%s)
+868	Mail (Postfix, Dovecot, Rspamd, Roundcube)
+869	Email for domains: mailboxes (IMAP/POP3), sending (SMTP), spam filter and DKIM signing (Rspamd), webmail (Roundcube, mail.<domain>). Mailboxes live in the account's folder and count towards its disk quota. Managed under Email.
+870	Ports 25, 465, 587, 143, 993, 110 and 995 are opened. The server IP's reverse DNS (PTR) must show the server name, or sent mail may land in spam.

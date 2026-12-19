@@ -778,6 +778,7 @@ func StartRenewer(ctx context.Context) {
 
 func renewDue(ctx context.Context) {
 	panelCertRenewDue(ctx) // panelin kendi sertifikası (#119)
+	mailCertRenewDue(ctx)  // mail.<alan adı> sertifikaları (#124)
 	states, err := allStates()
 	if err != nil {
 		return

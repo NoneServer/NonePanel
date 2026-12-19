@@ -162,7 +162,7 @@
                                         @if (isset($rowErrors[$u]))<p class="mt-1 text-[12px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $rowErrors[$u] }}</p>@endif</td>
                                     <td class="pt-3 text-[13px]">
                                         <div>@if ($a['has_home']){{ $a['disk_mb'] ? $mb($a['disk_mb']) : __('dosyalar') }}@else<span class="np-muted">{{ __('dosya yok') }}</span>@endif · {{ __(':n veritabanı', ['n' => count($a['dbs'])]) }}@if (count($a['zones'])) · {{ __('DNS: :n bölge', ['n' => count($a['zones'])]) }}@endif @if ($a['cron'] > 0) · {{ __(':n zamanlanmış görev', ['n' => $a['cron']]) }}@elseif ($a['cron'] < 0) · {{ __('zamanlanmış görevler') }}@endif</div>
-                                        @if (count($a['mail']))<div class="text-[12px]" style="color:var(--warning)">{{ __(':n e-posta kutusu (taşınmaz)', ['n' => count($a['mail'])]) }}</div>@endif
+                                        @if (count($a['mail']))<div class="text-[12px] {{ ($a['mail_movable'] ?? false) ? 'np-muted' : '' }}" @unless ($a['mail_movable'] ?? false) style="color:var(--warning)" @endunless>{{ ($a['mail_movable'] ?? false) ? __(':n e-posta kutusu', ['n' => count($a['mail'])]).(($a['mail_aliases'] ?? 0) ? ' · '.__(':n yönlendirme', ['n' => $a['mail_aliases']]) : '') : __(':n e-posta kutusu (yalnızca SSH ile taşınır)', ['n' => count($a['mail'])]) }}</div>@endif
                                         @foreach ($a['notes'] as $n)<div class="text-[12px] np-muted">{{ $n }}</div>@endforeach
                                     </td>
                                 </tr>
@@ -182,12 +182,12 @@
                 </div>
                 <fieldset class="flex flex-wrap gap-x-6 gap-y-2">
                     <legend class="mb-2 text-[13px] font-semibold">{{ __('Taşınacaklar') }}</legend>
-                    @foreach (['files' => __('Dosyalar'), 'dbs' => __('Veritabanları'), 'dns' => __('DNS kayıtları'), 'cron' => __('Zamanlanmış görevler (kapalı eklenir)')] as $k => $l)
+                    @foreach (['files' => __('Dosyalar'), 'dbs' => __('Veritabanları'), 'dns' => __('DNS kayıtları'), 'cron' => __('Zamanlanmış görevler (kapalı eklenir)'), 'mail' => __('E-posta kutuları ve iletileri')] as $k => $l)
                         <label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model="what.{{ $k }}" class="h-4 w-4">{{ $l }}</label>
                     @endforeach
                 </fieldset>
                 <div class="rounded-xl p-3.5 text-[13px]" style="background:var(--info-soft);color:var(--text)">
-                    {{ __('Her hesap seçilen paket ve PHP sürümüyle açılır, yeni bir panel parolası verilir. Veritabanı kullanıcıları eski parolalarıyla taşınır (sitelerin ayarları değişmez). Kullanıcı adı değişirse veritabanı adları da yeni öneki alır; WordPress, Laravel ve Joomla ayar dosyaları buna göre güncellenir. E-posta kutuları bu sürümde taşınmaz.') }}
+                    {{ __('Her hesap seçilen paket ve PHP sürümüyle açılır, yeni bir panel parolası verilir. Veritabanı kullanıcıları eski parolalarıyla taşınır (sitelerin ayarları değişmez). Kullanıcı adı değişirse veritabanı adları da yeni öneki alır; WordPress, Laravel ve Joomla ayar dosyaları buna göre güncellenir. E-posta kutuları (SSH ile) iletileri ve eski parolalarıyla taşınır; MX kaydını bu sunucuya çevirince yeni e-postalar buraya gelir.') }}
                 </div>
                 @error('migrate')<div class="flex items-start gap-3 rounded-xl p-3.5 text-sm" role="alert" style="background:var(--accent-soft);color:var(--accent-text)"><x-icon name="alert" :size="20" /><span>{{ $message }}</span></div>@enderror
                 <div class="flex justify-end">

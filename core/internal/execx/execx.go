@@ -62,10 +62,15 @@ var allowed = map[string]bool{
 	"/usr/bin/restic":  true,
 	"/usr/bin/rclone":  true,
 	// FTP (karar #99)
-	"/usr/bin/pure-pw":    true,
+	"/usr/bin/pure-pw": true,
 	// eski sunucudan taşıma (karar #122): geçici anahtarla SSH
 	"/usr/bin/ssh":        true,
 	"/usr/bin/ssh-keygen": true,
+	// e-posta (karar #124)
+	"/usr/sbin/postmap":   true,
+	"/usr/sbin/postqueue": true,
+	"/usr/sbin/postsuper": true,
+	"/usr/bin/doveadm":    true,
 	"/usr/sbin/setsebool": true,
 }
 

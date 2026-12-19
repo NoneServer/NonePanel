@@ -51,6 +51,11 @@ var components = []compDef{
 		Desc: ".htaccess dosyası gereken siteler (WordPress, OpenCart, PrestaShop, CWP/cPanel'den taşınanlar) alan adı bazında nginx'in arkasındaki Apache'ye alınır. PHP yine hesabın kendi havuzunda çalışır. Ayar: Alan adları → Apache modu.",
 		Note: "Her hesabın kendi Apache süreci olur (hesabın kullanıcısıyla, yalnızca 127.0.0.1'de); TLS, WAF ve engeller nginx'te kalır. Kaldırmadan önce tüm siteler nginx'e döndürülmeli.",
 		post: apacheSetup, preRemove: apacheTeardown}, // Units yok: dağıtımın httpd.service'i kullanılmaz (80'i nginx tutar); her hesabın kendi nonepanel-httpd@ birimi var
+	{Key: "mail", Title: "E-posta (Postfix, Dovecot, Rspamd, Roundcube)", Group: "server", Packages: []string{"postfix", "postfix-lmdb", "dovecot", "dovecot-pigeonhole", "roundcubemail", "valkey"},
+		Check: "/etc/nonepanel/mail/installed",
+		Desc:  "Alan adlarına e-posta: kutular (IMAP/POP3), gönderim (SMTP), spam süzgeci ve DKIM imzası (Rspamd), webmail (Roundcube, mail.<alan adı>). Kutular hesabın klasöründe durur ve disk kotasından düşer. Yönetim: E-posta.",
+		Note:  "25, 465, 587, 143, 993, 110 ve 995 portları açılır. Sunucunun IP'si için ters DNS (PTR) kaydı sunucu adını göstermeli; yoksa gönderilen e-postalar spama düşebilir.",
+		post:  mailSetup, preRemove: mailTeardown},
 	{Key: "python", Title: "Ek Python sürümleri (3.13, 3.14)", Group: "tool", Packages: []string{"python3.13", "python3.14"}, Check: "/usr/bin/python3.14",
 		Desc: "Python uygulamaları için 3.12'ye ek olarak 3.13 ve 3.14. Uygulama başına sürüm seçilir (Python uygulamaları)."},
 	{Key: "postgresql", Title: "PostgreSQL", Group: "server", Packages: []string{"postgresql-server", "postgresql-contrib"}, Check: "/usr/bin/postgres",

@@ -1,0 +1,25 @@
+---
+title: Email
+section: Domains
+order: 30
+routes: u.mail
+summary: Mailboxes and forwarders on your domains, webmail, Outlook and phone settings.
+---
+Page: **Email**. Each of your domains (primary, addon and subdomains) has its own card. At the top you see your package limits: number of mailboxes, number of forwarders, max size per mailbox and hourly sending.
+
+- **Add mailbox:** address (e.g. `info`), domain, password and quota. The password is shown only once and isn't stored in the panel; note it down. Mailboxes use your account's disk space.
+- Changing the **Password** closes open sessions on phone, Outlook and webmail; sign in with the new one.
+- **Quota**, **Disable/Enable** (a disabled mailbox keeps receiving mail but can't sign in), **Delete** (messages are kept for 30 days; open a support ticket to get them back).
+- **Add forwarder:** forwards mail for an address to one or more addresses (e.g. `sales@` → two colleagues' mailboxes or a Gmail address).
+
+## Webmail and mail apps
+
+- **Webmail:** `https://mail.yourdomain` — the username is the full email address (just `info` works too). Folders, filters and **auto-reply** (Settings → Filters / Vacation) are there.
+- **Outlook / phone:** incoming server `mail.yourdomain` — IMAP 993 SSL (recommended) or POP3 995 SSL; outgoing server `mail.yourdomain` — 465 SSL or 587 STARTTLS, **authentication on**; the username is the full email address.
+- **Connection and DNS** on the card shows these details and the DNS records.
+
+## DNS
+
+If your domain's DNS is on this server, the mail records (MX, SPF, DKIM, DMARC) are added automatically. If it's at your registrar, add the records from the **Connection and DNS** window there. If the card says "The domain's MX record points to another server", mail won't arrive here.
+
+Spam goes to the **Junk** folder. A mailbox can't send to more recipients per hour than your package allows; over the limit, mail is retried a little later.

@@ -46,7 +46,7 @@ class Migrate extends Component
 
     public array $phps = [];
 
-    public array $what = ['files' => true, 'dbs' => true, 'dns' => true, 'cron' => true];
+    public array $what = ['files' => true, 'dbs' => true, 'dns' => true, 'cron' => true, 'mail' => true];
 
     /** hedef → panel parolası (yalnızca bu oturumda gösterilir) */
     public array $passwords = [];

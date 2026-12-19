@@ -39,6 +39,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/hesaplar/ozellikler', Accounts\Features::class)->name('accounts.features');
         Route::get('/hesaplar/tasima', Accounts\Migrate::class)->name('accounts.migrate');
         Route::get('/izleme', \App\Livewire\Monitoring::class)->name('monitoring.index');
+        Route::get('/e-posta', \App\Livewire\Mail\Index::class)->name('mail.index');
         Route::get('/php/surumler', Php\Versions::class)->name('php.versions');
         Route::get('/php/eklentiler', Php\Extensions::class)->name('php.extensions');
         Route::get('/php/ayarlar', Php\Ini::class)->name('php.ini');

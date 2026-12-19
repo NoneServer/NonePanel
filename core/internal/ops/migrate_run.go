@@ -187,9 +187,15 @@ func (r *migRunner) run() string {
 	} else {
 		r.step("cron", "skipped")
 	}
-	if len(r.a.Mail) > 0 {
-		r.step("mail", "warn", mmsg("e-posta kutuları bu sürümde taşınmaz (%s kutu: %s). Kutular eski sunucuda kalır; alan adının MX kaydını eski sunucuya yönlendirmeye devam et.", strconv.Itoa(len(r.a.Mail)), strings.Join(firstN(r.a.Mail, 5), ", ")))
-	} else {
+	switch {
+	case r.it.What.Mail && len(r.a.MailBox)+len(r.a.MailAl) > 0 && mailInstalled():
+		r.step("mail", "running")
+		r.step("mail", r.mail())
+	case len(r.a.Mail) > 0 && !mailInstalled():
+		r.step("mail", "warn", mmsg("bu sunucuda e-posta bileşeni kurulu değil; %s kutu taşınmadı", strconv.Itoa(len(r.a.Mail))))
+	case len(r.a.Mail) > 0 && len(r.a.MailBox) == 0:
+		r.step("mail", "warn", mmsg("e-posta kutuları yedekten taşınamaz (%s kutu: %s); SSH ile taşı ya da kutuları yeniden aç", strconv.Itoa(len(r.a.Mail)), strings.Join(firstN(r.a.Mail, 5), ", ")))
+	default:
 		r.step("mail", "skipped")
 	}
 	if failed {
@@ -223,8 +229,12 @@ func (r *migRunner) home() string { return filepath.Join(homeRoot, r.st.Username
 // userTar akıştaki tar'ı hesabın kendi kimliğiyle ana dizine açar: arşivdeki bağlantılar ya da yollar
 // hesabın dışına yazamaz, dosyalar zaten hesaba ait olur
 func (r *migRunner) userTar(in io.Reader, extra ...string) error {
+	return r.userTarTo(in, r.home(), extra...)
+}
+
+func (r *migRunner) userTarTo(in io.Reader, dir string, extra ...string) error {
 	args := []string{"--reuid=" + strconv.Itoa(r.st.UID), "--regid=" + strconv.Itoa(r.st.GID), "--clear-groups", "--inh-caps=-all", "--",
-		"/usr/bin/tar", "--extract", "--file=-", "--directory=" + r.home(), "--no-same-owner", "--preserve-permissions",
+		"/usr/bin/tar", "--extract", "--file=-", "--directory=" + dir, "--no-same-owner", "--preserve-permissions",
 		"--overwrite", "--warning=no-timestamp", "--warning=no-unknown-keyword"}
 	args = append(args, extra...)
 	res, err := execx.RunIO(r.ctx, 48*time.Hour, execx.IO{Stdin: in, Low: true}, "/usr/bin/setpriv", args...)
@@ -1027,4 +1037,107 @@ func migAllEqual(v []string, x string) bool {
 		}
 	}
 	return len(v) > 0
+}
+
+// ---------------------------------------------------------------- e-posta (CWP: postfix veritabanı + /var/vmail)
+
+var reMigVmail = regexp.MustCompile(`^[A-Za-z0-9._@+-]+(/[A-Za-z0-9._@+-]+)*$`)
+
+// mailHash CWP'nin özetini Dovecot biçimine çevirir ($1$, $5$, $6$ crypt; {ŞEMA} önekliler olduğu gibi)
+func mailHash(h string) string {
+	switch {
+	case strings.HasPrefix(h, "{"):
+		return h
+	case strings.HasPrefix(h, "$2y$"), strings.HasPrefix(h, "$2b$"), strings.HasPrefix(h, "$2a$"):
+		return "{BLF-CRYPT}" + h
+	case strings.HasPrefix(h, "$1$"), strings.HasPrefix(h, "$5$"), strings.HasPrefix(h, "$6$"):
+		return "{CRYPT}" + h
+	}
+	return ""
+}
+
+func (r *migRunner) mail() string {
+	state := "done"
+	moved, made := 0, 0
+	lim := loadMail().limits(r.st.Username)
+	for _, b := range r.a.MailBox {
+		at := strings.LastIndex(b.Addr, "@")
+		local, dom := b.Addr[:at], b.Addr[at+1:]
+		if !r.st.hasDomain(dom) {
+			r.step("mail", "running", mmsg("%s: alan adı bu hesapta yok, atlandı", b.Addr))
+			state = "warn"
+			continue
+		}
+		hash := mailHash(b.Hash)
+		mb := int(b.QuotaB / 1048576)
+		if lim.BoxMB >= 0 && (mb == 0 || mb > lim.BoxMB) {
+			mb = lim.BoxMB
+		}
+		if e := mailImportBox(r.ctx, r.st, dom, local, hash, mb); e != nil && e.Code != "conflict" {
+			r.step("mail", "running", mmsg("%s: %s", b.Addr, e.Message))
+			state = "warn"
+			continue
+		} else if e == nil {
+			made++
+		} // kutu zaten varsa (yeniden çalıştırma) yalnızca yeni iletiler eklenir
+		if hash == "" {
+			r.step("mail", "running", mmsg("%s: eski parola biçimi tanınmadı; kutu kapalı açıldı, panelden yeni parola ver", b.Addr))
+			state = "warn"
+		}
+		// iletiler: /var/vmail/<maildir> → /home/<hesap>/mail/<alan>/<kutu>/Maildir (hesabın kimliğiyle)
+		src := "/var/vmail/" + b.Dir
+		if b.Dir == "" || !reMigVmail.MatchString(b.Dir) || strings.Contains(b.Dir, "..") {
+			src = "/var/vmail/" + dom + "/" + local
+		}
+		dst := filepath.Join(r.home(), "mail", dom, local, "Maildir")
+		if err := os.MkdirAll(dst, 0o700); err == nil {
+			_ = os.Lchown(dst, r.st.UID, r.st.GID)
+		}
+		cmd := "cd " + shq(src) + " && tar -cf - --exclude=./dovecot.index* --exclude=./dovecot-uidlist --exclude=./dovecot.list.index* --exclude=./maildirsize . 2>/dev/null | gzip -1"
+		pr, pw := io.Pipe()
+		errc := make(chan error, 1)
+		go func() {
+			res, err := execx.RunIO(r.ctx, 24*time.Hour, execx.IO{Stdout: pw}, "/usr/bin/ssh", append(migSSHArgs(r.s), "--", cmd)...)
+			if err == nil && res.ExitCode != 0 {
+				err = errf("eski sunucu: %s", firstLine(res.Stderr))
+			}
+			pw.CloseWithError(err)
+			errc <- err
+		}()
+		gz, err := gzip.NewReader(pr)
+		if err != nil {
+			pr.CloseWithError(err)
+			<-errc
+			r.step("mail", "running", mmsg("%s: iletiler alınamadı (klasör yok ya da boş)", b.Addr))
+			state = "warn"
+			continue
+		}
+		cr := &countReader{r: gz}
+		terr := r.userTarTo(cr, dst)
+		pr.CloseWithError(io.EOF)
+		<-errc
+		if terr != nil {
+			r.step("mail", "running", mmsg("%s: %s", b.Addr, terr.Error()))
+			state = "warn"
+			continue
+		}
+		moved++
+		r.step("mail", "running", mmsg("%s (%s)", b.Addr, migSize(cr.n)))
+	}
+	_, _ = execx.Run(r.ctx, time.Hour, "/usr/sbin/restorecon", "-R", filepath.Join(r.home(), "mail"))
+	for _, b := range r.a.MailBox {
+		_, _ = execx.Run(r.ctx, 5*time.Minute, "/usr/bin/doveadm", "quota", "recalc", "-u", b.Addr)
+	}
+	for _, al := range r.a.MailAl {
+		at := strings.LastIndex(al.Addr, "@")
+		if !r.st.hasDomain(al.Addr[at+1:]) {
+			continue
+		}
+		if _, e := callOp(r.ctx, "mail.alias.set", map[string]any{"username": r.st.Username, "domain": al.Addr[at+1:], "local": al.Addr[:at], "to": al.To}); e != nil {
+			r.step("mail", "running", mmsg("%s: %s", al.Addr, e.Message))
+			state = "warn"
+		}
+	}
+	r.step("mail", "running", mmsg("%s kutu açıldı, %s kutunun iletileri taşındı, %s yönlendirme. Kutular eski parolalarıyla çalışır; MX kaydını bu sunucuya çevirince yeni e-postalar buraya gelir.", strconv.Itoa(made), strconv.Itoa(moved), strconv.Itoa(len(r.a.MailAl))))
+	return state
 }
