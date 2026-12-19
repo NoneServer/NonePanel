@@ -1,26 +1,54 @@
-# NonePanel — sunucuya kurulum (Faz 1 test kurulumu)
+# NonePanel kurulumu
 
-Bu belge, bir dedicated sunucuya NonePanel'i sıfırdan kurmak içindir. Faz 7'deki herkese açık kurulum
-(imzalı RPM deposu, kurulum sihirbazı) gelene kadar kurulum bir **paket dosyası** ile yapılır.
+Bu belge NonePanel'i boş bir sunucuya kurmayı, ilk ayarları ve sorun gidermeyi anlatır.
+English: [INSTALL.md](INSTALL.md)
 
-## 1. Sunucu gereksinimleri
+> NonePanel şu an **0.x (geliştirme) sürümünde**. Müşteri barındırmadan önce bir deneme sunucusunda kur ve dene.
+
+## 1. Gereksinimler
 
 | | Gerekli | Not |
 |---|---|---|
-| İşletim sistemi | **AlmaLinux 10** (minimal), x86_64 | Başka panel kurulu olmamalı |
-| CPU / RAM | 2 çekirdek, 2 GB | 4 GB önerilir |
-| Disk | `/` en az 10 GB boş | |
-| **/home** | **Ayrı bölüm, XFS** | Hesap disk kotası için şart. İşletim sistemini kurarken bölümlendirmede `/home`'u ayrı oluştur (sağlayıcının hazır imajında yoksa destekten iste ya da özel bölümlendirme seç). |
-| Sunucu adı | FQDN, ör. `node1.ornek.com` | `hostnamectl set-hostname node1.ornek.com` |
-| IP | Statik | Ek IP'ler sonradan panelden eklenir |
-| SELinux | Enforcing | AlmaLinux'ta varsayılan |
-| Açık portlar | 22, 80, 443, 4643 | Sağlayıcının kendi güvenlik duvarı varsa oradan da aç |
+| İşletim sistemi | **AlmaLinux 10** (minimal), x86_64 | Temiz kurulum. Üzerinde başka panel (CWP, cPanel, Plesk, DirectAdmin, CyberPanel…) olmamalı |
+| CPU | 2 çekirdek | Daha azı uyarı verir |
+| RAM | **en az 2 GB** | 4 GB önerilir; e-posta ve virüs taraması açılacaksa 4 GB+ |
+| Disk | `/` için en az 10 GB boş | Hesapların dosyaları `/home`'da durur |
+| **/home** | **Ayrı bölüm, XFS** | Hesap disk kotası için şart. İşletim sistemini kurarken bölümlendirmede `/home`'u ayrı oluştur. Sağlayıcının hazır imajında yoksa özel bölümlendirme seç ya da destekten iste |
+| Sunucu adı | Tam ad (FQDN), ör. `node1.ornek.com` | `hostnamectl set-hostname node1.ornek.com` |
+| IP | Sabit | Ek IP'ler sonradan panelden eklenir; IPv6 desteklenir |
+| SELinux | Enforcing | AlmaLinux'ta varsayılan; kapatma |
+| Bağlantı | İnternete çıkış | Kurulum ve güncellemeler paketleri indirir |
 
-SSL denemek için bir test alan adının **A kaydını** sunucunun IP'sine yönlendir (ör. `test.ornek.com`).
+Kurulum betiği bunların hepsini kurmadan önce denetler (**ön kontrol**). Engelleyici bir eksik varsa ne yapılacağını yazıp durur; hiçbir şeyi değiştirmez. Yalnızca denetlemek için kurulumdan önce de çalıştırabilirsin (bkz. 3. adım).
 
-## 2. Tek komutla kurulum (CWP tarzı)
+### Portlar
 
-Sunucuya root olarak bağlan (PuTTY ya da terminal) ve şunu çalıştır:
+Sağlayıcının kendi güvenlik duvarı ya da güvenlik grubu varsa bu portları orada da aç. Sunucunun kendi güvenlik duvarını kurulum ve panel ayarlar.
+
+| Port | Ne için | Ne zaman |
+|---|---|---|
+| 22/tcp | SSH (port panelden değiştirilebilir) | her zaman |
+| 80, 443/tcp | Siteler, Let's Encrypt | her zaman |
+| 4643/tcp | Root (yönetici) paneli | her zaman |
+| 4644/tcp | Müşteri paneli | her zaman |
+| 53/tcp+udp | DNS (alan adlarını bu sunucuda tutacaksan) | her zaman |
+| 25, 465, 587/tcp | E-posta alma ve gönderme | E-posta bileşeni kurulunca |
+| 993, 995 (143, 110)/tcp | IMAP, POP3 | E-posta bileşeni kurulunca |
+| 21, 30000–30100/tcp | FTP (yalnızca şifreli) | FTP bileşeni kurulunca |
+
+> Birçok bulut sağlayıcı dışarı giden **25** numaralı portu kapalı tutar. Sunucudan e-posta gönderecekseniz sağlayıcıdan açılmasını isteyin.
+
+## 2. Kurmadan önce DNS
+
+- **Sunucu adı** (ör. `node1.ornek.com`) için DNS'te sunucunun IP'sini gösteren bir **A kaydı** oluştur. Panel sertifikası (Let's Encrypt) ve e-posta bunu kullanır.
+- E-posta gönderecekseniz sağlayıcının panelinden IP'nin **ters DNS (PTR)** kaydını sunucu adına ayarlat.
+- Alan adlarının DNS'ini bu sunucuda tutacaksan `ns1.ornek.com` ve `ns2.ornek.com` adlarını alan adı firmasında **glue (alt sunucu) kaydı** olarak sunucunun IP'leriyle tanımla. Kurulumdan sonra panelde de aynı adları gir (DNS → Nameserver ayarları).
+
+Bunlar kurulumu engellemez; sonradan da yapılabilir.
+
+## 3. Kurulum
+
+Sunucuya **root** olarak bağlan (SSH) ve şunu çalıştır:
 
 ```bash
 cd /usr/local/src
@@ -28,57 +56,115 @@ curl -fsSLO https://nonepanel.noneserver.com/install.sh
 sh install.sh
 ```
 
-Betik sistemi denetler (root, AlmaLinux 10, x86_64), son paketi indirir, SHA-256 özetini doğrular,
-`/usr/local/src/nonepanel-<sürüm>` altına açar ve kurulumu başlatır. Kurulum sonunda panel yöneticisi
-oluşturulur ve panel adresi yazılır. Ek seçenekler kuruluma geçer: `sh install.sh --yes`.
+Betik şunları yapar:
 
-Paketi başka bir adresten indirmek için: `NP_BASE=https://ornek.com/dl sh install.sh`.
-Sunucudaki bir paketle (internete çıkmadan): `NP_FILE=/root/nonepanel.tar.gz sh install.sh`
-(yanında `nonepanel.tar.gz.sha256` varsa o da doğrulanır).
+1. Sistemi denetler (root, AlmaLinux 10, x86_64).
+2. Son sürümün bilgisini indirir ve **imzasını doğrular**. Her NonePanel sürümü geliştiricinin çevrimdışı tuttuğu anahtarla imzalanır; imza tutmazsa ya da paket değiştirilmişse (boyut, SHA-256) kurulum hiçbir şey yapmadan durur.
+3. Paketi `/usr/local/src/nonepanel-<sürüm>` altına açar ve kurulumu başlatır.
 
-`install.sh` GitHub Pages'ten (`site/` klasörü, `nonepanel.noneserver.com`) yayınlanır; paket
-(`nonepanel.tar.gz` + `.sha256`) GitHub Releases'teki son sürümden indirilir.
+Kurulum 10–20 dakika sürer (bağlantı hızına göre). Adımlar ekranda ve `/var/log/nonepanel/install-<zaman>.log` dosyasında görünür:
 
-## 2b. Elle kurulum: paketi hazırla (geliştirme makinesinde)
+| Adım | Ne yapar |
+|---|---|
+| Ön kontrol | Yukarıdaki gereksinimler |
+| NoneCore | Sunucu ajanı (root olarak yalnızca izinli işlemleri yapan servis) ve `nonepanel` komutu |
+| 10 | `/home` disk kotası |
+| 20 | Panel ile NoneCore arasındaki sertifikalar |
+| 30 | Web sunucusu (nginx), PHP, MariaDB, panel, güvenlik duvarı |
+| 35 | Panel kodu |
+| 40 | Hesap altyapısı (kafes, kaynak sınırları, SFTP) |
+| 45–65 | Zamanlanmış işler, SSL, phpMyAdmin, DNS (PowerDNS), yedekleme |
+| Doğrulama | 40'a yakın denetim; sorun varsa `[FAIL]` olarak yazar |
 
-```bash
-./installer/build-bundle.sh
-# → dist/nonepanel-<sürüm>.tar.gz ve .sha256
-```
+### Yeniden başlatma isteği
 
-## 3. Sunucuya kopyala ve kur
-
-```bash
-scp dist/nonepanel-<sürüm>.tar.gz* root@SUNUCU:/root/
-ssh root@SUNUCU
-cd /root && sha256sum -c nonepanel-<sürüm>.tar.gz.sha256
-tar xzf nonepanel-<sürüm>.tar.gz && cd nonepanel-<sürüm>
-./installer/install.sh
-```
-
-- Önce **ön kontrol** (preflight) çalışır; engelleyici bir sorun varsa kurulum başlamaz ve ne yapılacağını yazar.
-- `/home` kotası ilk kez açılıyorsa yeniden başlatma isteyebilir. Yeniden başlattıktan sonra aynı klasörde
-  `./installer/install.sh --from=20` ile devam edilir.
-- Kurulum sonunda yönetici hesabı sorulur (ad, e-posta, parola). İlk girişte iki adımlı doğrulama kurulur.
-- Her adım idempotenttir: yarıda kalırsa ya da sonradan yeni sürüm gelirse aynı komut yeniden çalıştırılır
-  (mevcut kurulumda **güncelleme** olarak davranır; hesaplar, veritabanları ve ayarlar korunur).
-- Günlük: `/var/log/nonepanel/install-<zaman>.log`.
-
-## 4. Kurulumdan sonra
+`/home` kotası ilk kez açılıyorsa kurulum **"/home kotası yeniden başlatmadan sonra açılacak"** deyip durur. Sunucuyu yeniden başlat ve kaldığı yerden devam et:
 
 ```bash
-/usr/libexec/nonepanel/steps/../preflight.sh   # (isteğe bağlı) tekrar ön kontrol
-bash installer/verify.sh                       # her şey yerinde mi — 40'a yakın denetim
+reboot
+# yeniden bağlanınca:
+cd /usr/local/src/nonepanel-*/ && ./installer/install.sh --from=20
 ```
 
-1. Tarayıcıda `https://SUNUCU_IP:4643` — sertifika NonePanel'in kendi CA'sıyla imzalı; uyarıyı geçebilir ya da
-   `/etc/nonepanel/pki/web-ca.crt` dosyasını bilgisayarına güvenilir olarak ekleyebilirsin.
-2. **Alan adları → SSL sertifikaları → SSL ayarları:** önce **Let's Encrypt test ortamı** ile dene, sorunsuzsa
-   **Let's Encrypt**'e geç (gerçek ortamda başarısız denemelerin hız sınırı vardır).
-3. Sunucuyu bir kez yeniden başlat ve `verify.sh`'i tekrar çalıştır (her şeyin açılışta geldiğini doğrular).
-4. `docs/TEST-LIST.md` üzerinden son kontrol.
+### Yönetici hesabı
 
-## Önerilen güvenlik ayarları (kurulum bunları kendisi değiştirmez)
+Kurulumun sonunda panel yöneticisi sorulur (ad, e-posta, parola). Atladıysan ya da `--yes` ile kurduysan sonradan oluştur:
 
-- SSH'a anahtarla giriyorsan: `/etc/ssh/sshd_config.d/` altında `PermitRootLogin prohibit-password`
-- Cockpit kullanmıyorsan: `systemctl disable --now cockpit.socket; firewall-cmd --permanent --remove-service=cockpit; firewall-cmd --reload`
+```bash
+cd /opt/nonepanel/panel && sudo -u nonepanel php84 artisan panel:admin-create
+```
+
+### Seçenekler
+
+| | |
+|---|---|
+| `sh install.sh --yes` | Soru sormaz (yönetici oluşturmayı atlar) |
+| `./installer/install.sh --from=40` | Paket klasöründen, belirli adımdan devam (adımlar tekrar çalıştırılabilir) |
+| `NP_BASE=https://ayna.ornek.com/nonepanel sh install.sh` | Sürüm bilgisini başka bir adresten (ayna) al; imza yine denetlenir |
+| `NP_FILE=/root/nonepanel-0.2.0.tar.gz sh install.sh` | İnternetten indirmeden, sunucudaki paketle kur. Yanında `nonepanel.json` ve `nonepanel.json.sig` varsa imza denetlenir |
+
+Kurmadan yalnızca ön kontrol: paketi açtıktan sonra `bash installer/preflight.sh`; kurulumdan sonra `nonepanel preflight`.
+
+## 4. İlk giriş
+
+1. Kurulumun sonunda yazılan adresi aç: `https://SUNUCU_IP:4643`. Panel kurulumda ürettiği kendi sertifikasıyla gelir; tarayıcı ilk açılışta uyarı gösterir. Adres doğruysa devam et. Panel için Let's Encrypt sertifikası alınca uyarı kalkar (aşağıda).
+2. Yönetici e-postası ve parolasıyla gir.
+3. **İki adımlı doğrulama zorunludur**: telefondaki bir doğrulama uygulamasıyla (Google/Microsoft Authenticator, Aegis…) QR kodu okut, kodu gir, **kurtarma kodlarını güvenli bir yere kaydet**.
+
+Müşteri paneli `https://SUNUCU_IP:4644` adresindedir; müşteriler hesap kullanıcı adı ya da alan adıyla girer.
+
+Panelin her sayfasında sağ üstteki **?** düğmesi o sayfanın kılavuzunu açar.
+
+## 5. İlk ayarlar
+
+1. **Sunucu işlemleri → Sunucu adı:** sunucu adını ve saat dilimini kontrol et, **panel için Let's Encrypt sertifikası al** (sunucu adının A kaydı gerekli). Sonra panele `https://node1.ornek.com:4643` ile uyarısız girersin.
+2. **Güvenlik → Beyaz liste:** kendi sabit IP'n varsa ekle. Otomatik engelleme art arda yanlış parola deneyen IP'leri süreli engeller; beyaz listedeki adresler hiç engellenmez.
+3. **Güvenlik → SSH ayarları:** anahtarla giriyorsan root parola girişini kapat (değişiklik önce onaylı denemeyle uygulanır, kilitlenmezsin).
+4. **Bildirimler → E-posta ayarları:** bildirimlerin sana ulaşması için SMTP'yi gir ve test et.
+5. **DNS → Nameserver ayarları:** DNS'i bu sunucuda tutacaksan ns1/ns2 adlarını gir.
+6. **Servisler → Bileşenler:** ihtiyacın olanları kur — E-posta (Postfix, Dovecot, Rspamd, Roundcube webmail), FTP, PostgreSQL, ClamAV virüs taraması, web uygulama güvenlik duvarı (ModSecurity), Apache uyumluluk modu, ek Python sürümleri, WP-CLI…
+7. **Hesaplar → Paketler:** müşterilere vereceğin kaynak paketlerini (disk, alan adı, e-posta kutusu, CPU/RAM sınırları…) oluştur.
+8. **Yedekleme:** otomatik yedeği aç; mümkünse sunucu dışında bir hedef ekle (Dış yedekleme: Google Drive ya da OneDrive, şifreli).
+9. İlk hesabı aç (**Hesaplar → Yeni hesap**). Başka bir sunucudan (ör. CWP) gelecek hesaplar için **Hesaplar → Eski sunucudan taşı**.
+
+## 6. Güncelleme
+
+Yeni NonePanel sürümü çıkınca panel bildirim gönderir. **Güncellemeler** sayfasında sürüm notlarını oku ve **Güncelle**'ye bas. Kurulumdan önce geri dönüş noktası alınır; kurulum ya da denetim başarısız olursa panel kendiliğinden önceki sürüme döner. Son 3 geri dönüş noktasından birine elle de dönebilirsin.
+
+Panel açılmıyorsa SSH'tan:
+
+```bash
+nonepanel update                    # kurulu sürüm, yeni sürüm, geri dönüş noktaları
+nonepanel update apply              # son sürümü kur
+nonepanel update rollback <nokta>   # geri dön
+```
+
+İşletim sistemi paketlerinin güncellemeleri de aynı sayfada (dnf); güvenlik güncellemelerini düzenli kur.
+
+## 7. Sorun giderme
+
+| | |
+|---|---|
+| `nonepanel status` | Sunucu özeti ve servislerin durumu |
+| `nonepanel preflight` | Ön kontrolü yeniden çalıştırır |
+| `bash /usr/local/src/nonepanel-*/installer/verify.sh` | Kurulum doğrulaması (40'a yakın denetim) |
+| `/var/log/nonepanel/install-*.log` | Kurulum günlükleri |
+| `journalctl -u nonecore -n 100` | NoneCore günlüğü |
+| `journalctl -u 'nonepanel-selfupdate-*'` | Panel güncellemesi günlüğü |
+| `nonepanel audit -n 50` | Son işlemler (kim, ne, sonuç) |
+
+Sık karşılaşılanlar:
+
+- **Kurulum bir adımda durdu:** ekrandaki ve günlükteki hatayı düzelt, aynı klasörde `./installer/install.sh --from=<adım>` ile devam et. Adımlar tekrar çalıştırılabilir; mevcut veriler korunur.
+- **"/home ayrı bir bölüm değil":** işletim sistemini `/home` ayrı bir XFS bölümü olacak şekilde yeniden kur. Kota sonradan eklenemez.
+- **Panele erişemiyorum (zaman aşımı):** kendi IP'n otomatik engellenmiş olabilir (art arda yanlış parola). Sunucunun konsolundan: `nft delete element inet nonepanel_guard block4 { SENİN_IP }` ya da engelin süresinin dolmasını bekle (varsayılan 60 dakika). Kalıcı çözüm: IP'ni **Güvenlik → Beyaz liste**'ye ekle.
+- **Let's Encrypt alınamıyor:** alan adının A kaydı bu sunucuyu göstermeli ve 80 numaralı port dışarıdan açık olmalı.
+- **E-posta dışarı gitmiyor:** sağlayıcının 25 numaralı portu kapatıp kapatmadığını ve ters DNS (PTR) kaydını kontrol et.
+
+## 8. Kaldırma
+
+NonePanel sistemin birçok parçasını (web sunucusu, PHP, veritabanı, güvenlik duvarı, SELinux kuralları) yapılandırır; tam ve güvenli bir kaldırma aracı henüz yok. Paneli bırakmak istersen hesapları yedekle (Yedekleme) ve işletim sistemini yeniden kur.
+
+## Güvenlik
+
+Bir güvenlik açığı bulursan herkese açık issue açma; [SECURITY.md](../SECURITY.md)'deki adrese bildir.

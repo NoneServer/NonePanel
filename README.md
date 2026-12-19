@@ -1,5 +1,7 @@
 # NonePanel
 
+*English: NonePanel is a security- and isolation-focused hosting control panel for AlmaLinux 10. Install guide: [docs/INSTALL.md](docs/INSTALL.md).*
+
 **Güvenli, izolasyon odaklı hosting kontrol paneli.** AlmaLinux 10 üzerinde çalışır; CWP / cPanel tarzı
 bir yönetim paneli, ama her hesabın birbirinden ayrıldığı ve sunucuya yalnızca beyaz listedeki işlemlerin
 yapılabildiği bir mimariyle.
@@ -16,19 +18,23 @@ curl -fsSLO https://nonepanel.noneserver.com/install.sh
 sh install.sh
 ```
 
-Gereksinimler ve adım adım anlatım: [docs/KURULUM.md](docs/KURULUM.md) · Tanıtım: <https://noneserver.com/nonepanel>
+Gereksinimler, portlar, ilk ayarlar ve sorun giderme: [docs/KURULUM.md](docs/KURULUM.md) · English: [docs/INSTALL.md](docs/INSTALL.md) · Tanıtım: <https://noneserver.com/nonepanel>
 
 Kısaca: AlmaLinux 10 (x86_64), en az 2 GB RAM, **ayrı XFS `/home` bölümü** (disk kotası için),
-FQDN sunucu adı, sabit IP; 22, 80, 443 ve 4643 portları açık.
+FQDN sunucu adı, sabit IP. Kurulum betiği sürümün imzasını doğrular; imza tutmazsa hiçbir şey kurmaz.
 
 ## Neler var
 
 - **Hesap izolasyonu:** her hesap ayrı Linux kullanıcısı, ayrı PHP-FPM havuzu (systemd kafesi), SFTP chroot, kaynak sınırları, hesap başına çıkış güvenlik duvarı
-- **Alan adları:** ek / alt alan adları, yönlendirmeler, web sunucusu kuralları, Let's Encrypt SSL
-- **PHP:** birden çok sürüm, eklentiler, php.ini
-- **MySQL / MariaDB:** veritabanı ve kullanıcılar, yetkiler, uzaktan erişim (IP sınırlı), süreç listesi, performans profilleri, phpMyAdmin (tek tıkla, hesaba özel geçici kullanıcı)
-- **Güvenlik:** güvenlik duvarı (port, kara/beyaz liste), SSH ayarları (onaylı deneme ile port/root/parola), SSH anahtarları, kaba kuvvet koruması, 2FA zorunlu yönetici girişi, denetim kayıtları
-- **Sunucu:** servisler, güncellemeler, saat, sunucu adı, zamanlanmış görevler, günlükler, tutarlılık denetimi ve karantina
+- **İki panel:** root (yönetici, 4643) ve müşteri paneli (4644); paketler ve hesap başına özellikler
+- **Alan adları ve DNS:** ek / alt alan adları, yönlendirmeler, web sunucusu kuralları, Let's Encrypt SSL (wildcard dahil), PowerDNS, DNSSEC, ikincil DNS, ters DNS, Cloudflare
+- **E-posta:** Postfix, Dovecot, Rspamd (spam, DKIM), Roundcube webmail; kutular, yönlendirmeler, kotalar, saatlik gönderim sınırı, panelden tek tıkla webmail
+- **PHP, MySQL / MariaDB, PostgreSQL:** birden çok PHP sürümü, phpMyAdmin (tek tıkla, geçici kullanıcı), uzaktan erişim; Python uygulamaları, Git ile yayınlama, Apache uyumluluk modu
+- **Dosya yöneticisi, web terminali, zamanlanmış görevler, FTP** (hepsi hesabın kafesinde)
+- **Yedekleme:** günlük yerel yedek, şifreli Google Drive / OneDrive yedeği, dosya ya da veritabanı düzeyinde geri yükleme
+- **Güvenlik:** güvenlik duvarı (kara/beyaz liste, ülke engelleme), otomatik IP engelleme (SSH, panel, e-posta, webmail, FTP), web uygulama güvenlik duvarı (ModSecurity + OWASP CRS), zararlı yazılım taraması, 2FA zorunlu yönetici girişi, denetim kayıtları
+- **Sunucu:** izleme, bildirimler, servisler, güncellemeler, CWP'den taşıma, tutarlılık denetimi ve karantina, API ve MCP, yapay zekâ asistanı
+- **İmzalı güncellemeler:** panelden tek tıkla güncelleme, sorun çıkarsa kendiliğinden geri dönüş
 - Türkçe ve İngilizce arayüz
 
 ## Mimari

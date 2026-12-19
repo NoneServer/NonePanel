@@ -32,9 +32,12 @@ sh install.sh</pre>
     <li>En az 2 GB RAM (4 GB önerilir), <code>/</code> için en az 10 GB boş alan</li>
     <li><strong>/home ayrı bir XFS bölümü olmalı</strong> (hesap disk kotası için); işletim sistemini kurarken bölümlendirmede ayarla</li>
     <li>Sunucu adı FQDN olmalı (ör. <code>node1.ornek.com</code>), IP sabit</li>
-    <li>22, 80, 443 ve 4643 portları açık (sağlayıcının güvenlik duvarı varsa orada da)</li>
+    <li>22, 80, 443, 4643 (yönetici paneli) ve 4644 (müşteri paneli) portları açık; DNS ve e-posta kullanılacaksa 53, 25, 465, 587, 993, 995 (sağlayıcının güvenlik duvarı varsa orada da)</li>
   </ul>
-  <p class="note">Kurulum betiği bunları kurmadan önce denetler; eksik varsa ne yapılacağını söyleyip durur.</p>
+  <p class="note">Kurulum betiği bunları kurmadan önce denetler; eksik varsa ne yapılacağını söyleyip durur. Her sürüm imzalıdır: betik imzayı ve paketin özetini doğrulamadan hiçbir şey kurmaz.</p>
+
+  <h2>Belgeler</h2>
+  <p><a href="https://github.com/NoneServer/NonePanel/blob/main/docs/KURULUM.md">Kurulum kılavuzu</a> (gereksinimler, ilk ayarlar, güncelleme, sorun giderme) · <a href="https://github.com/NoneServer/NonePanel/blob/main/docs/INSTALL.md">Install guide (English)</a></p>
 
   <h2>Kaynak kod</h2>
   <p><a href="https://github.com/NoneServer/NonePanel">github.com/NoneServer/NonePanel</a> · Lisans: AGPL-3.0 · Güvenlik bildirimi: <a href="https://github.com/NoneServer/NonePanel/security">Security</a></p>
