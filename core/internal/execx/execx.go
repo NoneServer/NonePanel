@@ -68,6 +68,7 @@ var allowed = map[string]bool{
 	"/usr/bin/ssh-keygen": true,
 	// e-posta (karar #124)
 	"/usr/sbin/postmap":   true,
+	"/usr/sbin/postconf":  true, // eski kurulumların Postfix ayarlarını güncelleme (saldırı testi 2)
 	"/usr/sbin/postqueue": true,
 	"/usr/sbin/postsuper": true,
 	"/usr/bin/doveadm":    true,

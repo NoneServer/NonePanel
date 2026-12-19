@@ -1083,14 +1083,16 @@ server {
     location ~ ^/(config|temp|logs|bin|SQL|installer|vendor|program/(include|lib|localization|steps)|plugins/enigma/home)(/|$) { deny all; }
     location ~ /\. { deny all; }
     location ~ ^/(README|INSTALL|LICENSE|CHANGELOG|UPGRADING|composer)  { deny all; }
-    location ~ \.php$ {
-        try_files $uri =404;
+    # yalnızca Roundcube'un giriş noktası çalışır; eklenti/sürücü dosyaları doğrudan çağrılamaz (saldırı testi 2, W1)
+    location = /index.php {
         fastcgi_pass unix:%[4]s;
         include fastcgi_params;
-        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_param SCRIPT_FILENAME $document_root/index.php;
         fastcgi_param HTTPS on;
         fastcgi_read_timeout 120;
+        fastcgi_hide_header X-Powered-By;
     }
+    location ~ \.php$ { return 404; }
 }
 `, n, crt, key, mailFpmSock)
 	}
@@ -1132,8 +1134,13 @@ func policyCount(addr string) int {
 func StartMailPolicy(ctx context.Context) {
 	// bileşen sonradan kurulabilir: yarım dakikada bir bakılır, soket yoksa açılır
 	go func() {
+		ensured := false
 		for {
 			if mailInstalled() {
+				if !ensured { // her açılışta bir kez: yapılandırma yükseltmeleri
+					ensured = true
+					mailEnsureFiles(ctx)
+				}
 				if _, err := os.Stat(mailPolicy); err != nil {
 					mailPolicyListen(ctx)
 				}

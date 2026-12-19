@@ -7,7 +7,7 @@ summary: Art arda yanlış parola deneyen IP adreslerini süreli olarak kara lis
 ---
 Art arda yanlış parola deneyen IP adresleri belirli bir süre kara listeye alınır; bu sürede sunucuya hiçbir yoldan bağlanamazlar. Aynı IP yeniden denerse süre her seferinde iki katına çıkar. Beyaz listedeki adresler ve sunucunun kendisi hiç engellenmez.
 
-İzlenen girişler: **SSH / SFTP** ve **Panel girişi** (root ve müşteri paneli).
+İzlenen girişler: **SSH / SFTP**, **Panel girişi** (root ve müşteri paneli, API anahtarı denemeleri dahil), **E-posta** (IMAP, POP3, SMTP gönderim girişi), **Webmail** ve **FTP**. Her biri için sınır ayrı ayarlanır.
 
 ## Durum
 

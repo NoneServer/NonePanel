@@ -192,6 +192,9 @@ func mailWritePostfix(ctx context.Context) error {
 		"inet_interfaces = all",
 		"inet_protocols = all",
 		"mynetworks_style = host",
+		// yalnızca sunucunun kendi süreçleri kimliksiz gönderebilir; hesaplar yerel 25'e zaten bağlanamaz (S1)
+		"mynetworks = 127.0.0.0/8 [::1]/128",
+		"smtpd_etrn_restrictions = reject",
 		"smtpd_banner = $myhostname ESMTP",
 		"biff = no",
 		"disable_vrfy_command = yes",
@@ -216,7 +219,7 @@ func mailWritePostfix(ctx context.Context) error {
 		"smtp_tls_security_level = may",
 		"smtp_tls_loglevel = 1",
 		"tls_server_sni_maps = lmdb:"+mailPfDir+"/sni",
-		"smtpd_relay_restrictions = permit_mynetworks, permit_sasl_authenticated, defer_unauth_destination",
+		"smtpd_relay_restrictions = permit_mynetworks, permit_sasl_authenticated, reject_unauth_destination",
 		"smtpd_recipient_restrictions = permit_mynetworks, permit_sasl_authenticated, reject_unauth_destination, reject_unknown_recipient_domain",
 		"smtpd_helo_restrictions = permit_mynetworks, permit_sasl_authenticated, reject_invalid_helo_hostname, reject_non_fqdn_helo_hostname",
 		"smtpd_sender_restrictions = permit_mynetworks, reject_non_fqdn_sender, reject_unknown_sender_domain",
@@ -479,7 +482,8 @@ $config['login_rate_limit'] = 3;
 $config['useragent'] = 'Webmail';
 $config['support_url'] = '';
 $config['temp_dir'] = '/var/lib/roundcubemail/temp/';
-$config['log_driver'] = 'file';
+$config['log_driver'] = 'syslog';
+$config['syslog_id'] = 'roundcube';
 $config['log_dir'] = '/var/log/roundcubemail/';
 $config['draft_autosave'] = 60;
 $config['mime_types'] = '/etc/mime.types';

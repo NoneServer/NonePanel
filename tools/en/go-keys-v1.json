@@ -880,5 +880,9 @@
  "süren bir NonePanel güncellemesi var",
  "süren bir sistem güncellemesi var; bitince yeniden dene",
  "sürüm bilgisi değişti; sayfayı yenile",
- "yeni sürüm bilgisi yok; önce denetle"
+ "yeni sürüm bilgisi yok; önce denetle",
+ "%s hesabında %s alan adının altındaki %s var; bu alan adı başka bir hesaba eklenemez",
+ "%s sunucunun kendi adı; alan adı olarak eklenemez",
+ "%s, %s hesabındaki %s alan adının altında; başka hesabın alan adı kullanılamaz",
+ "veritabanı kullanıcısı yok: %s"
 ]

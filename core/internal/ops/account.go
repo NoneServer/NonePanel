@@ -422,8 +422,11 @@ func renderNft(states []AccountState, r4, r6 []string) string {
         meta skuid != @accounts accept
         meta skuid @suspended counter drop
         ct state established,related accept
-        # sunucunun kendisi: yalnızca izinli yerel servisler (NoneCore 7443 vb. kapalı)
-        oif "lo" tcp dport { 25, 53, 80, 443, 587, 3306, 5432 } accept
+        # çekirdeğin hesap soketleri adına gönderdiği IPv6 komşu/çoklu yayın duyuruları (engellenip konsolu doldurmasın)
+        icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-solicit, mld-listener-report, mld2-listener-report } accept
+        # sunucunun kendisi: yalnızca izinli yerel servisler (NoneCore 7443 vb. kapalı). 25 bilerek yok: yerel
+        # SMTP kimlik sormadan kabul eder; siteler e-postayı kutu parolasıyla 587/465'ten gönderir (saldırı testi 2, S1)
+        oif "lo" tcp dport { 53, 80, 443, 465, 587, 3306, 5432 } accept
         oif "lo" udp dport 53 accept
         oif "lo" counter drop
         ip daddr @resolvers4 meta l4proto { tcp, udp } th dport 53 accept
@@ -452,6 +455,7 @@ func SyncAccounts(ctx context.Context) error {
 		return nil // hesap altyapısı kurulmamış (installer 40-accounts.sh)
 	}
 	_ = syncProtected(ctx)
+	quietConsole()
 	apacheSyncAll(ctx) // Apache arkasındaki siteler nginx'ten önce hazır olsun (#109)
 	appSyncAll(ctx)    // Python uygulamalarının servis dosyaları (#110)
 	syncVhosts(ctx)
@@ -628,6 +632,9 @@ func accountCreate(rctx context.Context, raw json.RawMessage) (any, *Error) {
 		if owner := domainOwner(states, n); owner != "" {
 			return nil, Errf("conflict", "%s alan adı %s hesabında kullanılıyor", n, owner)
 		}
+	}
+	if e := domainClaimConflict(states, p.Domain, p.Username); e != nil {
+		return nil, e
 	}
 	if _, err := os.Stat(filepath.Join(vhostDir, p.Username+".conf")); err == nil {
 		return nil, Errf("conflict", "vhost dosyası zaten var: %s", p.Username)
@@ -1316,4 +1323,16 @@ func accountAccess(rctx context.Context, raw json.RawMessage) (any, *Error) {
 		}
 	}
 	return map[string]any{"username": p.Username, "sftp": !inGroup(ctx, p.Username, noSFTPGroup), "outbound_db": st.OutboundDB}, nil
+}
+
+// quietConsole çekirdek kayıtlarından (ör. güvenlik duvarının düşürdüğü paket kayıtları) yalnızca hata ve
+// üstünü yerel konsola (tty) basar; hepsi yine journal'da durur. Kullanıcı bildirimi: SSH/konsolda kayıt akışı.
+func quietConsole() {
+	const f = "/etc/sysctl.d/90-nonepanel-console.conf"
+	if _, err := os.Stat(f); err != nil {
+		_ = os.WriteFile(f, []byte("# NonePanel: konsola yalnızca hata ve üstü çekirdek mesajları (hepsi journal'da)\nkernel.printk = 3 4 1 3\n"), 0o644)
+	}
+	if b, err := os.ReadFile("/proc/sys/kernel/printk"); err == nil && !strings.HasPrefix(strings.TrimSpace(string(b)), "3") {
+		_ = os.WriteFile("/proc/sys/kernel/printk", []byte("3 4 1 3\n"), 0o644)
+	}
 }

@@ -15,6 +15,7 @@ import (
 	"os"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -32,6 +33,15 @@ var (
 	// "maximum authentication attempts exceeded for X from IP port N ssh2 [preauth]"
 	reSSHFail = regexp.MustCompile(`(?:Failed (?:password|keyboard-interactive/pam) for (?:invalid user )?(\S*) from|Invalid user (\S*) from|maximum authentication attempts exceeded for (?:invalid user )?(\S*) from) ([0-9a-fA-F:.]+) port`)
 	hits      = map[string][]time.Time{} // kaynak|ip → deneme zamanları (bellekte; yeniden başlatmada sıfırlanır)
+	// Dovecot 2.3: "imap-login: Disconnected: … (auth failed, 2 attempts in 4 secs): user=<x>, method=PLAIN, rip=1.2.3.4, …"
+	reDoveFail = regexp.MustCompile(`(?:imap|pop3|managesieve|submission)-login: .*\(auth failed, (\d+) attempts? in \d+ secs?\): user=<([^>]*)>.*?\brip=([0-9a-fA-F:.]+)`)
+	// Postfix: "warning: unknown[1.2.3.4]: SASL PLAIN authentication failed: …, sasl_username=x"
+	rePfSASL = regexp.MustCompile(`warning: [^\[\s]*\[([0-9a-fA-F:.]+)\]: SASL \S+ authentication failed(?:.*sasl_username=(\S+))?`)
+	// Pure-FTPd: "(?@1.2.3.4) [WARNING] Authentication failed for user [x]"
+	reFtpFail = regexp.MustCompile(`\(\?@([0-9a-fA-F:.]+)\) \[WARNING\] Authentication failed for user \[([^\]]*)\]`)
+	// Roundcube (syslog): "IMAP Error: Login failed for x against localhost from 1.2.3.4. …"
+	reRcFail       = regexp.MustCompile(`Login failed for (\S+) (?:against \S+ )?from ([0-9a-fA-F:.]+)`)
+	guardCursorSvc = "/var/lib/nonepanel/autoban-svc.cursor"
 )
 
 type AutobanRule struct {
@@ -66,7 +76,7 @@ type autobanState struct {
 	Last     map[string]time.Time `json:"last"`     // ip → son engel
 }
 
-var autobanSources = map[string]string{"ssh": "SSH / SFTP", "panel": "Panel girişi"}
+var autobanSources = map[string]string{"ssh": "SSH / SFTP", "panel": "Panel girişi", "mail": "E-posta (IMAP, POP3, SMTP)", "webmail": "Webmail", "ftp": "FTP"}
 
 func init() {
 	register(Op{Name: "autoban.status", ReadOnly: true, Run: autobanStatus})
@@ -82,7 +92,9 @@ func loadAutoban() AutobanSettings {
 	if !s.Saved {
 		s = AutobanSettings{Enabled: true, Escalate: true, MaxBanMin: 7 * 24 * 60, Rules: map[string]AutobanRule{}}
 	}
-	def := map[string]AutobanRule{"ssh": {Max: 5, WindowMin: 10, BanMin: 60}, "panel": {Max: 10, WindowMin: 15, BanMin: 60}}
+	def := map[string]AutobanRule{"ssh": {Max: 5, WindowMin: 10, BanMin: 60}, "panel": {Max: 10, WindowMin: 15, BanMin: 60},
+		// saldırı testi 2. tur (M2): e-posta, webmail ve FTP parola denemeleri de sayılır
+		"mail": {Max: 10, WindowMin: 15, BanMin: 60}, "webmail": {Max: 10, WindowMin: 15, BanMin: 60}, "ftp": {Max: 5, WindowMin: 10, BanMin: 60}}
 	if s.Rules == nil {
 		s.Rules = map[string]AutobanRule{}
 	}
@@ -279,17 +291,19 @@ func fwAutoBlock(ctx context.Context, a netip.Addr, minutes int, note string) er
 	return applyGuard(ctx, c)
 }
 
-// scanSSH journal'daki yeni sshd kayıtlarını okur (cursor dosyasıyla kaldığı yerden)
-func scanSSH(ctx context.Context) {
-	base := []string{"-t", "sshd", "-t", "sshd-session", "-o", "short-unix", "--no-pager", "-q"}
-	var out string
-	if _, err := os.Stat(guardCursor); err != nil {
+// journalSince birimlerin yeni kayıtlarını imleç dosyasıyla kaldığı yerden okur (ilk çalışmada son 2 dakika)
+func journalSince(ctx context.Context, cursor string, ids ...string) string {
+	base := []string{"-o", "short-unix", "--no-pager", "-q"}
+	for _, id := range ids {
+		base = append(base, "-t", id)
+	}
+	if _, err := os.Stat(cursor); err != nil {
 		// ilk çalışma: yalnızca son 2 dakika; imleç (--since ile --cursor-file birlikte kullanılamaz) elle yazılır
 		r, err := execx.Run(ctx, 20*time.Second, "/usr/bin/journalctl", append(base, "--since=-2min", "--show-cursor")...)
 		if err != nil {
-			return
+			return ""
 		}
-		out = r.Stdout
+		out := r.Stdout
 		cur := ""
 		for _, l := range strings.Split(out, "\n") {
 			if c, ok := strings.CutPrefix(strings.TrimSpace(l), "-- cursor: "); ok {
@@ -299,7 +313,7 @@ func scanSSH(ctx context.Context) {
 		if cur == "" { // son 2 dakikada kayıt yok: son kaydın imleci (sayılmaz)
 			r2, err := execx.Run(ctx, 20*time.Second, "/usr/bin/journalctl", append(base, "-n", "1", "--show-cursor")...)
 			if err != nil {
-				return
+				return ""
 			}
 			for _, l := range strings.Split(r2.Stdout, "\n") {
 				if c, ok := strings.CutPrefix(strings.TrimSpace(l), "-- cursor: "); ok {
@@ -308,35 +322,81 @@ func scanSSH(ctx context.Context) {
 			}
 			out = ""
 		}
-		if cur == "" {
-			return
+		if cur != "" {
+			_ = writeFileAtomic(cursor, []byte(cur), 0o600)
 		}
-		_ = writeFileAtomic(guardCursor, []byte(cur), 0o600)
-	} else {
-		r, err := execx.Run(ctx, 20*time.Second, "/usr/bin/journalctl", append(base, "--cursor-file="+guardCursor)...)
-		if err != nil {
-			return
-		}
-		out = r.Stdout
+		return out
 	}
-	for _, line := range strings.Split(out, "\n") {
-		m := reSSHFail.FindStringSubmatch(line)
-		if m == nil {
-			continue
+	r, err := execx.Run(ctx, 20*time.Second, "/usr/bin/journalctl", append(base, "--cursor-file="+cursor)...)
+	if err != nil {
+		return ""
+	}
+	return r.Stdout
+}
+
+func lineTime(line string) time.Time {
+	if f := strings.Fields(line); len(f) > 0 {
+		var sec, frac int64
+		if _, err := fmt.Sscanf(f[0], "%d.%d", &sec, &frac); err == nil && sec > 0 {
+			return time.Unix(sec, 0)
 		}
-		at := time.Now()
-		if f := strings.Fields(line); len(f) > 0 {
-			var sec, frac int64
-			if _, err := fmt.Sscanf(f[0], "%d.%d", &sec, &frac); err == nil && sec > 0 {
-				at = time.Unix(sec, 0)
-			}
+	}
+	return time.Now()
+}
+
+// scanSSH journal'daki yeni sshd kayıtlarını okur
+func scanSSH(ctx context.Context) {
+	for _, line := range strings.Split(journalSince(ctx, guardCursor, "sshd", "sshd-session"), "\n") {
+		if m := reSSHFail.FindStringSubmatch(line); m != nil {
+			recordFailure(ctx, "ssh", m[4], m[1]+m[2]+m[3], lineTime(line))
 		}
-		user := m[1] + m[2] + m[3]
-		recordFailure(ctx, "ssh", m[4], user, at)
 	}
 }
 
-// StartAutoban SSH kayıtlarını 15 saniyede bir tarar
+// svcFailure bir e-posta / webmail / FTP kayıt satırından kaynak, IP, kullanıcı ve deneme sayısı çıkarır
+func svcFailure(line string) (src, ip, user string, n int) {
+	if m := reDoveFail.FindStringSubmatch(line); m != nil {
+		k, err := strconv.Atoi(m[1])
+		if err != nil || k < 1 {
+			k = 1
+		}
+		return "mail", m[3], m[2], k
+	}
+	if m := rePfSASL.FindStringSubmatch(line); m != nil {
+		return "mail", m[1], strings.TrimSuffix(m[2], ","), 1
+	}
+	if m := reFtpFail.FindStringSubmatch(line); m != nil {
+		return "ftp", m[1], m[2], 1
+	}
+	if m := reRcFail.FindStringSubmatch(line); m != nil {
+		return "webmail", strings.TrimSuffix(m[2], "."), m[1], 1
+	}
+	return "", "", "", 0
+}
+
+// scanServices e-posta (Dovecot, Postfix), webmail (Roundcube) ve FTP (Pure-FTPd) başarısız girişleri
+func scanServices(ctx context.Context) {
+	out := journalSince(ctx, guardCursorSvc, "dovecot", "postfix/smtpd", "postfix/submission/smtpd", "postfix/smtps/smtpd", "pure-ftpd", "roundcube")
+	for _, line := range strings.Split(out, "\n") {
+		src, ip, user, n := svcFailure(line)
+		if src == "" {
+			continue
+		}
+		// webmail kendi IMAP bağlantısını yerelden açar; o denemeler Roundcube kaydından sayılır
+		if a, err := netip.ParseAddr(ip); err != nil || a.Unmap().IsLoopback() {
+			continue
+		}
+		if n > 20 {
+			n = 20
+		}
+		at := lineTime(line)
+		for i := 0; i < n; i++ {
+			recordFailure(ctx, src, ip, user, at)
+		}
+	}
+}
+
+// StartAutoban SSH, e-posta, webmail ve FTP kayıtlarını 15 saniyede bir tarar
 func StartAutoban(ctx context.Context) {
 	go func() {
 		t := time.NewTicker(15 * time.Second)
@@ -353,6 +413,7 @@ func StartAutoban(ctx context.Context) {
 			c, cancel := context.WithTimeout(ctx, 40*time.Second)
 			guardMu.Lock()
 			scanSSH(c)
+			scanServices(c)
 			guardMu.Unlock()
 			cancel()
 		}

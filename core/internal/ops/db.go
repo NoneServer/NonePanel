@@ -402,8 +402,12 @@ func dbUserPassword(ctx context.Context, raw json.RawMessage) (any, *Error) {
 	if e != nil {
 		return nil, e
 	}
+	if out, err := sql(ctx, "SELECT COUNT(*) FROM mysql.user WHERE User="+sqlStr(user)); err == nil && strings.TrimSpace(out) == "0" {
+		return nil, Errf("not_found", "veritabanı kullanıcısı yok: %s", user)
+	}
+	hosts := userHosts(ctx, user)
 	var q strings.Builder
-	for _, h := range userHosts(ctx, user) { // uzaktan erişim kopyaları da aynı parolayı alır
+	for _, h := range hosts { // uzaktan erişim kopyaları da aynı parolayı alır
 		fmt.Fprintf(&q, "ALTER USER %s@%s IDENTIFIED BY %s;\n", sqlStr(user), sqlStr(h), sqlStr(p.Password))
 	}
 	if _, err := sql(ctx, q.String()); err != nil {

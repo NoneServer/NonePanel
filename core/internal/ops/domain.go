@@ -170,6 +170,32 @@ func domainOwner(states []AccountState, name string) string {
 	return ""
 }
 
+// domainClaimConflict başka hesabın alan adının altındaki / üstündeki bir adı ya da sunucunun kendi adını
+// almayı engeller (saldırı testi 2. tur, I1): ör. alpha hesabı "mail.beta.test" ya da "shop.beta.test" ekleyip
+// beta'nın alt alan adlarını, webmail adresini ya da sunucu adını ele geçiremez. Boş dönüş = sorun yok.
+func domainClaimConflict(states []AccountState, name, username string) *Error {
+	name = strings.ToLower(strings.TrimSuffix(name, "."))
+	if h, err := os.Hostname(); err == nil {
+		if h = strings.ToLower(h); name == h || strings.HasSuffix(name, "."+h) {
+			return Errf("conflict", "%s sunucunun kendi adı; alan adı olarak eklenemez", name)
+		}
+	}
+	for _, s := range states {
+		if s.Username == username {
+			continue
+		}
+		for _, st := range s.sites() {
+			if name == st.Host || strings.HasSuffix(name, "."+st.Host) {
+				return Errf("conflict", "%s, %s hesabındaki %s alan adının altında; başka hesabın alan adı kullanılamaz", name, s.Username, st.Host)
+			}
+			if strings.HasSuffix(st.Host, "."+name) {
+				return Errf("conflict", "%s hesabında %s alan adının altındaki %s var; bu alan adı başka bir hesaba eklenemez", s.Username, name, st.Host)
+			}
+		}
+	}
+	return nil
+}
+
 // ------------------------------------------------------------------ vhost
 
 func renderRedirects(s AccountState, host string) (whole *Redirect, paths string) {
@@ -436,6 +462,9 @@ func domainAdd(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	}
 	if owner := domainOwner(states, p.Name); owner != "" {
 		return nil, Errf("conflict", "%s alan adı %s hesabında kullanılıyor", p.Name, owner)
+	}
+	if e := domainClaimConflict(states, p.Name, p.Username); e != nil {
+		return nil, e
 	}
 	www := p.Kind == "addon"
 	if p.WWW != nil {

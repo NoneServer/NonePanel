@@ -353,13 +353,24 @@ func mailEnsureFiles(ctx context.Context) {
 		_ = os.Chmod(filepath.Dir(p), 0o755)
 		_ = os.Chmod(p, 0o644)
 	}
-	if b, _ := os.ReadFile(mailRCConf); !strings.Contains(string(b), "'nonepanel'") || strings.Contains(string(b), "password_confirm_current'] = true") {
+	if b, _ := os.ReadFile(mailRCConf); !strings.Contains(string(b), "'nonepanel'") || strings.Contains(string(b), "password_confirm_current'] = true") || !strings.Contains(string(b), "'syslog'") {
 		_ = mailWriteRoundcube(ctx)
 		changed = true
 	}
 	if b, _ := os.ReadFile("/etc/dovecot/dovecot.conf"); !strings.Contains(string(b), mailSSO) {
 		_ = mailWriteDovecot()
 		_, _ = execx.Run(ctx, time.Minute, "/usr/bin/systemctl", "reload", "dovecot.service")
+	}
+	// saldırı testi 2. tur (W1): eski webmail yapılandırması yalnızca index.php'yi çalıştıracak şekilde yeniden üretilir
+	if b, err := os.ReadFile(mailWebConf); err == nil && !strings.Contains(string(b), "location = /index.php") {
+		go func() { _ = mailSync(context.Background()) }()
+	}
+	// saldırı testi 2. tur (S1/M1/M3): eski kurulumların Postfix ayarları
+	if r, err := execx.Run(ctx, 20*time.Second, "/usr/sbin/postconf", "-h", "mynetworks", "smtpd_relay_restrictions", "smtpd_etrn_restrictions"); err == nil &&
+		(strings.Contains(r.Stdout, "defer_unauth_destination") || !strings.Contains(r.Stdout, "127.0.0.0/8 [::1]/128") || !strings.Contains(r.Stdout, "\nreject")) {
+		_, _ = execx.Run(ctx, 20*time.Second, "/usr/sbin/postconf", "-e", "mynetworks = 127.0.0.0/8 [::1]/128", "smtpd_etrn_restrictions = reject",
+			"smtpd_relay_restrictions = permit_mynetworks, permit_sasl_authenticated, reject_unauth_destination")
+		_, _ = execx.Run(ctx, time.Minute, "/usr/bin/systemctl", "reload", "postfix.service")
 	}
 	if changed {
 		_, _ = execx.Run(ctx, time.Minute, "/usr/sbin/restorecon", "-R", "/usr/share/roundcubemail/plugins")

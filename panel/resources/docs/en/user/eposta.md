@@ -19,6 +19,7 @@ Page: **Email**. Each of your domains (primary, addon and subdomains) has its ow
 - The **Webmail** button on a mailbox row opens that mailbox's webmail in a new tab without asking for the password.
 - Mailbox owners can change their own password in webmail under **Settings → Password**. The new password needs at least 10 characters with letters and digits.
 - **Outlook / phone:** incoming server `mail.yourdomain` — IMAP 993 SSL (recommended) or POP3 995 SSL; outgoing server `mail.yourdomain` — 465 SSL or 587 STARTTLS, **authentication on**; the username is the full email address.
+- **Sending email from your site** (contact forms, WordPress, etc.): in the site's email settings (e.g. the WP Mail SMTP plugin) use server `mail.yourdomain`, port 587 (STARTTLS) or 465 (SSL), and a mailbox's full address and password as the login. For security, sites can't drop mail on the server without logging in.
 - **Connection and DNS** on the card shows these details and the DNS records.
 
 ## DNS

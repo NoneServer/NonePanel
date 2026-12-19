@@ -19,6 +19,7 @@ Sayfa: **E-posta**. Her alan adın (ana, ek ve alt alan adları) ayrı bir kartt
 - Kutu satırındaki **Webmail** düğmesi parola sormadan o kutunun webmail'ini yeni sekmede açar.
 - Kutu sahibi parolasını kendisi değiştirebilir: webmail'de **Ayarlar → Parola**. Yeni parola en az 10 karakter, harf ve rakam içermeli.
 - **Outlook / telefon:** gelen sunucu `mail.alanadın` — IMAP 993 SSL (önerilen) ya da POP3 995 SSL; giden sunucu `mail.alanadın` — 465 SSL ya da 587 STARTTLS, **kimlik doğrulama açık**; kullanıcı adı tam e-posta adresi.
+- **Sitenden e-posta gönderme** (iletişim formu, WordPress vb.): sitenin e-posta ayarına (ör. WP Mail SMTP eklentisi) sunucu `mail.alanadın`, port 587 (STARTTLS) ya da 465 (SSL), kullanıcı adı olarak bir kutunun tam adresini ve parolasını yaz. Siteler güvenlik için sunucuya kimliksiz e-posta bırakamaz.
 - Kartta **Bağlantı ve DNS** bu bilgileri ve DNS kayıtlarını gösterir.
 
 ## DNS

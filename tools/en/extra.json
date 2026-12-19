@@ -2638,5 +2638,6 @@
  "Önceki sürüme dönülemedi.": "Couldn't roll back to the previous version.",
  "Önceki sürüme dönülüyor.": "Rolling back to the previous version.",
  "İlerleme": "Progress",
- "İmza ve paket doğrulanıyor": "Verifying signature and package"
+ "İmza ve paket doğrulanıyor": "Verifying signature and package",
+ "E-posta (IMAP, POP3, SMTP)": "Email (IMAP, POP3, SMTP)"
 }

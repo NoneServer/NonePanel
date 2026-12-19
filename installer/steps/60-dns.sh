@@ -46,6 +46,8 @@ primary=yes
 default-ttl=3600
 # sürüm bilgisi ve üreticinin güvenlik yoklaması kapalı
 version-string=anonymous
+# id.server sorgusu sunucu adını vermesin (saldırı testi 2, D1)
+server-id=disabled
 security-poll-suffix=
 # yönetim API'si: yalnızca sunucunun içinden
 api=yes

@@ -34,7 +34,7 @@ class Autoban extends Component
                 $this->enabled = (bool) $s['enabled'];
                 $this->escalate = (bool) $s['escalate'];
                 $this->maxBanHours = (int) round($s['max_ban_min'] / 60);
-                $this->rules = collect($s['rules'])->sortBy(fn ($r, $k) => array_search($k, ['ssh', 'panel']))->map(fn ($r) => ['max' => (int) $r['max'], 'window' => (int) $r['window_min'], 'ban' => (int) $r['ban_min']])->all();
+                $this->rules = collect($s['rules'])->sortBy(fn ($r, $k) => array_search($k, ['ssh', 'panel', 'mail', 'webmail', 'ftp']))->map(fn ($r) => ['max' => (int) $r['max'], 'window' => (int) $r['window_min'], 'ban' => (int) $r['ban_min']])->all();
             }
         } catch (NoneCoreException $e) {
             $this->error = $e->getMessage();

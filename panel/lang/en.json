@@ -1133,6 +1133,7 @@
     "Dışarıdan erişilebilir (firewall izin veriyorsa)": "Reachable from outside (if the firewall allows)",
     "Dışarıya yalnızca web ve DNS; doğrudan e-posta (25) kapalı": "Outbound only web and DNS; direct email (25) blocked",
     "E-posta": "Email",
+    "E-posta (IMAP, POP3, SMTP)": "Email (IMAP, POP3, SMTP)",
     "E-posta (MIME) ayrıştırma: gelen postaları işleyen uygulamalar için.": "Email (MIME) parsing: for applications that process incoming mail.",
     "E-posta (SMTP)": "Email (SMTP)",
     "E-posta (giriş adı)": "Email (sign-in name)",

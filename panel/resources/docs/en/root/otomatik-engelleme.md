@@ -7,7 +7,7 @@ summary: Temporarily block listing IP addresses that keep trying wrong passwords
 ---
 IP addresses that try wrong passwords repeatedly are added to the block list for a while; during that time they can't reach the server in any way. If the same IP tries again, the duration doubles each time. Addresses on the allow list and the server itself are never blocked.
 
-Logins watched: **SSH / SFTP** and **Panel login** (root and customer panel).
+Logins watched: **SSH / SFTP**, **Panel login** (root and customer panel, including API key attempts), **Email** (IMAP, POP3, SMTP submission login), **Webmail** and **FTP**. Each has its own limits.
 
 ## Status
 

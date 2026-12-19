@@ -880,3 +880,7 @@
 879	a system update is running; try again when it finishes
 880	the release information changed; reload the page
 881	no release information yet; check for updates first
+882	account %s has %[3]s under %[2]s; this domain cannot be added to another account
+883	%s is the server's own hostname; it cannot be added as a domain
+884	%s is under %[3]s owned by account %[2]s; another account's domain cannot be used
+885	database user not found: %s
