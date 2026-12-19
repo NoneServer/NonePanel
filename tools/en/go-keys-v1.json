@@ -904,5 +904,11 @@
  "içe aktarılacak dosya .sql ya da .sql.gz olmalı",
  "kullanıcı %s için içe aktarma hazırlanamadı",
  "tek satırlık bir açık anahtar yapıştır (ör. ssh-ed25519 AAAA… ad)",
- "önce bu veritabanına tam yetkili bir kullanıcı ekle; içe aktarma o kullanıcıyla yapılır"
+ "önce bu veritabanına tam yetkili bir kullanıcı ekle; içe aktarma o kullanıcıyla yapılır",
+ "ağ en fazla /16 olabilir (en çok 65.536 adres)",
+ "bilinmeyen sayfa: %s",
+ "her yerden izni yalnızca sunucu yöneticisi verebilir",
+ "paketin en fazla %d uzaktan erişim izni veriyor; yenisini eklemek için birini kaldır",
+ "sayfa en fazla 256 KB, geçerli UTF-8 metin olmalı",
+ "~/backups bir klasör değil"
 ]

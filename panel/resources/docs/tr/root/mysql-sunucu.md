@@ -19,6 +19,8 @@ MariaDB'ye bağlı istemciler ve çalışan sorgular. Uzun süren bir sorgu site
 
 Bir veritabanı kullanıcısının başka bir bilgisayardan (masaüstü SQL aracı, başka bir sunucu) bağlanmasına izin verir. İzin yalnızca yazdığın IP ya da ağ için açılır; güvenlik duvarı diğer herkesi engeller. Siteler veritabanına sunucunun içinden bağlandığı için çoğu zaman gerekmez.
 
+Müşteriler de kendi panellerindeki **Veritabanları → Uzaktan erişim** bölümünden belirli IP'lere (en geniş /16) izin verebilir; sayı paket özelliği **Uzaktan veritabanı erişimi (IP)** ile sınırlıdır (0 kapalı). Müşterilerin eklediği izinler de bu listede görünür. **Her yerden** iznini yalnızca sen verebilirsin.
+
 Üstteki durum:
 
 - **MariaDB yalnızca sunucunun içinden erişilebilir:** izin yok. İlk izni eklediğinde MariaDB dışarıdan bağlantı kabul etmeye başlar (kısa bir yeniden başlatma olur).

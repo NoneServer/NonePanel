@@ -19,6 +19,8 @@ Clients connected to MariaDB and running queries. If a long-running query slows 
 
 Allows a database user to connect from another computer (a desktop SQL tool, another server). Access is opened only for the IP or network you enter; the firewall blocks everyone else. Sites connect from inside the server, so this is usually not needed.
 
+Customers can also allow specific IPs (at most /16) themselves under **Databases → Remote access** in their panel; the number is limited by the package feature **Remote database access (IP)** (0 turns it off). Rules added by customers also appear in this list. Only you can grant **Anywhere** access.
+
 State at the top:
 
 - **MariaDB is reachable only from inside the server:** no permissions. When you add the first one, MariaDB starts accepting outside connections (a short restart happens).

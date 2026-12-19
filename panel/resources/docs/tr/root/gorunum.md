@@ -20,3 +20,12 @@ Panelin adı, logosu ve vurgu rengi. Hem yönetici hem müşteri panelinde geçe
 - **Giriş sayfası başlığı** ve **Giriş sayfası açıklaması:** müşteri panelinin giriş ekranındaki metin. Boşsa varsayılan metin (Türkçe/İngilizce) kullanılır; yazdığın metin çevrilmez.
 
 **Kaydet**.
+
+## Menü sırası
+
+Sayfanın altındaki **Menü sırası** bölümünde iki sekme var:
+
+- **Yönetici menüm:** kendi yan menünün sırası; yalnızca sana görünür (her yöneticinin kendi sırası olur).
+- **Müşteri menüsü (varsayılan):** kendi sırasını belirlememiş tüm müşterilerin menü sırası. Müşteriler kendi panellerinden (**Menüyü sırala**) kendi sıralarını belirleyebilir; **Yöneticinin sırasına dön** ile buradaki sıraya dönerler.
+
+Bölümleri yukarı/aşağı okla taşı, alt menüsü olan bölümde **Alt menü** ile alt sayfaları sırala, **Sırayı kaydet**. **Varsayılan sıraya dön** NonePanel'in sırasına döndürür. Sonradan eklenen menü öğeleri sıranın sonuna eklenir. Sol menüdeki **Menüyü sırala** bağlantısı bu bölüme getirir.

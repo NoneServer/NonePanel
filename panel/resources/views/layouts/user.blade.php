@@ -9,7 +9,7 @@
     $npMe = auth('customer')->user();
     // paket özelliği kapalı modüller menüde görünmez (sayfaları da açılmaz)
     $npOn = fn ($i) => ! isset($i['feature']) || \App\Services\Features::effective($npMe, $i['feature']);
-    $npMenu = array_values(array_map(fn ($i) => isset($i['children']) ? ['children' => array_values(array_filter($i['children'], fn ($c) => ! is_array($c) || $npOn($c)))] + $i : $i, array_filter(config('menu-user'), $npOn)));
+    $npMenu = array_values(array_map(fn ($i) => isset($i['children']) ? ['children' => array_values(array_filter($i['children'], fn ($c) => ! is_array($c) || $npOn($c)))] + $i : $i, array_filter(\App\Services\MenuOrder::customer($npMe?->id), $npOn)));
     $npImp = session('np_impersonator');
 @endphp
 @if ($npImp)
@@ -44,6 +44,7 @@
         <div class="np-side-foot mt-auto rounded-2xl border p-4 text-[13px]" style="background:var(--surface);border-color:var(--border)">
             <div class="font-semibold">{{ $npMe->username }}</div>
             <div class="mt-0.5 truncate np-muted">{{ $npMe->package?->label() ?? __('Paket yok') }}</div>
+            <a href="{{ route('u.menu') }}" wire:navigate class="mt-2 inline-flex items-center gap-1.5 text-[12px] underline np-muted">{{ __('Menüyü sırala') }}</a>
             @if ($npSup = \App\Support\Brand::support())
                 <div class="mt-3 border-t pt-3" style="border-color:var(--border)">
                     <div class="text-[11px] font-semibold uppercase tracking-[1px] np-muted">{{ __('Destek') }}</div>

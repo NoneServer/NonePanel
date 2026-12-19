@@ -30,6 +30,7 @@ Route::middleware('customer')->group(function () {
     Route::get('/ip-engelleme', Customer\SiteTools::class)->name('u.sitetools');
     Route::get('/veritabanlari', Customer\Databases::class)->name('u.databases');
     Route::get('/parola', Customer\Password::class)->name('u.password');
+    Route::get('/menu-sirasi', Customer\MenuSettings::class)->name('u.menu');
     Route::get('/alan-adlari', Customer\Domains::class)->name('u.domains');
     Route::get('/yonlendirmeler', Customer\Redirects::class)->name('u.redirects');
     Route::get('/erisim-korumasi', Customer\Access::class)->name('u.access');

@@ -319,6 +319,22 @@ document.addEventListener('alpine:init', () => {
         label() { return this.labels['l' + this.phase] || this.labels.ldefault || ''; },
     }));
 
+    // menü sırası düzenleyicisi (karar #134)
+    Alpine.data('npMenuOrder', () => ({
+        items: [], open: null, dirty: false,
+        init() { this.items = JSON.parse(this.$el.dataset.items || '[]'); },
+        reload(items) { this.items = items || []; this.dirty = false; this.open = null; },
+        toggle(k) { this.open = this.open === k ? null : k; },
+        swap(list, a, b) { if (b < 0 || b >= list.length) return; const t = list[a]; list[a] = list[b]; list[b] = t; this.dirty = true; },
+        move(i, d) { this.swap(this.items, i, i + d); },
+        moveSub(i, j, d) { this.swap(this.items[i].children, j, j + d); },
+        save() {
+            const sub = {};
+            this.items.forEach((it) => { if (it.children.length) sub[it.key] = it.children.map((c) => c.id); });
+            this.$wire.save({ top: this.items.map((it) => it.key), sub }).then(() => { this.dirty = false; });
+        },
+    }));
+
     Alpine.data('npClock', () => ({
         now: '',
         init() {

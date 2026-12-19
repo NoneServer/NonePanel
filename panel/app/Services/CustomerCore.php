@@ -34,6 +34,10 @@ class CustomerCore extends NoneCore
         'sftp.keys.add' => ['username', ['key', 'name']],
         'sftp.keys.remove' => ['username', ['fingerprint']],
         'mysql.pma.token' => ['username', []],      // yalnızca kendi hesabı; "all" asla
+        // uzaktan veritabanı erişimi (karar #132): yalnızca belirli IP/ağ, paket sınırı NoneCore'da; "her yerden" asla
+        'mysql.remote.list' => ['username', []],
+        'mysql.remote.add' => ['username', ['user', 'source', 'note', 'hours']],
+        'mysql.remote.remove' => ['username', ['user', 'source']],
         'domain.list' => ['username', []],
         'domain.add' => ['username', ['name', 'kind', 'www', 'docroot']],
         'domain.set' => ['username', ['name', 'www', 'docroot']],
@@ -149,6 +153,7 @@ class CustomerCore extends NoneCore
     /** Paket özelliğine bağlı işlemler: özellik kapalıysa NoneCore'a hiç gitmez */
     public const FEATURE = [
         'mysql.pma.token' => 'phpmyadmin',
+        'mysql.remote.add' => 'remote_db_ips', // listelemek ve kaldırmak her zaman serbest
         'files.list' => 'file_manager', 'files.stat' => 'file_manager', 'files.read' => 'file_manager', 'files.write' => 'file_manager',
         'files.mkdir' => 'file_manager', 'files.rename' => 'file_manager', 'files.copy' => 'file_manager', 'files.delete' => 'file_manager',
         'files.chmod' => 'file_manager', 'files.extract' => 'file_manager', 'files.compress' => 'file_manager', 'files.upload' => 'file_manager',
@@ -207,6 +212,17 @@ class CustomerCore extends NoneCore
         if ($op === 'term.open') {
             $params['panel'] = 'user';
         }
+        if ($op === 'mysql.remote.add') {
+            $max = (int) Features::effective(Auth::guard('customer')->user(), 'remote_db_ips');
+            $params['customer'] = true;
+            if ($max > 0) {
+                $params['max'] = $max;
+            }
+            $h = (int) ($params['hours'] ?? 0);
+            if (! in_array($h, [0, 1, 24, 168, 720], true)) {
+                throw new NoneCoreException('invalid_params', __('Geçersiz süre.'));
+            }
+        }
         if (in_array($scope, ['username', 'account', 'owner'], true)) {
             $params[$scope] = $this->username();
         } elseif ($scope === 'zone' && ! in_array(mb_strtolower((string) ($params['zone'] ?? '')), $this->ownZones(), true)) {
@@ -221,6 +237,9 @@ class CustomerCore extends NoneCore
             unset($r['dir']);
         } elseif ($op === 'backup.dest.list') {
             $r['oauth'] = ['configured' => $r['oauth']['configured'] ?? []];
+        }
+        if ($op === 'mysql.remote.list') {
+            $r['rules'] = array_values(array_filter($r['rules'] ?? [], fn ($x) => ($x['account'] ?? '') === $this->username()));
         }
         if ($op === 'account.list') {
             $me = $this->username();

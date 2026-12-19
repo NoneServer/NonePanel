@@ -38,4 +38,13 @@ MariaDB (MySQL uyumlu) veritabanların ve kullanıcıların. Adlar hesabının �
 
 Veritabanlarını tarayıcıda yönetmek için **phpMyAdmin** düğmesi. Tek tıkla, parola sormadan ve yalnızca kendi veritabanlarınla açılır. Paketinde phpMyAdmin kapalıysa düğme görünmez.
 
-Uzaktan (bilgisayarından) bağlanman gerekiyorsa hizmet sağlayıcın IP adresine izin verebilir.
+## Uzaktan erişim
+
+Veritabanına sunucu dışından (ör. bilgisayarındaki HeidiSQL ya da DBeaver, başka bir sunucudaki uygulama) bağlanmak için **Uzaktan erişim** bölümünden kaynağın IP adresine izin ver.
+
+- **İzin ekle:** veritabanı kullanıcısını, IP adresini ya da ağı (en fazla /16, yalnızca IPv4), süreyi (1 saat, 1 gün, 7 gün, 30 gün ya da süresiz) ve isteğe bağlı bir not seç.
+- **Bu bilgisayarın IP'sine izin ver:** panele bağlandığın adresi forma yazar.
+- Bağlanırken sunucu adresi olarak bölümde yazan IP'yi, port olarak `3306`'yı, kullanıcı adı ve parola olarak veritabanı kullanıcınınkileri kullan.
+- Paketin en fazla kaç izin verebileceğini belirler (sayaç bölümde görünür). Herkese açmak (her yerden) mümkün değil; gerekiyorsa hizmet sağlayıcın açabilir.
+- Süresi dolan izin kendiliğinden kalkar. **Kaldır** ile izni hemen kaldırırsın; o adresten açık bağlantılar kapatılır.
+- Evdeki internet IP'n değişebilir; bağlanamıyorsan izni yeni IP'nle güncelle.

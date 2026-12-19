@@ -298,6 +298,9 @@ func mysqlRemoteAdd(rctx context.Context, raw json.RawMessage) (any, *Error) {
 		Note     string `json:"note"`
 		Anywhere bool   `json:"anywhere"`
 		Hours    int    `json:"hours"` // 0 = süresiz
+		// müşteri paneli (karar #132): Max hesabın en fazla belirli IP/ağ izni (paket özelliği remote_db_ips), Customer en geniş /16
+		Max      int  `json:"max"`
+		Customer bool `json:"customer"`
 	}
 	if e := decodeParams(raw, &p); e != nil {
 		return nil, e
@@ -324,6 +327,14 @@ func mysqlRemoteAdd(rctx context.Context, raw json.RawMessage) (any, *Error) {
 			return nil, Errf("invalid_params", "%v", err)
 		}
 	}
+	if p.Customer {
+		if p.Anywhere {
+			return nil, Errf("forbidden", "her yerden izni yalnızca sunucu yöneticisi verebilir")
+		}
+		if pf, err := netip.ParsePrefix(src); err == nil && pf.Bits() < 16 {
+			return nil, Errf("invalid_params", "ağ en fazla /16 olabilir (en çok 65.536 adres)")
+		}
+	}
 	if len(p.Note) > 80 || strings.ContainsAny(p.Note, "\n\r") {
 		return nil, Errf("invalid_params", "not en fazla 80 karakter, tek satır")
 	}
@@ -335,6 +346,17 @@ func mysqlRemoteAdd(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	for _, r := range rules {
 		if r.User == user && r.Source == src {
 			return nil, Errf("conflict", "%s için %s zaten izinli", user, src)
+		}
+	}
+	if p.Max > 0 && !p.Anywhere {
+		used := 0
+		for _, r := range rules {
+			if r.Account == p.Username && !r.Anywhere {
+				used++
+			}
+		}
+		if used >= p.Max {
+			return nil, Errf("limit", "paketin en fazla %d uzaktan erişim izni veriyor; yenisini eklemek için birini kaldır", p.Max)
 		}
 	}
 	if len(rules) >= 500 {

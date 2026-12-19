@@ -61,4 +61,17 @@
 
         <div class="flex justify-end"><button type="submit" class="np-btn np-btn-primary" wire:loading.attr="disabled" wire:target="save,logo">{{ __('Kaydet') }}</button></div>
     </form>
+
+    <section class="np-card np-rise flex flex-col gap-4 !p-6" x-data="{ tab: 'root' }" id="menu-sirasi">
+        <div>
+            <h2 class="text-[16px] font-bold">{{ __('Menü sırası') }}</h2>
+            <p class="mt-1 text-[13px] np-muted">{{ __('Yan menüdeki bölümlerin ve alt sayfaların sırası. Kendi menün yalnızca sana görünür; müşteri menüsü sırası, kendi sırasını belirlememiş tüm müşterilere uygulanır.') }}</p>
+        </div>
+        <div class="flex gap-2" role="tablist">
+            <button type="button" role="tab" x-on:click="tab = 'root'" x-bind:aria-selected="tab === 'root'" class="np-btn !h-9 !py-0 text-[13px]" x-bind:class="tab === 'root' && 'np-btn-primary'">{{ __('Yönetici menüm') }}</button>
+            <button type="button" role="tab" x-on:click="tab = 'cust'" x-bind:aria-selected="tab === 'cust'" class="np-btn !h-9 !py-0 text-[13px]" x-bind:class="tab === 'cust' && 'np-btn-primary'">{{ __('Müşteri menüsü (varsayılan)') }}</button>
+        </div>
+        <div x-show="tab === 'root'"><livewire:menu-order-editor scope="root" /></div>
+        <div x-show="tab === 'cust'" x-cloak><livewire:menu-order-editor scope="customer_default" /></div>
+    </section>
 </div>

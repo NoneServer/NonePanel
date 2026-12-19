@@ -38,4 +38,13 @@ Your MariaDB (MySQL-compatible) databases and users. Names start with your accou
 
 The **phpMyAdmin** button manages your databases in the browser. It opens with one click, without a password and with only your own databases. If phpMyAdmin is off in your package, the button isn't shown.
 
-If you need to connect from your own computer, your hosting provider can allow your IP address.
+## Remote access
+
+To connect to your database from outside the server (e.g. HeidiSQL or DBeaver on your computer, or an app on another server), allow the source IP address in the **Remote access** section.
+
+- **Add rule:** choose the database user, the IP address or network (at most /16, IPv4 only), the duration (1 hour, 1 day, 7 days, 30 days or no limit) and an optional note.
+- **Allow this computer's IP:** fills in the address you're connected to the panel from.
+- To connect, use the IP shown in the section as the server address, `3306` as the port, and the database user's name and password.
+- Your package sets how many rules you can have (the counter is shown in the section). Opening to everyone (anywhere) isn't possible; your provider can do it if needed.
+- Expired rules are removed automatically. **Remove** takes a rule away at once and closes open connections from that address.
+- Your home internet IP may change; if you can't connect, update the rule with your new IP.

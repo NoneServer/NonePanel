@@ -5,6 +5,7 @@
 @livewireStyles
 </head>
 <body class="min-h-screen font-sans antialiased">
+@php $npRootMenu = \App\Services\MenuOrder::root(); @endphp
 <div class="flex min-h-screen flex-wrap">
     <aside data-np-side class="np-side hidden flex-col gap-5 border-r px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[248px] lg:flex-none lg:overflow-y-auto np-scroll" style="background:var(--side);border-color:var(--border)"
         x-data="npSide" data-open="{{ collect(config('menu'))->first(fn ($i) => collect($i['children'] ?? [])->contains(fn ($c) => is_array($c) && isset($c['route']) && (request()->routeIs($c['route']) || request()->routeIs(\Illuminate\Support\Str::before($c['route'], '.').'.*'))))['key'] ?? null }}" x-on:click="onClick($event)" x-on:keydown.window="key($event)" x-on:mouseover="tip($event)" x-on:focusin="tip($event)" x-on:mouseleave="untip()" x-on:focusout="untip()">
@@ -27,13 +28,14 @@
             </label>
             <p x-show="none" x-cloak class="px-2 pt-2 text-[12px] np-muted" role="status">{{ __('Menüde eşleşen sayfa yok.') }}</p>
         </div>
-        @include('layouts.partials.nav')
+        @include('layouts.partials.nav', ['menu' => $npRootMenu])
         <div class="np-side-foot mt-auto rounded-2xl border p-4" style="background:var(--surface);border-color:var(--border)">
             <div class="flex items-center gap-2 text-[13px] font-semibold">
                 <span class="relative h-2.5 w-2.5"><span class="np-beat absolute inset-0 rounded-full" style="background:var(--success)"></span><span class="absolute inset-0 rounded-full" style="background:var(--success)"></span></span>
                 {{ __('NoneCore bağlı') }}
             </div>
             <div class="mt-1.5 font-mono text-xs np-muted">{{ __('mTLS · TLS 1.3') }}</div>
+            <a href="{{ route('appearance') }}#menu-sirasi" wire:navigate class="mt-2 inline-flex text-[12px] underline np-muted">{{ __('Menüyü sırala') }}</a>
         </div>
     </aside>
 
@@ -87,7 +89,7 @@
 {{-- Mobil alt menü + "Diğer" paneli --}}
 @php
     $npUpd = \Illuminate\Support\Facades\Cache::get('np.updates.total');
-    $npFlat = collect(config('menu'))->flatMap(fn ($i) => isset($i['children'])
+    $npFlat = collect($npRootMenu)->flatMap(fn ($i) => isset($i['children'])
         ? collect($i['children'])->map(fn ($c) => ['label' => is_array($c) ? $c['label'] : $c, 'group' => $i['label'], 'route' => is_array($c) ? ($c['route'] ?? null) : null, 'icon' => $i['icon']])
         : [['label' => $i['label'], 'group' => null, 'route' => $i['route'] ?? null, 'icon' => $i['icon']]]);
     $tab = fn ($r) => request()->routeIs($r) ? 'color:var(--accent-text)' : 'color:var(--text-muted)';
@@ -134,7 +136,7 @@
                 @endforeach
             </ul>
             {{-- Tam menü --}}
-            <div x-show="!q" x-data="{ open: null, hits: {} }">@include('layouts.partials.nav')</div>
+            <div x-show="!q" x-data="{ open: null, hits: {} }">@include('layouts.partials.nav', ['menu' => $npRootMenu])</div>
             <div class="flex items-center gap-3 rounded-2xl border p-3.5" style="background:var(--surface);border-color:var(--border)">
                 <div class="grid h-10 w-10 flex-none place-items-center rounded-xl border-2 text-sm font-bold" style="background:var(--ink);color:#fff;border-color:var(--signal)">{{ mb_strtoupper(collect(explode(' ', auth()->user()->name))->map(fn ($p) => mb_substr($p, 0, 1))->take(2)->join('')) }}</div>
                 <a href="{{ route('profile') }}" wire:navigate class="min-w-0 flex-1"><div class="truncate text-sm font-bold">{{ auth()->user()->name }}</div><div class="flex items-center gap-1.5 text-xs np-muted"><span class="h-2 w-2 rounded-full" style="background:var(--success)"></span>{{ __('NoneCore bağlı') }} · mTLS</div></a>

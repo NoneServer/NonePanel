@@ -105,6 +105,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/sunucu/guc', Server\Power::class)->name('server.power');
         Route::get('/sunucu/saat', Server\Time::class)->name('server.time');
         Route::get('/sunucu/ad', Server\Hostname::class)->name('server.hostname');
+        Route::get('/sunucu/sayfalar', Server\Pages::class)->name('server.pages');
         Route::get('/sunucu/gorevler', Server\Cron::class)->name('server.cron');
         Route::get('/sunucu/gunlukler', Server\Logs::class)->name('server.logs');
         Route::get('/sunucu/tutarlilik', Server\Reconcile::class)->name('server.reconcile');

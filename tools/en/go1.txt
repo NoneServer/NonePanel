@@ -904,3 +904,9 @@
 903	the import could not be prepared for user %s
 904	paste a single-line public key (e.g. ssh-ed25519 AAAA… name)
 905	first add a user with full rights to this database; the import runs as that user
+906	the network can be at most /16 (up to 65,536 addresses)
+907	unknown page: %s
+908	only the server administrator can grant access from anywhere
+909	your package allows at most %d remote access rules; remove one to add another
+910	the page must be valid UTF-8 text of at most 256 KB
+911	~/backups is not a folder

@@ -78,6 +78,7 @@ return [
         ['label' => 'Güç yönetimi', 'route' => 'server.power'],
         ['label' => 'Saat ve saat dilimi', 'route' => 'server.time'],
         ['label' => 'Sunucu adı', 'route' => 'server.hostname'],
+        ['label' => 'Sunucu sayfaları', 'route' => 'server.pages'],
         ['label' => 'Zamanlanmış görevler', 'route' => 'server.cron'],
         ['label' => 'Sistem günlükleri', 'route' => 'server.logs'],
         ['label' => 'Tutarlılık denetimi', 'route' => 'server.reconcile'],

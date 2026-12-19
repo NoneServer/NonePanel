@@ -20,3 +20,12 @@ The panel's name, logo and accent color. They apply to both the admin and the cu
 - **Sign-in page headline** and **Sign-in page description:** the text on the customer panel's login screen. If empty, the default text (Turkish/English) is used; text you write is not translated.
 
 **Save**.
+
+## Menu order
+
+The **Menu order** section at the bottom of the page has two tabs:
+
+- **My admin menu:** the order of your own side menu; only visible to you (each administrator has their own).
+- **Customer menu (default):** the menu order for every customer who hasn't set their own. Customers can set their own order in their panel (**Reorder menu**) and go back to this order with **Use the administrator's order**.
+
+Move sections with the up/down arrows, order subpages with **Submenu**, then **Save order**. **Reset to default order** restores NonePanel's order. Menu items added later are placed at the end. The **Reorder menu** link in the side menu brings you here.

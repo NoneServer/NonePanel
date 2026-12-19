@@ -45,14 +45,15 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);display:flex;justify-co
 // page tek bir sayfa; trBody/enBody HTML (güvenilir, kodda yazılı). ssi=true ise SSI değişkenleri kullanılabilir.
 func page(title, code, trTitle, trBody, enTitle, enBody, foot string) string {
 	var b strings.Builder
-	b.WriteString(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">`)
-	fmt.Fprintf(&b, `<title>%s</title><style>%s</style></head><body><main>`, title, pageCSS)
-	fmt.Fprintf(&b, `<div class="mark"><span class="ring" aria-hidden="true"></span>%s</div>`, code)
-	fmt.Fprintf(&b, `<h1>%s</h1>%s<div class="en" lang="en"><h2>%s</h2>%s</div>`, trTitle, trBody, enTitle, enBody)
+	// satır sonları yöneticinin sayfayı panelde düzenleyebilmesi için (karar #131)
+	b.WriteString("<!doctype html>\n<html lang=\"tr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<meta name=\"robots\" content=\"noindex\">\n")
+	fmt.Fprintf(&b, "<title>%s</title>\n<style>\n%s\n</style>\n</head>\n<body>\n<main>\n", title, pageCSS)
+	fmt.Fprintf(&b, "<div class=\"mark\"><span class=\"ring\" aria-hidden=\"true\"></span>%s</div>\n", code)
+	fmt.Fprintf(&b, "<h1>%s</h1>\n%s\n<div class=\"en\" lang=\"en\">\n<h2>%s</h2>\n%s\n</div>\n", trTitle, trBody, enTitle, enBody)
 	if foot != "" {
-		fmt.Fprintf(&b, `<footer>%s</footer>`, foot)
+		fmt.Fprintf(&b, "<footer>%s</footer>\n", foot)
 	}
-	b.WriteString(`</main></body></html>`)
+	b.WriteString("</main>\n</body>\n</html>\n")
 	return b.String()
 }
 
@@ -95,9 +96,9 @@ func errorPages() map[string]string {
 	}
 }
 
-// welcomeFor yeni bir sitenin public_html/index.html'i (alan adıyla)
-func welcomeFor(host string) string {
-	h := html.EscapeString(host)
+// welcomeTemplateDefault yeni site karşılama sayfasının varsayılan şablonu; {{alan_adi}} sitenin adıyla değişir
+func welcomeTemplateDefault() string {
+	h := welcomeVar
 	return strings.Replace(page(h+" · Site hazır", `<span class="code">`+h+`</span>`,
 		"Siten hazır",
 		`<p><span class="host">`+h+`</span> artık bu sunucuda yayında. Bu sayfa, sen kendi dosyalarını yükleyene kadar görünen geçici bir karşılama sayfasıdır.</p>
@@ -105,6 +106,15 @@ func welcomeFor(host string) string {
 		"Your site is ready",
 		`<p>This domain is now live on this server. This temporary welcome page is shown until you upload your own files to the <code>public_html</code> folder (file manager, SFTP or FTP).</p>`,
 		`<span>NonePanel</span><span>`+h+`</span>`), "<head>", `<head><meta name="generator" content="`+welcomeMarker+`">`, 1)
+}
+
+// welcomeFor yeni bir sitenin public_html/index.html'i (yöneticinin şablonu ya da varsayılan, alan adıyla; karar #131)
+func welcomeFor(host string) string {
+	out := strings.ReplaceAll(pageCurrent("welcome"), welcomeVar, html.EscapeString(host))
+	if !strings.Contains(out, welcomeMarker) { // Git yayını (#111) karşılama sayfasını bu işaretle tanır
+		out = "<!-- " + welcomeMarker + " -->\n" + out
+	}
+	return out
 }
 
 // isWelcome dosya NonePanel karşılama sayfası mı (eski sürümün "Site hazır" sayfası dahil)
@@ -119,11 +129,11 @@ func EnsurePages() {
 		_ = os.MkdirAll(d, 0o755)
 		_ = os.Chmod(d, 0o755)
 	}
-	for name, body := range errorPages() {
-		_ = writeFileAtomic(filepath.Join(pagesDir, name), []byte(body), 0o644)
+	for name := range errorPages() {
+		_ = writeFileAtomic(filepath.Join(pagesDir, name), []byte(pageCurrent(strings.TrimSuffix(name, ".html"))), 0o644)
 	}
 	// varsayılan sunucu (tanımsız alan adları): eski kurulumlar default-site/index.html'i kullanır
-	_ = writeFileAtomic(filepath.Join(defaultSite, "index.html"), []byte(errorPages()["no-site.html"]), 0o644)
+	_ = writeFileAtomic(filepath.Join(defaultSite, "index.html"), []byte(pageCurrent("no-site")), 0o644)
 	_ = run(context.Background(), "/usr/sbin/restorecon", "-R", pagesDir, defaultSite)
 }
 

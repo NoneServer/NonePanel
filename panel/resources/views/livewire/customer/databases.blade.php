@@ -75,6 +75,8 @@
         </section>
     @endif
 
+    <livewire:customer.remote-access />
+
     @if ($modal)
         <div class="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto p-4 sm:items-start sm:pt-[10vh]" style="background:var(--scrim)" x-on:keydown.escape.window="$wire.close()" wire:key="m-{{ $modal }}">
             <form wire:submit="save" role="dialog" aria-modal="true" aria-labelledby="dm-title" class="{{ $modalC }} max-w-[520px]" style="{{ $mstyle }}" x-trap.noscroll="true">

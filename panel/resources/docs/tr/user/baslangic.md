@@ -2,7 +2,7 @@
 title: Panele giriş ve genel bakış
 section: Başlangıç
 order: 10
-routes: u.dashboard
+routes: u.dashboard, u.menu
 summary: Panele giriş, panelin düzeni, ana sayfadaki hesap bilgileri ve SFTP bağlantı bilgileri.
 ---
 Bu panel, barındırma hesabını kendin yönetmen içindir: alan adları, SSL, veritabanları, dosyalar, yedekler ve daha fazlası. Hesap bilgilerini (panel adresi, kullanıcı adı, parola) hizmet sağlayıcın verir.
@@ -40,3 +40,18 @@ Panele girince açılan sayfa:
 FileZilla ya da WinSCP'de protokol olarak **SFTP** seç ve Genel bakıştaki bilgileri gir. Yalnızca kendi klasörünü görürsün. Sitenin dosyaları `public_html` klasörüne konur. Programsız yüklemek için [Dosya yöneticisi](dosya-yoneticisi)'ni kullan.
 
 Hesabın askıdaysa siten "askıda" sayfası gösterir ve SFTP girişi kapanır; hizmet sağlayıcınla görüş.
+
+## Ana sayfa
+
+**Genel bakış** sayfasında:
+
+- **Kullanım:** disk, dosya sayısı, veritabanı, e-posta kutusu ve ek alan adı; her biri paket sınırıyla ve doluluk çubuğuyla. Çubuk %75'te sarı, %90'da kırmızı olur.
+- **Son 30 gün:** ziyaretçi, sayfa görüntüleme, bant genişliği ve günlük ziyaretçi grafiği. Ayrıntısı [Ziyaretçi istatistikleri](istatistikler)'nde.
+- **Kaynaklar:** kullanılan bellek ve çalışan işlem sayısı, işlemci sınırı, PHP sürümü.
+- **Sitelerin:** tüm alan adların ve SSL bitiş tarihleri. SSL'i olmayan ya da 14 gün içinde dolan siteler üstte uyarı olarak görünür.
+- **Hızlı erişim:** paketindeki tüm sayfalar, menü sıranla.
+- SFTP ve veritabanı bağlantı bilgileri.
+
+## Menü sırası
+
+Sol menüdeki **Menüyü sırala** bağlantısıyla (ya da ana sayfadaki **Sırayı değiştir**) bölümleri yukarı/aşağı taşı; alt menüsü olan bölümlerde **Alt menü** ile alt sayfaları da sıralayabilirsin. **Sırayı kaydet** ile kaydet; sayfayı yenilediğinde menü yeni sırayla görünür. **Yöneticinin sırasına dön** ile hizmet sağlayıcının belirlediği sıraya dönersin.
