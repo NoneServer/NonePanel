@@ -20,6 +20,8 @@ Page: **Email**. Select an account; each domain (primary, addon and subdomains) 
 
 - **Add mailbox:** address, password (a strong one is suggested) and quota. The password is shown only once and isn't stored in the panel. IMAP/SMTP details are shown after creating.
 - **Password**, **Quota**, **Disable/Enable** (a disabled mailbox still receives mail but can't sign in), **Delete** (messages are kept for 30 days in [Quarantine](karantina)).
+- **Forward** (on the mailbox row): also delivers incoming mail to up to 10 addresses; with **Keep a copy in the mailbox** off it only forwards.
+- **Webmail** opens that mailbox's webmail without a password (single-use, 60-second link; refused for disabled mailboxes and suspended accounts). Mailbox owners change their password in webmail under **Settings → Password**.
 - **Add forwarder:** forwards mail for an address to one or more addresses (mailboxes on this server or external ones, up to 20). Only mailboxes of this account that are its destinations can send from a forwarder address.
 - Each row shows usage (MB, message count) and recipients sent in the last hour.
 - When the last mailbox and forwarder on a domain are deleted, a **Disable mail** button appears (the DKIM key and the mail. certificate are deleted).

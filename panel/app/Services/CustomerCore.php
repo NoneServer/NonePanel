@@ -75,7 +75,8 @@ class CustomerCore extends NoneCore
         // e-posta (karar #124): yalnızca kendi alan adları; sınırları NoneCore da denetler
         'mail.list' => ['username', ['usage']],
         'mail.box.create' => ['username', ['domain', 'local', 'password', 'quota_mb']],
-        'mail.box.update' => ['username', ['address', 'password', 'quota_mb', 'disabled']],
+        'mail.box.update' => ['username', ['address', 'password', 'quota_mb', 'disabled', 'forward', 'keep_copy']],
+        'mail.sso' => ['username', ['address']], // panelden tek tıkla webmail (karar #125)
         'mail.box.delete' => ['username', ['address', 'confirm']],
         'mail.alias.set' => ['username', ['domain', 'local', 'to']],
         'mail.domain.disable' => ['username', ['domain']],

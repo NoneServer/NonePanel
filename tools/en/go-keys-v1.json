@@ -869,5 +869,7 @@
  "%s (%s)",
  "E-posta (Postfix, Dovecot, Rspamd, Roundcube)",
  "Alan adlarına e-posta: kutular (IMAP/POP3), gönderim (SMTP), spam süzgeci ve DKIM imzası (Rspamd), webmail (Roundcube, mail.<alan adı>). Kutular hesabın klasöründe durur ve disk kotasından düşer. Yönetim: E-posta.",
- "25, 465, 587, 143, 993, 110 ve 995 portları açılır. Sunucunun IP'si için ters DNS (PTR) kaydı sunucu adını göstermeli; yoksa gönderilen e-postalar spama düşebilir."
+ "25, 465, 587, 143, 993, 110 ve 995 portları açılır. Sunucunun IP'si için ters DNS (PTR) kaydı sunucu adını göstermeli; yoksa gönderilen e-postalar spama düşebilir.",
+ "en fazla 10 adrese yönlendirilebilir",
+ "kutu kapalı; webmail'e girilemez"
 ]

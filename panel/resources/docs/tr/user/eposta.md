@@ -10,11 +10,14 @@ Sayfa: **E-posta**. Her alan adın (ana, ek ve alt alan adları) ayrı bir kartt
 - **Kutu ekle:** adres (ör. `info`), alan adı, parola ve kota. Parola yalnızca o an gösterilir; panelde saklanmaz, not al. Kutular hesabının disk alanından düşer.
 - **Parola** değiştirince telefon, Outlook ve webmail'deki açık oturumlar kapanır; yeni parolayla gir.
 - **Kota**, **Kapat/Aç** (kapalı kutu e-posta almaya devam eder ama giriş yapamaz), **Sil** (iletiler 30 gün saklanır; geri almak için destek talebi aç).
+- **Yönlendir** (kutu satırında): kutuya gelen e-postaları başka adreslere de ilet (en fazla 10). **Kutuda da bir kopyası kalsın** kapalıysa e-postalar yalnızca iletilir.
 - **Yönlendirme ekle:** bir adrese gelen e-postaları bir ya da birkaç adrese iletir (ör. `satis@` → iki çalışanın kutusu ya da bir Gmail adresi).
 
 ## Webmail ve programlar
 
 - **Webmail:** `https://mail.alanadın` — kullanıcı adı tam e-posta adresi (yalnızca `info` yazman da yeter). Klasörler, filtreler ve **otomatik yanıt** (Ayarlar → Filtreler / Tatil) buradan.
+- Kutu satırındaki **Webmail** düğmesi parola sormadan o kutunun webmail'ini yeni sekmede açar.
+- Kutu sahibi parolasını kendisi değiştirebilir: webmail'de **Ayarlar → Parola**. Yeni parola en az 10 karakter, harf ve rakam içermeli.
 - **Outlook / telefon:** gelen sunucu `mail.alanadın` — IMAP 993 SSL (önerilen) ya da POP3 995 SSL; giden sunucu `mail.alanadın` — 465 SSL ya da 587 STARTTLS, **kimlik doğrulama açık**; kullanıcı adı tam e-posta adresi.
 - Kartta **Bağlantı ve DNS** bu bilgileri ve DNS kayıtlarını gösterir.
 

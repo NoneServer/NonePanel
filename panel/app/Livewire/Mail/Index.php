@@ -45,6 +45,8 @@ class Index extends Component
 
     public string $mTo = '';
 
+    public bool $mKeep = true;
+
     public ?string $target = null;
 
     public ?array $shown = null;
@@ -145,6 +147,11 @@ class Index extends Component
         if ($modal === 'quota') {
             $this->mQuota = (int) ($this->box($target)['quota_mb'] ?? $this->mQuota);
         }
+        if ($modal === 'forward') {
+            $b = $this->box($target);
+            $this->mTo = implode("\n", $b['forward'] ?? []);
+            $this->mKeep = (bool) ($b['keep_copy'] ?? true) || empty($b['forward']);
+        }
         if ($modal === 'alias' && $target) {
             $al = $this->alias($target);
             $this->mLocal = $al['local'] ?? '';
@@ -233,6 +240,11 @@ class Index extends Component
                     $core->call('mail.alias.set', $u + ['domain' => $this->mDomain, 'local' => strtolower(trim($this->mLocal)), 'to' => $to], timeout: 60);
                     $this->dispatch('toast', type: 'ok', message: __('Yönlendirme kaydedildi.'));
                     break;
+                case 'forward':
+                    $to = collect(preg_split('/[\s,;]+/', $this->mTo))->map(fn ($x) => strtolower(trim($x)))->filter()->values()->all();
+                    $core->call('mail.box.update', $u + ['address' => $this->target, 'forward' => $to, 'keep_copy' => $this->mKeep], timeout: 60);
+                    $this->dispatch('toast', type: 'ok', message: $to ? __('Yönlendirme kaydedildi.') : __('Yönlendirme kaldırıldı.'));
+                    break;
                 case 'aliasdel':
                     $al = $this->alias($this->target);
                     $core->call('mail.alias.set', $u + ['domain' => substr(strrchr($this->target, '@'), 1), 'local' => $al['local'] ?? '', 'to' => []], timeout: 60);
@@ -288,6 +300,7 @@ class Index extends Component
         return view('livewire.mail.index', [
             'accounts' => $this->isUser() ? [] : Account::orderBy('username')->pluck('username')->all(),
             'isUser' => $this->isUser(),
+            'webmailRoute' => fn (string $addr) => $this->isUser() ? route('u.mail.webmail', ['adres' => $addr]) : route('mail.webmail', ['hesap' => $this->account, 'adres' => $addr]),
             'byDomain' => $by,
             'lim' => $this->mail['limits'] ?? null,
             'used' => $this->mail['used'] ?? ['boxes' => 0, 'aliases' => 0],

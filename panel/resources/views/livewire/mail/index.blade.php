@@ -118,13 +118,16 @@
                                 @foreach ($d['boxes'] as $b)
                                     @php $q = (int) $b['quota_mb']; $pct = $q > 0 ? min(100, round($b['used_kb'] / 1024 / $q * 100)) : 0; @endphp
                                     <tr wire:key="b-{{ $b['address'] }}">
-                                        <td><div class="font-mono font-semibold">{{ $b['address'] }}</div>@if ($b['disabled'])<span class="text-[12px] font-semibold" style="color:var(--warning)">{{ __('kapalı: giriş yapılamaz') }}</span>@endif</td>
+                                        <td><div class="font-mono font-semibold">{{ $b['address'] }}</div>@if ($b['disabled'])<span class="text-[12px] font-semibold" style="color:var(--warning)">{{ __('kapalı: giriş yapılamaz') }}</span>@endif
+                                            @if ($b['forward'] ?? [])<div class="text-[12px] np-muted">{{ ($b['keep_copy'] ?? false) ? __('kopyası iletiliyor: :t', ['t' => implode(', ', $b['forward'])]) : __('yalnızca iletiliyor: :t', ['t' => implode(', ', $b['forward'])]) }}</div>@endif</td>
                                         <td>
                                             <div class="flex items-center justify-between gap-2 text-[12px]"><span class="font-mono">{{ $b['used_kb'] >= 1024 ? $num($b['used_kb'] / 1024, 1).' MB' : $b['used_kb'].' KB' }} / {{ $mb($q) }}</span><span class="np-muted">{{ __(':n ileti', ['n' => $b['messages']]) }}</span></div>
                                             @if ($q > 0)<div class="mt-1 h-1.5 overflow-hidden rounded-full" style="background:var(--track)" role="progressbar" aria-valuenow="{{ $pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ __('Kota kullanımı') }}"><div class="h-full rounded-full" style="width:{{ $pct }}%;background:{{ $pct >= 90 ? 'var(--accent)' : ($pct >= 75 ? 'var(--warning)' : 'var(--chart-ram)') }}"></div></div>@endif
                                         </td>
                                         <td class="font-mono">{{ $b['sent_hour'] }}@if ($lim && (int) $lim['send_hour'] >= 0)<span class="np-muted"> / {{ $lim['send_hour'] }}</span>@endif</td>
                                         <td class="text-right"><div class="inline-flex gap-1.5">
+                                            @unless ($b['disabled'])<a href="{{ $webmailRoute($b['address']) }}" target="_blank" rel="noopener" class="np-btn !h-8 !px-2.5 inline-flex items-center gap-1 text-[12px]" title="{{ __('Parola sormadan webmail\'e gir') }}"><x-icon name="external" :size="13" />{{ __('Webmail') }}</a>@endunless
+                                            <button type="button" wire:click="open('forward', '{{ $b['address'] }}')" class="np-btn !h-8 !px-2.5 text-[12px]">{{ __('Yönlendir') }}</button>
                                             <button type="button" wire:click="open('password', '{{ $b['address'] }}')" class="np-btn !h-8 !px-2.5 text-[12px]">{{ __('Parola') }}</button>
                                             <button type="button" wire:click="open('quota', '{{ $b['address'] }}')" class="np-btn !h-8 !px-2.5 text-[12px]">{{ __('Kota') }}</button>
                                             <button type="button" wire:click="toggleBox('{{ $b['address'] }}')" class="np-btn !h-8 !w-8 !p-0 inline-flex items-center justify-center" aria-label="{{ $b['disabled'] ? __(':a aç', ['a' => $b['address']]) : __(':a kapat', ['a' => $b['address']]) }}" title="{{ $b['disabled'] ? __('Aç') : __('Kapat') }}"><x-icon :name="$b['disabled'] ? 'play' : 'pause'" :size="14" /></button>
@@ -216,6 +219,15 @@
                             <textarea id="mm-to" wire:model="mTo" rows="4" class="np-input !h-auto py-2.5 font-mono text-[13px]" placeholder="ali@ornek.com&#10;veli@gmail.com"></textarea>
                             <p class="text-[12px] np-muted">{{ __('Her satıra bir adres (en fazla 20). Bu sunucudaki kutular ya da dış adresler olabilir.') }}</p>
                         </div>
+                        @break
+                    @case('forward')
+                        <h2 id="mm-t" class="text-xl font-bold">{{ __(':a yönlendirmesi', ['a' => $target]) }}</h2>
+                        <div class="flex flex-col gap-1.5">
+                            <label for="mm-fw" class="text-[13px] font-semibold">{{ __('Gelen e-postaları şu adreslere de ilet') }}</label>
+                            <textarea id="mm-fw" wire:model="mTo" rows="3" class="np-input !h-auto py-2.5 font-mono text-[13px]" placeholder="ali@gmail.com"></textarea>
+                            <p class="text-[12px] np-muted">{{ __('Her satıra bir adres (en fazla 10). Boş bırakıp kaydedersen yönlendirme kalkar.') }}</p>
+                        </div>
+                        <label class="flex items-start gap-3 text-sm"><input type="checkbox" wire:model="mKeep" class="mt-0.5 h-4 w-4"><span>{{ __('Kutuda da bir kopyası kalsın') }}<span class="block text-[12px] np-muted">{{ __('Kapalıysa e-postalar yalnızca iletilir, kutuya düşmez.') }}</span></span></label>
                         @break
                     @case('aliasdel')
                         <h2 id="mm-t" class="text-xl font-bold">{{ __(':a yönlendirmesi silinsin mi?', ['a' => $target]) }}</h2>

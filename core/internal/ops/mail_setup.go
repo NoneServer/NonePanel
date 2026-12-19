@@ -280,6 +280,11 @@ passdb {
   driver = passwd-file
   args = scheme=SHA512-CRYPT username_format=%Lu ` + mailDoveUser + `
 }
+# panelden tek tıkla webmail girişi: kutuya özel geçici oturum parolaları (karar #125)
+passdb {
+  driver = passwd-file
+  args = scheme=PLAIN username_format=%Lu ` + mailSSO + `
+}
 userdb {
   driver = passwd-file
   args = username_format=%Lu ` + mailDoveUser + `
@@ -376,6 +381,7 @@ service auth {
 	if err := writeFileAtomic("/etc/dovecot/dovecot.conf", []byte(conf), 0o644); err != nil {
 		return err
 	}
+	_ = os.Chmod("/etc/dovecot/dovecot.conf", 0o644)
 	if err := os.MkdirAll("/etc/dovecot/sieve", 0o755); err != nil {
 		return err
 	}
@@ -388,6 +394,10 @@ service auth {
 		_ = os.WriteFile(mailDoveUser, nil, 0o640)
 	}
 	_ = exec.Command("/usr/bin/chown", "root:dovecot", mailDoveUser).Run()
+	if _, err := os.Stat(mailSSO); os.IsNotExist(err) {
+		_ = os.WriteFile(mailSSO, nil, 0o640)
+		_ = exec.Command("/usr/bin/chown", "root:dovecot", mailSSO).Run()
+	}
 	if _, err := os.Stat(mailDoveSNI); os.IsNotExist(err) {
 		_ = os.WriteFile(mailDoveSNI, []byte("# NonePanel: mail.<alan adı> sertifikaları\n"), 0o644)
 	}
@@ -453,7 +463,13 @@ $config['des_key'] = '` + desKey + `';
 $config['product_name'] = 'Webmail';
 $config['skin'] = 'elastic';
 $config['language'] = null;
-$config['plugins'] = ['archive', 'zipdownload', 'managesieve', 'markasjunk', 'newmail_notifier'];
+$config['plugins'] = ['archive', 'zipdownload', 'managesieve', 'markasjunk', 'newmail_notifier', 'password', 'nonepanel'];
+$config['password_driver'] = 'nonepanel';
+$config['password_confirm_current'] = false; // oturum zaten doğrulanmış; NoneCore oturum parolasını (ya da panel girişinin geçici parolasını) denetler
+$config['password_minimum_length'] = 10;
+$config['password_require_nonalpha'] = true;
+$config['password_force_save'] = false;
+$config['password_log'] = false;
 $config['managesieve_host'] = 'localhost:4190';
 $config['managesieve_vacation'] = 1;
 $config['enable_installer'] = false;
@@ -470,9 +486,18 @@ $config['mime_types'] = '/etc/mime.types';
 $config['max_message_size'] = '40M';
 $config['identities_level'] = 3;
 `
+	for p, c := range rcPluginFiles() {
+		_ = os.MkdirAll(filepath.Dir(p), 0o755)
+		if err := writeFileAtomic(p, []byte(c), 0o644); err != nil {
+			return err
+		}
+		_ = os.Chmod(filepath.Dir(p), 0o755)
+		_ = os.Chmod(p, 0o644)
+	}
 	if err := writeFileAtomic(mailRCConf, []byte(rc), 0o640); err != nil {
 		return err
 	}
+	_ = os.Chmod(mailRCConf, 0o640)
 	_ = exec.Command("/usr/bin/chown", "root:apache", mailRCConf).Run()
 	// Roundcube'un kendi PHP havuzu (apache kullanıcısı; yalnızca kendi klasörleri)
 	fpm := `; NonePanel (karar #124): webmail

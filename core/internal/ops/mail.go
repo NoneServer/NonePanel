@@ -38,6 +38,8 @@ type MailBox struct {
 	Hash     string    `json:"hash"` // {SHA512-CRYPT}$6$…
 	QuotaMB  int       `json:"quota_mb"`
 	Disabled bool      `json:"disabled,omitempty"`
+	Forward  []string  `json:"forward,omitempty"`   // gelen e-postaların kopyası/aktarımı
+	KeepCopy bool      `json:"keep_copy,omitempty"` // yönlendirirken kutuda da kalsın
 	Created  time.Time `json:"created"`
 }
 
@@ -198,14 +200,16 @@ func mailStatus(ctx context.Context, raw json.RawMessage) (any, *Error) {
 func hostname() string { h, _ := os.Hostname(); return h }
 
 type mailBoxOut struct {
-	Address  string `json:"address"`
-	Local    string `json:"local"`
-	QuotaMB  int    `json:"quota_mb"`
-	UsedKB   int64  `json:"used_kb"`
-	Messages int64  `json:"messages"`
-	Disabled bool   `json:"disabled"`
-	SentHour int    `json:"sent_hour"`
-	Created  string `json:"created"`
+	Address  string   `json:"address"`
+	Local    string   `json:"local"`
+	QuotaMB  int      `json:"quota_mb"`
+	UsedKB   int64    `json:"used_kb"`
+	Messages int64    `json:"messages"`
+	Disabled bool     `json:"disabled"`
+	Forward  []string `json:"forward"`
+	KeepCopy bool     `json:"keep_copy"`
+	SentHour int      `json:"sent_hour"`
+	Created  string   `json:"created"`
 }
 
 // mailList bir hesabın (ya da username boşsa tümünün) posta alan adlarını, kutularını ve yönlendirmelerini döndürür
@@ -263,7 +267,7 @@ func mailList(ctx context.Context, raw json.RawMessage) (any, *Error) {
 			b := d.Boxes[l]
 			addr := l + "@" + n
 			boxes = append(boxes, mailBoxOut{Address: addr, Local: l, QuotaMB: b.QuotaMB, UsedKB: usage[addr][0], Messages: usage[addr][1],
-				Disabled: b.Disabled, SentHour: policyCount(addr), Created: b.Created.Format(time.RFC3339)})
+				Disabled: b.Disabled, Forward: nz(b.Forward), KeepCopy: b.KeepCopy, SentHour: policyCount(addr), Created: b.Created.Format(time.RFC3339)})
 		}
 		aliases := []map[string]any{}
 		al := []string{}
@@ -429,11 +433,13 @@ func mailBoxDir(st AccountState, dom, local string) error {
 
 func mailBoxUpdate(ctx context.Context, raw json.RawMessage) (any, *Error) {
 	var p struct {
-		Username string  `json:"username"`
-		Address  string  `json:"address"`
-		Password *string `json:"password"`
-		QuotaMB  *int    `json:"quota_mb"`
-		Disabled *bool   `json:"disabled"`
+		Username string    `json:"username"`
+		Address  string    `json:"address"`
+		Password *string   `json:"password"`
+		QuotaMB  *int      `json:"quota_mb"`
+		Disabled *bool     `json:"disabled"`
+		Forward  *[]string `json:"forward"`
+		KeepCopy *bool     `json:"keep_copy"`
 	}
 	if e := decodeParams(raw, &p); e != nil {
 		return nil, e
@@ -467,6 +473,27 @@ func mailBoxUpdate(ctx context.Context, raw json.RawMessage) (any, *Error) {
 	}
 	if p.Disabled != nil {
 		b.Disabled = *p.Disabled
+	}
+	if p.Forward != nil {
+		fw := []string{}
+		self := strings.ToLower(strings.TrimSpace(p.Address))
+		for _, t := range *p.Forward {
+			t = strings.ToLower(strings.TrimSpace(t))
+			if t == "" || t == self || slicesContains(fw, t) {
+				continue
+			}
+			if !reMailAddr.MatchString(t) {
+				return nil, Errf("invalid_params", "geçersiz hedef adres: %s", t)
+			}
+			fw = append(fw, t)
+		}
+		if len(fw) > 10 {
+			return nil, Errf("invalid_params", "en fazla 10 adrese yönlendirilebilir")
+		}
+		b.Forward = fw
+	}
+	if p.KeepCopy != nil {
+		b.KeepCopy = *p.KeepCopy
 	}
 	if err := s.save(); err != nil {
 		return nil, Errf("failed", "%v", err)
@@ -928,6 +955,13 @@ func mailSync(ctx context.Context) *Error {
 			b := d.Boxes[l]
 			addr := l + "@" + n
 			fmt.Fprintf(&boxes, "%s OK\n", addr)
+			if len(b.Forward) > 0 {
+				to := b.Forward
+				if b.KeepCopy {
+					to = append([]string{addr}, b.Forward...)
+				}
+				fmt.Fprintf(&aliases, "%s %s\n", addr, strings.Join(to, ","))
+			}
 			fmt.Fprintf(&senders, "%s %s\n", addr, addr)
 			home := filepath.Join(homeRoot, st.Username, "mail", n, l)
 			extra := "userdb_quota_rule=*:storage=" + strconv.Itoa(b.QuotaMB) + "M"
@@ -991,6 +1025,9 @@ func mailSync(ctx context.Context) *Error {
 		if err := writeFileAtomic(mailDoveUser, []byte(users.String()), 0o640); err != nil {
 			return Errf("failed", "%v", err)
 		}
+		_ = os.Chmod(mailDoveUser, 0o640)
+		// silinen/kapatılan kutuların ya da askıdaki hesapların tek tıkla oturum parolaları da düşer
+		_ = ssoWrite()
 		if g, err := user.LookupGroup("dovecot"); err == nil {
 			gid, _ := strconv.Atoi(g.Gid)
 			_ = os.Chown(mailDoveUser, 0, gid)
@@ -1099,6 +1136,10 @@ func StartMailPolicy(ctx context.Context) {
 			if mailInstalled() {
 				if _, err := os.Stat(mailPolicy); err != nil {
 					mailPolicyListen(ctx)
+				}
+				if _, err := os.Stat(mailRCSock); err != nil {
+					mailEnsureFiles(ctx)
+					mailRCListen(ctx)
 				}
 			}
 			select {
@@ -1319,4 +1360,13 @@ func mailImportBox(ctx context.Context, st AccountState, dom, local, hash string
 		return Errf("failed", "%v", err)
 	}
 	return mailSync(ctx)
+}
+
+func slicesContains(v []string, x string) bool {
+	for _, s := range v {
+		if s == x {
+			return true
+		}
+	}
+	return false
 }

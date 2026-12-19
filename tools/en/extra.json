@@ -2588,5 +2588,13 @@
  "İleti kuyruktan silindi.": "Message deleted from the queue.",
  "Şimdi al": "Get it now",
  "Webmail girişi": "Webmail",
- "Aç": "Enable"
+ "Aç": "Enable",
+ "Parola sormadan webmail'e gir": "Open webmail without a password",
+ "kopyası iletiliyor: :t": "copy forwarded to: :t",
+ "yalnızca iletiliyor: :t": "forwarded only to: :t",
+ ":a yönlendirmesi": "Forwarding for :a",
+ "Gelen e-postaları şu adreslere de ilet": "Also forward incoming mail to these addresses",
+ "Her satıra bir adres (en fazla 10). Boş bırakıp kaydedersen yönlendirme kalkar.": "One address per line (up to 10). Save it empty to remove forwarding.",
+ "Kutuda da bir kopyası kalsın": "Keep a copy in the mailbox",
+ "Kapalıysa e-postalar yalnızca iletilir, kutuya düşmez.": "When off, mail is only forwarded and not stored in the box."
 }

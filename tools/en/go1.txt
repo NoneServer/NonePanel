@@ -869,3 +869,5 @@
 868	Mail (Postfix, Dovecot, Rspamd, Roundcube)
 869	Email for domains: mailboxes (IMAP/POP3), sending (SMTP), spam filter and DKIM signing (Rspamd), webmail (Roundcube, mail.<domain>). Mailboxes live in the account's folder and count towards its disk quota. Managed under Email.
 870	Ports 25, 465, 587, 143, 993, 110 and 995 are opened. The server IP's reverse DNS (PTR) must show the server name, or sent mail may land in spam.
+871	at most 10 forwarding addresses are allowed
+872	the mailbox is disabled; webmail sign-in is not allowed

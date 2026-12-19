@@ -20,3 +20,5 @@
 (allow httpd_t pop_port_t (tcp_socket (name_connect)))
 (allow httpd_t sieve_port_t (tcp_socket (name_connect)))
 (allow httpd_t smtp_port_t (tcp_socket (name_connect)))
+; Webmail (karar #125): Roundcube, NoneCore'un dar webmail soketine bağlanır (/run/nonepanel-mail, httpd_var_run_t)
+(allow httpd_t unconfined_service_t (unix_stream_socket (connectto)))

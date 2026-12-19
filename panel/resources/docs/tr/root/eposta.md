@@ -21,6 +21,8 @@ Sayfa: **E-posta**. Hesap seç; her alan adı (ana, ek ve alt alan adları) ayr�
 - **Kutu ekle:** adres, parola (güçlü bir parola önerilir) ve kota. Parola yalnızca o an gösterilir; panelde saklanmaz. Kutu açılınca IMAP/SMTP bilgileri de gösterilir.
 - **Parola**, **Kota**, **Kapat/Aç** (kapalı kutu e-posta almaya devam eder ama giriş yapamaz), **Sil** (iletiler 30 gün [Karantina](karantina)'da).
 - **Yönlendirme ekle:** bir adrese gelen e-postayı bir ya da birkaç adrese (bu sunucudaki kutular ya da dış adresler, en fazla 20) iletir. Yönlendirme adresiyle yalnızca hedefi bu hesaptaki kutular gönderebilir.
+- **Yönlendir** (kutu satırında): kutuya gelenleri en fazla 10 adrese de iletir; **Kutuda da bir kopyası kalsın** kapalıysa yalnızca iletir.
+- **Webmail** düğmesi parola sormadan o kutunun webmail'ini açar (tek kullanımlık, 60 saniyelik bağlantı; kapalı kutu ya da askıdaki hesapta açılmaz). Kutu sahipleri parolalarını webmail'de **Ayarlar → Parola**'dan değiştirir.
 - Satırda kullanım (MB, ileti sayısı) ve son bir saatte gönderilen alıcı sayısı görünür.
 - Alan adında son kutu ve yönlendirme silinince **E-postayı kapat** düğmesi çıkar (DKIM anahtarı ve mail. sertifikası silinir).
 
