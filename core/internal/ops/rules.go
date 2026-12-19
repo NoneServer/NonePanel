@@ -21,14 +21,22 @@ type SiteRules struct {
 	UploadMB        int      `json:"upload_mb"`        // 0 = 64
 	DenyIPs         []string `json:"deny_ips"`         // engellenen IP / ağ
 	Custom          string   `json:"custom"`           // özel nginx yönergeleri (server bloğu içine)
+	// karar #130: sitenin kendi hata sayfaları (kod → sitedeki yol, ör. "404": "/hata/404.html")
+	ErrorPages map[string]string `json:"error_pages,omitempty"`
 }
+
+var (
+	errorPageCodes = []string{"403", "404", "500", "502", "503"}
+	reErrorPage    = regexp.MustCompile(`^/[A-Za-z0-9._/-]{1,200}\.html?$`)
+)
 
 func init() {
 	register(Op{Name: "domain.rules.set", Run: domainRulesSet})
+	register(Op{Name: "domain.rules.patch", Run: domainRulesPatch})
 }
 
 func (r SiteRules) empty() bool {
-	return !r.StaticCache && !r.SecurityHeaders && !r.BlockXMLRPC && r.UploadMB == 0 && len(r.DenyIPs) == 0 && strings.TrimSpace(r.Custom) == ""
+	return !r.StaticCache && !r.SecurityHeaders && !r.BlockXMLRPC && r.UploadMB == 0 && len(r.DenyIPs) == 0 && strings.TrimSpace(r.Custom) == "" && len(r.ErrorPages) == 0
 }
 
 // headRules server düzeyindeki yönergeler
@@ -63,9 +71,9 @@ func (r SiteRules) locationRulesMode(apachePort int) string {
 		b.WriteString("    location = /xmlrpc.php { deny all; }\n")
 	}
 	if r.StaticCache && apachePort > 0 {
-		b.WriteString("    location ~* \\.(?:css|js|mjs|jpe?g|png|gif|webp|avif|svg|ico|woff2?|ttf|otf|eot|mp4|webm)$ {\n        expires 30d; add_header Cache-Control \"public\"; access_log off;\n" + apacheProxy(apachePort, "        ") + "    }\n")
+		b.WriteString("    location ~* \\.(?:css|js|mjs|jpe?g|png|gif|webp|avif|svg|ico|woff2?|ttf|otf|eot|mp4|webm)$ {\n        expires 30d; add_header Cache-Control \"public\";\n" + apacheProxy(apachePort, "        ") + "    }\n")
 	} else if r.StaticCache {
-		b.WriteString("    location ~* \\.(?:css|js|mjs|jpe?g|png|gif|webp|avif|svg|ico|woff2?|ttf|otf|eot|mp4|webm)$ { expires 30d; add_header Cache-Control \"public\"; access_log off; try_files $uri =404; }\n")
+		b.WriteString("    location ~* \\.(?:css|js|mjs|jpe?g|png|gif|webp|avif|svg|ico|woff2?|ttf|otf|eot|mp4|webm)$ { expires 30d; add_header Cache-Control \"public\"; try_files $uri =404; }\n")
 	}
 	return b.String()
 }
@@ -145,6 +153,24 @@ func cleanRules(r SiteRules) (SiteRules, error) {
 		}
 	}
 	r.DenyIPs = ips
+	ep := map[string]string{}
+	for code, path := range r.ErrorPages {
+		path = strings.TrimSpace(path)
+		if path == "" {
+			continue
+		}
+		if !slicesContains(errorPageCodes, code) {
+			return r, errf("hata sayfası kodu 403, 404, 500, 502 ya da 503 olmalı")
+		}
+		if !reErrorPage.MatchString(path) || strings.Contains(path, "..") {
+			return r, errf("hata sayfası sitedeki bir .html dosyası olmalı (ör. /hata/404.html): %s", path)
+		}
+		ep[code] = path
+	}
+	if len(ep) == 0 {
+		ep = nil
+	}
+	r.ErrorPages = ep
 	c, err := cleanCustom(r.Custom)
 	if err != nil {
 		return r, err
@@ -165,22 +191,52 @@ func domainRulesSet(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	if err := validate.Username(p.Username); err != nil {
 		return nil, Errf("invalid_params", "%v", err)
 	}
-	r, err := cleanRules(p.Rules)
-	if err != nil {
+	return rulesApply(rctx, p.Username, p.Host, func(SiteRules) SiteRules { return p.Rules })
+}
+
+// domainRulesPatch yalnızca IP engelleri ve hata sayfaları (müşteri paneli, karar #130); diğer kurallara dokunmaz
+func domainRulesPatch(rctx context.Context, raw json.RawMessage) (any, *Error) {
+	var p struct {
+		Username   string             `json:"username"`
+		Host       string             `json:"host"`
+		DenyIPs    *[]string          `json:"deny_ips"`
+		ErrorPages *map[string]string `json:"error_pages"`
+	}
+	if e := decodeParams(raw, &p); e != nil {
+		return nil, e
+	}
+	if err := validate.Username(p.Username); err != nil {
 		return nil, Errf("invalid_params", "%v", err)
 	}
-	p.Host = cleanDomain(p.Host)
+	return rulesApply(rctx, p.Username, p.Host, func(r SiteRules) SiteRules {
+		if p.DenyIPs != nil {
+			r.DenyIPs = *p.DenyIPs
+		}
+		if p.ErrorPages != nil {
+			r.ErrorPages = *p.ErrorPages
+		}
+		return r
+	})
+}
+
+func rulesApply(rctx context.Context, username, host string, change func(SiteRules) SiteRules) (any, *Error) {
+	host = cleanDomain(host)
 	acctMu.Lock()
 	defer acctMu.Unlock()
 	ctx, cancel := detached(rctx)
 	defer cancel()
-	s, e := loadState(p.Username)
+	s, e := loadState(username)
 	if e != nil {
 		return nil, e
 	}
-	if !s.hasHost(p.Host) {
-		return nil, Errf("not_found", "%s bu hesapta yok", p.Host)
+	if !s.hasHost(host) {
+		return nil, Errf("not_found", "%s bu hesapta yok", host)
 	}
+	r, err := cleanRules(change(s.Rules[host]))
+	if err != nil {
+		return nil, Errf("invalid_params", "%v", err)
+	}
+	p := struct{ Host string }{host}
 	rules := map[string]SiteRules{}
 	for k, v := range s.Rules {
 		rules[k] = v

@@ -124,7 +124,7 @@ func accessRules(s AccountState, host string, r SiteRules) string {
 		}
 		fmt.Fprintf(&b, "    location ~* \\.(?:%s)$ {\n        valid_referers %s;\n        if ($invalid_referer) { return 403; }\n", hotlinkExt, strings.Join(refs, " "))
 		if r.StaticCache {
-			b.WriteString("        expires 30d; add_header Cache-Control \"public\"; access_log off;\n")
+			b.WriteString("        expires 30d; add_header Cache-Control \"public\";\n")
 		}
 		if port := s.proxyPortFor(host); port > 0 {
 			b.WriteString(apacheProxy(port, "        ") + "    }\n")

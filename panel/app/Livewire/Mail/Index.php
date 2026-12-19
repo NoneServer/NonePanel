@@ -47,6 +47,27 @@ class Index extends Component
 
     public bool $mKeep = true;
 
+    // karar #129: otomatik yanıt, filtreler, catch-all
+    public bool $mAutoOn = false;
+
+    public string $mSubject = '';
+
+    public string $mBody = '';
+
+    public string $mFrom = '';
+
+    public string $mUntil = '';
+
+    public int $mDays = 1;
+
+    public string $mAllow = '';
+
+    public string $mBlock = '';
+
+    public string $mSpam = 'junk';
+
+    public string $mCatch = '';
+
     public ?string $target = null;
 
     public ?array $shown = null;
@@ -152,6 +173,24 @@ class Index extends Component
             $this->mTo = implode("\n", $b['forward'] ?? []);
             $this->mKeep = (bool) ($b['keep_copy'] ?? true) || empty($b['forward']);
         }
+        if ($modal === 'auto') {
+            $a = $this->box($target)['auto_reply'] ?? [];
+            $this->mAutoOn = (bool) ($a['enabled'] ?? true);
+            $this->mSubject = (string) ($a['subject'] ?? __('Otomatik yanıt'));
+            $this->mBody = (string) ($a['body'] ?? '');
+            $this->mFrom = (string) ($a['from'] ?? '');
+            $this->mUntil = (string) ($a['until'] ?? '');
+            $this->mDays = (int) ($a['days'] ?? 1) ?: 1;
+        }
+        if ($modal === 'filters') {
+            $b = $this->box($target);
+            $this->mAllow = implode("\n", $b['allow'] ?? []);
+            $this->mBlock = implode("\n", $b['block'] ?? []);
+            $this->mSpam = ($b['spam_action'] ?? '') ?: 'junk';
+        }
+        if ($modal === 'catchall') {
+            $this->mCatch = (string) (collect($this->mail['domains'] ?? [])->firstWhere('name', $target)['catch_all'] ?? '');
+        }
         if ($modal === 'alias' && $target) {
             $al = $this->alias($target);
             $this->mLocal = $al['local'] ?? '';
@@ -245,6 +284,23 @@ class Index extends Component
                     $core->call('mail.box.update', $u + ['address' => $this->target, 'forward' => $to, 'keep_copy' => $this->mKeep], timeout: 60);
                     $this->dispatch('toast', type: 'ok', message: $to ? __('Yönlendirme kaydedildi.') : __('Yönlendirme kaldırıldı.'));
                     break;
+                case 'auto':
+                    $core->call('mail.box.update', $u + ['address' => $this->target, 'auto_reply' => [
+                        'enabled' => $this->mAutoOn, 'subject' => trim($this->mSubject), 'body' => trim($this->mBody),
+                        'from' => $this->mFrom, 'until' => $this->mUntil, 'days' => max(1, min(30, $this->mDays)),
+                    ]], timeout: 60);
+                    $this->dispatch('toast', type: 'ok', message: $this->mAutoOn ? __('Otomatik yanıt açıldı.') : __('Otomatik yanıt kapatıldı.'));
+                    break;
+                case 'filters':
+                    $split = fn ($t) => collect(preg_split('/[\s,;]+/', $t))->map(fn ($x) => strtolower(trim($x)))->filter()->values()->all();
+                    $core->call('mail.box.update', $u + ['address' => $this->target, 'allow' => $split($this->mAllow), 'block' => $split($this->mBlock),
+                        'spam_action' => in_array($this->mSpam, ['junk', 'inbox', 'delete'], true) ? $this->mSpam : 'junk'], timeout: 60);
+                    $this->dispatch('toast', type: 'ok', message: __('Filtreler kaydedildi.'));
+                    break;
+                case 'catchall':
+                    $core->call('mail.domain.set', $u + ['domain' => $this->target, 'catch_all' => strtolower(trim($this->mCatch))], timeout: 60);
+                    $this->dispatch('toast', type: 'ok', message: $this->mCatch !== '' ? __('Catch-all açıldı.') : __('Catch-all kapatıldı.'));
+                    break;
                 case 'aliasdel':
                     $al = $this->alias($this->target);
                     $core->call('mail.alias.set', $u + ['domain' => substr(strrchr($this->target, '@'), 1), 'local' => $al['local'] ?? '', 'to' => []], timeout: 60);
@@ -301,6 +357,7 @@ class Index extends Component
             'accounts' => $this->isUser() ? [] : Account::orderBy('username')->pluck('username')->all(),
             'isUser' => $this->isUser(),
             'webmailRoute' => fn (string $addr) => $this->isUser() ? route('u.mail.webmail', ['adres' => $addr]) : route('mail.webmail', ['hesap' => $this->account, 'adres' => $addr]),
+            'profileRoute' => fn (string $addr) => $this->isUser() ? route('u.mail.profile', ['adres' => $addr]) : route('mail.profile', ['hesap' => $this->account, 'adres' => $addr]),
             'byDomain' => $by,
             'lim' => $this->mail['limits'] ?? null,
             'used' => $this->mail['used'] ?? ['boxes' => 0, 'aliases' => 0],

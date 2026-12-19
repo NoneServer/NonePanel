@@ -456,8 +456,9 @@ func SyncAccounts(ctx context.Context) error {
 	}
 	_ = syncProtected(ctx)
 	quietConsole()
-	apacheSyncAll(ctx) // Apache arkasındaki siteler nginx'ten önce hazır olsun (#109)
-	appSyncAll(ctx)    // Python uygulamalarının servis dosyaları (#110)
+	ensureStatsConfig() // vhost'lar "np" günlük biçimini kullanır (#128)
+	apacheSyncAll(ctx)  // Apache arkasındaki siteler nginx'ten önce hazır olsun (#109)
+	appSyncAll(ctx)     // Python uygulamalarının servis dosyaları (#110)
 	syncVhosts(ctx)
 	return applyNft(ctx, nil, "")
 }
@@ -796,7 +797,10 @@ func accountCreate(rctx context.Context, raw json.RawMessage) (any, *Error) {
 type AccountInfo struct {
 	AccountState
 	DiskUsedMB int64  `json:"disk_used_mb"`
+	DiskUsedKB int64  `json:"disk_used_kb"`
 	InodesUsed int64  `json:"inodes_used"`
+	MainIP     string `json:"main_ip,omitempty"` // özel IP'si olmayan hesabın sitelerinin yayınlandığı sunucu IP'si
+	SFTPPort   int    `json:"sftp_port"`
 	MemoryMB   int64  `json:"memory_mb_used"`
 	FPMState   string `json:"fpm_state"`
 	PHPMissing bool   `json:"php_missing"` // sürüm sunucudan (panel dışında) kaldırılmış
@@ -813,11 +817,18 @@ func accountList(ctx context.Context, raw json.RawMessage) (any, *Error) {
 		return nil, Errf("internal", "%v", err)
 	}
 	usage := quotaUsage(ctx)
+	mainIP, sftp := primaryIP(), 22
+	if ps := sshPorts(ctx); len(ps) > 0 {
+		sftp = ps[0]
+	}
 	out := make([]AccountInfo, 0, len(states))
 	for _, s := range states {
-		i := AccountInfo{AccountState: s}
+		i := AccountInfo{AccountState: s, SFTPPort: sftp}
+		if s.IP == "" {
+			i.MainIP = mainIP
+		}
 		if q, ok := usage[s.UID]; ok {
-			i.DiskUsedMB, i.InodesUsed = q[0]/1024, q[1]
+			i.DiskUsedMB, i.DiskUsedKB, i.InodesUsed = q[0]/1024, q[0], q[1]
 		}
 		props := showProps(ctx, "nonepanel-u-"+s.Username+".slice", "MemoryCurrent", "TasksCurrent")
 		i.MemoryMB = parseInt(props["MemoryCurrent"]) / (1 << 20)
@@ -838,7 +849,8 @@ func quotaUsage(ctx context.Context) map[int][2]int64 {
 	}
 	for _, line := range strings.Split(r.Stdout, "\n") {
 		f := strings.Fields(line)
-		// #uid  bused bsoft bhard bwarn/grace iused isoft ihard iwarn/grace
+		// #uid  bused bsoft bhard bwarn [grace]  iused isoft ihard iwarn [grace] — süre alanı "[--------]" ya da
+		// "[7 days]" gibi boşluklu olabildiğinden yalnızca sayı alanları sırayla okunur (kullanıcı bildirimi: inode 0)
 		if len(f) < 8 || !strings.HasPrefix(f[0], "#") {
 			continue
 		}
@@ -846,7 +858,24 @@ func quotaUsage(ctx context.Context) map[int][2]int64 {
 		if err != nil {
 			continue
 		}
-		out[uid] = [2]int64{parseInt(f[1]), parseInt(f[5])}
+		nums := []int64{}
+		inBracket := false
+		for _, x := range f[1:] {
+			if strings.HasPrefix(x, "[") {
+				inBracket = !strings.HasSuffix(x, "]")
+				continue
+			}
+			if inBracket {
+				inBracket = !strings.HasSuffix(x, "]")
+				continue
+			}
+			if n, err := strconv.ParseInt(x, 10, 64); err == nil {
+				nums = append(nums, n)
+			}
+		}
+		if len(nums) >= 5 {
+			out[uid] = [2]int64{nums[0], nums[4]}
+		}
 	}
 	return out
 }

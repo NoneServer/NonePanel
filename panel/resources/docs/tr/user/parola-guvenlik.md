@@ -31,6 +31,12 @@ Kod kabul edilmiyorsa telefonunun saati yanlış olabilir; saati otomatik yap.
 
 Telefonunu ve kurtarma kodlarını birlikte kaybettiysen hizmet sağlayıcın kimliğini doğruladıktan sonra iki aşamalı doğrulamayı kapatabilir.
 
+## SFTP anahtarları
+
+Parola yerine SSH anahtarıyla SFTP girişi (FileZilla, WinSCP, terminal). **Yeni açık anahtar** kutusuna `.pub` dosyasının içeriğini (ör. `ssh-ed25519 AAAA… ad`) yapıştır, isteğe bağlı bir ad ver ve **Anahtar ekle**. En fazla 20 anahtar; ed25519, ECDSA ya da en az 2048 bit RSA. **Özel anahtarını asla paylaşma.** Parolayla giriş açık kalır. Kaldırmak için anahtarın yanındaki çöp kutusu.
+
+Anahtarın yoksa bilgisayarında: `ssh-keygen -t ed25519` (Windows'ta PowerShell'de de çalışır); oluşan `id_ed25519.pub` dosyasının içeriğini ekle.
+
 ## Açık oturumlar
 
 Hesabınla açık oturumlar (tarayıcı, IP, son etkinlik). Kullandığın oturum **bu oturum** olarak işaretlidir. **hizmet sağlayıcın** etiketi, hizmet sağlayıcının destek için panelini açtığını gösterir. **Diğer oturumları kapat**: bu tarayıcı dışındaki tüm oturumlar kapanır.

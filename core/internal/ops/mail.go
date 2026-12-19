@@ -41,6 +41,21 @@ type MailBox struct {
 	Forward  []string  `json:"forward,omitempty"`   // gelen e-postaların kopyası/aktarımı
 	KeepCopy bool      `json:"keep_copy,omitempty"` // yönlendirirken kutuda da kalsın
 	Created  time.Time `json:"created"`
+	// karar #129: panelden otomatik yanıt, gönderen listeleri ve spam işlemi (kutunun ~/.np.sieve betiği)
+	AutoReply  *MailAutoReply `json:"auto_reply,omitempty"`
+	Allow      []string       `json:"allow,omitempty"`       // her zaman gelen kutusuna (spam sayılmaz)
+	Block      []string       `json:"block,omitempty"`       // sessizce silinir
+	SpamAction string         `json:"spam_action,omitempty"` // "" (Junk klasörü) | inbox | delete
+}
+
+// MailAutoReply tatil / otomatik yanıt
+type MailAutoReply struct {
+	Enabled bool   `json:"enabled"`
+	Subject string `json:"subject"`
+	Body    string `json:"body"`
+	From    string `json:"from,omitempty"`  // YYYY-AA-GG (boş: hemen)
+	Until   string `json:"until,omitempty"` // YYYY-AA-GG (boş: kapatılana kadar)
+	Days    int    `json:"days"`            // aynı göndericiye en fazla kaç günde bir
 }
 
 type MailCert struct {
@@ -50,13 +65,14 @@ type MailCert struct {
 }
 
 type MailDomain struct {
-	Name    string              `json:"name"`
-	Account string              `json:"account"`
-	DKIM    string              `json:"dkim"` // DNS TXT değeri (p=…)
-	Cert    MailCert            `json:"cert"`
-	Boxes   map[string]*MailBox `json:"boxes"`
-	Aliases map[string][]string `json:"aliases"` // yerel ad → hedefler (tam adres)
-	Created time.Time           `json:"created"`
+	CatchAll string              `json:"catch_all,omitempty"` // karar #129: bilinmeyen adreslere gelenler bu adrese
+	Name     string              `json:"name"`
+	Account  string              `json:"account"`
+	DKIM     string              `json:"dkim"` // DNS TXT değeri (p=…)
+	Cert     MailCert            `json:"cert"`
+	Boxes    map[string]*MailBox `json:"boxes"`
+	Aliases  map[string][]string `json:"aliases"` // yerel ad → hedefler (tam adres)
+	Created  time.Time           `json:"created"`
 }
 
 type MailLimits struct {
@@ -210,6 +226,11 @@ type mailBoxOut struct {
 	KeepCopy bool     `json:"keep_copy"`
 	SentHour int      `json:"sent_hour"`
 	Created  string   `json:"created"`
+	// karar #129
+	AutoReply  *MailAutoReply `json:"auto_reply"`
+	Allow      []string       `json:"allow"`
+	Block      []string       `json:"block"`
+	SpamAction string         `json:"spam_action"`
 }
 
 // mailList bir hesabın (ya da username boşsa tümünün) posta alan adlarını, kutularını ve yönlendirmelerini döndürür
@@ -267,7 +288,8 @@ func mailList(ctx context.Context, raw json.RawMessage) (any, *Error) {
 			b := d.Boxes[l]
 			addr := l + "@" + n
 			boxes = append(boxes, mailBoxOut{Address: addr, Local: l, QuotaMB: b.QuotaMB, UsedKB: usage[addr][0], Messages: usage[addr][1],
-				Disabled: b.Disabled, Forward: nz(b.Forward), KeepCopy: b.KeepCopy, SentHour: policyCount(addr), Created: b.Created.Format(time.RFC3339)})
+				Disabled: b.Disabled, Forward: nz(b.Forward), KeepCopy: b.KeepCopy, SentHour: policyCount(addr), Created: b.Created.Format(time.RFC3339),
+				AutoReply: b.AutoReply, Allow: nz(b.Allow), Block: nz(b.Block), SpamAction: b.SpamAction})
 		}
 		aliases := []map[string]any{}
 		al := []string{}
@@ -295,7 +317,7 @@ func mailList(ctx context.Context, raw json.RawMessage) (any, *Error) {
 				mxOK = true
 			}
 		}
-		doms = append(doms, map[string]any{"name": n, "account": d.Account, "boxes": boxes, "aliases": aliases, "mx": mx, "mx_ok": mxOK,
+		doms = append(doms, map[string]any{"name": n, "account": d.Account, "boxes": boxes, "aliases": aliases, "mx": mx, "mx_ok": mxOK, "catch_all": d.CatchAll,
 			"dkim_record": map[string]string{"name": mailSelector + "._domainkey." + n, "value": d.DKIM},
 			"cert":        map[string]any{"ok": !d.Cert.NotAfter.IsZero() && time.Now().Before(d.Cert.NotAfter), "not_after": d.Cert.NotAfter, "error": d.Cert.LastError},
 			"webmail":     "https://mail." + n, "host": "mail." + n})
@@ -433,19 +455,45 @@ func mailBoxDir(st AccountState, dom, local string) error {
 
 func mailBoxUpdate(ctx context.Context, raw json.RawMessage) (any, *Error) {
 	var p struct {
-		Username string    `json:"username"`
-		Address  string    `json:"address"`
-		Password *string   `json:"password"`
-		QuotaMB  *int      `json:"quota_mb"`
-		Disabled *bool     `json:"disabled"`
-		Forward  *[]string `json:"forward"`
-		KeepCopy *bool     `json:"keep_copy"`
+		Username string         `json:"username"`
+		Address  string         `json:"address"`
+		Password *string        `json:"password"`
+		QuotaMB  *int           `json:"quota_mb"`
+		Disabled *bool          `json:"disabled"`
+		Forward  *[]string      `json:"forward"`
+		KeepCopy *bool          `json:"keep_copy"`
+		Auto     *MailAutoReply `json:"auto_reply"`
+		Allow    *[]string      `json:"allow"`
+		Block    *[]string      `json:"block"`
+		Spam     *string        `json:"spam_action"`
 	}
 	if e := decodeParams(raw, &p); e != nil {
 		return nil, e
 	}
 	if e := needMail(); e != nil {
 		return nil, e
+	}
+	if p.Auto != nil {
+		if e := checkAutoReply(p.Auto); e != nil {
+			return nil, e
+		}
+	}
+	var allow, block []string
+	for _, x := range []struct {
+		in  *[]string
+		out *[]string
+	}{{p.Allow, &allow}, {p.Block, &block}} {
+		if x.in == nil {
+			continue
+		}
+		l, e := cleanSenderList(*x.in)
+		if e != nil {
+			return nil, e
+		}
+		*x.out = l
+	}
+	if p.Spam != nil && *p.Spam != "" && *p.Spam != "inbox" && *p.Spam != "delete" && *p.Spam != "junk" {
+		return nil, Errf("invalid_params", "spam işlemi junk, inbox ya da delete olmalı")
 	}
 	hash := ""
 	if p.Password != nil {
@@ -494,6 +542,19 @@ func mailBoxUpdate(ctx context.Context, raw json.RawMessage) (any, *Error) {
 	}
 	if p.KeepCopy != nil {
 		b.KeepCopy = *p.KeepCopy
+	}
+	if p.Auto != nil {
+		a := *p.Auto
+		b.AutoReply = &a
+	}
+	if p.Allow != nil {
+		b.Allow = allow
+	}
+	if p.Block != nil {
+		b.Block = block
+	}
+	if p.Spam != nil {
+		b.SpamAction = strings.TrimPrefix(*p.Spam, "junk")
 	}
 	if err := s.save(); err != nil {
 		return nil, Errf("failed", "%v", err)
@@ -673,6 +734,7 @@ func mailForgetDomain(s *mailState, dom string) {
 	delete(s.Domains, dom)
 	_ = os.Remove(filepath.Join(mailDKIMDir, dom+"."+mailSelector+".key"))
 	_ = os.RemoveAll(filepath.Join(mailCertDir, dom))
+	_ = os.RemoveAll(filepath.Join(mailAutoconfDir, dom))
 }
 
 // MailAccountGone hesap silinince ya da alan adı kaldırılınca çağrılır (kutuların dosyaları hesapla birlikte gider)
@@ -808,6 +870,25 @@ func mailDNSRecords(ctx context.Context, dom, dkim string) {
 	set(dom, "MX", "10 mail."+dom+".")
 	set(dom, "TXT", "v=spf1 a mx ~all")
 	set("_dmarc."+dom, "TXT", "v=DMARC1; p=none")
+	mailClientDNS(ctx, zone, dom, have)
+}
+
+// mailClientDNS e-posta programlarının otomatik ayarı için kayıtlar (karar #129); var olanlara dokunmaz
+func mailClientDNS(ctx context.Context, zone, dom string, have map[string]bool) {
+	set := func(name, typ string, recs ...string) {
+		if have[name+" "+typ] || have[name+" CNAME"] {
+			return
+		}
+		_, _ = callOp(ctx, "dns.rrset.set", map[string]any{"zone": zone, "name": name + ".", "type": typ, "records": recs})
+	}
+	m := "mail." + dom + "."
+	set("autoconfig."+dom, "CNAME", m)
+	set("autodiscover."+dom, "CNAME", m)
+	set("_imaps._tcp."+dom, "SRV", "0 1 993 "+m)
+	set("_pop3s._tcp."+dom, "SRV", "10 1 995 "+m)
+	set("_submissions._tcp."+dom, "SRV", "0 1 465 "+m)
+	set("_submission._tcp."+dom, "SRV", "10 1 587 "+m)
+	set("_autodiscover._tcp."+dom, "SRV", "0 0 443 "+m)
 }
 
 // ---------------------------------------------------------------- mail.<alan adı> sertifikası
@@ -931,6 +1012,15 @@ func mailSync(ctx context.Context) *Error {
 		}
 	}
 	var domains, boxes, aliases, senders, sni, users, dsni strings.Builder
+	sums := map[string]string{} // kutu → son yazılan betiğin özeti (gereksiz yazmayı önler)
+	readJSON(mailSieveSums, &sums)
+	oldSums := len(sums)
+	sumsChanged := false
+	defer func() {
+		if sumsChanged || len(sums) != oldSums {
+			_ = writeJSON(mailSieveSums, sums)
+		}
+	}()
 	webDomains := []string{}
 	names := []string{}
 	for n := range s.Domains {
@@ -946,6 +1036,7 @@ func mailSync(ctx context.Context) *Error {
 		lim := s.limits(d.Account)
 		fmt.Fprintf(&domains, "%s OK\n", n)
 		webDomains = append(webDomains, n)
+		mailWriteAutoconf(n)
 		locals := []string{}
 		for l := range d.Boxes {
 			locals = append(locals, l)
@@ -961,6 +1052,12 @@ func mailSync(ctx context.Context) *Error {
 					to = append([]string{addr}, b.Forward...)
 				}
 				fmt.Fprintf(&aliases, "%s %s\n", addr, strings.Join(to, ","))
+			} else if d.CatchAll != "" {
+				// catch-all varken kutunun kendisi "@alan" satırına düşmesin
+				fmt.Fprintf(&aliases, "%s %s\n", addr, addr)
+			}
+			if mailWriteSieve(ctx, st, n, l, b, sums) {
+				sumsChanged = true
 			}
 			fmt.Fprintf(&senders, "%s %s\n", addr, addr)
 			home := filepath.Join(homeRoot, st.Username, "mail", n, l)
@@ -975,6 +1072,9 @@ func mailSync(ctx context.Context) *Error {
 			al = append(al, l)
 		}
 		sort.Strings(al)
+		if d.CatchAll != "" {
+			fmt.Fprintf(&aliases, "@%s %s\n", n, d.CatchAll)
+		}
 		for _, l := range al {
 			to := d.Aliases[l]
 			fmt.Fprintf(&aliases, "%s@%s %s\n", l, n, strings.Join(to, ","))
@@ -1059,16 +1159,16 @@ func mailWriteWebmail(ctx context.Context, doms []string) *Error {
 		fmt.Fprintf(&b, `server {
     listen 80;
     listen [::]:80;
-    server_name mail.%[1]s;
+    server_name mail.%[1]s autoconfig.%[1]s autodiscover.%[1]s;
     access_log off;
     location ^~ /.well-known/acme-challenge/ { default_type text/plain; alias /var/lib/nonepanel/acme-challenge/; }
-    location / { return 301 https://$host$request_uri; }
+%[5]s    location / { return 301 https://mail.%[1]s$request_uri; }
 }
 server {
     listen 443 ssl;
     listen [::]:443 ssl;
     http2 on;
-    server_name mail.%[1]s;
+    server_name mail.%[1]s autoconfig.%[1]s autodiscover.%[1]s;
     ssl_certificate %[2]s;
     ssl_certificate_key %[3]s;
     ssl_protocols TLSv1.2 TLSv1.3;
@@ -1093,8 +1193,8 @@ server {
         fastcgi_hide_header X-Powered-By;
     }
     location ~ \.php$ { return 404; }
-}
-`, n, crt, key, mailFpmSock)
+%[5]s}
+`, n, crt, key, mailFpmSock, mailAutoconfLocs(n))
 	}
 	if old, _ := os.ReadFile(mailWebConf); string(old) == b.String() {
 		return nil

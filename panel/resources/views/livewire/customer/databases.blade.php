@@ -38,6 +38,8 @@
                     <span class="text-[13px] np-muted">{{ number_format($d['size_mb'], 1, ',', '.') }} MB · {{ __(':n tablo', ['n' => $d['tables']]) }}</span>
                     <div class="ml-auto flex gap-2">
                         <button type="button" wire:click="open('grant', '{{ $d['name'] }}')" class="np-btn !py-1.5 text-[13px]">{{ __('Kullanıcı yetkilendir') }}</button>
+                        <button type="button" wire:click="export('{{ $d['name'] }}')" class="np-btn !py-1.5 text-[13px]" wire:loading.attr="disabled" wire:target="export('{{ $d['name'] }}')"><span wire:loading.remove wire:target="export('{{ $d['name'] }}')">{{ __('Dışa aktar') }}</span><span wire:loading wire:target="export('{{ $d['name'] }}')">{{ __('Aktarılıyor…') }}</span></button>
+                        <button type="button" wire:click="open('import', '{{ $d['name'] }}')" class="np-btn !py-1.5 text-[13px]">{{ __('İçe aktar') }}</button>
                         <button type="button" wire:click="open('deleteDb', '{{ $d['name'] }}')" class="np-btn !py-1.5 text-[13px]" aria-label="{{ __(':n sil', ['n' => $d['name']]) }}"><x-icon name="trash" :size="14" /></button>
                     </div>
                 </div>
@@ -103,6 +105,18 @@
                     <h2 id="dm-title" class="text-xl font-bold">{{ __('Veritabanını sil') }}</h2>
                     <p class="mt-2 text-sm np-muted">{{ __('Silmeden önce bir yedek alınır ve sunucuda saklanır. Onaylamak için :db yaz.', ['db' => $mDb]) }}</p>
                     <input wire:model="confirm" class="np-input mt-4 font-mono" autocomplete="off" spellcheck="false">{!! $err('confirm') !!}
+                @elseif ($modal === 'import')
+                    <h2 id="dm-title" class="text-xl font-bold">{{ __(':db içine aktar', ['db' => $mDb]) }}</h2>
+                    <p class="mt-2 text-sm np-muted">{{ __('Bir .sql ya da .sql.gz döküm dosyasını bu veritabanına yükler. Dosyayı önce Dosya yöneticisi ya da SFTP ile hesabına yükle (ör. backups klasörüne). Aynı adlı tablolar dökümdekiyle değiştirilir; emin değilsen önce Dışa aktar ile yedek al.') }}</p>
+                    <div class="mt-4 flex flex-col gap-2"><label for="dm-p" class="text-[13px] font-semibold">{{ __('Dosya') }}</label>
+                        @if ($sqlFiles)
+                            <select id="dm-p" wire:model="mPath" class="np-input font-mono text-[13px]">@foreach ($sqlFiles as $f)<option value="{{ $f }}">{{ $f }}</option>@endforeach</select>
+                        @else
+                            <input id="dm-p" wire:model="mPath" class="np-input font-mono" placeholder="backups/yedek.sql.gz" spellcheck="false">
+                            <p class="text-[12px] np-muted">{{ __('Home klasörüne göre yol. backups ve public_html klasörlerinde .sql dosyası bulunamadı.') }}</p>
+                        @endif
+                        {!! $err('mPath') !!}</div>
+                    <p class="mt-3 text-[12px] np-muted">{{ __('İçe aktarma, bu veritabanına tam yetkili kullanıcınla yapılır; döküm başka veritabanlarına dokunamaz.') }}</p>
                 @elseif ($modal === 'deleteUser')
                     <h2 id="dm-title" class="text-xl font-bold">{{ __('Kullanıcıyı sil') }}</h2>
                     <p class="mt-2 text-sm np-muted">{{ __(':u silinecek; bu kullanıcıyla bağlanan siteler çalışmaz.', ['u' => $mUser]) }}</p>
@@ -122,7 +136,7 @@
                         <button type="button" wire:click="close" class="np-btn np-btn-primary">{{ __('Kapat') }}</button>
                     @else
                         <button type="button" wire:click="close" class="np-btn">{{ __('Vazgeç') }}</button>
-                        <button type="submit" class="np-btn np-btn-primary" wire:loading.attr="disabled" wire:target="save">{{ in_array($modal, ['deleteDb', 'deleteUser'], true) ? __('Sil') : ($modal === 'password' ? __('Parola oluştur') : __('Kaydet')) }}</button>
+                        <button type="submit" class="np-btn np-btn-primary" wire:loading.attr="disabled" wire:target="save">{{ in_array($modal, ['deleteDb', 'deleteUser'], true) ? __('Sil') : ($modal === 'password' ? __('Parola oluştur') : ($modal === 'import' ? __('İçe aktar') : __('Kaydet'))) }}</button>
                     @endif
                 </div>
             </form>

@@ -128,9 +128,16 @@ func EnsurePages() {
 }
 
 // sitePagesRules vhost'a eklenen hata sayfası kuralları (yalnızca nginx'in ürettiği yanıtlar)
-func sitePagesRules() string {
-	return "    error_page 403 " + pagesLocation + "403.html;\n" +
-		"    error_page 404 " + pagesLocation + "404.html;\n" +
-		"    error_page 500 502 503 504 " + pagesLocation + "50x.html;\n" +
-		"    location ^~ " + pagesLocation + " { internal; ssi on; alias " + pagesDir + "/; }\n"
+func sitePagesRules(own map[string]string) string {
+	var b strings.Builder
+	def := map[string]string{"403": "403.html", "404": "404.html", "500": "50x.html", "502": "50x.html", "503": "50x.html", "504": "50x.html"}
+	for _, code := range []string{"403", "404", "500", "502", "503", "504"} {
+		if p := own[code]; p != "" { // sitenin kendi sayfası (karar #130)
+			fmt.Fprintf(&b, "    error_page %s %s;\n", code, p)
+		} else {
+			fmt.Fprintf(&b, "    error_page %s %s%s;\n", code, pagesLocation, def[code])
+		}
+	}
+	b.WriteString("    location ^~ " + pagesLocation + " { internal; ssi on; alias " + pagesDir + "/; }\n")
+	return b.String()
 }

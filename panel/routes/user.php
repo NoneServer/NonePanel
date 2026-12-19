@@ -26,6 +26,8 @@ Route::get('/_np/pma-auth', [CustomerPma::class, 'auth'])->name('u.pma-auth');
 Route::middleware('customer')->group(function () {
     Route::post('/cikis', [AuthController::class, 'logout'])->name('u.logout');
     Route::get('/', Customer\Dashboard::class)->name('u.dashboard');
+    Route::get('/istatistikler', Customer\Stats::class)->name('u.stats');
+    Route::get('/ip-engelleme', Customer\SiteTools::class)->name('u.sitetools');
     Route::get('/veritabanlari', Customer\Databases::class)->name('u.databases');
     Route::get('/parola', Customer\Password::class)->name('u.password');
     Route::get('/alan-adlari', Customer\Domains::class)->name('u.domains');
@@ -49,6 +51,7 @@ Route::middleware('customer')->group(function () {
     Route::get('/ftp', Customer\Ftp::class)->name('u.ftp');
     Route::get('/e-posta', Customer\Mail::class)->name('u.mail');
     Route::get('/e-posta/webmail', [\App\Http\Controllers\WebmailController::class, 'customer'])->middleware('throttle:30,1')->name('u.mail.webmail');
+    Route::get('/e-posta/ayar-dosyasi', [\App\Http\Controllers\WebmailController::class, 'profileCustomer'])->name('u.mail.profile');
     Route::post('/dosyalar/yukle', [\App\Http\Controllers\FileTransferController::class, 'upload'])->middleware('throttle:900,1')->name('u.files.upload');
     Route::get('/dosyalar/indir/{token}', [\App\Http\Controllers\FileTransferController::class, 'download'])->where('token', '[a-f0-9]{32}')->name('u.files.download');
     Route::get('/yedekler', Customer\Backups::class)->name('u.backups');

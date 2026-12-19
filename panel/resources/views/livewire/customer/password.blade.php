@@ -67,6 +67,43 @@
             <div class="flex justify-end"><button type="button" wire:click="start2fa" class="np-btn np-btn-primary">{{ __('Aç') }}</button></div>
         @endif
     </section>
+    {{-- SFTP anahtarları (karar #130) --}}
+    <section class="np-card np-rise flex max-w-[760px] flex-col gap-4 !p-6" wire:init="loadKeys">
+        <div>
+            <h2 class="text-[16px] font-bold">{{ __('SFTP anahtarları') }}</h2>
+            <p class="mt-1 text-[13px] np-muted">{{ __('Parola yerine SSH anahtarıyla SFTP girişi (FileZilla, WinSCP, terminal). Yalnızca açık anahtarı (.pub dosyasının içeriği) ekle; özel anahtarını kimseyle paylaşma. Parolayla giriş açık kalır.') }}</p>
+        </div>
+        @if ($keys)
+            <div class="flex flex-col">
+                @foreach ($keys as $k)
+                    <div class="flex flex-wrap items-center gap-3 border-b py-2 text-[13px] last:border-0" style="border-color:var(--border)" wire:key="k-{{ $k['fingerprint'] }}">
+                        <span class="font-semibold">{{ $k['comment'] ?: __('(adsız)') }}</span>
+                        <span class="np-muted">{{ $k['type'] }}</span>
+                        <span class="min-w-0 flex-1 truncate font-mono text-[12px] np-muted" title="{{ $k['fingerprint'] }}">{{ $k['fingerprint'] }}</span>
+                        <button type="button" wire:click="$set('askKey', '{{ $k['fingerprint'] }}')" class="np-btn !h-8 !w-8 !p-0 inline-flex items-center justify-center" aria-label="{{ __(':n anahtarını kaldır', ['n' => $k['comment'] ?: $k['fingerprint']]) }}"><x-icon name="trash" :size="14" /></button>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+        <form wire:submit="addKey" class="flex flex-col gap-2">
+            <label for="k-new" class="text-[13px] font-semibold">{{ __('Yeni açık anahtar') }}</label>
+            <textarea id="k-new" wire:model="newKey" rows="3" class="np-input !h-auto py-2.5 font-mono text-[12px]" placeholder="ssh-ed25519 AAAAC3Nza… kullanici@bilgisayar" spellcheck="false"></textarea>
+            <div class="flex flex-wrap items-end gap-2">
+                <div class="flex min-w-[200px] flex-1 flex-col gap-1.5"><label for="k-name" class="text-[13px] font-semibold">{{ __('Ad (isteğe bağlı)') }}</label><input id="k-name" wire:model="keyName" maxlength="60" class="np-input" placeholder="{{ __('ör. ofis bilgisayarı') }}"></div>
+                <button type="submit" class="np-btn np-btn-primary" wire:loading.attr="disabled" wire:target="addKey">{{ __('Anahtar ekle') }}</button>
+            </div>
+            @error('newKey')<p class="text-[13px]" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@enderror
+        </form>
+    </section>
+    @if ($askKey)
+        <div class="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-start sm:pt-[18vh]" style="background:var(--scrim)" x-data x-on:keydown.escape.window="$wire.set('askKey', null)" wire:key="k-ask">
+            <div role="dialog" aria-modal="true" aria-labelledby="k-ask-t" class="np-rise w-full max-w-[440px] rounded-3xl border p-7" style="background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-modal)" x-trap.noscroll="true">
+                <h2 id="k-ask-t" class="text-xl font-bold">{{ __('Anahtar kaldırılsın mı?') }}</h2>
+                <p class="mt-2 text-sm np-muted">{{ __('Bu anahtarla SFTP girişi artık yapılamaz.') }}</p>
+                <div class="mt-6 flex justify-end gap-2.5"><button type="button" wire:click="$set('askKey', null)" class="np-btn">{{ __('Vazgeç') }}</button><button type="button" wire:click="removeKey" class="np-btn np-btn-primary">{{ __('Kaldır') }}</button></div>
+            </div>
+        </div>
+    @endif
     {{-- oturumlar ve son girişler (karar #104) --}}
     <section class="np-card np-rise flex max-w-[760px] flex-col gap-4 !p-6">
         <div class="flex flex-wrap items-center justify-between gap-3">

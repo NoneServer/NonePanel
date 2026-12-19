@@ -31,6 +31,12 @@ If the code is rejected your phone's clock may be wrong; set it to automatic.
 
 If you lost both your phone and your recovery codes, your hosting provider can turn two-factor authentication off after verifying your identity.
 
+## SFTP keys
+
+SFTP login with an SSH key instead of a password (FileZilla, WinSCP, terminal). Paste the contents of your `.pub` file (e.g. `ssh-ed25519 AAAA… name`) into **New public key**, optionally give it a name and press **Add key**. Up to 20 keys; ed25519, ECDSA or RSA of at least 2048 bits. **Never share your private key.** Password login stays on. Remove a key with the bin next to it.
+
+If you don't have a key, on your computer: `ssh-keygen -t ed25519` (works in Windows PowerShell too); add the contents of the resulting `id_ed25519.pub`.
+
 ## Open sessions
 
 Sessions open with your account (browser, IP, last activity). The one you are using is marked **this session**. The **your provider** label shows that your provider opened your panel for support. **Sign out other sessions**: every session except this browser is closed.

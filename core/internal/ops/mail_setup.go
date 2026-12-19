@@ -337,7 +337,8 @@ plugin {
   quota_rule = *:storage=0
   quota_grace = 5%%
   sieve = file:~/sieve;active=~/.dovecot.sieve
-  sieve_before = /etc/dovecot/sieve/spam.sieve
+  # kutu başına NonePanel betiği: izin/engel listeleri, spam işlemi, otomatik yanıt (karar #129)
+  sieve_before = ~/.np.sieve
   sieve_max_redirects = 4
 }
 

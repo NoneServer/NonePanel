@@ -36,6 +36,54 @@ class Password extends Component
         $this->dispatch('toast', type: 'ok', message: trans_choice(':n oturum kapatıldı.|:n oturum kapatıldı.', $n, ['n' => $n]));
     }
 
+    // SFTP anahtarları (karar #130)
+    public array $keys = [];
+    public string $newKey = '';
+    public string $keyName = '';
+    public ?string $askKey = null;
+
+    public function loadKeys(CustomerCore $core): void
+    {
+        try {
+            $this->keys = $core->call('sftp.keys.list', timeout: 20)['keys'] ?? [];
+        } catch (NoneCoreException) {
+            $this->keys = [];
+        }
+    }
+
+    public function addKey(CustomerCore $core): void
+    {
+        $this->resetErrorBag('newKey');
+        if (trim($this->newKey) === '') {
+            $this->addError('newKey', __('Açık anahtarı yapıştır.'));
+
+            return;
+        }
+        try {
+            $core->call('sftp.keys.add', ['key' => trim($this->newKey), 'name' => trim($this->keyName)], timeout: 30);
+            $this->reset('newKey', 'keyName');
+            $this->dispatch('toast', type: 'ok', message: __('Anahtar eklendi; SFTP\'ye artık bu anahtarla da girebilirsin.'));
+        } catch (NoneCoreException $e) {
+            $this->addError('newKey', $e->getMessage());
+        }
+        $this->loadKeys($core);
+    }
+
+    public function removeKey(CustomerCore $core): void
+    {
+        if ($this->askKey === null) {
+            return;
+        }
+        try {
+            $core->call('sftp.keys.remove', ['fingerprint' => $this->askKey], timeout: 30);
+            $this->dispatch('toast', type: 'ok', message: __('Anahtar kaldırıldı.'));
+        } catch (NoneCoreException $e) {
+            $this->dispatch('toast', type: 'error', message: $e->getMessage());
+        }
+        $this->askKey = null;
+        $this->loadKeys($core);
+    }
+
     public function save(CustomerCore $core): void
     {
         $me = auth('customer')->user();

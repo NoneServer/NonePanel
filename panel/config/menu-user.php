@@ -3,12 +3,14 @@
 // Müşteri paneli menüsü (karar #89). Yapısı config/menu.php ile aynı; 'route' yoksa "yakında".
 return [
     ['key' => 'dashboard', 'label' => 'Genel bakış', 'icon' => 'home', 'route' => 'u.dashboard'],
+    ['key' => 'stats', 'label' => 'Ziyaretçi istatistikleri', 'icon' => 'list', 'route' => 'u.stats'],
     ['key' => 'ai', 'label' => 'Asistan', 'icon' => 'sparkle', 'route' => 'u.ai', 'feature' => 'ai_assistant'],
     ['key' => 'u-support', 'label' => 'Destek', 'icon' => 'mail', 'route' => 'u.support'],
     ['key' => 'domains', 'label' => 'Alan adları', 'icon' => 'globe', 'children' => [
         ['label' => 'Alan adları ve SSL', 'route' => 'u.domains'],
         ['label' => 'Yönlendirmeler', 'route' => 'u.redirects'],
         ['label' => 'Erişim koruması', 'route' => 'u.access'],
+        ['label' => 'IP engelleme ve hata sayfaları', 'route' => 'u.sitetools'],
         ['label' => 'Apache modu', 'route' => 'u.apache', 'feature' => 'apache_compat'],
         ['label' => 'DNS kayıtları', 'route' => 'u.dns'],
     ]],

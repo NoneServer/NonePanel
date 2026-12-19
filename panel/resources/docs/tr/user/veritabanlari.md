@@ -24,6 +24,12 @@ MariaDB (MySQL uyumlu) veritabanların ve kullanıcıların. Adlar hesabının �
 - **Yeni parola:** yeni parola bir kez gösterilir. Bu kullanıcıyı kullanan sitenin ayar dosyasını (ör. `wp-config.php`) güncellemen gerekir.
 - **Kullanıcıyı sil:** bu kullanıcıyla bağlanan siteler çalışmaz.
 
+## İçe ve dışa aktarma
+
+- **Dışa aktar:** veritabanının tamamı `backups` klasörüne `.sql.gz` olarak kaydedilir (ör. `backups/hesap_wp-20261220-101500.sql.gz`). [Dosya yöneticisi](dosya-yoneticisi)'nden indirebilirsin; dosya disk kotandan düşer.
+- **İçe aktar:** `.sql` ya da `.sql.gz` döküm dosyasını veritabanına yükler. Dosyayı önce Dosya yöneticisi ya da SFTP ile hesabına yükle (ör. `backups` klasörüne); pencere `backups` ve `public_html`'deki dosyaları listeler. Aynı adlı tablolar dökümdekiyle değiştirilir; emin değilsen önce dışa aktar.
+- İçe aktarma, veritabanına tam yetkili kullanıcınla yapılır; döküm başka veritabanlarına dokunamaz. Önce veritabanına bir kullanıcı yetkilendirmen gerekir.
+
 ## Veritabanını silmek
 
 **Sil**: silmeden önce bir yedek alınır ve sunucuda saklanır. Onaylamak için veritabanı adını yaz.

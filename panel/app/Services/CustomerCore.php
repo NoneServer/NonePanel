@@ -27,6 +27,12 @@ class CustomerCore extends NoneCore
         'db.user.password' => ['username', ['user', 'password']],
         'db.user.delete' => ['username', ['user']],
         'db.grant' => ['username', ['db', 'user', 'level']],
+        'db.export' => ['username', ['name']],              // ~/backups'a .sql.gz (karar #130)
+        'db.import' => ['username', ['name', 'path']],      // hesabın kendi dosyasından, kendi kullanıcısıyla
+        'domain.rules.patch' => ['username', ['host', 'deny_ips', 'error_pages']], // IP engeli ve hata sayfaları (karar #130)
+        'sftp.keys.list' => ['username', []],
+        'sftp.keys.add' => ['username', ['key', 'name']],
+        'sftp.keys.remove' => ['username', ['fingerprint']],
         'mysql.pma.token' => ['username', []],      // yalnızca kendi hesabı; "all" asla
         'domain.list' => ['username', []],
         'domain.add' => ['username', ['name', 'kind', 'www', 'docroot']],
@@ -73,9 +79,12 @@ class CustomerCore extends NoneCore
         'ssl.set' => ['username', ['domain', 'force_https', 'auto_renew']],
         'ssl.remove' => ['username', ['domain']],
         // e-posta (karar #124): yalnızca kendi alan adları; sınırları NoneCore da denetler
+        // ziyaretçi istatistikleri (karar #128): yalnızca kendi siteleri (NoneCore hesap kaydında denetler)
+        'stats.site' => ['username', ['host', 'days']],
         'mail.list' => ['username', ['usage']],
         'mail.box.create' => ['username', ['domain', 'local', 'password', 'quota_mb']],
-        'mail.box.update' => ['username', ['address', 'password', 'quota_mb', 'disabled', 'forward', 'keep_copy']],
+        'mail.box.update' => ['username', ['address', 'password', 'quota_mb', 'disabled', 'forward', 'keep_copy', 'auto_reply', 'allow', 'block', 'spam_action']],
+        'mail.domain.set' => ['username', ['domain', 'catch_all']],
         'mail.sso' => ['username', ['address']], // panelden tek tıkla webmail (karar #125)
         'mail.box.delete' => ['username', ['address', 'confirm']],
         'mail.alias.set' => ['username', ['domain', 'local', 'to']],

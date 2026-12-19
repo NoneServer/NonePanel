@@ -105,6 +105,7 @@
                         </div>
                         <div class="flex flex-wrap gap-2">
                             @if ($d)<button type="button" wire:click="open('info', '{{ $dn }}', '{{ $dn }}')" class="np-btn !h-9 inline-flex items-center gap-1.5 text-[13px]"><x-icon name="info" :size="15" />{{ __('Bağlantı ve DNS') }}</button>@endif
+                            @if ($d && $d['boxes'])<button type="button" wire:click="open('catchall', '{{ $dn }}', '{{ $dn }}')" class="np-btn !h-9 text-[13px]" title="{{ __('Bu alan adında olmayan adreslere gelen e-postalar') }}">{{ ($d['catch_all'] ?? '') ? __('Catch-all: :a', ['a' => $d['catch_all']]) : __('Catch-all') }}</button>@endif
                             <button type="button" wire:click="open('box', '', '{{ $dn }}')" class="np-btn !h-9 inline-flex items-center gap-1.5 text-[13px]" @disabled($boxFull || ! ($lim['enabled'] ?? true))><x-icon name="plus" :size="15" />{{ __('Kutu') }}</button>
                             @if ($d && ! $d['boxes'] && ! $d['aliases'])<button type="button" wire:click="open('disable', '{{ $dn }}')" class="np-btn !h-9 text-[13px]">{{ __('E-postayı kapat') }}</button>@endif
                         </div>
@@ -119,6 +120,8 @@
                                     @php $q = (int) $b['quota_mb']; $pct = $q > 0 ? min(100, round($b['used_kb'] / 1024 / $q * 100)) : 0; @endphp
                                     <tr wire:key="b-{{ $b['address'] }}">
                                         <td><div class="font-mono font-semibold">{{ $b['address'] }}</div>@if ($b['disabled'])<span class="text-[12px] font-semibold" style="color:var(--warning)">{{ __('kapalı: giriş yapılamaz') }}</span>@endif
+                                            @if ($b['auto_reply']['enabled'] ?? false)<div class="text-[12px]" style="color:var(--info)">{{ __('otomatik yanıt açık') }}</div>@endif
+                                            @if (($b['block'] ?? []) || ($b['allow'] ?? []) || ($b['spam_action'] ?? '') !== '')<div class="text-[12px] np-muted">{{ __('filtre: :a izinli, :b engelli · spam: :s', ['a' => count($b['allow'] ?? []), 'b' => count($b['block'] ?? []), 's' => match ($b['spam_action'] ?? '') { 'inbox' => __('gelen kutusu'), 'delete' => __('silinir'), default => __('Önemsiz klasörü') }]) }}</div>@endif
                                             @if ($b['forward'] ?? [])<div class="text-[12px] np-muted">{{ ($b['keep_copy'] ?? false) ? __('kopyası iletiliyor: :t', ['t' => implode(', ', $b['forward'])]) : __('yalnızca iletiliyor: :t', ['t' => implode(', ', $b['forward'])]) }}</div>@endif</td>
                                         <td>
                                             <div class="flex items-center justify-between gap-2 text-[12px]"><span class="font-mono">{{ $b['used_kb'] >= 1024 ? $num($b['used_kb'] / 1024, 1).' MB' : $b['used_kb'].' KB' }} / {{ $mb($q) }}</span><span class="np-muted">{{ __(':n ileti', ['n' => $b['messages']]) }}</span></div>
@@ -128,6 +131,8 @@
                                         <td class="text-right"><div class="inline-flex gap-1.5">
                                             @unless ($b['disabled'])<a href="{{ $webmailRoute($b['address']) }}" target="_blank" rel="noopener" class="np-btn !h-8 !px-2.5 inline-flex items-center gap-1 text-[12px]" title="{{ __('Parola sormadan webmail\'e gir') }}"><x-icon name="external" :size="13" />{{ __('Webmail') }}</a>@endunless
                                             <button type="button" wire:click="open('forward', '{{ $b['address'] }}')" class="np-btn !h-8 !px-2.5 text-[12px]">{{ __('Yönlendir') }}</button>
+                                            <button type="button" wire:click="open('auto', '{{ $b['address'] }}')" class="np-btn !h-8 !px-2.5 whitespace-nowrap text-[12px]">{{ __('Otomatik yanıt') }}</button>
+                                            <button type="button" wire:click="open('filters', '{{ $b['address'] }}')" class="np-btn !h-8 !px-2.5 text-[12px]">{{ __('Filtreler') }}</button>
                                             <button type="button" wire:click="open('password', '{{ $b['address'] }}')" class="np-btn !h-8 !px-2.5 text-[12px]">{{ __('Parola') }}</button>
                                             <button type="button" wire:click="open('quota', '{{ $b['address'] }}')" class="np-btn !h-8 !px-2.5 text-[12px]">{{ __('Kota') }}</button>
                                             <button type="button" wire:click="toggleBox('{{ $b['address'] }}')" class="np-btn !h-8 !w-8 !p-0 inline-flex items-center justify-center" aria-label="{{ $b['disabled'] ? __(':a aç', ['a' => $b['address']]) : __(':a kapat', ['a' => $b['address']]) }}" title="{{ $b['disabled'] ? __('Aç') : __('Kapat') }}"><x-icon :name="$b['disabled'] ? 'play' : 'pause'" :size="14" /></button>
@@ -229,6 +234,56 @@
                         </div>
                         <label class="flex items-start gap-3 text-sm"><input type="checkbox" wire:model="mKeep" class="mt-0.5 h-4 w-4"><span>{{ __('Kutuda da bir kopyası kalsın') }}<span class="block text-[12px] np-muted">{{ __('Kapalıysa e-postalar yalnızca iletilir, kutuya düşmez.') }}</span></span></label>
                         @break
+                    @case('auto')
+                        <h2 id="mm-t" class="text-xl font-bold">{{ __(':a otomatik yanıtı', ['a' => $target]) }}</h2>
+                        <label class="flex items-start gap-3 text-sm"><input type="checkbox" wire:model.live="mAutoOn" class="mt-0.5 h-4 w-4"><span>{{ __('Gelen e-postalara otomatik yanıt gönder') }}<span class="block text-[12px] np-muted">{{ __('Tatil, izin ya da "mesajın alındı" bildirimi için. Spam, toplu e-posta ve otomatik iletilere yanıt gönderilmez.') }}</span></span></label>
+                        <div class="flex flex-col gap-1.5">
+                            <label for="mm-sub" class="text-[13px] font-semibold">{{ __('Konu') }}</label>
+                            <input id="mm-sub" wire:model="mSubject" maxlength="200" class="np-input" @disabled(! $mAutoOn)>
+                        </div>
+                        <div class="flex flex-col gap-1.5">
+                            <label for="mm-body" class="text-[13px] font-semibold">{{ __('Mesaj') }}</label>
+                            <textarea id="mm-body" wire:model="mBody" rows="5" maxlength="4000" class="np-input !h-auto py-2.5 text-[13px]" placeholder="{{ __('Merhaba, 2 Ocak tarihine kadar izindeyim. Acil durumlarda destek@… adresine yazabilirsiniz.') }}" @disabled(! $mAutoOn)></textarea>
+                        </div>
+                        <div class="grid gap-3 sm:grid-cols-3">
+                            <div class="flex flex-col gap-1.5"><label for="mm-from" class="text-[13px] font-semibold">{{ __('Başlangıç') }}</label><input id="mm-from" type="date" wire:model="mFrom" class="np-input" @disabled(! $mAutoOn)></div>
+                            <div class="flex flex-col gap-1.5"><label for="mm-until" class="text-[13px] font-semibold">{{ __('Bitiş') }}</label><input id="mm-until" type="date" wire:model="mUntil" class="np-input" @disabled(! $mAutoOn)></div>
+                            <div class="flex flex-col gap-1.5"><label for="mm-days" class="text-[13px] font-semibold">{{ __('Aynı kişiye') }}</label>
+                                <select id="mm-days" wire:model="mDays" class="np-input" @disabled(! $mAutoOn)>@foreach ([1 => __('günde bir'), 3 => __('3 günde bir'), 7 => __('haftada bir')] as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
+                        </div>
+                        <p class="text-[12px] np-muted">{{ __('Tarihleri boş bırakırsan kapatana kadar geçerli olur.') }}</p>
+                        @break
+                    @case('filters')
+                        <h2 id="mm-t" class="text-xl font-bold">{{ __(':a filtreleri', ['a' => $target]) }}</h2>
+                        <fieldset class="flex flex-col gap-2">
+                            <legend class="mb-1 text-[13px] font-semibold">{{ __('Spam sayılan e-postalar') }}</legend>
+                            @foreach (['junk' => [__('Önemsiz (Junk) klasörüne taşı'), __('Önerilen; yanlışlıkla spam sayılanları oradan bulabilirsin.')], 'inbox' => [__('Gelen kutusuna bırak'), __('Konu başlığında spam işareti olur; filtreyi e-posta programın yapar.')], 'delete' => [__('Sil'), __('Geri alınamaz; yanlışlıkla spam sayılan e-postalar da kaybolur.')]] as $k => [$l, $h])
+                                <label class="flex items-start gap-3 text-sm"><input type="radio" wire:model="mSpam" value="{{ $k }}" class="mt-0.5 h-4 w-4"><span>{{ $l }}<span class="block text-[12px] np-muted">{{ $h }}</span></span></label>
+                            @endforeach
+                        </fieldset>
+                        <div class="flex flex-col gap-1.5">
+                            <label for="mm-allow" class="text-[13px] font-semibold">{{ __('Her zaman kabul et') }}</label>
+                            <textarea id="mm-allow" wire:model="mAllow" rows="3" class="np-input !h-auto py-2.5 font-mono text-[13px]" placeholder="patron@ornek.com&#10;@tedarikci.com"></textarea>
+                            <p class="text-[12px] np-muted">{{ __('Bu göndericilerin e-postaları spam sayılmaz. Adres ya da @alanadı, her satıra bir tane.') }}</p>
+                        </div>
+                        <div class="flex flex-col gap-1.5">
+                            <label for="mm-block" class="text-[13px] font-semibold">{{ __('Engelle') }}</label>
+                            <textarea id="mm-block" wire:model="mBlock" rows="3" class="np-input !h-auto py-2.5 font-mono text-[13px]" placeholder="reklam@ornek.com&#10;@istenmeyen.com"></textarea>
+                            <p class="text-[12px] np-muted">{{ __('Bu göndericilerin e-postaları sessizce silinir (gönderene bildirim gitmez).') }}</p>
+                        </div>
+                        @break
+                    @case('catchall')
+                        @php $cd = $byDomain[$target] ?? []; @endphp
+                        <h2 id="mm-t" class="text-xl font-bold">{{ __(':d catch-all', ['d' => $target]) }}</h2>
+                        <p class="text-sm np-muted">{{ __('Bu alan adında olmayan bir adrese (ör. yazim-hatasi@:d) gelen e-postalar seçtiğin kutuya düşer. Kapalıyken geri gönderilir. Açık olması daha çok spam almana yol açabilir.', ['d' => $target]) }}</p>
+                        <div class="flex flex-col gap-1.5">
+                            <label for="mm-catch" class="text-[13px] font-semibold">{{ __('Hedef kutu') }}</label>
+                            <select id="mm-catch" wire:model="mCatch" class="np-input font-mono">
+                                <option value="">{{ __('Kapalı') }}</option>
+                                @foreach ($cd['boxes'] ?? [] as $cb)<option value="{{ $cb['address'] }}">{{ $cb['address'] }}</option>@endforeach
+                            </select>
+                        </div>
+                        @break
                     @case('aliasdel')
                         <h2 id="mm-t" class="text-xl font-bold">{{ __(':a yönlendirmesi silinsin mi?', ['a' => $target]) }}</h2>
                         <p class="text-sm np-muted">{{ __('Bu adrese gelen e-postalar artık iletilmez ve geri döner.') }}</p>
@@ -250,6 +305,8 @@
                             @endforeach
                         </div>
                         <p class="text-[12px] np-muted">{{ __('Kullanıcı adı tam e-posta adresidir; giden sunucuda da kimlik doğrulama açık olmalı.') }}</p>
+                        <p class="text-[12px] np-muted">{{ __('Outlook ve Thunderbird bu ayarları e-posta adresinden kendileri bulur (otomatik ayar kayıtları DNS\'e eklendi). iPhone / iPad için kutunun ayar dosyasını indirip aç:') }}</p>
+                        @if ($d && $d['boxes'])<div class="flex flex-wrap gap-1.5">@foreach ($d['boxes'] as $pb)<a href="{{ $profileRoute($pb['address']) }}" class="np-btn !h-8 !px-2.5 text-[12px] font-mono">{{ $pb['address'] }}</a>@endforeach</div>@endif
                         <h3 class="mt-2 text-[13px] font-semibold">{{ __('DNS kayıtları') }}</h3>
                         <p class="text-[12px] np-muted">{{ __('Alan adının DNS\'i bu sunucudaysa kayıtlar kendiliğinden eklendi. Başka yerdeyse (ör. alan adı firması) şunları ekle:') }}</p>
                         <x-copy-field label="MX (@)" :value="'10 mail.'.$target.'.'" />
@@ -257,6 +314,10 @@
                         <x-copy-field label="TXT (@) — SPF" value="v=spf1 a mx ~all" />
                         @if ($d)<x-copy-field :label="'TXT ('.$d['dkim_record']['name'].') — DKIM'" :value="$d['dkim_record']['value']" />@endif
                         <x-copy-field :label="'TXT (_dmarc) — DMARC'" value="v=DMARC1; p=none" />
+                        <x-copy-field label="CNAME (autoconfig, autodiscover)" :value="'mail.'.$target.'.'" />
+                        <x-copy-field label="SRV (_imaps._tcp)" :value="'0 1 993 mail.'.$target.'.'" />
+                        <x-copy-field label="SRV (_submissions._tcp)" :value="'0 1 465 mail.'.$target.'.'" />
+                        <x-copy-field label="SRV (_autodiscover._tcp)" :value="'0 0 443 mail.'.$target.'.'" />
                         @break
                 @endswitch
                 {!! $err('modal') !!}

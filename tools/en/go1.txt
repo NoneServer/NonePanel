@@ -884,3 +884,23 @@
 883	%s is the server's own hostname; it cannot be added as a domain
 884	%s is under %[3]s owned by account %[2]s; another account's domain cannot be used
 885	database user not found: %s
+886	the number of days must be between 1 and 400
+887	a list can have at most 200 entries
+888	the end date cannot be before the start date
+889	the catch-all target must be an existing mailbox on this domain
+890	invalid address or domain: %s
+891	the subject must be a single line of at most 200 characters
+892	the auto-reply text cannot be empty
+893	the auto-reply text can be at most 4000 characters
+894	the spam action must be junk, inbox or delete
+895	the date must be in YYYY-MM-DD format
+896	the key cannot contain options (from=, command= …)
+897	public key not recognized; paste the contents of the .pub file (never share the private key)
+898	the file could not be read or is empty: %s
+899	at most 20 keys can be added
+900	the error page code must be 403, 404, 500, 502 or 503
+901	the error page must be an .html file on the site (e.g. /errors/404.html): %s
+902	the file to import must be .sql or .sql.gz
+903	the import could not be prepared for user %s
+904	paste a single-line public key (e.g. ssh-ed25519 AAAA… name)
+905	first add a user with full rights to this database; the import runs as that user

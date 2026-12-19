@@ -25,6 +25,8 @@ class Databases extends Component
     public string $mLevel = 'all';
     public string $confirm = '';
     public ?array $credentials = null;
+    public string $mPath = '';   // içe aktarılacak dosya (karar #130)
+    public array $sqlFiles = [];
 
     public function mount(CustomerCore $core): void
     {
@@ -70,6 +72,37 @@ class Databases extends Component
         $this->mDb = $db;
         $this->mUser = $user;
         $this->modal = $modal;
+        $this->mPath = '';
+        if ($modal === 'import') {
+            $this->sqlFiles = [];
+            $core = app(CustomerCore::class);
+            foreach (['backups', 'public_html', ''] as $dir) {
+                try {
+                    foreach ($core->call('files.list', ['path' => $dir], timeout: 20)['entries'] ?? [] as $e) {
+                        if (($e['type'] ?? '') === 'file' && preg_match('/\.sql(\.gz)?$/i', $e['name'] ?? '')) {
+                            $this->sqlFiles[] = ltrim($dir.'/'.$e['name'], '/');
+                        }
+                    }
+                } catch (NoneCoreException) {
+                }
+            }
+            $this->mPath = $this->sqlFiles[0] ?? '';
+        }
+    }
+
+    /** Veritabanını ~/backups klasörüne .sql.gz olarak dışa aktarır (karar #130) */
+    public function export(CustomerCore $core, string $db): void
+    {
+        if (! $this->own($db)) {
+            return;
+        }
+        @set_time_limit(1900);
+        try {
+            $r = $core->call('db.export', ['name' => $this->suffix($db)], timeout: 1800);
+            $this->dispatch('toast', type: 'ok', message: __(':db dışa aktarıldı: :p (Dosya yöneticisinden indirebilirsin.)', ['db' => $db, 'p' => $r['path'] ?? '']));
+        } catch (NoneCoreException $e) {
+            $this->dispatch('toast', type: 'error', message: $e->getMessage());
+        }
     }
 
     public function close(): void
@@ -137,6 +170,13 @@ class Databases extends Component
                     $this->dispatch('toast', type: 'ok', message: __(':mdb silindi. Silmeden önce alınan yedek sunucuda saklanıyor.', ['mdb' => $this->mDb]));
                     $this->close();
                     break;
+                case 'import':
+                    $this->validate(['mPath' => ['required', 'string', 'max:300', 'regex:/\.sql(\.gz)?$/i']], ['mPath.regex' => __('Dosya .sql ya da .sql.gz olmalı.')], ['mPath' => __('dosya')]);
+                    @set_time_limit(1900);
+                    $r = $core->call('db.import', ['name' => $this->suffix($this->mDb), 'path' => trim($this->mPath)], timeout: 1800);
+                    $this->dispatch('toast', type: 'ok', message: __(':db içine aktarıldı (:s sn).', ['db' => $this->mDb, 's' => $r['seconds'] ?? 0]));
+                    $this->close();
+                    break;
                 case 'deleteUser':
                     $core->call('db.user.delete', ['user' => $this->suffix($this->mUser)]);
                     $this->dispatch('toast', type: 'ok', message: __(':s silindi.', ['s' => $this->mUser]));
@@ -144,7 +184,7 @@ class Databases extends Component
                     break;
             }
         } catch (NoneCoreException $e) {
-            $field = ['create' => 'mName', 'user' => 'mUser', 'grant' => 'mLevel', 'deleteDb' => 'confirm'][$this->modal] ?? 'form';
+            $field = ['create' => 'mName', 'user' => 'mUser', 'grant' => 'mLevel', 'deleteDb' => 'confirm', 'import' => 'mPath'][$this->modal] ?? 'form';
             $this->addError($field, $e->getMessage());
         }
         $this->load($core);

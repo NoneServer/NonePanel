@@ -357,9 +357,20 @@ func mailEnsureFiles(ctx context.Context) {
 		_ = mailWriteRoundcube(ctx)
 		changed = true
 	}
-	if b, _ := os.ReadFile("/etc/dovecot/dovecot.conf"); !strings.Contains(string(b), mailSSO) {
+	if b, _ := os.ReadFile("/etc/dovecot/dovecot.conf"); !strings.Contains(string(b), mailSSO) || !strings.Contains(string(b), ".np.sieve") {
 		_ = mailWriteDovecot()
 		_, _ = execx.Run(ctx, time.Minute, "/usr/bin/systemctl", "reload", "dovecot.service")
+		go func() { _ = mailSync(context.Background()) }() // kutuların .np.sieve betikleri (#129)
+	}
+	// karar #129: var olan posta alan adlarına e-posta programı otomatik ayar kayıtları (bir kez)
+	if _, err := os.Stat("/etc/nonepanel/mail/.client-dns"); err != nil {
+		go func() {
+			s := loadMail()
+			for n := range s.Domains {
+				mailDNSRecords(context.Background(), n, s.Domains[n].DKIM)
+			}
+			_ = os.WriteFile("/etc/nonepanel/mail/.client-dns", nil, 0o600)
+		}()
 	}
 	// saldırı testi 2. tur (W1): eski webmail yapılandırması yalnızca index.php'yi çalıştıracak şekilde yeniden üretilir
 	if b, err := os.ReadFile(mailWebConf); err == nil && !strings.Contains(string(b), "location = /index.php") {

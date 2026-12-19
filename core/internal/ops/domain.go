@@ -220,7 +220,7 @@ func renderSiteBlocks(b *strings.Builder, s AccountState, st site) {
 	}
 	head := func(port string) string {
 		// WAF (#103): site dosyası yoksa glob boş kalır (nginx hata vermez)
-		return fmt.Sprintf("server {\n%s    server_name %s;\n    access_log /var/log/nginx/vhosts/%s.access.log;\n    error_log /var/log/nginx/vhosts/%s.error.log warn;\n    include %s/%s.con[f];\n",
+		return fmt.Sprintf("server {\n%s    server_name %s;\n    access_log /var/log/nginx/vhosts/%s.access.log np;\n    error_log /var/log/nginx/vhosts/%s.error.log warn;\n    include %s/%s.con[f];\n",
 			vhostListen(s, port), names, s.Username, s.Username, wafSiteDir, st.Host)
 	}
 	whole, paths := renderRedirects(s, st.Host)
@@ -230,7 +230,7 @@ func renderSiteBlocks(b *strings.Builder, s AccountState, st site) {
 	} else if port := s.apachePortFor(st.Host); port > 0 {
 		body = apacheBody(st.Root, port, s.Rules[st.Host], accessRules(s, st.Host, s.Rules[st.Host]))
 	}
-	body += sitePagesRules() // nginx'in ürettiği 403/404/50x için NonePanel sayfaları (#117)
+	body += sitePagesRules(s.Rules[st.Host].ErrorPages) // nginx'in ürettiği 403/404/50x için NonePanel sayfaları (#117)
 	switch {
 	case s.Status == "suspended":
 		body, paths = suspendedBody, ""

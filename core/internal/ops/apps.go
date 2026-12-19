@@ -135,7 +135,7 @@ func appBody(s AccountState, a PyApp, r SiteRules, extra string) string {
 	b.WriteString(extra)
 	if a.StaticURL != "" && a.StaticDir != "" {
 		dir := filepath.Join(homeRoot, s.Username, a.StaticDir)
-		fmt.Fprintf(&b, "    location ^~ %s {\n        alias %s/;\n        disable_symlinks if_not_owner from=%s;\n        expires 7d; add_header Cache-Control \"public\"; access_log off;\n        location ~ /\\. { deny all; }\n    }\n", a.StaticURL, dir, dir)
+		fmt.Fprintf(&b, "    location ^~ %s {\n        alias %s/;\n        disable_symlinks if_not_owner from=%s;\n        expires 7d; add_header Cache-Control \"public\";\n        location ~ /\\. { deny all; }\n    }\n", a.StaticURL, dir, dir)
 	}
 	b.WriteString(r.locationRulesMode(a.Port))
 	b.WriteString("    location / {\n")

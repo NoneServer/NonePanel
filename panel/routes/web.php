@@ -41,6 +41,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/izleme', \App\Livewire\Monitoring::class)->name('monitoring.index');
         Route::get('/e-posta', \App\Livewire\Mail\Index::class)->name('mail.index');
         Route::get('/e-posta/webmail', [\App\Http\Controllers\WebmailController::class, 'root'])->middleware('throttle:30,1')->name('mail.webmail');
+        Route::get('/e-posta/ayar-dosyasi', [\App\Http\Controllers\WebmailController::class, 'profileRoot'])->name('mail.profile');
         Route::get('/php/surumler', Php\Versions::class)->name('php.versions');
         Route::get('/php/eklentiler', Php\Extensions::class)->name('php.extensions');
         Route::get('/php/ayarlar', Php\Ini::class)->name('php.ini');
