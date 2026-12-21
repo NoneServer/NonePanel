@@ -103,28 +103,30 @@ func (l Limits) check() *Error {
 }
 
 type AccountState struct {
-	Username    string                `json:"username"`
-	UID         int                   `json:"uid"`
-	GID         int                   `json:"gid"`
-	Domain      string                `json:"domain"`
-	PHP         string                `json:"php"`
-	Limits      Limits                `json:"limits"`
-	Status      string                `json:"status"`                 // active | suspended
-	OutboundDB  bool                  `json:"outbound_db,omitempty"`  // dış veritabanı portlarına (1433/3306/5432) çıkış izni
-	IP          string                `json:"ip,omitempty"`           // boş = ana (paylaşımlı) IP
-	DedicatedIP bool                  `json:"dedicated_ip,omitempty"` // özel IP: site yalnızca bu IP\'de, çıkış bu IP\'den
-	SSL         *SSLState             `json:"ssl,omitempty"`
-	Domains     []SiteDomain          `json:"domains,omitempty"`     // ek alan adları ve alt alan adları
-	Redirects   []Redirect            `json:"redirects,omitempty"`   // yönlendirmeler
-	Rules       map[string]SiteRules  `json:"rules,omitempty"`       // alan adı → web sunucusu kuralları
-	Access      map[string]SiteAccess `json:"access,omitempty"`      // alan adı → klasör koruması ve hotlink (#106)
-	Apache      []string              `json:"apache,omitempty"`      // Apache uyumluluk modundaki alan adları (#109)
-	ApachePort  int                   `json:"apache_port,omitempty"` // hesabın Apache'sinin 127.0.0.1 portu (#109)
-	Apps        []PyApp               `json:"apps,omitempty"`        // Python uygulamaları (#110)
-	Repos       []GitRepo             `json:"repos,omitempty"`       // Git ile yayınlama (#111)
-	Reason      string                `json:"reason,omitempty"`
-	CreatedAt   time.Time             `json:"created_at"`
-	UpdatedAt   time.Time             `json:"updated_at"`
+	Username     string                `json:"username"`
+	UID          int                   `json:"uid"`
+	GID          int                   `json:"gid"`
+	Domain       string                `json:"domain"`
+	PHP          string                `json:"php"`
+	Limits       Limits                `json:"limits"`
+	Status       string                `json:"status"`                  // active | suspended
+	OutboundDB   bool                  `json:"outbound_db,omitempty"`   // dış veritabanı portlarına (1433/3306/5432) çıkış izni
+	OutboundMail bool                  `json:"outbound_mail,omitempty"` // dış SMTP sunucularına (25/465/587/2525) çıkış izni (karar #136)
+	BackupDays   int                   `json:"backup_days,omitempty"`   // hesabın arşivleri en fazla kaç gün saklanır; 0 = sunucu ayarı (karar #136)
+	IP           string                `json:"ip,omitempty"`            // boş = ana (paylaşımlı) IP
+	DedicatedIP  bool                  `json:"dedicated_ip,omitempty"`  // özel IP: site yalnızca bu IP\'de, çıkış bu IP\'den
+	SSL          *SSLState             `json:"ssl,omitempty"`
+	Domains      []SiteDomain          `json:"domains,omitempty"`     // ek alan adları ve alt alan adları
+	Redirects    []Redirect            `json:"redirects,omitempty"`   // yönlendirmeler
+	Rules        map[string]SiteRules  `json:"rules,omitempty"`       // alan adı → web sunucusu kuralları
+	Access       map[string]SiteAccess `json:"access,omitempty"`      // alan adı → klasör koruması ve hotlink (#106)
+	Apache       []string              `json:"apache,omitempty"`      // Apache uyumluluk modundaki alan adları (#109)
+	ApachePort   int                   `json:"apache_port,omitempty"` // hesabın Apache'sinin 127.0.0.1 portu (#109)
+	Apps         []PyApp               `json:"apps,omitempty"`        // Python uygulamaları (#110)
+	Repos        []GitRepo             `json:"repos,omitempty"`       // Git ile yayınlama (#111)
+	Reason       string                `json:"reason,omitempty"`
+	CreatedAt    time.Time             `json:"created_at"`
+	UpdatedAt    time.Time             `json:"updated_at"`
 }
 
 func init() {
@@ -389,7 +391,7 @@ func nftSet(name, typ string, elems []string) string {
 
 // renderNft tüm hesap durumlarından çıkış kurallarını üretir. Tek nft -f = atomik geçiş.
 func renderNft(states []AccountState, r4, r6 []string) string {
-	var uids, susp, dbOut, snat []string
+	var uids, susp, dbOut, mailOut, snat []string
 	for _, s := range states {
 		if s.DedicatedIP && s.IP != "" {
 			if a, err := netip.ParseAddr(s.IP); err == nil {
@@ -407,6 +409,9 @@ func renderNft(states []AccountState, r4, r6 []string) string {
 		if s.OutboundDB {
 			dbOut = append(dbOut, strconv.Itoa(s.UID))
 		}
+		if s.OutboundMail {
+			mailOut = append(mailOut, strconv.Itoa(s.UID))
+		}
 	}
 	var b strings.Builder
 	b.WriteString("# NonePanel tarafından üretildi — /etc/nonepanel/accounts/*.json'dan; elle düzenlemeyin\n")
@@ -415,6 +420,7 @@ func renderNft(states []AccountState, r4, r6 []string) string {
 	b.WriteString(nftSet("accounts", "uid", uids))
 	b.WriteString(nftSet("suspended", "uid", susp))
 	b.WriteString(nftSet("outbound_db", "uid", dbOut))
+	b.WriteString(nftSet("outbound_mail", "uid", mailOut))
 	b.WriteString(nftSet("resolvers4", "ipv4_addr", r4))
 	b.WriteString(nftSet("resolvers6", "ipv6_addr", r6))
 	b.WriteString(`    chain egress {
@@ -433,6 +439,7 @@ func renderNft(states []AccountState, r4, r6 []string) string {
         ip6 daddr @resolvers6 meta l4proto { tcp, udp } th dport 53 accept
         tcp dport { 80, 443 } accept
         meta skuid @outbound_db tcp dport { 1433, 3306, 5432 } accept
+        meta skuid @outbound_mail tcp dport { 25, 465, 587, 2525 } accept
         limit rate 6/minute burst 3 packets log prefix "nonepanel-egress-drop " level info
         counter drop
     }
@@ -1309,9 +1316,11 @@ func inGroup(ctx context.Context, user, group string) bool {
 // accountAccess hesap bazında erişim özellikleri (karar #24). Şimdilik: SFTP.
 func accountAccess(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	var p struct {
-		Username   string `json:"username"`
-		SFTP       *bool  `json:"sftp"`
-		OutboundDB *bool  `json:"outbound_db"`
+		Username     string `json:"username"`
+		SFTP         *bool  `json:"sftp"`
+		OutboundDB   *bool  `json:"outbound_db"`
+		OutboundMail *bool  `json:"outbound_mail"`
+		BackupDays   *int   `json:"backup_days"` // 0 ya da -1 = sunucu ayarı
 	}
 	if e := decodeParams(raw, &p); e != nil {
 		return nil, e
@@ -1327,11 +1336,28 @@ func accountAccess(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	}
 	ctx, cancel := detached(rctx)
 	defer cancel()
-	if p.OutboundDB != nil && *p.OutboundDB != st.OutboundDB {
+	if p.BackupDays != nil && (*p.BackupDays < -1 || *p.BackupDays > 3650) {
+		return nil, Errf("invalid_params", "yedek tutma süresi 0–3650 gün olmalı")
+	}
+	netChanged := (p.OutboundDB != nil && *p.OutboundDB != st.OutboundDB) || (p.OutboundMail != nil && *p.OutboundMail != st.OutboundMail)
+	if p.OutboundDB != nil {
 		st.OutboundDB = *p.OutboundDB
+	}
+	if p.OutboundMail != nil {
+		st.OutboundMail = *p.OutboundMail
+	}
+	changed := netChanged
+	if p.BackupDays != nil {
+		d := max(*p.BackupDays, 0)
+		changed = changed || d != st.BackupDays
+		st.BackupDays = d
+	}
+	if netChanged {
 		if err := applyNft(ctx, &st, ""); err != nil {
 			return nil, Errf("failed", "ağ kuralı: %v", err)
 		}
+	}
+	if changed {
 		if err := saveState(st); err != nil {
 			return nil, Errf("internal", "%v", err)
 		}
@@ -1351,7 +1377,7 @@ func accountAccess(rctx context.Context, raw json.RawMessage) (any, *Error) {
 			}
 		}
 	}
-	return map[string]any{"username": p.Username, "sftp": !inGroup(ctx, p.Username, noSFTPGroup), "outbound_db": st.OutboundDB}, nil
+	return map[string]any{"username": p.Username, "sftp": !inGroup(ctx, p.Username, noSFTPGroup), "outbound_db": st.OutboundDB, "outbound_mail": st.OutboundMail, "backup_days": st.BackupDays}, nil
 }
 
 // quietConsole çekirdek kayıtlarından (ör. güvenlik duvarının düşürdüğü paket kayıtları) yalnızca hata ve

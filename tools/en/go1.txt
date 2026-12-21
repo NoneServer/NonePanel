@@ -910,3 +910,5 @@
 909	your package allows at most %d remote access rules; remove one to add another
 910	the page must be valid UTF-8 text of at most 256 KB
 911	~/backups is not a folder
+912	account archives past their retention were deleted: %s
+913	the backup retention must be 0–3650 days

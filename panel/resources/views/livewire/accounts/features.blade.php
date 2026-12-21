@@ -8,7 +8,7 @@
     <section class="np-rise flex flex-wrap items-center justify-between gap-4">
         <div>
             <h1 class="text-[30px] font-bold tracking-[-0.6px]">{{ __('Hesap özellikleri') }}</h1>
-            <p class="mt-1.5 text-[15px] np-muted">{{ __('Paket her özelliğin varsayılanını belirler; tek bir hesap için farklı ayarlanabilir. Yeşil etiketliler sunucuda şu an uygulanıyor.') }}</p>
+            <p class="mt-1.5 text-[15px] np-muted">{{ __('Paket her özelliğin varsayılanını belirler; tek bir hesap için farklı ayarlanabilir. Kaydedince değişiklik ilgili hesaplara hemen uygulanır.') }}</p>
         </div>
         <div class="flex gap-1.5 rounded-[14px] border p-1" style="background:var(--surface);border-color:var(--border)" role="tablist">
             @foreach (['packages' => __('Paketler'), 'account' => __('Hesap bazında')] as $k => $l)
@@ -33,7 +33,7 @@
                                     <td class="px-5 py-3">
                                         <div class="font-semibold">{{ __($d[0]) }}</div>
                                         @if ($d[1])<div class="mt-0.5 max-w-[420px] text-[12px] np-muted">{{ __($d[1]) }}</div>@endif
-                                        <span class="np-badge {{ $S[$d[4]][1] }} mt-1.5">{{ __($S[$d[4]][0]) }}</span>
+                                        @if ($d[4] !== 'now')<span class="np-badge {{ $S[$d[4]][1] }} mt-1.5">{{ __($S[$d[4]][0]) }}</span>@endif
                                     </td>
                                     @foreach ($packages as $p)
                                         <td class="px-4 py-3 text-center">
@@ -75,7 +75,7 @@
                             @php $o = $over[$k] ?? ['mode' => 'package', 'value' => null]; $pv = \App\Services\Features::packageValue($acc->package, $k); @endphp
                             <div class="grid items-center gap-3 border-t px-5 py-3.5 md:grid-cols-[minmax(0,1fr)_auto]" style="border-color:var(--border)" wire:key="ao-{{ $k }}">
                                 <div class="min-w-0">
-                                    <div class="flex flex-wrap items-center gap-2"><span class="font-semibold">{{ __($d[0]) }}</span><span class="np-badge {{ $S[$d[4]][1] }}">{{ __($S[$d[4]][0]) }}</span></div>
+                                    <div class="flex flex-wrap items-center gap-2"><span class="font-semibold">{{ __($d[0]) }}</span>@if ($d[4] !== 'now')<span class="np-badge {{ $S[$d[4]][1] }}">{{ __($S[$d[4]][0]) }}</span>@endif</div>
                                     <div class="mt-0.5 text-[12px] np-muted">{{ __('Paketten') }}: {{ $fmt($d, $pv) }}</div>
                                     @error("over.{$k}")<p class="mt-1 text-[13px] font-semibold" style="color:var(--accent-text)">{{ $message }}</p>@enderror
                                 </div>

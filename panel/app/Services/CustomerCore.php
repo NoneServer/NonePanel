@@ -154,6 +154,7 @@ class CustomerCore extends NoneCore
     public const FEATURE = [
         'mysql.pma.token' => 'phpmyadmin',
         'mysql.remote.add' => 'remote_db_ips', // listelemek ve kaldırmak her zaman serbest
+        'ssl.issue' => 'ssl', // yeni sertifika; var olanlar yenilenir, ayar ve kaldırma serbest (karar #136)
         'files.list' => 'file_manager', 'files.stat' => 'file_manager', 'files.read' => 'file_manager', 'files.write' => 'file_manager',
         'files.mkdir' => 'file_manager', 'files.rename' => 'file_manager', 'files.copy' => 'file_manager', 'files.delete' => 'file_manager',
         'files.chmod' => 'file_manager', 'files.extract' => 'file_manager', 'files.compress' => 'file_manager', 'files.upload' => 'file_manager',

@@ -2858,5 +2858,12 @@
  "Uzaktan veritabanı iznini kaldırma": "Remote database rule removed",
  "En az bir yetki seç.": "Select at least one privilege.",
  ":n yetki verildi.": ":n privileges granted.",
- "Yetkiler yalnızca bu veritabanında geçerlidir; kullanıcı başka veritabanlarına ya da sunucu ayarlarına erişemez. Kutucukları işaretleyerek ayrıntılı seçebilirsin.": "Privileges apply to this database only; the user can't reach other databases or server settings. Tick the boxes to choose in detail."
+ "Yetkiler yalnızca bu veritabanında geçerlidir; kullanıcı başka veritabanlarına ya da sunucu ayarlarına erişemez. Kutucukları işaretleyerek ayrıntılı seçebilirsin.": "Privileges apply to this database only; the user can't reach other databases or server settings. Tick the boxes to choose in detail.",
+ "henüz uygulanmıyor": "not enforced yet",
+ "Paket her özelliğin varsayılanını belirler; tek bir hesap için farklı ayarlanabilir. Kaydedince değişiklik ilgili hesaplara hemen uygulanır.": "The package sets each feature's default; a single account can be set differently. Changes apply to the affected accounts as soon as you save.",
+ "Müşteri kendi alan adları için Let's Encrypt sertifikası alabilir. Kapatılınca yeni sertifika alamaz; var olan sertifikalar yenilenmeye devam eder (yönetici her zaman alabilir).": "The customer can get Let's Encrypt certificates for their own domains. When off they can't get new ones; existing certificates keep renewing (the administrator can always issue).",
+ "Açıkken siteler dış SMTP sunucularına (Gmail, Yandex, SendGrid vb.; 25/465/587/2525) bağlanabilir. Kapalıyken e-postayı yalnızca sunucunun kendi posta servisi üzerinden, bir kutu parolasıyla gönderir (spam koruması).": "When on, sites can connect to external SMTP servers (Gmail, Yandex, SendGrid etc.; 25/465/587/2525). When off they send mail only through the server's own mail service with a mailbox password (spam protection).",
+ "Hesabın sunucu yedeklerindeki arşivlerinin en fazla kaç gün saklanacağı. Yedekleme ayarlarındaki genel saklama kuralı ayrıca geçerlidir (hangisi önce dolarsa). 0 ya da -1: yalnızca genel kural.": "How many days at most the account's archives are kept in server backups. The general retention rule in the backup settings also applies (whichever ends first). 0 or -1: only the general rule.",
+ "ör. Günlük rapor": "e.g. Daily report",
+ "Müşterinin PHP sayfasında seçebileceği sürümler; yeni hesap formu da bunlarla süzülür. Yönetici her sürümü seçebilir.": "The versions the customer can pick on their PHP page; the new account form is filtered by them too. The administrator can pick any version."
 }

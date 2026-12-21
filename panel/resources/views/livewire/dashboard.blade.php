@@ -187,7 +187,6 @@
             @empty
                 <p class="col-span-full py-4 text-sm np-muted">
                     {{ __('Bu gruptaki servis henüz kurulu değil.') }}
-                    {{ ['ftp' => __('FTP sunucusu Faz 2\'de gelecek.'), 'dns' => __('DNS sunucusu (PowerDNS) Faz 3\'te gelecek.'), 'mail' => __('E-posta servisleri Faz 6\'da gelecek.')][$tab] ?? '' }}
                 </p>
             @endforelse
         </div>

@@ -153,3 +153,46 @@
 .np-mo-item.is-moved, .np-mo-sub.is-moved { border-color: var(--accent); background: var(--accent-soft); }
 /* yapay zekâ düğmesi (sağ altta, 56px) yapışkan kaydet çubuklarının üstüne binmesin */
 .np-savebar { padding-right: 76px; }
+/* müşteri ana sayfası hızlı erişim kutuları (#133): üzerine gelince belirgin */
+.np-qa { border-color: var(--border); background: var(--surface); transition: border-color .15s ease, background .15s ease, transform .15s ease, box-shadow .15s ease; }
+.np-qa-ic { background: var(--surface-2); color: var(--accent-text); transition: background .15s ease, color .15s ease; }
+.np-qa:hover, .np-qa:focus-visible { border-color: var(--accent); background: var(--surface-2); transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,.12); outline: 0; }
+.np-qa:hover .np-qa-ic, .np-qa:focus-visible .np-qa-ic { background: var(--accent); color: var(--on-accent); }
+@media (prefers-reduced-motion: reduce) { .np-qa:hover, .np-qa:focus-visible { transform: none; } }
+/* müşteri ana sayfası görünümü (#133) */
+.np-hero { position: relative; overflow: hidden; border-radius: var(--radius-xl); border: 1px solid var(--border); padding: 28px 30px;
+  background: radial-gradient(120% 140% at 100% 0%, var(--accent-soft) 0%, transparent 55%), radial-gradient(90% 120% at 0% 100%, var(--info-soft) 0%, transparent 60%), var(--surface); }
+.np-hero::after { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; border: 28px solid var(--accent); opacity: .07; }
+.np-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--surface-2); border: 1px solid var(--border); }
+.np-pill-ok { background: var(--success-soft); color: var(--success); border-color: transparent; }
+.np-pill-bad { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
+.np-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 0 currentColor; animation: np-pulse 2s infinite; }
+@keyframes np-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent); } 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.np-ring { position: relative; width: 104px; height: 104px; flex: none; }
+.np-ring-sm { width: 74px; height: 74px; }
+.np-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.np-ring-track { fill: none; stroke: var(--track); stroke-width: 9; }
+.np-ring-val { fill: none; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 263.9; transition: stroke-dashoffset .8s ease; }
+.np-ring-label { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: 1.1; }
+.np-stat { --tone: var(--info); --tone-soft: var(--info-soft); position: relative; overflow: hidden; border-radius: var(--radius-xl); border: 1px solid var(--border); padding: 18px 18px 16px;
+  background: linear-gradient(160deg, var(--tone-soft) 0%, transparent 46%), var(--surface); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.np-stat[data-tone="disk"] { --tone: var(--chart-disk); --tone-soft: color-mix(in srgb, var(--chart-disk) 16%, transparent); }
+.np-stat[data-tone="ram"] { --tone: var(--chart-ram); --tone-soft: color-mix(in srgb, var(--chart-ram) 16%, transparent); }
+.np-stat[data-tone="success"] { --tone: var(--success); --tone-soft: var(--success-soft); }
+.np-stat[data-tone="warning"] { --tone: var(--warning); --tone-soft: var(--warning-soft); }
+.np-stat:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--tone) 55%, var(--border)); box-shadow: var(--shadow-float); }
+.np-stat-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; color: var(--tone); background: var(--tone-soft); }
+.np-stat-go { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; color: var(--text-muted); transition: background .15s, color .15s; }
+.np-stat-go:hover { background: var(--surface-2); color: var(--text); }
+.np-stat-bar { margin-top: 10px; height: 7px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.np-stat-bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 70%, transparent), var(--tone)); transition: width .8s ease; }
+.np-panel { transition: border-color .18s ease, box-shadow .18s ease; }
+.np-panel:hover { box-shadow: var(--shadow-float); }
+.np-mini { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 14px; background: var(--surface-2); }
+.np-mini-ic { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; flex: none; background: var(--info-soft); color: var(--info); }
+.np-vbar { transition: opacity .15s; }
+svg:hover .np-vbar { opacity: .55; }
+svg .np-vbar:hover, svg g:hover .np-vbar { opacity: 1; }
+.np-siterow { transition: background .15s ease; }
+.np-siterow:hover { background: var(--surface-2); }
+@media (prefers-reduced-motion: reduce) { .np-stat:hover { transform: none; } .np-dot { animation: none; } }

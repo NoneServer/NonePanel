@@ -5,7 +5,7 @@ order: 22
 routes: accounts.features
 summary: Paket ve hesap bazında açılıp kapanan özellikler ve sayı sınırları.
 ---
-Özellikler, bir hesabın neleri kullanabileceğini belirler: SFTP, dosya yöneticisi, terminal, veritabanı sayısı gibi. **Paket** her özelliğin varsayılanını belirler; **tek bir hesap** için farklı ayarlanabilir. Yeşil etiketli özellikler sunucuda şu an uygulanan özelliklerdir; diğerleri ilgili bölüm gelince devreye girer.
+Özellikler, bir hesabın neleri kullanabileceğini belirler: SFTP, dosya yöneticisi, terminal, veritabanı sayısı gibi. **Paket** her özelliğin varsayılanını belirler; **tek bir hesap** için farklı ayarlanabilir.
 
 Sayfanın iki sekmesi var: **Paketler** ve **Hesap bazında**.
 

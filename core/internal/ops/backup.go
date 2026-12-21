@@ -383,6 +383,47 @@ func pruneRuns(dir string, s BackupSettings, keepID string) []string {
 	return deleted
 }
 
+// pruneAccountArchives hesap bazında yedek tutma süresi (paket özelliği "backups", karar #136): süresi
+// geçen çalıştırmalardan yalnızca o hesabın arşivi silinir; sunucunun genel saklama kuralı ayrıca geçerli.
+func pruneAccountArchives(dir, keepID string, now time.Time) []string {
+	states, err := allStates()
+	if err != nil {
+		return nil
+	}
+	days := map[string]int{}
+	for _, st := range states {
+		if st.BackupDays > 0 {
+			days[st.Username] = st.BackupDays
+		}
+	}
+	if len(days) == 0 {
+		return nil
+	}
+	deleted := []string{}
+	for _, m := range listRuns(dir) {
+		if m.ID == keepID || m.Finished == nil {
+			continue
+		}
+		changed := false
+		for acct := range m.Accounts {
+			d, ok := days[acct]
+			if !ok || now.Sub(m.Started) < time.Duration(d)*24*time.Hour {
+				continue
+			}
+			if err := os.Remove(filepath.Join(dir, m.ID, acct+".tar.gz")); err != nil && !os.IsNotExist(err) {
+				continue
+			}
+			delete(m.Accounts, acct)
+			changed = true
+			deleted = append(deleted, m.ID+"/"+acct)
+		}
+		if changed {
+			_ = saveManifest(dir, m)
+		}
+	}
+	return deleted
+}
+
 // writeTarGz tar'ı (düşük öncelikle) çalıştırır, çıktısını gzip'leyip dosyaya yazar; boyut ve sha256 döner.
 // tar'ın 1 çıkış kodu (yedek sırasında değişen dosya) uyarıdır.
 func writeTarGz(ctx context.Context, out string, args ...string) (int64, string, []Msg, error) {
@@ -760,6 +801,9 @@ func startBackup(manual bool, accounts []string) (*BackupJob, *Error) {
 		_ = saveManifest(s.Dir, m)
 		if del := pruneRuns(s.Dir, s, m.ID); len(del) > 0 {
 			j.logf("saklama süresi dolan yedekler silindi: %s", strings.Join(del, ", "))
+		}
+		if del := pruneAccountArchives(s.Dir, m.ID, time.Now()); len(del) > 0 {
+			j.logf("hesap saklama süresi dolan arşivler silindi: %s", strings.Join(del, ", "))
 		}
 		state := "ok"
 		if failed > 0 && failed >= len(list) {

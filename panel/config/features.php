@@ -2,32 +2,32 @@
 
 // Hesap özellikleri (karar #24): paket varsayılanı belirler, hesap bazında ezilebilir.
 // tür: bool | int (sınır, 0 = yok, -1 = sınırsız) | php (izinli sürümler)
-// durum: now = şu an uygulanıyor · panel = kullanıcı paneliyle (Faz 2) · later = ilgili modülle gelecek
+// durum: now = sunucuda uygulanıyor · later = henüz uygulanmıyor (yeni özellik, sunucu tarafı yazılana kadar)
 return [
     'Erişim' => [
         'sftp' => ['SFTP erişimi', 'Dosyaları SFTP ile yükleme. Hesap yalnızca kendi klasörünü görür.', 'bool', true, 'now'],
         'ftp' => ['FTP erişimi', 'Müşteri kendi FTP hesaplarını açabilir (sunucuda FTP bileşeni kuruluysa). Kapatılınca mevcut FTP hesapları bağlanamaz.', 'bool', true, 'now'],
-        'file_manager' => ['Dosya yöneticisi', 'Müşteri panelinden dosya düzenleme, yükleme, indirme, arşivleme ve arşiv açma (hesabın kendi izinleriyle).', 'bool', true, 'panel'],
-        'phpmyadmin' => ['phpMyAdmin', 'Müşteri panelinden tek tıkla, yalnızca kendi veritabanlarıyla phpMyAdmin. Kapalıyken veritabanlarına yalnızca kendi kullanıcı adı ve parolasıyla bağlanılır.', 'bool', true, 'panel'],
-        'malware_scan' => ['Virüs taraması', 'Müşteri kendi hesabını tarayabilir (saatte bir), sonuçları görür, dosyaları karantinaya alır ya da geri yükler. Root taramaları ve zamanlanmış tarama bundan bağımsızdır.', 'bool', true, 'panel'],
-        'backup_restore' => ['Yedekten geri yükleme', 'Müşteri, sunucu yedeklerinden kendi hesabının dosyalarını ve veritabanlarını kendisi geri yükleyebilir. Hesabın yedeklemeye dahil olup olmadığı Yedekleme → Ayarlar\'dan belirlenir.', 'bool', true, 'panel'],
-        'backup_remote' => ['Kendi Drive / OneDrive yedeği', 'Müşteri kendi Google Drive ya da OneDrive hesabını bağlayıp hesabını oraya şifreli olarak yedekler (bulut alanı müşterinin).', 'bool', true, 'panel'],
-        'terminal' => ['Web terminali', 'Kafesli kabuk: yalnızca kendi klasörü ve kaynak sınırları içinde komut çalıştırma.', 'bool', false, 'panel'],
-        'ai_assistant' => ['Yapay zekâ asistanı', 'Müşteri kendi Claude, Gemini ya da OpenAI anahtarını bağlayarak asistanı kullanır (NonePanel ücret almaz). Asistan yalnızca müşterinin kendi hesabını görür; değişiklikleri müşterinin onayıyla, müşterinin yapabildiği işlemlerle yapar.', 'bool', true, 'panel'],
+        'file_manager' => ['Dosya yöneticisi', 'Müşteri panelinden dosya düzenleme, yükleme, indirme, arşivleme ve arşiv açma (hesabın kendi izinleriyle).', 'bool', true, 'now'],
+        'phpmyadmin' => ['phpMyAdmin', 'Müşteri panelinden tek tıkla, yalnızca kendi veritabanlarıyla phpMyAdmin. Kapalıyken veritabanlarına yalnızca kendi kullanıcı adı ve parolasıyla bağlanılır.', 'bool', true, 'now'],
+        'malware_scan' => ['Virüs taraması', 'Müşteri kendi hesabını tarayabilir (saatte bir), sonuçları görür, dosyaları karantinaya alır ya da geri yükler. Root taramaları ve zamanlanmış tarama bundan bağımsızdır.', 'bool', true, 'now'],
+        'backup_restore' => ['Yedekten geri yükleme', 'Müşteri, sunucu yedeklerinden kendi hesabının dosyalarını ve veritabanlarını kendisi geri yükleyebilir. Hesabın yedeklemeye dahil olup olmadığı Yedekleme → Ayarlar\'dan belirlenir.', 'bool', true, 'now'],
+        'backup_remote' => ['Kendi Drive / OneDrive yedeği', 'Müşteri kendi Google Drive ya da OneDrive hesabını bağlayıp hesabını oraya şifreli olarak yedekler (bulut alanı müşterinin).', 'bool', true, 'now'],
+        'terminal' => ['Web terminali', 'Kafesli kabuk: yalnızca kendi klasörü ve kaynak sınırları içinde komut çalıştırma.', 'bool', false, 'now'],
+        'ai_assistant' => ['Yapay zekâ asistanı', 'Müşteri kendi Claude, Gemini ya da OpenAI anahtarını bağlayarak asistanı kullanır (NonePanel ücret almaz). Asistan yalnızca müşterinin kendi hesabını görür; değişiklikleri müşterinin onayıyla, müşterinin yapabildiği işlemlerle yapar.', 'bool', true, 'now'],
     ],
     'Web' => [
-        'php_versions' => ['İzinli PHP sürümleri', 'Paket düzeyinde yeni hesap formunu süzer. Hesaba özel seçim, müşterinin PHP seçicisiyle (Faz 2) etkili olur; yönetici her sürümü seçebilir.', 'php', null, 'now'],
-        'php_selector' => ['PHP sürüm seçici', 'Müşteri sitesinin PHP sürümünü ve izinli eklentileri kendisi değiştirebilir.', 'bool', true, 'panel'],
+        'php_versions' => ['İzinli PHP sürümleri', 'Müşterinin PHP sayfasında seçebileceği sürümler; yeni hesap formu da bunlarla süzülür. Yönetici her sürümü seçebilir.', 'php', null, 'now'],
+        'php_selector' => ['PHP sürüm seçici', 'Müşteri sitesinin PHP sürümünü ve izinli eklentileri kendisi değiştirebilir.', 'bool', true, 'now'],
         'cron' => ['Zamanlanmış görevler', 'Müşteri kendi cron görevlerini ekleyebilir; görevler hesap kullanıcısıyla, paketin kaynak sınırları içinde ve kafeste çalışır. Kapatılınca mevcut görevler duraklatılır.', 'bool', true, 'now'],
-        'ssl' => ['Ücretsiz SSL', 'Let\'s Encrypt sertifikası, otomatik yenileme.', 'bool', true, 'later'],
-        'python' => ['Python uygulamaları', 'Django, Flask, FastAPI gibi uygulamaları çalıştırma (hesap başına en fazla 10; her uygulama hesabın kaynak sınırları içinde). Kapatılınca çalışan uygulamalar durmaz; müşteri yalnızca durdurup kaldırabilir.', 'bool', false, 'panel'],
-        'postgresql' => ['PostgreSQL veritabanları', 'Müşteri kendi PostgreSQL veritabanlarını ve kullanıcılarını açar (sunucuda PostgreSQL bileşeni kuruluysa). Veritabanı sınırı MySQL ile toplam sayılır. Kapatılınca mevcut veritabanları çalışmaya devam eder; müşteri yalnızca silebilir.', 'bool', false, 'panel'],
-        'git' => ['Git ile yayınlama', 'Depodan (GitHub, GitLab, Bitbucket…) sitenin klasörüne yayınlama; elle ya da webhook ile otomatik (hesap başına en fazla 20). Kapatılınca yeni yayın başlatılamaz; müşteri tanımlarını kaldırabilir.', 'bool', false, 'panel'],
-        'apache_compat' => ['Apache modu (.htaccess)', 'Müşteri sitelerini kendisi Apache arkasına alabilir, .htaccess dosyalarını denetleyip düzeltebilir ve hazır kurallar yazabilir (sunucuda Apache bileşeni kuruluysa). Kapatılınca açık siteler çalışmaya devam eder; müşteri yalnızca nginx\'e döndürebilir.', 'bool', false, 'panel'],
+        'ssl' => ['Ücretsiz SSL', 'Müşteri kendi alan adları için Let\'s Encrypt sertifikası alabilir. Kapatılınca yeni sertifika alamaz; var olan sertifikalar yenilenmeye devam eder (yönetici her zaman alabilir).', 'bool', true, 'now'],
+        'python' => ['Python uygulamaları', 'Django, Flask, FastAPI gibi uygulamaları çalıştırma (hesap başına en fazla 10; her uygulama hesabın kaynak sınırları içinde). Kapatılınca çalışan uygulamalar durmaz; müşteri yalnızca durdurup kaldırabilir.', 'bool', false, 'now'],
+        'postgresql' => ['PostgreSQL veritabanları', 'Müşteri kendi PostgreSQL veritabanlarını ve kullanıcılarını açar (sunucuda PostgreSQL bileşeni kuruluysa). Veritabanı sınırı MySQL ile toplam sayılır. Kapatılınca mevcut veritabanları çalışmaya devam eder; müşteri yalnızca silebilir.', 'bool', false, 'now'],
+        'git' => ['Git ile yayınlama', 'Depodan (GitHub, GitLab, Bitbucket…) sitenin klasörüne yayınlama; elle ya da webhook ile otomatik (hesap başına en fazla 20). Kapatılınca yeni yayın başlatılamaz; müşteri tanımlarını kaldırabilir.', 'bool', false, 'now'],
+        'apache_compat' => ['Apache modu (.htaccess)', 'Müşteri sitelerini kendisi Apache arkasına alabilir, .htaccess dosyalarını denetleyip düzeltebilir ve hazır kurallar yazabilir (sunucuda Apache bileşeni kuruluysa). Kapatılınca açık siteler çalışmaya devam eder; müşteri yalnızca nginx\'e döndürebilir.', 'bool', false, 'now'],
     ],
     'Ağ' => [
         'outbound_db' => ['Dış veritabanı bağlantısı', 'Başka sunuculardaki SQL Server (1433), MySQL (3306) ve PostgreSQL (5432) veritabanlarına bağlanma. Kapalıyken dışarıya yalnızca web (80/443) açık.', 'bool', false, 'now'],
-        'outbound_mail' => ['Doğrudan e-posta gönderimi', 'Kapalıyken siteler e-postayı yalnızca sunucunun posta servisi üzerinden gönderir (spam koruması).', 'bool', false, 'later'],
+        'outbound_mail' => ['Doğrudan e-posta gönderimi', 'Açıkken siteler dış SMTP sunucularına (Gmail, Yandex, SendGrid vb.; 25/465/587/2525) bağlanabilir. Kapalıyken e-postayı yalnızca sunucunun kendi posta servisi üzerinden, bir kutu parolasıyla gönderir (spam koruması).', 'bool', false, 'now'],
     ],
     'E-posta' => [
         'mail' => ['E-posta', 'Müşteri kendi alan adlarında e-posta kutuları ve yönlendirmeler açar (sunucuda e-posta bileşeni kuruluysa). Kutular hesabın klasöründe durur, disk kotasından düşer. Kapatılınca kutular e-posta almaya devam eder ama giriş yapılamaz ve gönderilemez.', 'bool', true, 'now'],
@@ -42,6 +42,6 @@ return [
         'databases' => ['Veritabanı', 'Hesabın açabileceği en fazla veritabanı. -1 sınırsız.', 'int', 5, 'now'],
         'remote_db_ips' => ['Uzaktan veritabanı erişimi (IP)', 'Veritabanı kullanıcılarına uzaktan bağlanma izni verilebilecek en fazla IP ya da ağ. 0 kapalı, -1 sınırsız. "Her yerden" izni bu sınıra girmez; onu yalnızca sunucu yöneticisi verebilir.', 'int', 5, 'now'],
         'ftp_accounts' => ['FTP hesabı', 'Hesabın açabileceği en fazla FTP hesabı. -1 sınırsız.', 'int', 2, 'now'],
-        'backups' => ['Yedek tutma (gün)', 'Otomatik yedeklerin kaç gün saklanacağı.', 'int', 7, 'later'],
+        'backups' => ['Yedek tutma (gün)', 'Hesabın sunucu yedeklerindeki arşivlerinin en fazla kaç gün saklanacağı. Yedekleme ayarlarındaki genel saklama kuralı ayrıca geçerlidir (hangisi önce dolarsa). 0 ya da -1: yalnızca genel kural.', 'int', 0, 'now'],
     ],
 ];

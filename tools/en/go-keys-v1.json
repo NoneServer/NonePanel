@@ -910,5 +910,7 @@
  "her yerden izni yalnızca sunucu yöneticisi verebilir",
  "paketin en fazla %d uzaktan erişim izni veriyor; yenisini eklemek için birini kaldır",
  "sayfa en fazla 256 KB, geçerli UTF-8 metin olmalı",
- "~/backups bir klasör değil"
+ "~/backups bir klasör değil",
+ "hesap saklama süresi dolan arşivler silindi: %s",
+ "yedek tutma süresi 0–3650 gün olmalı"
 ]

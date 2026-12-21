@@ -30,8 +30,7 @@ class Features extends Component
 
     public const STATUS = [
         'now' => ['şu an uygulanıyor', 'np-badge-ok'],
-        'panel' => ['kullanıcı paneliyle (Faz 2)', 'np-badge-off'],
-        'later' => ['ilgili modülle gelecek', 'np-badge-off'],
+        'later' => ['henüz uygulanmıyor', 'np-badge-off'], // yeni bir özellik eklenip sunucu tarafı yazılana kadar
     ];
 
     public function mount(NoneCore $core): void

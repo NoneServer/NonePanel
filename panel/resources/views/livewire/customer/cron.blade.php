@@ -63,7 +63,7 @@
                 <h2 id="c-title" class="text-xl font-bold">{{ $modal === 'edit' ? __('Görevi düzenle') : __('Görev ekle') }}</h2>
                 <div class="mt-5 flex flex-col gap-4">
                     <div class="flex flex-col gap-1.5"><label for="c-label" class="text-[12px] font-semibold np-muted">{{ __('Ad (isteğe bağlı)') }}</label>
-                        <input id="c-label" wire:model="label" maxlength="80" class="np-input" placeholder="{{ __('WordPress cron') }}"></div>
+                        <input id="c-label" wire:model="label" maxlength="80" class="np-input" placeholder="{{ __('ör. Günlük rapor') }}"></div>
                     <div class="grid gap-3 sm:grid-cols-2">
                         <div class="flex flex-col gap-1.5"><label for="c-pre" class="text-[12px] font-semibold np-muted">{{ __('Ne sıklıkla') }}</label>
                             <select id="c-pre" wire:model.live="preset" class="np-input">
@@ -75,8 +75,8 @@
                     </div>
                     <p class="-mt-2 text-[12px] np-muted">{{ __('Sırasıyla: dakika, saat, ayın günü, ay, haftanın günü. Saatler sunucu saatine göredir.') }}</p>
                     <div class="flex flex-col gap-1.5"><label for="c-cmd" class="text-[12px] font-semibold np-muted">{{ __('Komut') }}</label>
-                        <textarea id="c-cmd" wire:model="command" rows="3" class="np-input font-mono text-[13px]" spellcheck="false" placeholder="{{ $php }} {{ $home }}/public_html/wp-cron.php"></textarea>
-                        <span class="text-[12px] np-muted">{{ __('Örnek: :e · Komut hesabının klasöründe çalışır.', ['e' => $php.' '.$home.'/public_html/wp-cron.php']) }}</span></div>
+                        <textarea id="c-cmd" wire:model="command" rows="3" class="np-input font-mono text-[13px]" spellcheck="false" placeholder="{{ $php }} {{ $home }}/public_html/gorev.php"></textarea>
+                        <span class="text-[12px] np-muted">{{ __('Örnek: :e · Komut hesabının klasöründe çalışır.', ['e' => $php.' '.$home.'/public_html/gorev.php']) }}</span></div>
                     {!! $err('modal') !!}
                 </div>
                 <div class="mt-6 flex justify-end gap-2">

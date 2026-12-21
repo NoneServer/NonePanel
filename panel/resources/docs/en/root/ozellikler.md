@@ -5,7 +5,7 @@ order: 22
 routes: accounts.features
 summary: Features and count limits turned on or off per package and per account.
 ---
-Features decide what an account can use: SFTP, file manager, terminal, number of databases and so on. The **package** sets each feature's default; it can be set differently for **a single account**. Features with a green label are enforced on the server now; the others take effect when their section arrives.
+Features decide what an account can use: SFTP, file manager, terminal, number of databases and so on. The **package** sets each feature's default; it can be set differently for **a single account**.
 
 The page has two tabs: **Packages** and **Per account**.
 

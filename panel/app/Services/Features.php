@@ -9,7 +9,7 @@ use App\Models\Package;
 class Features
 {
     /** NoneCore'da şu an uygulanan anahtarlar → account.access parametresi */
-    public const ENFORCED = ['sftp' => 'sftp', 'outbound_db' => 'outbound_db', 'cron' => 'cron', 'ftp' => 'ftp'];
+    public const ENFORCED = ['sftp' => 'sftp', 'outbound_db' => 'outbound_db', 'outbound_mail' => 'outbound_mail', 'cron' => 'cron', 'ftp' => 'ftp'];
 
     /** ENFORCED dışında NoneCore'a aktarılanlar (apply içinde ayrıca) */
     public const MAIL = ['mail', 'mail_accounts', 'mail_box_mb', 'mail_aliases', 'mail_send_hour'];
@@ -62,6 +62,7 @@ class Features
                 $params[$param] = (bool) self::effective($a, $key);
             }
         }
+        $params['backup_days'] = max(0, (int) self::effective($a, 'backups')); // 0/-1 = sunucunun genel saklama kuralı (karar #136)
         $core->call('account.access', $params, timeout: 60);
         // müşteri zamanlanmış görevleri: özellik kapalıysa duraklatılır, kayıtlar kalır (karar #96)
         $core->call('acron.pause', ['username' => $a->username, 'paused' => ! self::effective($a, 'cron')], timeout: 30);
