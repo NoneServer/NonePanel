@@ -34,7 +34,7 @@ return [
         'mail_accounts' => ['E-posta hesabı', 'Hesabın açabileceği en fazla e-posta kutusu (tüm alan adları toplam). -1 sınırsız.', 'int', 10, 'now'],
         'mail_box_mb' => ['Kutu başına en çok (MB)', 'Müşterinin bir kutuya verebileceği en büyük kota. -1 sınırsız (kotasız kutu da açılabilir). Kutular yine hesabın disk kotası içinde kalır.', 'int', 1024, 'now'],
         'mail_aliases' => ['Yönlendirme', 'Hesabın açabileceği en fazla yönlendirme (takma ad) adresi. -1 sınırsız.', 'int', 10, 'now'],
-        'mail_send_hour' => ['Saatlik gönderim (kutu başına)', 'Bir kutunun bir saatte gönderebileceği en fazla alıcı. Parolası çalınan kutunun spam göndermesini ve sunucunun IP\'sinin kara listeye girmesini önler. -1 sınırsız (önerilmez).', 'int', 300, 'now'],
+        'mail_send_hour' => ['Saatlik gönderim (hesap başına)', 'Bir kutunun bir saatte gönderebileceği en fazla alıcı. Parolası çalınan kutunun spam göndermesini ve sunucunun IP\'sinin kara listeye girmesini önler. -1 sınırsız (önerilmez).', 'int', 300, 'now'],
     ],
     'Sınırlar' => [
         'domains' => ['Ek alan adı', 'Birincil alan adına ek olarak açılabilecek en fazla alan adı. -1 sınırsız.', 'int', 0, 'now'],

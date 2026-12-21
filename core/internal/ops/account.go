@@ -113,6 +113,8 @@ type AccountState struct {
 	OutboundDB   bool                  `json:"outbound_db,omitempty"`   // dış veritabanı portlarına (1433/3306/5432) çıkış izni
 	OutboundMail bool                  `json:"outbound_mail,omitempty"` // dış SMTP sunucularına (25/465/587/2525) çıkış izni (karar #136)
 	BackupDays   int                   `json:"backup_days,omitempty"`   // hesabın arşivleri en fazla kaç gün saklanır; 0 = sunucu ayarı (karar #136)
+	PHPOff       []string              `json:"php_off,omitempty"`       // hesapta kapatılan PHP eklentileri (karar #138)
+	PHPIni       map[string]string     `json:"php_ini,omitempty"`       // hesabın PHP ayarları (izin listesi, karar #138)
 	IP           string                `json:"ip,omitempty"`            // boş = ana (paylaşımlı) IP
 	DedicatedIP  bool                  `json:"dedicated_ip,omitempty"`  // özel IP: site yalnızca bu IP\'de, çıkış bu IP\'den
 	SSL          *SSLState             `json:"ssl,omitempty"`
@@ -292,12 +294,16 @@ php_admin_flag[log_errors] = on
 php_admin_flag[allow_url_include] = off
 php_admin_flag[expose_php] = off
 php_admin_value[disable_functions] = exec,passthru,shell_exec,system,proc_open,popen,pcntl_exec,pcntl_fork,dl,posix_kill,posix_setuid,posix_setgid,putenv
-`, u, h, s.Limits.FPMChildren)
+`, u, h, s.Limits.FPMChildren) + renderPHPIni(s)
 }
 
 func renderFPMDropIn(s AccountState) string {
-	return fmt.Sprintf("# NonePanel: hesabın PHP sürümü\n[Service]\nExecStart=\nExecStart=%s --nodaemonize --fpm-config %s\n",
-		phpFPMBinary(s.PHP), filepath.Join(fpmConfDir, s.Username, "php-fpm.conf"))
+	env := ""
+	if len(s.PHPOff) > 0 { // hesapta kapatılan eklentiler: kendi ini klasörü (karar #138)
+		env = "Environment=PHP_INI_SCAN_DIR=" + phpScanDir(s.Username) + "\n"
+	}
+	return fmt.Sprintf("# NonePanel: hesabın PHP sürümü\n[Service]\n%sExecStart=\nExecStart=%s --nodaemonize --fpm-config %s\n",
+		env, phpFPMBinary(s.PHP), filepath.Join(fpmConfDir, s.Username, "php-fpm.conf"))
 }
 
 func renderSlice(l Limits) string {
@@ -467,6 +473,7 @@ func SyncAccounts(ctx context.Context) error {
 	apacheSyncAll(ctx)  // Apache arkasındaki siteler nginx'ten önce hazır olsun (#109)
 	appSyncAll(ctx)     // Python uygulamalarının servis dosyaları (#110)
 	syncVhosts(ctx)
+	syncPHPScans(ctx) // hesap eklenti klasörleri sürüm/eklenti değişikliğinden sonra güncel kalsın (#138)
 	return applyNft(ctx, nil, "")
 }
 
@@ -761,6 +768,7 @@ func accountCreate(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	if err := writeFileAtomic(filepath.Join(fpmConfDir, p.Username, "php-fpm.conf"), []byte(renderFPMConf(st)), 0o644); err != nil {
 		return fail("FPM yapılandırması", err)
 	}
+	_ = writePHPScan(st)
 	if err := writeFileAtomic(filepath.Join(fpmDropDir, "10-php.conf"), []byte(renderFPMDropIn(st)), 0o644); err != nil {
 		return fail("FPM birimi", err)
 	}
@@ -1253,6 +1261,7 @@ func accountUpdate(rctx context.Context, raw json.RawMessage) (any, *Error) {
 		if err := writeFileAtomic(fpmConf, []byte(renderFPMConf(s)), 0o644); err != nil {
 			return nil, Errf("update_failed", "FPM yapılandırması: %v", err)
 		}
+		_ = writePHPScan(s)
 		if err := writeFileAtomic(dropIn, []byte(renderFPMDropIn(s)), 0o644); err != nil {
 			revert()
 			return nil, Errf("update_failed", "FPM birimi: %v", err)

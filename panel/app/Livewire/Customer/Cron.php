@@ -25,6 +25,18 @@ class Cron extends Component
         '* * * * *' => 'Her dakika',
     ];
 
+    /** Komut şablonları (karar #140): {php} sürümün PHP'si, {home} hesabın klasörü */
+    public const TEMPLATES = [
+        'php' => ['PHP betiği çalıştır', '{php} {home}/public_html/gorev.php', 'Sitendeki bir PHP dosyasını çalıştırır (ör. rapor, e-posta kuyruğu, temizlik).'],
+        'url' => ['Bir adresi çağır', 'curl -fsS https://{domain}/cron >/dev/null', 'Sitendeki bir adresi ziyaret eder; birçok sistemin "cron adresi" için uygundur.'],
+        'artisan' => ['Laravel zamanlayıcısı', 'cd {home}/public_html && {php} artisan schedule:run', 'Laravel uygulamalarının zamanlanmış işlerini çalıştırır (her dakika önerilir).'],
+        'clean' => ['Eski geçici dosyaları sil', 'find {home}/tmp -type f -mtime +7 -delete', 'tmp klasöründe 7 günden eski dosyaları siler.'],
+        'backup' => ['Klasörü arşivle', 'tar -czf {home}/backups/site-$(date +\\%F).tar.gz -C {home} public_html', 'public_html klasörünü tarihli bir arşive yedekler (backups klasörüne). Cron\'da % işareti \\% olarak yazılır.'],
+    ];
+
+    /** özel zamanlama alanları: dakika, saat, ayın günü, ay, haftanın günü */
+    public array $parts = ['0', '3', '*', '*', '*'];
+
     public array $jobs = [];
     public int $max = 30;
     public ?string $error = null;
@@ -63,6 +75,37 @@ class Cron extends Component
         if ($this->preset !== 'custom') {
             $this->schedule = $this->preset;
         }
+        $this->parts = array_pad(preg_split('/\s+/', trim($this->schedule)), 5, '*');
+    }
+
+    public function updatedParts(): void
+    {
+        $this->parts = array_map(fn ($p) => preg_replace('/\s+/', '', (string) $p) ?: '*', array_slice($this->parts, 0, 5));
+        $this->schedule = implode(' ', $this->parts);
+        $this->preset = array_key_exists($this->schedule, self::PRESETS) ? $this->schedule : 'custom';
+    }
+
+    public function updatedSchedule(): void
+    {
+        $this->parts = array_pad(array_slice(preg_split('/\s+/', trim($this->schedule)), 0, 5), 5, '*');
+        $this->preset = array_key_exists(trim($this->schedule), self::PRESETS) ? trim($this->schedule) : 'custom';
+    }
+
+    public function template(string $k): void
+    {
+        $t = self::TEMPLATES[$k] ?? null;
+        if (! $t) {
+            return;
+        }
+        $me = auth('customer')->user();
+        $this->command = strtr($t[1], ['{php}' => $this->phpBin(), '{home}' => '/home/'.$me->username, '{domain}' => $me->domain]);
+        if ($this->label === '') {
+            $this->label = __($t[0]);
+        }
+        if ($k === 'artisan') {
+            $this->preset = $this->schedule = '* * * * *';
+            $this->updatedPreset();
+        }
     }
 
     public function open(string $modal, string $id = ''): void
@@ -72,6 +115,7 @@ class Cron extends Component
         if ($modal === 'add') {
             $this->reset('command', 'label');
             $this->preset = $this->schedule = '0 3 * * *';
+            $this->parts = ['0', '3', '*', '*', '*'];
         } elseif ($modal === 'edit') {
             $j = collect($this->jobs)->firstWhere('id', $id);
             if (! $j) {
@@ -79,6 +123,7 @@ class Cron extends Component
             }
             $this->schedule = $j['schedule'];
             $this->preset = array_key_exists($j['schedule'], self::PRESETS) ? $j['schedule'] : 'custom';
+            $this->parts = array_pad(preg_split('/\s+/', trim($j['schedule'])), 5, '*');
             $this->command = $j['command'];
             $this->label = $j['label'] ?? '';
         }
@@ -139,11 +184,17 @@ class Cron extends Component
         $this->load($core);
     }
 
+    private function phpBin(): string
+    {
+        return 'php'.str_replace('.', '', (string) auth('customer')->user()->php);
+    }
+
     public function render()
     {
         $me = auth('customer')->user();
 
-        return view('livewire.customer.cron', ['php' => 'php'.str_replace('.', '', (string) $me->php), 'home' => '/home/'.$me->username,
-            'canFiles' => (bool) Features::effective($me, 'file_manager')])->title(__('Zamanlanmış görevler'));
+        return view('livewire.customer.cron', ['php' => $this->phpBin(), 'home' => '/home/'.$me->username,
+            'canFiles' => (bool) Features::effective($me, 'file_manager'),
+            'desc' => \App\Support\CronText::describe($this->schedule), 'nextRuns' => $this->modal ? \App\Support\CronText::next($this->schedule, 3) : []])->title(__('Zamanlanmış görevler'));
     }
 }

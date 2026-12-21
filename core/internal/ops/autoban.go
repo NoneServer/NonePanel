@@ -144,7 +144,7 @@ func addAutobanEvent(e AutobanEvent) {
 		ev = ev[len(ev)-500:]
 	}
 	b, _ := json.MarshalIndent(ev, "", " ")
-	_ = os.MkdirAll("/var/lib/nonepanel", 0o750)
+	_ = os.MkdirAll("/var/lib/nonepanel", 0o711)
 	_ = writeFileAtomic(guardEventsFile, b, 0o600)
 }
 

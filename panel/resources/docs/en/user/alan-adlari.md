@@ -38,3 +38,12 @@ Each domain's row shows its SSL state.
 - If a subdomain says it is "protected by the wildcard certificate", it doesn't need its own; if you want one, **Get its own certificate**.
 
 If a certificate can't be obtained, DNS usually doesn't point to this server yet; wait a few hours and try again.
+
+## Your own certificate (paid, OV, EV)
+
+If you buy a certificate from another provider (organization-validated OV, EV or wildcard), click **Your own certificate** on the domain's row:
+
+1. **Create CSR:** enter the country code (TR), state, city and, for OV/EV, the organization name. Copy the CSR and give it to the certificate provider. The private key is generated on the server and never leaves it.
+2. **Install the certificate:** paste the certificate (.crt) and the intermediate certificates (CA bundle) from the provider and click **Install certificate**. If you created the CSR in the panel, no key is needed. If you already have the certificate and its key, skip step 1 and paste the key too.
+
+This certificate doesn't renew automatically; before it expires, get a new one from the provider and install it the same way.

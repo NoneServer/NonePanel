@@ -620,6 +620,8 @@ func phpStartupWarnings(ctx context.Context, v string) string {
 
 // reloadPHP bu sürümü kullanan hesapların FPM'ini ve sürümün ortak FPM'ini kesintisiz yeniden yükler
 func reloadPHP(ctx context.Context, v string) {
+	// eklentisi kapalı hesapların ini klasörü sürümün yeni php.d'siyle eşlensin (#138); onları syncPHPScans yeniden başlatır
+	syncPHPScans(ctx)
 	units := []string{phpGlobalFPM(v) + ".service"}
 	if states, err := allStates(); err == nil {
 		for _, s := range states {

@@ -39,7 +39,7 @@
         </div>
     </aside>
 
-    <main class="min-w-0 flex-1 px-4 pb-32 pt-4 sm:px-6 lg:px-10 lg:pb-12 lg:pt-6">
+    <main class="min-w-0 flex-1 px-4 pb-32 pt-4 sm:px-6 lg:px-10 lg:pb-28 lg:pt-6">
 @php $npPower = \Illuminate\Support\Facades\Cache::get('np.power'); $npAt = ! empty($npPower['scheduled']) ? \Illuminate\Support\Carbon::parse($npPower['at'])->timezone(config('app.timezone')) : null; @endphp
         {{-- Mobil başlık (tasarım: Mobile board) --}}
         <header class="mb-5 flex h-12 items-center gap-2.5 lg:hidden">

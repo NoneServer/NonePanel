@@ -25,7 +25,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="font-semibold">{{ $j['label'] ?: __('Görev') }}</span>
                         <span class="np-badge font-mono" style="background:var(--surface-2)">{{ $j['schedule'] }}</span>
-                        @if (isset($presets[$j['schedule']]))<span class="text-[12px] np-muted">{{ __($presets[$j['schedule']]) }}</span>@endif
+                        <span class="text-[12px] np-muted">{{ \App\Support\CronText::describe($j['schedule']) }}</span>
                         @unless ($j['enabled'])<span class="np-badge" style="background:var(--surface-2)">{{ __('kapalı') }}</span>@endunless
                     </div>
                     <div class="mt-1 truncate font-mono text-[13px] np-muted" title="{{ $j['command'] }}">{{ $j['command'] }}</div>
@@ -36,6 +36,9 @@
                             · {{ __(':s sn', ['s' => $j['last_secs'] ?? 0]) }}
                         @else
                             {{ __('Henüz çalışmadı') }}
+                        @endif
+                        @if ($j['enabled'] && ($nx = \App\Support\CronText::next($j['schedule'], 1)))
+                            · {{ __('Sonraki: :t', ['t' => $nx[0]->translatedFormat('j M H:i')]) }} <span class="np-muted">({{ $nx[0]->diffForHumans() }})</span>
                         @endif
                     </div>
                 </div>
@@ -50,7 +53,7 @@
             <div class="np-card flex flex-col items-center gap-2 py-12 text-center">
                 <span class="np-muted"><x-icon name="clock" :size="32" /></span>
                 <h2 class="text-lg font-bold">{{ __('Henüz görev yok') }}</h2>
-                <p class="max-w-[520px] text-sm np-muted">{{ __('Örneğin WordPress\'in zamanlanmış işleri ya da bir yedek betiği için görev ekleyebilirsin.') }}</p>
+                <p class="max-w-[520px] text-sm np-muted">{{ __('Örneğin sitenin zamanlanmış işleri, bir rapor ya da yedek betiği için görev ekleyebilirsin. Görev eklerken hazır şablonlardan başlayabilirsin.') }}</p>
             </div>
         @endforelse
     </section>
@@ -64,19 +67,37 @@
                 <div class="mt-5 flex flex-col gap-4">
                     <div class="flex flex-col gap-1.5"><label for="c-label" class="text-[12px] font-semibold np-muted">{{ __('Ad (isteğe bağlı)') }}</label>
                         <input id="c-label" wire:model="label" maxlength="80" class="np-input" placeholder="{{ __('ör. Günlük rapor') }}"></div>
-                    <div class="grid gap-3 sm:grid-cols-2">
-                        <div class="flex flex-col gap-1.5"><label for="c-pre" class="text-[12px] font-semibold np-muted">{{ __('Ne sıklıkla') }}</label>
-                            <select id="c-pre" wire:model.live="preset" class="np-input">
-                                @foreach ($presets as $k => $l)<option value="{{ $k }}">{{ __($l) }}</option>@endforeach
-                                <option value="custom">{{ __('Özel (cron ifadesi)') }}</option>
-                            </select></div>
-                        <div class="flex flex-col gap-1.5"><label for="c-sch" class="text-[12px] font-semibold np-muted">{{ __('Cron ifadesi') }}</label>
-                            <input id="c-sch" wire:model="schedule" class="np-input font-mono" @readonly($preset !== 'custom') spellcheck="false" placeholder="*/10 * * * *"></div>
+                    <div class="flex flex-col gap-1.5"><span class="text-[12px] font-semibold np-muted">{{ __('Hazır şablon (isteğe bağlı)') }}</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            @foreach (\App\Livewire\Customer\Cron::TEMPLATES as $tk => [$tl, , $td])
+                                <button type="button" wire:click="template('{{ $tk }}')" class="np-chip" title="{{ __($td) }}">{{ __($tl) }}</button>
+                            @endforeach
+                        </div></div>
+                    <div class="flex flex-col gap-1.5"><label for="c-pre" class="text-[12px] font-semibold np-muted">{{ __('Ne sıklıkla') }}</label>
+                        <select id="c-pre" wire:model.live="preset" class="np-input">
+                            @foreach ($presets as $k => $l)<option value="{{ $k }}">{{ __($l) }}</option>@endforeach
+                            <option value="custom">{{ __('Özel zamanlama') }}</option>
+                        </select></div>
+                    @if ($preset === 'custom')
+                        <div class="grid grid-cols-5 gap-2">
+                            @foreach ([__('Dakika'), __('Saat'), __('Ayın günü'), __('Ay'), __('Haftanın günü')] as $i => $pl)
+                                <div class="flex flex-col gap-1"><label for="c-p{{ $i }}" class="text-[11px] font-semibold np-muted">{{ $pl }}</label>
+                                    <input id="c-p{{ $i }}" wire:model.live.debounce.400ms="parts.{{ $i }}" class="np-input !h-11 text-center font-mono" spellcheck="false" autocomplete="off"></div>
+                            @endforeach
+                        </div>
+                        <p class="-mt-1 text-[12px] leading-relaxed np-muted">{{ __('* = her biri · */10 = her 10 birimde · 1-5 = aralık · 1,15 = liste. Haftanın günü: 0 pazar, 1 pazartesi … 6 cumartesi.') }}</p>
+                    @endif
+                    <div class="np-cronbox">
+                        <div class="flex flex-wrap items-center gap-2"><span class="font-mono text-[13px] font-bold">{{ $schedule }}</span><span class="text-[13px] font-semibold">→ {{ $desc }}</span></div>
+                        @if ($nextRuns)
+                            <div class="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[12px] np-muted"><span>{{ __('Sonraki çalışmalar:') }}</span>@foreach ($nextRuns as $d)<span class="font-mono">{{ $d->translatedFormat('j M D H:i') }}</span>@endforeach</div>
+                        @else
+                            <div class="mt-1.5 text-[12px]" style="color:var(--accent-text)">{{ __('Bu ifade geçerli değil; beş alanı kontrol et.') }}</div>
+                        @endif
                     </div>
-                    <p class="-mt-2 text-[12px] np-muted">{{ __('Sırasıyla: dakika, saat, ayın günü, ay, haftanın günü. Saatler sunucu saatine göredir.') }}</p>
                     <div class="flex flex-col gap-1.5"><label for="c-cmd" class="text-[12px] font-semibold np-muted">{{ __('Komut') }}</label>
-                        <textarea id="c-cmd" wire:model="command" rows="3" class="np-input font-mono text-[13px]" spellcheck="false" placeholder="{{ $php }} {{ $home }}/public_html/gorev.php"></textarea>
-                        <span class="text-[12px] np-muted">{{ __('Örnek: :e · Komut hesabının klasöründe çalışır.', ['e' => $php.' '.$home.'/public_html/gorev.php']) }}</span></div>
+                        <textarea id="c-cmd" wire:model="command" rows="3" class="np-input !h-auto py-3 font-mono text-[13px]" spellcheck="false" placeholder="{{ $php }} {{ $home }}/public_html/gorev.php"></textarea>
+                        <span class="text-[12px] np-muted">{{ __('Komut hesabının klasöründe, hesabının kullanıcısıyla çalışır. PHP için :p kullan. Cron\'da % işareti \% olarak yazılmalı.', ['p' => $php]) }}</span></div>
                     {!! $err('modal') !!}
                 </div>
                 <div class="mt-6 flex justify-end gap-2">

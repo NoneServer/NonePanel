@@ -39,6 +39,8 @@
             </div>
             @if ($acme)
                 <span class="np-badge np-badge-ok">{{ __('Let\'s Encrypt') }}</span>
+            @elseif (($pcc['type'] ?? '') === 'custom')
+                <span class="np-badge np-badge-ok">{{ __('Kendi sertifikan') }}</span>
             @else
                 <span class="np-badge np-badge-off">{{ __('Kurulum sertifikası') }}</span>
             @endif
@@ -62,9 +64,10 @@
                 <p class="text-[13px] np-muted">{{ __('Önce sunucu adının A kaydı bu sunucunun IP\'sini göstermeli ve 80 portu açık olmalı; doğrulama bu porttan yapılır.') }}</p>
             @endif
             <div class="flex flex-wrap justify-end gap-2.5">
-                @if ($acme)
+                @if ($acme || ($pcc['type'] ?? '') === 'custom')
                     <button type="button" wire:click="$set('confirmReset', true)" class="np-btn">{{ __('Kurulum sertifikasına dön') }}</button>
                 @endif
+                <button type="button" x-data x-on:click="$dispatch('ssl-own-open')" class="np-btn">{{ __('Kendi sertifikanı kur') }}</button>
                 <button type="button" wire:click="issueCert" wire:loading.attr="disabled" wire:target="issueCert" class="np-btn np-btn-primary" @disabled($dnsBlock)>
                     <span wire:loading.remove wire:target="issueCert">{{ $acme ? __('Şimdi yenile') : __('Let\'s Encrypt sertifikası al') }}</span>
                     <span wire:loading wire:target="issueCert">{{ __('Alınıyor… (1 dakikayı bulabilir)') }}</span>
@@ -98,4 +101,5 @@
             </div>
         </div>
     @endif
+    <livewire:ssl-custom scope="panel" />
 </div>

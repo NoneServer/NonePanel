@@ -38,7 +38,7 @@ id nonepanel >/dev/null 2>&1 || useradd --system --home-dir /var/lib/nonepanel -
 install -d -m 0755 -o root -g root /opt/nonepanel
 chmod 0711 /etc/nonepanel   # panel kullanıcısı /etc/nonepanel/panel'e geçebilsin; içerik listelenemez
 install -d -m 0750 -o root -g nonepanel "$SEC"
-install -d -m 0750 -o nonepanel -g nonepanel /var/lib/nonepanel
+install -d -m 0711 -o nonepanel -g nonepanel /var/lib/nonepanel # nginx yalnızca acme-challenge'a geçer (#120)
 
 log "panelin NoneCore istemci sertifikası (CA anahtarı panelle paylaşılmaz)"
 for f in panel.crt ca.crt; do install -m 0644 -o root -g nonepanel /etc/nonepanel/pki/$f "$SEC/$f"; done

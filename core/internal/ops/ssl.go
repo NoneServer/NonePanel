@@ -604,6 +604,13 @@ func sslInstall(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	if strings.TrimSpace(p.Chain) != "" {
 		chainPEM = append(chainPEM, []byte(strings.TrimSpace(p.Chain)+"\n")...)
 	}
+	if strings.TrimSpace(p.Key) == "" { // CSR panelde üretildiyse anahtar sunucuda bekler (karar #142)
+		if k, err := os.ReadFile(csrKeyPath(p.Username, cleanDomain(p.Domain))); err == nil {
+			p.Key = string(k)
+		} else {
+			return nil, Errf("invalid_params", "özel anahtar gerekli (ya da önce panelde CSR oluştur)")
+		}
+	}
 	keyPEM := []byte(strings.TrimSpace(p.Key) + "\n")
 	pair, err := tls.X509KeyPair(chainPEM, keyPEM)
 	if err != nil {
@@ -654,6 +661,8 @@ func sslInstall(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	if err := installCert(ctx, &s, key, "custom", clean, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: kder})); err != nil {
 		return nil, Errf("failed", "%v", err)
 	}
+	_ = os.Remove(csrKeyPath(s.Username, cleanDomain(p.Domain)))
+	_ = os.Remove(strings.TrimSuffix(csrKeyPath(s.Username, cleanDomain(p.Domain)), ".key") + ".csr")
 	return map[string]any{"username": s.Username, "domain": host, "ssl": *slot, "warnings": warn}, nil
 }
 

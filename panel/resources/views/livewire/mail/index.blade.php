@@ -12,7 +12,7 @@
     <section class="np-rise flex flex-wrap items-start justify-between gap-4">
         <div>
             <h1 class="text-[30px] font-bold tracking-[-0.6px]">{{ __('E-posta') }}</h1>
-            <p class="mt-1.5 max-w-[760px] text-[15px] np-muted">{{ __('Alan adlarındaki e-posta kutuları ve yönlendirmeler. Kutular hesabın klasöründe durur ve disk kotasından düşer; webmail her alan adında mail.alanadı adresinde.') }}</p>
+            <p class="mt-1.5 max-w-[760px] text-[15px] np-muted">{{ __('Alan adlarındaki e-posta hesapları ve yönlendirmeler. İletiler hesabının klasöründe durur ve disk kotasından düşer; webmail her alan adında mail.alanadı adresinde.') }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             @unless ($isUser)
@@ -30,7 +30,7 @@
         <div class="np-card flex flex-col items-center gap-2 py-12 text-center">
             <span class="np-muted"><x-icon name="mail" :size="32" /></span>
             <h2 class="text-lg font-bold">{{ $isUser ? __('E-posta şu an kullanılamıyor') : __('E-posta bileşeni kurulu değil') }}</h2>
-            <p class="max-w-[520px] text-sm np-muted">{{ $isUser ? __('Sunucu yöneticisi e-postayı açınca kutularını buradan yönetebilirsin.') : __('Servisler → Bileşenler sayfasından "E-posta"yı kur. Postfix, Dovecot, Rspamd ve Roundcube birlikte kurulur.') }}</p>
+            <p class="max-w-[520px] text-sm np-muted">{{ $isUser ? __('Sunucu yöneticisi e-postayı açınca e-posta hesaplarını buradan yönetebilirsin.') : __('Servisler → Bileşenler sayfasından "E-posta"yı kur. Postfix, Dovecot, Rspamd ve Roundcube birlikte kurulur.') }}</p>
             @unless ($isUser)<a href="{{ route('services.components') }}" wire:navigate class="np-btn np-btn-primary mt-2">{{ __('Bileşenler') }}</a>@endunless
         </div>
     @else
@@ -40,7 +40,7 @@
                     @php $on = ($status['services'][$k] ?? '') === 'active'; @endphp
                     <div><div class="np-muted">{{ $l }}</div><div class="mt-0.5 inline-flex items-center gap-1.5 font-semibold" style="color:{{ $on ? 'var(--success)' : 'var(--accent-text)' }}"><x-icon :name="$on ? 'check' : 'alert'" :size="14" />{{ $on ? __('Çalışıyor') : __('Durdu') }}</div></div>
                 @endforeach
-                <div><div class="np-muted">{{ __('Alan adı / kutu') }}</div><div class="mt-0.5 font-mono font-semibold">{{ $status['domains'] ?? 0 }} / {{ $status['boxes'] ?? 0 }}</div></div>
+                <div><div class="np-muted">{{ __('Alan adı / e-posta hesabı') }}</div><div class="mt-0.5 font-mono font-semibold">{{ $status['domains'] ?? 0 }} / {{ $status['boxes'] ?? 0 }}</div></div>
                 <div><div class="np-muted">{{ __('Sunucu adı') }}</div><div class="mt-0.5 truncate font-mono font-semibold" title="{{ $status['hostname'] ?? '' }}">{{ $status['hostname'] ?? '' }}</div></div>
             </section>
             @if ($showQueue)
@@ -69,20 +69,20 @@
         @endunless
 
         @if ($account === '')
-            <div class="np-card py-12 text-center text-sm np-muted">{{ __('Kutuları görmek için bir hesap seç.') }}</div>
+            <div class="np-card py-12 text-center text-sm np-muted">{{ __('E-posta hesaplarını görmek için bir hesap seç.') }}</div>
         @else
             @if ($lim)
                 <section class="np-card flex flex-wrap items-center gap-x-8 gap-y-3 !p-5 text-[13px]">
-                    @if (! $lim['enabled'])<div class="w-full rounded-xl p-3" style="background:var(--warning-soft);color:var(--text)">{{ __('Bu hesapta e-posta kapalı: kutular e-posta almaya devam eder ama giriş yapılamaz, gönderilemez.') }}</div>@endif
-                    <div><div class="np-muted">{{ __('Kutular') }}</div><div class="font-mono font-semibold">{{ $used['boxes'] }} / {{ $limTxt($lim['boxes']) }}</div></div>
+                    @if (! $lim['enabled'])<div class="w-full rounded-xl p-3" style="background:var(--warning-soft);color:var(--text)">{{ __('Bu hesapta e-posta kapalı: e-posta hesapları ileti almaya devam eder ama giriş yapılamaz, gönderilemez.') }}</div>@endif
+                    <div><div class="np-muted">{{ __('E-posta hesapları') }}</div><div class="font-mono font-semibold">{{ $used['boxes'] }} / {{ $limTxt($lim['boxes']) }}</div></div>
                     <div><div class="np-muted">{{ __('Yönlendirmeler') }}</div><div class="font-mono font-semibold">{{ $used['aliases'] }} / {{ $limTxt($lim['aliases']) }}</div></div>
-                    <div><div class="np-muted">{{ __('Kutu başına en çok') }}</div><div class="font-mono font-semibold">{{ (int) $lim['box_mb'] < 0 ? __('sınırsız') : $mb($lim['box_mb']) }}</div></div>
-                    <div><div class="np-muted">{{ __('Saatlik gönderim (kutu başına)') }}</div><div class="font-mono font-semibold">{{ $limTxt($lim['send_hour']) }}</div></div>
+                    <div><div class="np-muted">{{ __('Hesap başına en çok') }}</div><div class="font-mono font-semibold">{{ (int) $lim['box_mb'] < 0 ? __('sınırsız') : $mb($lim['box_mb']) }}</div></div>
+                    <div><div class="np-muted">{{ __('Saatlik gönderim (hesap başına)') }}</div><div class="font-mono font-semibold">{{ $limTxt($lim['send_hour']) }}</div></div>
                     <div class="ml-auto flex gap-2">
                         <button type="button" wire:click="open('alias')" class="np-btn inline-flex items-center gap-2" @disabled($aliasFull || ! $lim['enabled'])><x-icon name="send" :size="16" />{{ __('Yönlendirme ekle') }}</button>
-                        <button type="button" wire:click="open('box')" class="np-btn np-btn-primary inline-flex items-center gap-2" @disabled($boxFull || ! $lim['enabled'])><x-icon name="plus" :size="16" />{{ __('Kutu ekle') }}</button>
+                        <button type="button" wire:click="open('box')" class="np-btn np-btn-primary inline-flex items-center gap-2" @disabled($boxFull || ! $lim['enabled'])><x-icon name="plus" :size="16" />{{ __('E-posta hesabı ekle') }}</button>
                     </div>
-                    @if ($boxFull)<p class="w-full text-[12px] np-muted">{{ __('Kutu sınırı dolu. Daha fazlası için paket gerekiyor.') }}</p>@endif
+                    @if ($boxFull)<p class="w-full text-[12px] np-muted">{{ __('E-posta hesabı sınırı dolu. Daha fazlası için paket gerekiyor.') }}</p>@endif
                 </section>
             @endif
 
@@ -100,13 +100,13 @@
                                         <button type="button" wire:click="issueCert('{{ $dn }}')" class="font-semibold underline" wire:loading.attr="disabled" wire:target="issueCert('{{ $dn }}')">{{ __('Şimdi al') }}</button>@endif
                                 </div>
                             @else
-                                <p class="mt-0.5 text-[12px] np-muted">{{ __('Bu alan adında henüz e-posta yok. İlk kutu ya da yönlendirmeyle açılır (DKIM ve DNS kayıtları kendiliğinden eklenir).') }}</p>
+                                <p class="mt-0.5 text-[12px] np-muted">{{ __('Bu alan adında henüz e-posta yok. İlk e-posta hesabı ya da yönlendirmeyle açılır (DKIM ve DNS kayıtları kendiliğinden eklenir).') }}</p>
                             @endif
                         </div>
                         <div class="flex flex-wrap gap-2">
                             @if ($d)<button type="button" wire:click="open('info', '{{ $dn }}', '{{ $dn }}')" class="np-btn !h-9 inline-flex items-center gap-1.5 text-[13px]"><x-icon name="info" :size="15" />{{ __('Bağlantı ve DNS') }}</button>@endif
                             @if ($d && $d['boxes'])<button type="button" wire:click="open('catchall', '{{ $dn }}', '{{ $dn }}')" class="np-btn !h-9 text-[13px]" title="{{ __('Bu alan adında olmayan adreslere gelen e-postalar') }}">{{ ($d['catch_all'] ?? '') ? __('Catch-all: :a', ['a' => $d['catch_all']]) : __('Catch-all') }}</button>@endif
-                            <button type="button" wire:click="open('box', '', '{{ $dn }}')" class="np-btn !h-9 inline-flex items-center gap-1.5 text-[13px]" @disabled($boxFull || ! ($lim['enabled'] ?? true))><x-icon name="plus" :size="15" />{{ __('Kutu') }}</button>
+                            <button type="button" wire:click="open('box', '', '{{ $dn }}')" class="np-btn !h-9 inline-flex items-center gap-1.5 text-[13px]" @disabled($boxFull || ! ($lim['enabled'] ?? true))><x-icon name="plus" :size="15" />{{ __('E-posta hesabı') }}</button>
                             @if ($d && ! $d['boxes'] && ! $d['aliases'])<button type="button" wire:click="open('disable', '{{ $dn }}')" class="np-btn !h-9 text-[13px]">{{ __('E-postayı kapat') }}</button>@endif
                         </div>
                     </div>
@@ -184,7 +184,7 @@
             <form wire:submit="save" role="dialog" aria-modal="true" aria-labelledby="mm-t" class="np-rise flex max-h-[86vh] w-full max-w-[540px] flex-col gap-4 overflow-y-auto rounded-3xl border p-7" style="{{ $mstyle }}" x-trap.noscroll="true">
                 @switch($modal)
                     @case('box')
-                        <h2 id="mm-t" class="text-xl font-bold">{{ __('Kutu ekle') }}</h2>
+                        <h2 id="mm-t" class="text-xl font-bold">{{ __('E-posta hesabı ekle') }}</h2>
                         <div class="flex flex-col gap-1.5">
                             <label for="mm-l" class="text-[13px] font-semibold">{{ __('Adres') }}</label>
                             <div class="flex items-center gap-2">
@@ -207,7 +207,7 @@
                         @break
                     @case('delete')
                         <h2 id="mm-t" class="text-xl font-bold">{{ __(':a silinsin mi?', ['a' => $target]) }}</h2>
-                        <p class="text-sm np-muted">{{ __('Kutu ve içindeki iletiler kaldırılır; iletiler 30 gün karantinada tutulur, sunucu yöneticisi geri yükleyebilir.') }}</p>
+                        <p class="text-sm np-muted">{{ __('E-posta hesabı ve içindeki iletiler kaldırılır; iletiler 30 gün karantinada tutulur, sunucu yöneticisi geri yükleyebilir.') }}</p>
                         @break
                     @case('alias')
                         <h2 id="mm-t" class="text-xl font-bold">{{ $target ? __('Yönlendirmeyi düzenle') : __('Yönlendirme ekle') }}</h2>
@@ -222,7 +222,7 @@
                         <div class="flex flex-col gap-1.5">
                             <label for="mm-to" class="text-[13px] font-semibold">{{ __('Hedef adresler') }}</label>
                             <textarea id="mm-to" wire:model="mTo" rows="4" class="np-input !h-auto py-2.5 font-mono text-[13px]" placeholder="ali@ornek.com&#10;veli@gmail.com"></textarea>
-                            <p class="text-[12px] np-muted">{{ __('Her satıra bir adres (en fazla 20). Bu sunucudaki kutular ya da dış adresler olabilir.') }}</p>
+                            <p class="text-[12px] np-muted">{{ __('Her satıra bir adres (en fazla 20). Bu sunucudaki e-posta hesapları ya da dış adresler olabilir.') }}</p>
                         </div>
                         @break
                     @case('forward')
@@ -232,7 +232,7 @@
                             <textarea id="mm-fw" wire:model="mTo" rows="3" class="np-input !h-auto py-2.5 font-mono text-[13px]" placeholder="ali@gmail.com"></textarea>
                             <p class="text-[12px] np-muted">{{ __('Her satıra bir adres (en fazla 10). Boş bırakıp kaydedersen yönlendirme kalkar.') }}</p>
                         </div>
-                        <label class="flex items-start gap-3 text-sm"><input type="checkbox" wire:model="mKeep" class="mt-0.5 h-4 w-4"><span>{{ __('Kutuda da bir kopyası kalsın') }}<span class="block text-[12px] np-muted">{{ __('Kapalıysa e-postalar yalnızca iletilir, kutuya düşmez.') }}</span></span></label>
+                        <label class="flex items-start gap-3 text-sm"><input type="checkbox" wire:model="mKeep" class="mt-0.5 h-4 w-4"><span>{{ __('Bu hesapta da bir kopyası kalsın') }}<span class="block text-[12px] np-muted">{{ __('Kapalıysa e-postalar yalnızca iletilir, bu hesaba düşmez.') }}</span></span></label>
                         @break
                     @case('auto')
                         <h2 id="mm-t" class="text-xl font-bold">{{ __(':a otomatik yanıtı', ['a' => $target]) }}</h2>
@@ -275,9 +275,9 @@
                     @case('catchall')
                         @php $cd = $byDomain[$target] ?? []; @endphp
                         <h2 id="mm-t" class="text-xl font-bold">{{ __(':d catch-all', ['d' => $target]) }}</h2>
-                        <p class="text-sm np-muted">{{ __('Bu alan adında olmayan bir adrese (ör. yazim-hatasi@:d) gelen e-postalar seçtiğin kutuya düşer. Kapalıyken geri gönderilir. Açık olması daha çok spam almana yol açabilir.', ['d' => $target]) }}</p>
+                        <p class="text-sm np-muted">{{ __('Bu alan adında olmayan bir adrese (ör. yazim-hatasi@:d) gelen e-postalar seçtiğin e-posta hesabına düşer. Kapalıyken geri gönderilir. Açık olması daha çok spam almana yol açabilir.', ['d' => $target]) }}</p>
                         <div class="flex flex-col gap-1.5">
-                            <label for="mm-catch" class="text-[13px] font-semibold">{{ __('Hedef kutu') }}</label>
+                            <label for="mm-catch" class="text-[13px] font-semibold">{{ __('Hedef e-posta hesabı') }}</label>
                             <select id="mm-catch" wire:model="mCatch" class="np-input font-mono">
                                 <option value="">{{ __('Kapalı') }}</option>
                                 @foreach ($cd['boxes'] ?? [] as $cb)<option value="{{ $cb['address'] }}">{{ $cb['address'] }}</option>@endforeach
@@ -326,7 +326,7 @@
                     @if ($modal === 'qall')
                         <button type="button" wire:click="queueAction('delete_all')" x-on:click="$wire.set('modal', null)" class="np-btn np-btn-primary">{{ __('Boşalt') }}</button>
                     @elseif ($modal !== 'info')
-                        <button type="submit" class="np-btn np-btn-primary" wire:loading.attr="disabled">{{ match ($modal) { 'delete', 'aliasdel' => __('Sil'), 'disable' => __('Kapat'), 'box' => __('Kutuyu aç'), default => __('Kaydet') } }}</button>
+                        <button type="submit" class="np-btn np-btn-primary" wire:loading.attr="disabled">{{ match ($modal) { 'delete', 'aliasdel' => __('Sil'), 'disable' => __('Kapat'), 'box' => __('Webmail\'i aç'), default => __('Kaydet') } }}</button>
                     @endif
                 </div>
             </form>

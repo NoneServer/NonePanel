@@ -912,5 +912,20 @@
  "sayfa en fazla 256 KB, geçerli UTF-8 metin olmalı",
  "~/backups bir klasör değil",
  "hesap saklama süresi dolan arşivler silindi: %s",
- "yedek tutma süresi 0–3650 gün olmalı"
+ "yedek tutma süresi 0–3650 gün olmalı",
+ "%s %d–%d MB arasında olmalı",
+ "%s %d–%d arasında olmalı",
+ "%s açık ya da kapalı olmalı",
+ "%s megabayt olarak yazılmalı (ör. 256M)",
+ "PHP ayarlandı ama web sunucusu yükleme sınırı güncellenemedi: %v",
+ "bu ayar değiştirilemez: %s",
+ "bu eklentiler kapatılamaz, başka eklentiler onlara bağlı: %s",
+ "bu sürümde açık bir eklenti değil: %s",
+ "eklenti klasörü: %v",
+ "geçersiz saat dilimi: %s",
+ "kapatmak istediğin eklentiye başka eklentiler bağlı: %s. Bunları da kapat ya da bu eklentiyi açık bırak.",
+ "PHP bu ayarla uyarı verdi: %s",
+ "kurum bilgilerinde geçersiz karakter var",
+ "özel anahtar gerekli (ya da önce panelde CSR oluştur)",
+ "ülke iki harfli kod olmalı (ör. TR)"
 ]

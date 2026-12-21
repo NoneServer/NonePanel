@@ -336,6 +336,31 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    // kılavuz: "/" ile aramaya odaklan (#141)
+    Alpine.data('npDocs', () => ({
+        focus() { const q = this.$refs.q; if (q) { q.focus(); q.scrollIntoView({ block: 'nearest' }); } },
+        key(e) {
+            const t = e.target && e.target.tagName;
+            if (e.key === '/' && t !== 'INPUT' && t !== 'TEXTAREA' && t !== 'SELECT') { e.preventDefault(); this.focus(); }
+        },
+    }));
+
+    // kılavuz: "bu sayfada" listesinde görünen başlığı işaretler (#141)
+    Alpine.data('npTocSpy', () => ({
+        active: '',
+        init() {
+            const ids = [...this.$el.querySelectorAll('a[data-id]')].map((a) => a.dataset.id);
+            const heads = ids.map((id) => document.getElementById(id)).filter(Boolean);
+            if (!heads.length || !('IntersectionObserver' in window)) return;
+            this.active = ids[0];
+            this._o = new IntersectionObserver((es) => {
+                es.forEach((e) => { if (e.isIntersecting) this.active = e.target.id; });
+            }, { rootMargin: '-90px 0px -65% 0px' });
+            heads.forEach((h) => this._o.observe(h));
+        },
+        destroy() { if (this._o) this._o.disconnect(); },
+    }));
+
     Alpine.data('npClock', () => ({
         now: '',
         init() {

@@ -77,3 +77,12 @@ Yüklenen sertifika otomatik yenilenmez; bitmeden yenisini yükle.
 ## Sertifikayı kaldırmak
 
 **Sertifikayı kaldır**: site yalnızca HTTP ile yayınlanır. HTTPS yönlendirmesi açık olduysa ziyaretçilerin tarayıcısı bir süre (HSTS nedeniyle) siteyi açmayabilir; kaldırmak yerine yeniden sertifika almak daha iyidir.
+
+## Kendi sertifikan (ücretli, OV, EV)
+
+Başka bir firmadan sertifika alacaksan (kurumsal OV, EV ya da joker) sitenin satırında **Kendi sertifikan (CSR)** düğmesine tıkla:
+
+1. **CSR oluştur:** ülke kodu (TR), il, ilçe ve OV/EV için kurum adını yaz. Oluşan CSR'yi kopyalayıp sertifika firmasına ver. Özel anahtar sunucuda üretilir ve sunucudan çıkmaz.
+2. **Sertifikayı kur:** firmadan gelen sertifikayı (.crt) ve ara sertifikaları (CA bundle) yapıştır, **Sertifikayı kur**. CSR'yi panelde oluşturduysan anahtar istenmez. Sertifikan ve anahtarın zaten elindeyse 1. adımı atla ve anahtarı da yapıştır.
+
+Bu sertifika otomatik yenilenmez; süresi dolmadan firmadan yenisini alıp aynı yerden kurarsın.

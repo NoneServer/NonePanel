@@ -52,7 +52,8 @@
                         <label class="flex cursor-pointer items-center gap-1.5"><input type="checkbox" wire:click="toggle('{{ $d['name'] }}', 'force_https')" @checked($ssl['force_https'])>{{ __('HTTPS\'e yönlendir') }}</label>
                         @if ($ssl['type'] === 'acme')<label class="flex cursor-pointer items-center gap-1.5"><input type="checkbox" wire:click="toggle('{{ $d['name'] }}', 'auto_renew')" @checked($ssl['auto_renew'])>{{ __('Otomatik yenile') }}</label>@endif
                         <span class="ml-auto flex gap-2">
-                            <button type="button" wire:click="open('ssl', '{{ $d['name'] }}')" class="np-btn !py-1 text-[12px]">{{ __('Yenile') }}</button>
+                            @if ($ssl['type'] === 'acme')<button type="button" wire:click="open('ssl', '{{ $d['name'] }}')" class="np-btn !py-1 text-[12px]">{{ __('Yenile') }}</button>@endif
+                            <button type="button" x-data x-on:click="$dispatch('ssl-own-open', { domain: @js($d['name']) })" class="np-btn !py-1 text-[12px]">{{ $ssl['type'] === 'acme' ? __('Kendi sertifikan') : __('Yenisini kur') }}</button>
                             <button type="button" wire:click="open('sslRemove', '{{ $d['name'] }}')" class="np-btn !py-1 text-[12px]">{{ __('Kaldır') }}</button>
                         </span>
                     @elseif (! empty($d['ssl_via']))
@@ -61,7 +62,10 @@
                         <button type="button" wire:click="open('ssl', '{{ $d['name'] }}')" class="ml-auto np-btn !py-1 text-[12px]">{{ __('Kendi sertifikasını al') }}</button>
                     @else
                         <span class="np-muted">{{ __('SSL sertifikası yok; site yalnızca http:// ile açılır.') }}</span>
-                        <button type="button" wire:click="open('ssl', '{{ $d['name'] }}')" class="ml-auto np-btn np-btn-primary !py-1.5 text-[13px]">{{ __('Ücretsiz SSL al') }}</button>
+                        <span class="ml-auto flex flex-wrap gap-2">
+                            <button type="button" x-data x-on:click="$dispatch('ssl-own-open', { domain: @js($d['name']) })" class="np-btn !py-1.5 text-[13px]">{{ __('Kendi sertifikan') }}</button>
+                            @if ($freeSsl)<button type="button" wire:click="open('ssl', '{{ $d['name'] }}')" class="np-btn np-btn-primary !py-1.5 text-[13px]">{{ __('Ücretsiz SSL al') }}</button>@endif
+                        </span>
                     @endif
                 </div>
             </article>
@@ -123,4 +127,5 @@
             </form>
         </div>
     @endif
+    <livewire:customer.ssl-custom />
 </div>

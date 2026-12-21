@@ -57,3 +57,6 @@ Kartta adres, veren kuruluş ve geçerlilik tarihi görünür. Sertifika süresi
 - Sertifika yalnızca sunucu adı içindir: panele IP adresiyle girersen tarayıcı yine uyarır.
 - **Kurulum sertifikasına dön:** panel yeniden kurulumda üretilen sertifikayı kullanır, Let's Encrypt sertifikası artık yenilenmez.
 
+## Panelin adresi için kendi sertifikan
+
+**Sunucu adı** sayfasındaki **Panel sertifikası** bölümünde Let's Encrypt yerine başka bir firmadan alınmış sertifika (ör. EV ya da joker) kurabilirsin: **Kendi sertifikanı kur** → CSR oluştur, firmaya ver, gelen sertifikayı ve ara sertifikaları yapıştır. Sertifika sunucu adını kapsamalı. Panel, müşteri paneli ve FTP aynı sertifikayı kullanır; otomatik yenilenmez. **Kurulum sertifikasına dön** ile eskiye dönebilirsin.

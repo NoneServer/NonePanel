@@ -182,7 +182,7 @@
                 </div>
                 <fieldset class="flex flex-wrap gap-x-6 gap-y-2">
                     <legend class="mb-2 text-[13px] font-semibold">{{ __('Taşınacaklar') }}</legend>
-                    @foreach (['files' => __('Dosyalar'), 'dbs' => __('Veritabanları'), 'dns' => __('DNS kayıtları'), 'cron' => __('Zamanlanmış görevler (kapalı eklenir)'), 'mail' => __('E-posta kutuları ve iletileri')] as $k => $l)
+                    @foreach (['files' => __('Dosyalar'), 'dbs' => __('Veritabanları'), 'dns' => __('DNS kayıtları'), 'cron' => __('Zamanlanmış görevler (kapalı eklenir)'), 'mail' => __('E-posta hesapları ve iletileri')] as $k => $l)
                         <label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model="what.{{ $k }}" class="h-4 w-4">{{ $l }}</label>
                     @endforeach
                 </fieldset>

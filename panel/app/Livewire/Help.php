@@ -8,7 +8,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /** Kullanım kılavuzu (karar #118): konu listesi, arama, konu görünümü. Müşteri alt sınıfı Customer\Help. */
-#[Layout('layouts::app')]
+#[Layout('layouts::docs')]
 class Help extends Component
 {
     public string $slug = '';
@@ -46,6 +46,8 @@ class Help extends Component
             'prev' => $i !== false && $i > 0 ? $flat[$i - 1] : null,
             'next' => $i !== false && $i < count($flat) - 1 ? $flat[$i + 1] : null,
             'route' => $panel === 'root' ? 'help' : 'u.help',
+            'minutes' => $doc ? max(1, (int) round(str_word_count(strip_tags($doc['body'])) / 180)) : 0,
+            'total' => count($flat),
         ])->title($doc ? $doc['title'].' · '.__('Yardım') : __('Yardım'));
     }
 }

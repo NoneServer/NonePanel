@@ -21,7 +21,7 @@
         ['tone' => 'ram', 'icon' => 'db', 'label' => __('Veritabanı'), 'value' => $nf(count($dbs)), 'of' => $lim($dbLimit), 'p' => $pct(count($dbs), $dbLimit), 'route' => 'u.databases'],
     ];
     if ($mailLimit !== null) {
-        $usage[] = ['tone' => 'warning', 'icon' => 'mail', 'label' => __('E-posta kutusu'), 'value' => $nf($mail['boxes']), 'of' => $lim($mailLimit), 'p' => $pct($mail['boxes'], $mailLimit), 'route' => 'u.mail', 'sub' => $mail['used_kb'] ? __(':s posta', ['s' => $kb($mail['used_kb'])]) : null];
+        $usage[] = ['tone' => 'warning', 'icon' => 'mail', 'label' => __('E-posta hesabı'), 'value' => $nf($mail['boxes']), 'of' => $lim($mailLimit), 'p' => $pct($mail['boxes'], $mailLimit), 'route' => 'u.mail', 'sub' => $mail['used_kb'] ? __(':s posta', ['s' => $kb($mail['used_kb'])]) : null];
     }
     $usage[] = ['tone' => 'success', 'icon' => 'globe', 'label' => __('Ek alan adı'), 'value' => $nf($addons), 'of' => $lim($domainLimit), 'p' => $pct($addons, $domainLimit), 'route' => 'u.domains', 'sub' => __(':n alt alan adı / :l', ['n' => $subs, 'l' => $lim($subLimit)])];
     $memUsed = (int) ($acc['memory_mb_used'] ?? 0); $memMax = (int) ($L['memory_mb'] ?? 0);

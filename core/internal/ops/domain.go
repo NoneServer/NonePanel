@@ -224,11 +224,16 @@ func renderSiteBlocks(b *strings.Builder, s AccountState, st site) {
 			vhostListen(s, port), names, s.Username, s.Username, wafSiteDir, st.Host)
 	}
 	whole, paths := renderRedirects(s, st.Host)
-	body := siteBodyRules(st.Root, s.Username, s.Rules[st.Host], accessRules(s, st.Host, s.Rules[st.Host]))
+	rules := s.Rules[st.Host]
+	// hesabın PHP yükleme sınırı (#138) web sunucusunun istek gövdesi sınırından büyükse nginx de ona göre açılır
+	if up := max(iniMB(s.PHPIni["upload_max_filesize"]), iniMB(s.PHPIni["post_max_size"])); up > 0 && up > max(rules.UploadMB, 64) {
+		rules.UploadMB = min(up, 2048)
+	}
+	body := siteBodyRules(st.Root, s.Username, rules, accessRules(s, st.Host, s.Rules[st.Host]))
 	if a := s.appFor(st.Host); a != nil && a.Port > 0 {
 		body = appBody(s, *a, s.Rules[st.Host], accessRules(s, st.Host, s.Rules[st.Host])) // Python uygulaması (#110)
 	} else if port := s.apachePortFor(st.Host); port > 0 {
-		body = apacheBody(st.Root, port, s.Rules[st.Host], accessRules(s, st.Host, s.Rules[st.Host]))
+		body = apacheBody(st.Root, port, rules, accessRules(s, st.Host, s.Rules[st.Host]))
 	}
 	body += sitePagesRules(s.Rules[st.Host].ErrorPages) // nginx'in ürettiği 403/404/50x için NonePanel sayfaları (#117)
 	switch {

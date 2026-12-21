@@ -26,6 +26,7 @@ class Notifications extends Component
     public bool $hasPassword = false;
     public array $mailEvents = [];
     public bool $customerExpiry = false;
+    public bool $confirmClear = false;
 
     public function mount(): void
     {
@@ -52,6 +53,14 @@ class Notifications extends Component
     {
         $n = auth()->user()->readNotifications()->where('created_at', '<', now()->subDays(30))->delete();
         $this->dispatch('toast', type: 'ok', message: $n ? __(':n eski bildirim silindi.', ['n' => $n]) : __('30 günden eski okunmuş bildirim yok.'));
+    }
+
+    /** Tüm bildirimleri siler (okunmamışlar dahil); onay penceresinden sonra */
+    public function clearAll(): void
+    {
+        $this->confirmClear = false;
+        $n = auth()->user()->notifications()->delete();
+        $this->dispatch('toast', type: 'ok', message: $n ? __(':n bildirim silindi.', ['n' => $n]) : __('Silinecek bildirim yok.'));
     }
 
     public function saveMail(): void

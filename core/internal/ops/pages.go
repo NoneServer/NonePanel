@@ -15,6 +15,7 @@ import (
 	"html"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 )
 
@@ -25,30 +26,67 @@ const (
 	welcomeMarker = "np-welcome" // Git yayını (#111) bu işaretle varsayılan sayfayı tanır
 )
 
-const pageCSS = `:root{color-scheme:dark;--bg:#0E0D16;--card:#17151F;--line:#2A2736;--text:#F4F3F8;--muted:#A9A5BA;--accent:#F0353D;--soft:#211E2C}
-@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#ECEBF1;--card:#F7F6FA;--line:#D9D6E2;--text:#1B1925;--muted:#575366;--accent:#C81E25;--soft:#E9E7EF}}
+const pageCSS = `:root{color-scheme:dark;--bg:#0B0A12;--card:rgba(23,21,31,.72);--line:rgba(255,255,255,.08);--text:#F4F3F8;--muted:#A9A5BA;--accent:#F0353D;--accent2:#7B5CFF;--soft:rgba(255,255,255,.06);--grid:rgba(255,255,255,.035)}
+@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#F1EFF6;--card:rgba(255,255,255,.78);--line:rgba(20,18,31,.09);--text:#1B1925;--muted:#575366;--accent:#C81E25;--accent2:#5B3FE0;--soft:rgba(20,18,31,.05);--grid:rgba(20,18,31,.045)}}
 *{box-sizing:border-box}html,body{height:100%}
-body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);display:grid;place-items:center;padding:24px;-webkit-font-smoothing:antialiased}
-main{width:min(560px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:40px 36px;box-shadow:0 30px 80px rgba(0,0,0,.18)}
-.mark{display:flex;align-items:center;gap:12px;margin-bottom:28px}
-.ring{width:36px;height:36px;border-radius:50%;border:6px solid var(--accent);flex:none}
-.code{font:700 13px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;color:var(--accent);background:var(--soft);padding:7px 10px;border-radius:999px}
-h1{font-size:28px;line-height:1.2;letter-spacing:-.4px;margin:0 0 12px}
-p{margin:0 0 10px;color:var(--muted);font-size:15px;line-height:1.6}
-.host{font:600 14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--text);background:var(--soft);padding:2px 8px;border-radius:8px;word-break:break-all}
+body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);display:grid;place-items:center;padding:24px;-webkit-font-smoothing:antialiased;overflow-x:hidden;position:relative}
+body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 75%);pointer-events:none}
+.glow{position:fixed;width:520px;height:520px;border-radius:50%;filter:blur(90px);opacity:.38;pointer-events:none;animation:drift 18s ease-in-out infinite alternate}
+.glow.a{background:var(--accent);top:-180px;left:-140px}.glow.b{background:var(--accent2);bottom:-200px;right:-160px;animation-delay:-9s;opacity:.3}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(60px,40px) scale(1.12)}100%{transform:translate(-30px,70px) scale(.95)}}
+main{position:relative;z-index:1;width:min(600px,100%);background:var(--card);border:1px solid var(--line);border-radius:28px;padding:40px 38px 34px;box-shadow:0 40px 120px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);overflow:hidden;animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+main::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),var(--accent2),transparent);background-size:200% 100%;animation:shine 4s linear infinite}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes shine{from{background-position:200% 0}to{background-position:-200% 0}}
+.mark{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:300;letter-spacing:-.2px}.brand b{font-weight:700}.brand i{font-style:normal;font-weight:700;color:var(--accent)}
+.logo{width:38px;height:38px;flex:none;filter:drop-shadow(0 6px 18px rgba(240,53,61,.35))}
+.logo .orb{transform-origin:32px 32px;animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.code{font:700 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;color:var(--accent);background:var(--soft);border:1px solid var(--line);padding:7px 11px;border-radius:999px;white-space:nowrap}
+.big{font-size:clamp(84px,18vw,132px);font-weight:800;line-height:.9;letter-spacing:-6px;margin:0 0 14px;background:linear-gradient(135deg,var(--accent) 10%,var(--accent2) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 10px 40px rgba(240,53,61,.25))}
+.hero{display:grid;place-items:center;margin:0 0 18px}.hero svg{width:96px;height:96px}
+.hero .r1{transform-origin:50px 50px;animation:spin 14s linear infinite}.hero .r2{transform-origin:50px 50px;animation:spin 9s linear infinite reverse}
+.hero .core{animation:pulse 2.6s ease-in-out infinite;transform-origin:50px 50px}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.08);opacity:.85}}
+h1{font-size:28px;line-height:1.2;letter-spacing:-.5px;margin:0 0 12px}
+p{margin:0 0 10px;color:var(--muted);font-size:15px;line-height:1.65}
+.host{font:600 14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--text);background:var(--soft);border:1px solid var(--line);padding:2px 8px;border-radius:8px;word-break:break-all}
 .en{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
 .en h2{font-size:16px;margin:0 0 6px}.en p{font-size:14px}
 code{font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);padding:2px 6px;border-radius:6px;color:var(--text)}
 ol{margin:6px 0 0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.8}
-footer{margin-top:28px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}`
+footer{margin-top:28px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:520px){main{padding:30px 22px 26px}.big{letter-spacing:-4px}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important}}`
 
-// page tek bir sayfa; trBody/enBody HTML (güvenilir, kodda yazılı). ssi=true ise SSI değişkenleri kullanılabilir.
+// pageLogo NonePanel işareti (dönen halka)
+const pageLogo = `<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#14121F"/><g class="orb"><circle cx="32" cy="32" r="17" fill="none" stroke="#F0353D" stroke-width="7" stroke-dasharray="80 27" stroke-linecap="round"/></g><rect x="25" y="27" width="14" height="3.5" rx="1.75" fill="#fff"/><rect x="25" y="34" width="9" height="3.5" rx="1.75" fill="#fff" opacity=".6"/></svg>`
+
+// pageHero hata kodu olmayan sayfalarda (karşılama, site yok) büyük hareketli işaret
+const pageHero = `<div class="hero" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0353D"/><stop offset="1" stop-color="#7B5CFF"/></linearGradient></defs><g class="r1"><circle cx="50" cy="50" r="44" fill="none" stroke="url(#g)" stroke-width="2" stroke-dasharray="6 10" opacity=".55"/></g><g class="r2"><circle cx="50" cy="50" r="33" fill="none" stroke="url(#g)" stroke-width="7" stroke-dasharray="120 88" stroke-linecap="round"/></g><g class="core"><rect x="40" y="44" width="20" height="4.5" rx="2.25" fill="currentColor"/><rect x="40" y="52" width="13" height="4.5" rx="2.25" fill="currentColor" opacity=".55"/></g></svg></div>`
+
+var reBigCode = regexp.MustCompile(`HTTP (\d{3})`)
+
+// page tek bir sayfa; trBody/enBody HTML (güvenilir, kodda yazılı). Kodlu sayfalarda büyük renkli hata kodu,
+// diğerlerinde hareketli işaret gösterilir (karar #139).
 func page(title, code, trTitle, trBody, enTitle, enBody, foot string) string {
+	big := ""
+	if m := reBigCode.FindStringSubmatch(code); m != nil {
+		big = m[1]
+	} else if strings.Contains(code, `echo var="status"`) {
+		big = `<!--# echo var="status" default="5xx" -->`
+	}
 	var b strings.Builder
 	// satır sonları yöneticinin sayfayı panelde düzenleyebilmesi için (karar #131)
 	b.WriteString("<!doctype html>\n<html lang=\"tr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<meta name=\"robots\" content=\"noindex\">\n")
-	fmt.Fprintf(&b, "<title>%s</title>\n<style>\n%s\n</style>\n</head>\n<body>\n<main>\n", title, pageCSS)
-	fmt.Fprintf(&b, "<div class=\"mark\"><span class=\"ring\" aria-hidden=\"true\"></span>%s</div>\n", code)
+	fmt.Fprintf(&b, "<title>%s</title>\n<style>\n%s\n</style>\n</head>\n<body>\n<div class=\"glow a\"></div><div class=\"glow b\"></div>\n<main>\n", title, pageCSS)
+	fmt.Fprintf(&b, "<div class=\"mark\"><span class=\"brand\">%s<span>n<i>O</i>ne<b>panel</b></span></span>%s</div>\n", pageLogo, code)
+	if big != "" {
+		fmt.Fprintf(&b, "<div class=\"big\" aria-hidden=\"true\">%s</div>\n", big)
+	} else {
+		b.WriteString(pageHero + "\n")
+	}
 	fmt.Fprintf(&b, "<h1>%s</h1>\n%s\n<div class=\"en\" lang=\"en\">\n<h2>%s</h2>\n%s\n</div>\n", trTitle, trBody, enTitle, enBody)
 	if foot != "" {
 		fmt.Fprintf(&b, "<footer>%s</footer>\n", foot)
@@ -88,7 +126,7 @@ func errorPages() map[string]string {
 			`<p>Panelin PHP servisi çalışmıyor ya da yeniden başlatılıyor. Sunucudaki siteler bundan etkilenmez. Birkaç saniye sonra sayfayı yenile.</p><p>Sürerse sunucuya SSH ile bağlanıp şunu çalıştır: <code>systemctl restart php84-php-fpm</code></p>`,
 			"The panel is not responding",
 			`<p>The panel's PHP service is not running or is restarting. Hosted sites are not affected. Refresh in a few seconds. If it persists, connect over SSH and run <code>systemctl restart php84-php-fpm</code>.</p>`, ""),
-		"no-site.html": page("Bu adreste bir site yok", `<span class="code">NonePanel</span>`,
+		"no-site.html": page("Bu adreste bir site yok", `<span class="code">SİTE YOK · NO SITE</span>`,
 			"Bu adreste bir site yok",
 			`<p>`+ssiHost+` bu sunucuda tanımlı değil. Alan adının DNS kaydı yanlış sunucuyu gösteriyor olabilir ya da site henüz eklenmemiş olabilir.</p>`,
 			"No site at this address",
@@ -99,13 +137,12 @@ func errorPages() map[string]string {
 // welcomeTemplateDefault yeni site karşılama sayfasının varsayılan şablonu; {{alan_adi}} sitenin adıyla değişir
 func welcomeTemplateDefault() string {
 	h := welcomeVar
-	return strings.Replace(page(h+" · Site hazır", `<span class="code">`+h+`</span>`,
-		"Siten hazır",
-		`<p><span class="host">`+h+`</span> artık bu sunucuda yayında. Bu sayfa, sen kendi dosyalarını yükleyene kadar görünen geçici bir karşılama sayfasıdır.</p>
-<ol><li>Dosyalarını panelin <b>Dosya yöneticisi</b>, SFTP ya da FTP ile <code>public_html</code> klasörüne yükle.</li><li>WordPress gibi bir uygulama kuracaksan önce panelden bir veritabanı oluştur.</li><li>Ücretsiz SSL sertifikasını panelde <b>Alan adları</b> sayfasından al.</li></ol>`,
-		"Your site is ready",
-		`<p>This domain is now live on this server. This temporary welcome page is shown until you upload your own files to the <code>public_html</code> folder (file manager, SFTP or FTP).</p>`,
-		`<span>NonePanel</span><span>`+h+`</span>`), "<head>", `<head><meta name="generator" content="`+welcomeMarker+`">`, 1)
+	return strings.Replace(page(h+" · Yayında", `<span class="code">`+h+`</span>`,
+		"Siten yayında!",
+		`<p><span class="host">`+h+`</span> bu sunucuda hazır ve seni bekliyor. Dosyalarını yüklediğin anda bu sayfanın yerini senin siten alacak.</p>`,
+		"You're live!",
+		`<p>This domain is ready on this server. As soon as you upload your files, your site takes over this page.</p>`,
+		""), "<head>", `<head><meta name="generator" content="`+welcomeMarker+`">`, 1)
 }
 
 // welcomeFor yeni bir sitenin public_html/index.html'i (yöneticinin şablonu ya da varsayılan, alan adıyla; karar #131)

@@ -20,6 +20,7 @@
             <div class="flex gap-2">
                 @if ($unread)<button type="button" wire:click="readAll" class="np-btn !h-10 !px-3.5 text-[13px]">{{ __('Tümünü okundu say') }}</button>@endif
                 <button type="button" wire:click="clearRead" class="np-btn !h-10 !px-3.5 text-[13px]">{{ __('30 günden eskileri temizle') }}</button>
+                @if ($items->count())<button type="button" wire:click="$set('confirmClear', true)" class="np-btn !h-10 !px-3.5 text-[13px]">{{ __('Tümünü temizle') }}</button>@endif
             </div>
         </div>
         <section class="np-card !p-0 overflow-hidden">
@@ -85,5 +86,14 @@
                 <button type="submit" class="np-btn np-btn-primary">{{ __('Kaydet') }}</button>
             </div>
         </form>
+    @endif
+    @if ($confirmClear)
+        <div class="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-start sm:pt-[16vh]" style="background:var(--scrim)" x-data x-on:keydown.escape.window="$wire.set('confirmClear', false)" wire:key="nc-modal">
+            <div role="dialog" aria-modal="true" aria-labelledby="nc-title" class="np-rise w-full max-w-[460px] rounded-3xl border p-7" style="background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-modal)" x-trap.noscroll="true">
+                <h2 id="nc-title" class="text-xl font-bold">{{ __('Tüm bildirimler silinsin mi?') }}</h2>
+                <p class="mt-2 text-sm np-muted">{{ __('Okunmamışlar dahil bütün bildirimlerin kalıcı olarak silinir. Audit kayıtları etkilenmez.') }}</p>
+                <div class="mt-6 flex justify-end gap-2.5"><button type="button" wire:click="$set('confirmClear', false)" class="np-btn">{{ __('Vazgeç') }}</button><button type="button" wire:click="clearAll" class="np-btn np-btn-primary" wire:loading.attr="disabled">{{ __('Tümünü sil') }}</button></div>
+            </div>
+        </div>
     @endif
 </div>

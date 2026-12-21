@@ -77,3 +77,12 @@ Uploaded certificates are not renewed automatically; upload a new one before it 
 ## Removing a certificate
 
 **Remove certificate**: the site is served over HTTP only. If HTTPS redirect was on, visitors' browsers may refuse to open the site for a while (because of HSTS); getting a certificate again is better than removing it.
+
+## Your own certificate (paid, OV, EV)
+
+If you buy a certificate from another provider (organization-validated OV, EV or wildcard), click **Your own certificate (CSR)** on the site's row:
+
+1. **Create CSR:** enter the country code (TR), state, city and, for OV/EV, the organization name. Copy the CSR and give it to the certificate provider. The private key is generated on the server and never leaves it.
+2. **Install the certificate:** paste the certificate (.crt) and the intermediate certificates (CA bundle) from the provider and click **Install certificate**. If you created the CSR in the panel, no key is needed. If you already have the certificate and its key, skip step 1 and paste the key too.
+
+This certificate doesn't renew automatically; before it expires, get a new one from the provider and install it the same way.

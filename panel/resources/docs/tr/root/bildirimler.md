@@ -57,3 +57,5 @@ Bildirim e-postalarının konusu, metni ve görünümü. Tüm e-postalar aynı t
 - **Önizleme** örnek değerlerle sağda güncellenir.
 - **Bana deneme gönder:** kaydedilmemiş değişiklikler dahil bu şablonla deneme gönderir.
 - **Varsayılana dön:** şablonun konu ve metni ilk hâline döner; ortak görünüm değişmez.
+
+**Tümünü temizle** okunmamışlar dahil bütün bildirimleri siler (onay istenir); **30 günden eskileri temizle** yalnızca eski ve okunmuş olanları siler.

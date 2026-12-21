@@ -18,3 +18,10 @@ Belirlediğin zamanlarda kendiliğinden çalışan komutlar (cron). Görevler he
 ## Liste
 
 Her görevde zaman, komut, **Son çalışma** (başarılı ya da çıkış kodu, süre). Düğmeler: **Şimdi çalıştır**, **Durdur / Etkinleştir**, **Düzenle**, **Sil** (günlükteki eski çıktılar silinmez).
+
+## Görev eklerken
+
+- **Hazır şablon:** PHP betiği çalıştır, bir adresi çağır, Laravel zamanlayıcısı, eski geçici dosyaları sil ya da klasörü arşivle. Şablon komutu senin hesabına göre doldurur; istediğin gibi değiştirebilirsin.
+- **Ne sıklıkla:** hazır sıklıklardan seç ya da **Özel zamanlama** ile beş alanı (dakika, saat, ayın günü, ay, haftanın günü) kendin yaz. `*` her biri, `*/10` her 10 birimde, `1-5` aralık, `1,15` liste demektir.
+- Pencerenin altında zamanlamanın okunur hâli (ör. "Hafta içi her gün 08:30") ve sonraki üç çalışma zamanı görünür; ifade geçersizse uyarır.
+- Listede her görevin zamanlaması, son çalışma sonucu ve sonraki çalışma zamanı yazar.

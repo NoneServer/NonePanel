@@ -912,3 +912,18 @@
 911	~/backups is not a folder
 912	account archives past their retention were deleted: %s
 913	the backup retention must be 0–3650 days
+914	%s must be between %d and %d MB
+915	%s must be between %d and %d
+916	%s must be on or off
+917	%s must be given in megabytes (e.g. 256M)
+918	PHP was set but the web server upload limit couldn't be updated: %v
+919	this setting can't be changed: %s
+920	these extensions can't be turned off, other extensions depend on them: %s
+921	not an enabled extension in this version: %s
+922	extension folder: %v
+923	invalid time zone: %s
+924	other extensions depend on the one you want to turn off: %s. Turn them off too or leave this extension on.
+925	PHP warned with this setting: %s
+926	the organization details contain an invalid character
+927	a private key is required (or create a CSR in the panel first)
+928	the country must be a two-letter code (e.g. TR)

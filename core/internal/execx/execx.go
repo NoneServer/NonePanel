@@ -178,7 +178,7 @@ type IO struct {
 
 // RunIO stdin/stdout akışlı çalıştırır; stderr sınırlıdır. Sıfırdan farklı çıkış hata değildir.
 func RunIO(ctx context.Context, timeout time.Duration, o IO, bin string, args ...string) (Result, error) {
-	if !allowed[bin] {
+	if !allowed[bin] && !reRemiPHP.MatchString(bin) {
 		return Result{ExitCode: -1}, fmt.Errorf("izin verilmeyen komut: %s", bin)
 	}
 	ctx, cancel := context.WithTimeout(ctx, timeout)

@@ -247,7 +247,7 @@ func (j *BackupJob) finish(state string) {
 	}
 	b, _ := json.MarshalIndent(backupJobs, "", " ")
 	backupMu.Unlock()
-	_ = os.MkdirAll("/var/lib/nonepanel", 0o750)
+	_ = os.MkdirAll("/var/lib/nonepanel", 0o711)
 	_ = writeFileAtomic(backupJobsFile, b, 0o600)
 }
 

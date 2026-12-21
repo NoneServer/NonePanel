@@ -20,6 +20,9 @@ class CustomerCore extends NoneCore
         'account.password' => ['username', ['password']],
         'account.update' => ['username', ['php']],  // yalnızca PHP sürümü; sınırlar asla
         'php.list' => ['none', []],
+        // hesabın PHP eklentileri ve ayarları (karar #138): yalnızca root'un açtığı eklentiler, izin listesindeki ayarlar
+        'php.account.get' => ['username', []],
+        'php.account.set' => ['username', ['off', 'ini']],
         'db.list' => ['username', []],
         'db.create' => ['username', ['name']],
         'db.delete' => ['username', ['name', 'confirm']],
@@ -82,6 +85,10 @@ class CustomerCore extends NoneCore
         'ssl.issue' => ['username', ['domain', 'include_www', 'wildcard']],
         'ssl.set' => ['username', ['domain', 'force_https', 'auto_renew']],
         'ssl.remove' => ['username', ['domain']],
+        // kendi (ücretli/kurumsal) sertifikası (karar #142): yalnızca kendi alan adları
+        'ssl.install' => ['username', ['domain', 'cert', 'key', 'chain']],
+        'ssl.csr' => ['username', ['domain', 'www', 'country', 'state', 'city', 'org', 'unit', 'email']],
+        'ssl.csr.get' => ['username', ['domain']],
         // e-posta (karar #124): yalnızca kendi alan adları; sınırları NoneCore da denetler
         // ziyaretçi istatistikleri (karar #128): yalnızca kendi siteleri (NoneCore hesap kaydında denetler)
         'stats.site' => ['username', ['host', 'days']],
@@ -154,6 +161,7 @@ class CustomerCore extends NoneCore
     public const FEATURE = [
         'mysql.pma.token' => 'phpmyadmin',
         'mysql.remote.add' => 'remote_db_ips', // listelemek ve kaldırmak her zaman serbest
+        'php.account.set' => 'php_selector',
         'ssl.issue' => 'ssl', // yeni sertifika; var olanlar yenilenir, ayar ve kaldırma serbest (karar #136)
         'files.list' => 'file_manager', 'files.stat' => 'file_manager', 'files.read' => 'file_manager', 'files.write' => 'file_manager',
         'files.mkdir' => 'file_manager', 'files.rename' => 'file_manager', 'files.copy' => 'file_manager', 'files.delete' => 'file_manager',

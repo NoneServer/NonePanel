@@ -5,6 +5,7 @@ namespace App\Livewire\Domains;
 use App\Services\NoneCore;
 use App\Services\NoneCoreException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -47,6 +48,7 @@ class Ssl extends Component
         $this->editConfig = ($this->config['email'] ?? '') === '';
     }
 
+    #[On('ssl-own-done')]
     public function load(NoneCore $core): void
     {
         try {

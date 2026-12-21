@@ -93,7 +93,7 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-2 lg:justify-end">
                     <button type="button" wire:click="open('issue', '{{ $r['domain'] }}')" class="np-btn {{ $s ? '' : 'np-btn-primary' }} inline-flex items-center gap-2 !h-10 !px-3.5 text-sm"><x-icon name="shield" :size="16" />{{ $s && $s['type'] === 'acme' ? __('Yenile') : __('Let\'s Encrypt ile al') }}</button>
-                    <button type="button" wire:click="open('upload', '{{ $r['domain'] }}')" class="np-btn !h-10 !px-3.5 text-sm">{{ __('Sertifika yükle') }}</button>
+                    <button type="button" x-data x-on:click="$dispatch('ssl-own-open', { domain: @js($r['domain']), username: @js($r['username']) })" class="np-btn !h-10 !px-3.5 text-sm">{{ __('Kendi sertifikan (CSR)') }}</button>
                     @if ($s)<button type="button" wire:click="open('remove', '{{ $r['domain'] }}')" class="grid h-10 w-10 place-items-center rounded-xl" style="background:var(--accent-soft);color:var(--accent-text)" aria-label="{{ __('Sertifikayı kaldır') }}" title="{{ __('Kaldır') }}"><x-icon name="trash" :size="17" /></button>@endif
                 </div>
             </article>
@@ -158,4 +158,5 @@
             </div>
         </div>
     @endif
+    <livewire:ssl-custom />
 </div>

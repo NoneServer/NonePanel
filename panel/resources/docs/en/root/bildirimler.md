@@ -57,3 +57,5 @@ Subject, text and look of notification emails. All emails share one design.
 - **Preview** on the right updates with sample values.
 - **Send me a test:** sends a test with this template, unsaved changes included.
 - **Restore default:** the template's subject and text return to the original; the shared appearance doesn't change.
+
+**Clear all** deletes every notification, including unread ones (asks for confirmation); **Clear older than 30 days** deletes only old, read ones.

@@ -56,7 +56,7 @@
         </div>
     </aside>
 
-    <main class="min-w-0 flex-1 px-4 pb-28 pt-4 sm:px-6 lg:px-10 lg:pb-12 lg:pt-6">
+    <main class="min-w-0 flex-1 px-4 pb-28 pt-4 sm:px-6 lg:px-10 lg:pb-28 lg:pt-6">
         <header class="mb-6 flex flex-wrap items-center gap-3">
             <div class="flex min-w-0 flex-1 items-center gap-2.5 lg:hidden">
                 <a href="{{ route('u.dashboard') }}" wire:navigate aria-label="{{ __('Genel bakış') }}"><x-logo :size="40" /></a>

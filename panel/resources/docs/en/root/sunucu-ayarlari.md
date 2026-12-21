@@ -57,3 +57,6 @@ The card shows the address, issuer and expiry date. The certificate renews itsel
 - The certificate is only for the hostname: if you open the panel by IP address, the browser still warns.
 - **Back to the installation certificate:** the panel uses the certificate generated at installation again and the Let's Encrypt certificate is no longer renewed.
 
+## Your own certificate for the panel address
+
+In the **Panel certificate** section of the **Hostname** page you can install a certificate bought from another provider (e.g. EV or wildcard) instead of Let's Encrypt: **Install your own certificate** → create a CSR, give it to the provider, paste the certificate and intermediates you receive. The certificate must cover the hostname. The panel, the customer panel and FTP use the same certificate; it doesn't renew automatically. **Return to the installation certificate** goes back.

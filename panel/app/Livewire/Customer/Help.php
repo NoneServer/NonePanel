@@ -6,7 +6,7 @@ use App\Livewire\Help as RootHelp;
 use Livewire\Attributes\Layout;
 
 /** Müşteri paneli kılavuzu (karar #118) */
-#[Layout('layouts::user')]
+#[Layout('layouts::docs')]
 class Help extends RootHelp
 {
     protected function panel(): string

@@ -16,6 +16,13 @@ class Php extends Component
     public string $current = '';
     public string $selected = '';
     public ?string $error = null;
+    // eklentiler ve ayarlar (karar #138)
+    public array $exts = [];
+    public array $extOn = [];
+    public array $iniMeta = [];
+    public array $ini = [];
+    public string $q = '';
+    public bool $showAll = false;
 
     public function mount(CustomerCore $core): void
     {
@@ -28,6 +35,12 @@ class Php extends Component
             $this->current = $core->account()['php'] ?? auth('customer')->user()->php;
             $this->selected = $this->current;
             $this->versions = collect($core->call('php.list', timeout: 30)['versions'] ?? [])->where('usable', true)->pluck('version')->sort()->values()->all();
+            $a = $core->call('php.account.get', timeout: 30);
+            $this->exts = $a['extensions'] ?? [];
+            $this->extOn = collect($this->exts)->where('enabled', true)->pluck('name')->values()->all();
+            // Livewire özellik yollarında nokta ayırıcıdır: anahtarlarda nokta yerine "__" (date.timezone → date__timezone)
+            $this->iniMeta = collect($a['ini'] ?? [])->keyBy(fn ($x) => str_replace('.', '__', $x['key']))->all();
+            $this->ini = collect($this->iniMeta)->map(fn ($x) => (string) ($x['value'] ?? ''))->all();
             $this->error = null;
         } catch (NoneCoreException $e) {
             $this->error = $e->getMessage();
@@ -69,8 +82,74 @@ class Php extends Component
         $this->load($core);
     }
 
+    private function guard(): bool
+    {
+        if (! Features::effective(auth('customer')->user(), 'php_selector')) {
+            $this->dispatch('toast', type: 'error', message: __('PHP ayarlarını değiştirme izni yok; hizmet sağlayıcınla görüş.'));
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /** Eklentiler: işaretli olmayanlar bu hesapta kapatılır */
+    public function saveExt(CustomerCore $core): void
+    {
+        if (! $this->guard()) {
+            return;
+        }
+        $all = collect($this->exts)->pluck('name')->all();
+        $off = array_values(array_diff($all, $this->extOn));
+        try {
+            $core->call('php.account.set', ['off' => $off], timeout: 120);
+            $this->dispatch('toast', type: 'ok', message: $off ? __('Eklentiler güncellendi; :n eklenti bu hesapta kapalı.', ['n' => count($off)]) : __('Tüm eklentiler açık.'));
+        } catch (NoneCoreException $e) {
+            $this->dispatch('toast', type: 'error', message: $e->getMessage());
+        }
+        $this->load($core);
+    }
+
+    public function resetExt(CustomerCore $core): void
+    {
+        $this->extOn = collect($this->exts)->pluck('name')->all();
+        $this->saveExt($core);
+    }
+
+    public function saveIni(CustomerCore $core): void
+    {
+        if (! $this->guard()) {
+            return;
+        }
+        $this->resetErrorBag();
+        $vals = [];
+        foreach (array_intersect_key($this->ini, $this->iniMeta) as $k => $v) {
+            $vals[str_replace('__', '.', $k)] = trim((string) $v);
+        }
+        try {
+            $r = $core->call('php.account.set', ['ini' => $vals], timeout: 120);
+            $this->dispatch('toast', type: isset($r['warning']) ? 'error' : 'ok', message: $r['warning'] ?? __('PHP ayarları kaydedildi; site birkaç saniye içinde yeni ayarlarla çalışır.'));
+        } catch (NoneCoreException $e) {
+            $this->addError('ini', $e->getMessage());
+
+            return;
+        }
+        $this->load($core);
+    }
+
+    public function resetIni(CustomerCore $core): void
+    {
+        $this->ini = array_map(fn () => '', $this->ini);
+        $this->saveIni($core);
+    }
+
     public function render()
     {
-        return view('livewire.customer.php', ['allowedVersions' => $this->allowed(), 'canChange' => (bool) Features::effective(auth('customer')->user(), 'php_selector')])->title(__('PHP'));
+        $descs = config('php-extensions');
+        $q = mb_strtolower(trim($this->q));
+        $list = collect($this->exts)->map(fn ($x) => $x + ['desc' => $descs[$x['name']][0] ?? ($descs[str_replace('_', '-', $x['name'])][0] ?? ''), 'pop' => (bool) ($descs[$x['name']]['p'] ?? false)])
+            ->filter(fn ($x) => $q === '' || str_contains(mb_strtolower($x['name'].' '.$x['desc']), $q))->values()->all();
+
+        return view('livewire.customer.php', ['allowedVersions' => $this->allowed(), 'canChange' => (bool) Features::effective(auth('customer')->user(), 'php_selector'), 'extList' => $list])->title(__('PHP'));
     }
 }

@@ -92,7 +92,7 @@ func panelCertInstall(ctx context.Context, chain, key []byte) error {
 		return err
 	}
 	// kurulumun sertifikası bir kez saklanır ("kurulum sertifikasına dön" için)
-	if _, err := os.Stat(filepath.Join(panelCertDir, "web-self.crt")); errors.Is(err, os.ErrNotExist) && loadPanelCert().Type != "acme" {
+	if _, err := os.Stat(filepath.Join(panelCertDir, "web-self.crt")); errors.Is(err, os.ErrNotExist) && loadPanelCert().Type == "self" {
 		_ = writeFileAtomic(filepath.Join(panelCertDir, "web-self.crt"), oldC, 0o644)
 		_ = writeFileAtomic(filepath.Join(panelCertDir, "web-self.key"), oldK, 0o640)
 	}

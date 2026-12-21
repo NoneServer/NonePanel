@@ -40,8 +40,14 @@ func EnsurePathPerms() {
 		if err != nil || !fi.IsDir() {
 			continue
 		}
-		// yalnızca daraltılır (kurulum daha sıkı bir izin verdiyse genişletilmez)
-		if m := fi.Mode().Perm() & r.mode; m != fi.Mode().Perm() {
+		// yalnızca daraltılır (kurulum daha sıkı bir izin verdiyse genişletilmez). İstisna: /var/lib/nonepanel'de
+		// herkesin geçiş (x) izni gerekir, yoksa nginx acme-challenge'a ulaşamaz ve Let's Encrypt doğrulaması 403 alır
+		// (kurulumun 0750'si daraltılınca 0710 kalıyordu).
+		m := fi.Mode().Perm() & r.mode
+		if r.path == "/var/lib/nonepanel" {
+			m |= 0o001
+		}
+		if m != fi.Mode().Perm() {
 			if err := os.Chmod(r.path, m); err != nil {
 				log.Printf("izin %s: %v", r.path, err)
 			}

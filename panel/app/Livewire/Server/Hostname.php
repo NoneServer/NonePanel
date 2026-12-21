@@ -5,6 +5,7 @@ namespace App\Livewire\Server;
 use App\Services\NoneCore;
 use App\Services\NoneCoreException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -23,6 +24,12 @@ class Hostname extends Component
     {
         $this->current = $this->hostname = gethostname();
         $this->checkDns();
+        $this->loadCert($core);
+    }
+
+    #[On('ssl-own-done')]
+    public function refreshCert(NoneCore $core): void
+    {
         $this->loadCert($core);
     }
 

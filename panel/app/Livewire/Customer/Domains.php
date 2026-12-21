@@ -6,6 +6,7 @@ use App\Services\CustomerCore;
 use App\Services\Features;
 use App\Services\NoneCoreException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 /** Müşterinin alan adları, alt alan adları ve SSL sertifikaları (karar #90). */
@@ -33,6 +34,7 @@ class Domains extends Component
         $this->load($core);
     }
 
+    #[On('ssl-own-done')]
     public function load(CustomerCore $core): void
     {
         try {
@@ -194,6 +196,7 @@ class Domains extends Component
 
         return view('livewire.customer.domains', [
             'me' => $me,
+            'freeSsl' => (bool) Features::effective($me, 'ssl'),
             'limits' => ['addon' => (int) Features::effective($me, 'domains'), 'sub' => (int) Features::effective($me, 'subdomains')],
             'parents' => collect($this->acc['domains'] ?? [])->whereIn('kind', ['primary', 'addon'])->pluck('name'),
         ])->title(__('Alan adları'));
