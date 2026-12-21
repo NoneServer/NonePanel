@@ -13,7 +13,7 @@
     $npImp = session('np_impersonator');
 @endphp
 @if ($npImp)
-    <div class="sticky top-0 z-40 flex flex-wrap items-center justify-center gap-2 px-4 py-2 text-center text-[13px] font-semibold" style="background:var(--warning);color:#1a1405">
+    <div class="sticky top-0 z-40 flex flex-wrap items-center justify-center gap-2 px-4 py-2 text-center text-[13px] font-semibold" style="background:var(--warning-soft);color:var(--text);border-bottom:2px solid var(--warning)">
         {{ __('Yönetici olarak :u hesabının panelini görüntülüyorsun.', ['u' => $npMe->username]) }}
         <form method="POST" action="{{ route('u.logout') }}" class="inline">@csrf<button type="submit" class="underline">{{ __('Çık') }}</button></form>
     </div>

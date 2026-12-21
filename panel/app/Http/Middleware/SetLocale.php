@@ -13,7 +13,12 @@ class SetLocale
     {
         $user = $request->user();
         $cookie = $request->cookie('np_locale');
-        $locale = $user ? Locale::for($user) : (isset(Locale::SUPPORTED[$cookie]) ? $cookie : Locale::default());
+        // kullanıcının kayıtlı seçimi → çerez → panelin varsayılanı (müşteri paneli de; yönetici müşteri panelini görüntülerken çerez öncelikli)
+        $saved = $user->locale ?? null;
+        if (session('np_impersonator') && isset(Locale::SUPPORTED[$cookie])) {
+            $saved = $cookie;
+        }
+        $locale = isset(Locale::SUPPORTED[$saved]) ? $saved : (isset(Locale::SUPPORTED[$cookie]) ? $cookie : Locale::default());
         Locale::apply($locale);
 
         return $next($request);

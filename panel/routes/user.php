@@ -16,6 +16,10 @@ Route::get('/_np/gir/{token}', [AuthController::class, 'impersonate'])->where('t
 Route::post('/dil', function (\Illuminate\Http\Request $r) {
     $l = $r->input('locale');
     abort_unless(array_key_exists($l, \App\Support\Locale::SUPPORTED), 422);
+    // girişli müşteri: seçim hesaba kaydedilir (yönetici hesabın panelini görüntülerken yalnızca çerez)
+    if (($a = auth('customer')->user()) && ! session('np_impersonator')) {
+        $a->forceFill(['locale' => $l])->save();
+    }
 
     return back()->withCookie(cookie()->forever('np_locale', $l, null, null, true, true, false, 'lax'));
 })->middleware('throttle:30,1')->name('u.locale.set');
