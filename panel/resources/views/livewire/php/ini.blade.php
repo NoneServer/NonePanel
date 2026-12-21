@@ -63,7 +63,7 @@
                 </div>
             </section>
         @endforeach
-        <div class="sticky bottom-24 z-10 flex justify-end lg:bottom-4">
+        <div class="np-savebar sticky bottom-24 z-10 flex justify-end lg:bottom-4">
             <button type="submit" class="np-btn np-btn-primary h-[50px] px-6 text-base" style="box-shadow:var(--shadow-float)" wire:loading.attr="disabled" wire:target="save">{{ __('Kaydet') }}</button>
         </div>
     </form>

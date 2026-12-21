@@ -55,7 +55,7 @@
                 </table>
             </section>
             <p class="text-[12px] np-muted">{{ __('Sınırlarda -1 sınırsız, 0 yok demektir. Kaydedince uygulanan özellik değişen paketlerdeki hesaplara hemen aktarılır; hesap bazında farklı ayarlanmış olanlar etkilenmez.') }}</p>
-            <div class="sticky bottom-24 z-10 flex justify-end lg:bottom-4"><button type="submit" class="np-btn np-btn-primary h-[50px] px-6 text-base" style="box-shadow:var(--shadow-float)">{{ __('Kaydet') }}</button></div>
+            <div class="np-savebar sticky bottom-24 z-10 flex justify-end lg:bottom-4"><button type="submit" class="np-btn np-btn-primary h-[50px] px-6 text-base" style="box-shadow:var(--shadow-float)">{{ __('Kaydet') }}</button></div>
         </form>
     @else
         <section class="flex flex-wrap items-center gap-3">
@@ -107,7 +107,7 @@
                         @endforeach
                     </section>
                 @endforeach
-                <div class="sticky bottom-24 z-10 flex justify-end lg:bottom-4"><button type="submit" class="np-btn np-btn-primary h-[50px] px-6 text-base" style="box-shadow:var(--shadow-float)">{{ __('Kaydet ve uygula') }}</button></div>
+                <div class="np-savebar sticky bottom-24 z-10 flex justify-end lg:bottom-4"><button type="submit" class="np-btn np-btn-primary h-[50px] px-6 text-base" style="box-shadow:var(--shadow-float)">{{ __('Kaydet ve uygula') }}</button></div>
             </form>
         @else
             <div class="np-card py-10 text-center text-sm np-muted">{{ __('Özelliklerini değiştirmek istediğin hesabı seç.') }}</div>

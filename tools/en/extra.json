@@ -2855,5 +2855,8 @@
  "Uzaktan erişim izinleri": "Remote access rules",
  "Sunucu sayfası düzenleme": "Server page edit",
  "Uzaktan veritabanı izni ekleme": "Remote database rule added",
- "Uzaktan veritabanı iznini kaldırma": "Remote database rule removed"
+ "Uzaktan veritabanı iznini kaldırma": "Remote database rule removed",
+ "En az bir yetki seç.": "Select at least one privilege.",
+ ":n yetki verildi.": ":n privileges granted.",
+ "Yetkiler yalnızca bu veritabanında geçerlidir; kullanıcı başka veritabanlarına ya da sunucu ayarlarına erişemez. Kutucukları işaretleyerek ayrıntılı seçebilirsin.": "Privileges apply to this database only; the user can't reach other databases or server settings. Tick the boxes to choose in detail."
 }

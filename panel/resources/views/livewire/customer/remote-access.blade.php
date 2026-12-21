@@ -3,6 +3,8 @@
     $mstyle = 'background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-modal)';
     $full = $limit !== -1 && $used >= $limit;
 @endphp
+{{-- np-rise transform kullanır; modal bölümün içinde kalırsa "fixed" konumu bölüme göre olur, bu yüzden dışarıda --}}
+<div>
 <section class="np-card np-rise flex flex-col gap-4 !p-6" id="uzaktan-erisim">
     <div class="flex flex-wrap items-start gap-3">
         <div class="min-w-0 flex-1">
@@ -53,6 +55,8 @@
         @endif
     @endif
 
+</section>
+
     @if ($modal)
         <div class="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-start sm:pt-[12vh]" style="background:var(--scrim)" x-data x-on:keydown.escape.window="$wire.close()" wire:key="ra-modal">
             <div role="dialog" aria-modal="true" aria-labelledby="ra-title" class="{{ $modalC }}" style="{{ $mstyle }}" x-trap.noscroll="true">
@@ -82,4 +86,4 @@
             </div>
         </div>
     @endif
-</section>
+</div>

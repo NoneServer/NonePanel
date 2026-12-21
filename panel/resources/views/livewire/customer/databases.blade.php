@@ -45,7 +45,7 @@
                 </div>
                 @if ($d['users'])
                     <div class="flex flex-wrap gap-2">
-                        @foreach ($d['users'] as $u)<span class="np-badge" style="background:var(--surface-2)"><span class="font-mono">{{ $u['user'] }}</span> · {{ $levelName[$u['level']] ?? $u['level'] }}</span>@endforeach
+                        @foreach ($d['users'] as $u)<button type="button" wire:click="open('grant', '{{ $d['name'] }}', '{{ $u['user'] }}')" class="np-badge hover:opacity-80" style="background:var(--surface-2)" title="{{ implode(', ', $u['privileges'] ?? []) }} — {{ __('değiştirmek için tıkla') }}"><span class="font-mono">{{ $u['user'] }}</span> · {{ $levelName[$u['level']] ?? $u['level'] }}{{ $u['level'] === 'custom' ? ' ('.count($u['privileges'] ?? []).')' : '' }}</button>@endforeach
                     </div>
                 @else
                     <p class="text-[13px] np-muted">{{ __('Bu veritabanına yetkili kullanıcı yok.') }}</p>
@@ -79,7 +79,7 @@
 
     @if ($modal)
         <div class="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto p-4 sm:items-start sm:pt-[10vh]" style="background:var(--scrim)" x-on:keydown.escape.window="$wire.close()" wire:key="m-{{ $modal }}">
-            <form wire:submit="save" role="dialog" aria-modal="true" aria-labelledby="dm-title" class="{{ $modalC }} max-w-[520px]" style="{{ $mstyle }}" x-trap.noscroll="true">
+            <form wire:submit="save" role="dialog" aria-modal="true" aria-labelledby="dm-title" class="{{ $modalC }} {{ $modal === 'grant' ? 'max-w-[760px]' : 'max-w-[520px]' }}" style="{{ $mstyle }}" x-trap.noscroll="true">
                 @if ($modal === 'create')
                     <h2 id="dm-title" class="text-xl font-bold">{{ __('Veritabanı oluştur') }}</h2>
                     <div class="mt-5 flex flex-col gap-2"><label for="dm-n" class="text-[13px] font-semibold">{{ __('Ad') }}</label>
@@ -93,12 +93,41 @@
                     <h2 id="dm-title" class="text-xl font-bold">{{ __(':db için yetki', ['db' => $mDb]) }}</h2>
                     <div class="mt-5 flex flex-col gap-4">
                         <div class="flex flex-col gap-2"><label for="dm-gu" class="text-[13px] font-semibold">{{ __('Kullanıcı') }}</label>
-                            <select id="dm-gu" wire:model="mUser" class="np-input font-mono"><option value="">{{ __('Seç') }}</option>@foreach ($users as $u)<option value="{{ $u['user'] }}">{{ $u['user'] }}</option>@endforeach</select></div>
-                        <fieldset class="flex flex-col gap-2"><legend class="mb-1 text-[13px] font-semibold">{{ __('Yetki') }}</legend>
-                            @foreach (['all' => __('Tam yetki (siteler için)'), 'readonly' => __('Salt okunur (raporlama)'), 'none' => __('Yetkiyi kaldır')] as $k => $l)
-                                <label class="flex cursor-pointer items-center gap-3"><input type="radio" wire:model="mLevel" value="{{ $k }}"><span class="text-sm">{{ $l }}</span></label>
-                            @endforeach
-                        </fieldset>{!! $err('mLevel') !!}
+                            <select id="dm-gu" wire:model.live="mUser" class="np-input font-mono"><option value="">{{ __('Seç') }}</option>@foreach ($users as $u)<option value="{{ $u['user'] }}">{{ $u['user'] }}</option>@endforeach</select></div>
+                        <fieldset>
+                            <legend class="mb-2 text-[13px] font-semibold">{{ __('Yetki') }}</legend>
+                            <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                @foreach (['all' => __('Tam yetki'), 'readonly' => __('Salt okunur'), 'custom' => \App\Support\Locale::c('Özel', 'yetki'), 'none' => __('Yetkiyi kaldır')] as $k => $t)
+                                    <label class="cursor-pointer rounded-xl border-2 px-2 py-2.5 text-center text-[13px] font-semibold" style="border-color:{{ $mLevel === $k ? 'var(--accent)' : 'var(--border)' }};background:{{ $mLevel === $k ? 'var(--accent-soft)' : 'var(--surface-2)' }}">
+                                        <input type="radio" wire:model.live="mLevel" value="{{ $k }}" class="sr-only" @checked($mLevel === $k)>{{ $t }}</label>
+                                @endforeach
+                            </div>
+                            <p class="mt-2 text-[12px] np-muted">
+                                @switch($mLevel)
+                                    @case('all') {{ __('Uygulamalar (WordPress, Laravel, e-ticaret) için. Aşağıdaki :n yetkinin tamamı; başka kullanıcıya yetki verme (GRANT) hiçbir zaman verilmez.', ['n' => count($mPrivs)]) }} @break
+                                    @case('readonly') {{ __('Raporlama, yedekleme ya da dışarıdan veri çekme için: yalnızca okur, hiçbir şeyi değiştiremez.') }} @break
+                                    @case('custom') {{ __('Yalnızca işaretlediğin yetkiler verilir.') }} @break
+                                    @default {{ __('Kullanıcı bu veritabanına artık bağlanamaz; kullanıcı ve veriler silinmez.') }}
+                                @endswitch
+                            </p>
+                            {!! $err('mLevel') !!}
+                            <p class="mt-3 text-[12px] np-muted">{{ __('Yetkiler yalnızca bu veritabanında geçerlidir; kullanıcı başka veritabanlarına ya da sunucu ayarlarına erişemez. Kutucukları işaretleyerek ayrıntılı seçebilirsin.') }}</p>
+                            <div class="mt-2 flex max-h-[38vh] flex-col gap-3 overflow-y-auto rounded-xl border p-3" style="border-color:var(--border)">
+                                @foreach (collect(config('db-privileges'))->groupBy(0, true) as $group => $items)
+                                    <div>
+                                        <p class="mb-1.5 text-[12px] font-bold uppercase tracking-wide np-muted">{{ __($group) }}</p>
+                                        <div class="grid gap-1.5 sm:grid-cols-2">
+                                            @foreach ($items as $key => [, $name, $desc])
+                                                <label class="flex cursor-pointer items-start gap-2.5 rounded-lg px-2.5 py-2" style="background:var(--surface-2)">
+                                                    <input type="checkbox" wire:model.live="mPrivs" value="{{ $key }}" class="mt-0.5 h-4 w-4 flex-none" style="accent-color:var(--accent)" @checked(in_array($key, $mPrivs, true))>
+                                                    <span class="min-w-0 text-[13px] leading-snug"><span class="font-semibold">{{ __($name) }}</span><span class="block text-[12px] np-muted">{{ __($desc) }}</span></span>
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </fieldset>
                     </div>
                 @elseif ($modal === 'password')
                     <h2 id="dm-title" class="text-xl font-bold">{{ __('Yeni parola') }}</h2>

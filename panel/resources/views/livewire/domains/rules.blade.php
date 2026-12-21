@@ -58,7 +58,7 @@
                 <p class="flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-[12px]" style="background:var(--surface-2)"><span class="mt-px np-muted"><x-icon name="shield" :size="15" /></span><span class="np-muted">{{ __('Güvenlik için kullanılamayanlar: include, root, alias, *_pass (proxy_pass, fastcgi_pass…), unix soketleri, ssl_*, günlük dosyası yolları, lua/perl/js modülleri.') }}</span></p>
             </section>
 
-            <div class="sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-2.5 rounded-2xl border px-4 py-3" style="background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-modal)">
+            <div class="np-savebar sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-2.5 rounded-2xl border px-4 py-3" style="background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-modal)">
                 @if ($dirty)<span class="mr-auto rounded-full px-3 py-1 text-[13px] font-semibold" style="background:var(--warning-soft);color:var(--warning)">{{ __('Kaydedilmemiş değişiklik var') }}</span>@endif
                 <button type="button" wire:click="revert" class="np-btn" @disabled(! $dirty)>{{ __('Değişiklikleri at') }}</button>
                 <button type="submit" class="np-btn np-btn-primary" wire:loading.attr="disabled" wire:target="save"><span wire:loading.remove wire:target="save">{{ __('Kaydet ve uygula') }}</span><span wire:loading wire:target="save">{{ __('Uygulanıyor…') }}</span></button>

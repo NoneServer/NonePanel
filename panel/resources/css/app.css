@@ -145,3 +145,11 @@
 .np-chart-tip { position: absolute; top: 4px; pointer-events: none; white-space: nowrap; padding: 6px 9px; border-radius: 9px; font-size: 12px;
     background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-float); color: var(--text); transform: translateX(-50%); }
 .np-up-cell { flex: 1 1 0; height: 26px; border-radius: 3px; min-width: 3px; }
+
+/* menü sırası düzenleyicisi (#134): üzerine gelinen ve az önce taşınan öğe belli olsun */
+.np-mo-item { border-color: var(--border); background: var(--surface); }
+.np-mo-item:hover, .np-mo-item:focus-within { border-color: var(--accent); background: var(--surface-2); }
+.np-mo-sub:hover, .np-mo-sub:focus-within { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--accent); }
+.np-mo-item.is-moved, .np-mo-sub.is-moved { border-color: var(--accent); background: var(--accent-soft); }
+/* yapay zekâ düğmesi (sağ altta, 56px) yapışkan kaydet çubuklarının üstüne binmesin */
+.np-savebar { padding-right: 76px; }

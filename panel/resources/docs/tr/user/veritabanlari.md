@@ -24,6 +24,10 @@ MariaDB (MySQL uyumlu) veritabanların ve kullanıcıların. Adlar hesabının �
 - **Yeni parola:** yeni parola bir kez gösterilir. Bu kullanıcıyı kullanan sitenin ayar dosyasını (ör. `wp-config.php`) güncellemen gerekir.
 - **Kullanıcıyı sil:** bu kullanıcıyla bağlanan siteler çalışmaz.
 
+## Ayrıntılı yetkiler
+
+**Kullanıcı yetkilendir** ya da veritabanının altındaki kullanıcı etiketine tıklayınca yetki penceresi açılır. Hazır seçenekler **Tam yetki**, **Salt okunur**, **Özel** ve **Yetkiyi kaldır**; altında tüm yetkiler (Veri, Yapı, Gelişmiş) açıklamalarıyla listelenir. Kutucukları işaretleyerek istediğin yetkileri tek tek seçebilirsin; seçimin hazır seçeneklerden birine uymuyorsa **Özel** olur. Yetkiler yalnızca o veritabanında geçerlidir; kullanıcı başka veritabanlarına, sunucu ayarlarına ya da başka kullanıcılara yetki verme (GRANT) hakkına hiçbir zaman ulaşamaz.
+
 ## İçe ve dışa aktarma
 
 - **Dışa aktar:** veritabanının tamamı `backups` klasörüne `.sql.gz` olarak kaydedilir (ör. `backups/hesap_wp-20261220-101500.sql.gz`). [Dosya yöneticisi](dosya-yoneticisi)'nden indirebilirsin; dosya disk kotandan düşer.

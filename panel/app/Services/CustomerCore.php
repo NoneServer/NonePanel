@@ -26,7 +26,7 @@ class CustomerCore extends NoneCore
         'db.user.create' => ['username', ['user', 'password']],
         'db.user.password' => ['username', ['user', 'password']],
         'db.user.delete' => ['username', ['user']],
-        'db.grant' => ['username', ['db', 'user', 'level']],
+        'db.grant' => ['username', ['db', 'user', 'level', 'privileges']], // ayrıntılı yetkiler yalnızca kendi veritabanında; GRANT OPTION asla (#135)
         'db.export' => ['username', ['name']],              // ~/backups'a .sql.gz (karar #130)
         'db.import' => ['username', ['name', 'path']],      // hesabın kendi dosyasından, kendi kullanıcısıyla
         'domain.rules.patch' => ['username', ['host', 'deny_ips', 'error_pages']], // IP engeli ve hata sayfaları (karar #130)

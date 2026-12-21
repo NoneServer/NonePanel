@@ -48,3 +48,8 @@ To connect to your database from outside the server (e.g. HeidiSQL or DBeaver on
 - Your package sets how many rules you can have (the counter is shown in the section). Opening to everyone (anywhere) isn't possible; your provider can do it if needed.
 - Expired rules are removed automatically. **Remove** takes a rule away at once and closes open connections from that address.
 - Your home internet IP may change; if you can't connect, update the rule with your new IP.
+
+
+## Detailed privileges
+
+**Grant user** or clicking a user badge under a database opens the privileges window. The presets are **Full access**, **Read only**, **Custom** and **Remove access**; below them every privilege (Data, Structure, Advanced) is listed with a description. Tick boxes to choose privileges one by one; if your selection doesn't match a preset it becomes **Custom**. Privileges apply to that database only; the user can never reach other databases, server settings or the right to grant privileges to others (GRANT).

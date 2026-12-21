@@ -23,6 +23,7 @@ class Databases extends Component
     public string $mUser = '';
     public string $mDb = '';
     public string $mLevel = 'all';
+    public array $mPrivs = [];   // ayrıntılı yetkiler (karar #135)
     public string $confirm = '';
     public ?array $credentials = null;
     public string $mPath = '';   // içe aktarılacak dosya (karar #130)
@@ -72,6 +73,10 @@ class Databases extends Component
         $this->mDb = $db;
         $this->mUser = $user;
         $this->modal = $modal;
+        $this->mPrivs = $this->preset('all');
+        if ($modal === 'grant') {
+            $this->loadCurrent();
+        }
         $this->mPath = '';
         if ($modal === 'import') {
             $this->sqlFiles = [];
@@ -88,6 +93,56 @@ class Databases extends Component
             }
             $this->mPath = $this->sqlFiles[0] ?? '';
         }
+    }
+
+    /** Ön ayar → yetki listesi (kök paneldekiyle aynı) */
+    private function preset(string $level): array
+    {
+        return match ($level) {
+            'all' => array_keys(config('db-privileges')),
+            'readonly' => ['SELECT', 'SHOW VIEW', 'LOCK TABLES'],
+            default => [],
+        };
+    }
+
+    /** Seçili kullanıcının bu veritabanındaki mevcut yetkileri */
+    private function loadCurrent(): void
+    {
+        $cur = collect(collect($this->dbs)->firstWhere('name', $this->mDb)['users'] ?? [])->firstWhere('user', $this->mUser);
+        if ($cur) {
+            $this->mPrivs = $cur['privileges'] ?? $this->preset($cur['level'] ?? 'all');
+            $this->mLevel = $cur['level'] ?? 'all';
+        } else {
+            $this->mLevel = 'all';
+            $this->mPrivs = $this->preset('all');
+        }
+    }
+
+    public function updatedMUser(): void
+    {
+        if ($this->modal === 'grant') {
+            $this->loadCurrent();
+        }
+    }
+
+    public function updatedMLevel(): void
+    {
+        if ($this->mLevel !== 'custom') {
+            $this->mPrivs = $this->preset($this->mLevel);
+        }
+    }
+
+    public function updatedMPrivs(): void
+    {
+        $all = array_keys(config('db-privileges'));
+        $this->mPrivs = array_values(array_intersect($all, $this->mPrivs));
+        $ro = $this->preset('readonly');
+        $this->mLevel = match (true) {
+            count($this->mPrivs) === count($all) => 'all',
+            ! $this->mPrivs => 'none',
+            count($this->mPrivs) === count($ro) && ! array_diff($ro, $this->mPrivs) => 'readonly',
+            default => 'custom',
+        };
     }
 
     /** Veritabanını ~/backups klasörüne .sql.gz olarak dışa aktarır (karar #130) */
@@ -149,9 +204,14 @@ class Databases extends Component
                     $this->modal = 'credentials';
                     break;
                 case 'grant':
-                    $this->validate(['mDb' => ['required'], 'mUser' => ['required'], 'mLevel' => ['in:all,readonly,none']], [], ['mDb' => __('veritabanı'), 'mUser' => __('kullanıcı')]);
-                    $core->call('db.grant', ['db' => $this->suffix($this->mDb), 'user' => $this->suffix($this->mUser), 'level' => $this->mLevel]);
-                    $this->dispatch('toast', type: 'ok', message: ['all' => __('Tam yetki verildi.'), 'readonly' => __('Salt okunur yetki verildi.'), 'none' => __('Yetki kaldırıldı.')][$this->mLevel]);
+                    $this->validate(['mDb' => ['required'], 'mUser' => ['required'], 'mLevel' => ['in:all,readonly,custom,none']], [], ['mDb' => __('veritabanı'), 'mUser' => __('kullanıcı')]);
+                    if ($this->mLevel === 'custom' && ! $this->mPrivs) {
+                        $this->addError('mLevel', __('En az bir yetki seç.'));
+
+                        return;
+                    }
+                    $r = $core->call('db.grant', ['db' => $this->suffix($this->mDb), 'user' => $this->suffix($this->mUser), 'level' => $this->mLevel, 'privileges' => $this->mPrivs]);
+                    $this->dispatch('toast', type: 'ok', message: ['all' => __('Tam yetki verildi.'), 'readonly' => __('Salt okunur yetki verildi.'), 'custom' => __(':n yetki verildi.', ['n' => count($r['privileges'] ?? $this->mPrivs)]), 'none' => __('Yetki kaldırıldı.')][$this->mLevel]);
                     $this->close();
                     break;
                 case 'password':
