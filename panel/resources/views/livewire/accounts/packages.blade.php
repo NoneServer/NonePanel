@@ -49,11 +49,11 @@
                             <div class="flex flex-col gap-2"><label for="pf-desc-en" class="text-[13px] font-semibold">{{ __('Açıklama (English)') }}</label><input id="pf-desc-en" wire:model="form.description_en" class="np-input" maxlength="200" lang="en" placeholder="{{ __('ör. Single site, low traffic') }}"></div>
                         </div>
                     </details>
-                    @foreach ([['disk_mb', 'Disk', 'MB'], ['memory_mb', 'RAM', 'MB'], ['cpu_percent', 'CPU', __('% (100 = 1 çekirdek)')], ['inodes', __('Dosya sayısı'), 'adet'], ['tasks', __('İşlem sınırı'), 'adet'], ['fpm_children', __('PHP işçisi'), __('eşzamanlı istek')], ['io_weight', __('Disk G/Ç önceliği'), __('1–10000, varsayılan 100')]] as [$f, $label, $hint])
+                    @foreach (\App\Support\LimitHelp::FIELDS as $f => [$label, $hint])
                         <div class="flex flex-col gap-2">
-                            <label for="pf-{{ $f }}" class="text-[13px] font-semibold">{{ __($label) }}</label>
+                            <div class="flex items-center gap-1.5"><label for="pf-{{ $f }}" class="text-[13px] font-semibold">{{ __($label) }}</label><x-info-tip :label="__($label)" :text="\App\Support\LimitHelp::text($f)" /></div>
                             <input id="pf-{{ $f }}" type="number" inputmode="numeric" wire:model="form.{{ $f }}" class="np-input font-mono">
-                            @error('form.'.$f)<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@else<p class="text-[12px] np-muted">{{ $hint }}</p>@enderror
+                            @error('form.'.$f)<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@else<p class="text-[12px] np-muted">{{ __($hint) }}</p>@enderror
                         </div>
                     @endforeach
                     <fieldset class="flex flex-col gap-2 sm:col-span-2">

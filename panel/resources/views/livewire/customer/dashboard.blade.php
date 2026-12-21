@@ -133,7 +133,7 @@
                     <div class="np-mini flex-col !items-center text-center">
                         <div class="np-ring np-ring-sm"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" class="np-ring-track" /><circle cx="50" cy="50" r="42" class="np-ring-val" style="stroke:{{ $p >= 75 ? $barColor($p) : $c }};stroke-dashoffset:{{ $ring($p) }}" /></svg>
                             <div class="np-ring-label"><span class="text-[15px] font-extrabold">%{{ $p }}</span></div></div>
-                        <div class="text-[12px] np-muted">{{ $l }}</div><div class="text-[13px] font-bold">{{ $v }} <span class="font-normal np-muted">/ {{ $of }}</span></div>
+                        <div class="flex items-center gap-1 text-[12px] np-muted">{{ $l }}<x-info-tip :label="$l" :text="$l === __('Bellek (RAM)') ? \App\Support\LimitHelp::text('memory_mb') : \App\Support\LimitHelp::text('tasks')" /></div><div class="text-[13px] font-bold">{{ $v }} <span class="font-normal np-muted">/ {{ $of }}</span></div>
                     </div>
                 @endforeach
             </div>

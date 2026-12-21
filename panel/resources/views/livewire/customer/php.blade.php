@@ -64,6 +64,19 @@
                 'max_execution_time' => [__('En uzun çalışma süresi'), __('sn')], 'max_input_time' => [__('Girdi okuma süresi'), __('sn')], 'max_input_vars' => [__('En fazla form alanı'), ''],
                 'session.gc_maxlifetime' => [__('Oturum ömrü'), __('sn')], 'date.timezone' => [__('Saat dilimi'), ''],
                 'display_errors' => [__('Hataları sayfada göster'), ''], 'short_open_tag' => [__('Kısa açılış etiketi (<?)'), ''], 'allow_url_fopen' => [__('Adresten dosya açma (allow_url_fopen)'), '']];
+            $tips = [
+                'memory_limit' => __('Tek bir PHP isteğinin kullanabileceği en fazla bellek. Büyük resim işleme ya da içe aktarma "Allowed memory size exhausted" hatası veriyorsa artır.'),
+                'upload_max_filesize' => __('Bir dosya yüklemede kabul edilen en büyük dosya boyutu (ör. medya kütüphanesi, tema/eklenti yükleme).'),
+                'post_max_size' => __('Bir formla gönderilen verinin toplam boyutu. Dosya yükleme boyutundan küçük olamaz; panel bunu kendisi eşitler.'),
+                'max_execution_time' => __('Bir PHP isteğinin en uzun çalışma süresi (saniye). Uzun süren içe/dışa aktarmalar yarıda kesiliyorsa artır.'),
+                'max_input_time' => __('PHP\'nin gelen veriyi (yüklenen dosyalar dahil) okumak için bekleyeceği en uzun süre (saniye).'),
+                'max_input_vars' => __('Bir formda gönderilebilecek en fazla alan sayısı. Büyük menüler ya da çok seçenekli ayar sayfaları kaydedilmiyorsa artır.'),
+                'session.gc_maxlifetime' => __('Hareketsiz bir oturumun (ör. giriş yapmış kullanıcı) en fazla kaç saniye saklanacağı.'),
+                'date.timezone' => __('PHP\'nin tarih ve saatleri hesapladığı saat dilimi (ör. Europe/Istanbul).'),
+                'display_errors' => __('Açıkken PHP hataları ziyaretçiye sayfada gösterilir. Yalnızca hata ararken aç; yayındaki sitede kapalı olmalı.'),
+                'short_open_tag' => __('<?php yerine kısa <? açılışına izin verir. Yalnızca eski kodlar ister.'),
+                'allow_url_fopen' => __('PHP\'nin dosya işlevleriyle internet adreslerini açabilmesi. Birçok eklenti güncelleme ve API için ister.'),
+            ];
         @endphp
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             @foreach ($labels as $k => [$l, $unit])
@@ -71,7 +84,7 @@
                 @continue(! isset($iniMeta[$kk]))
                 @php $m = $iniMeta[$kk]; $id = 'ini-'.str_replace('.', '-', $k); @endphp
                 <div class="flex flex-col gap-1.5" wire:key="{{ $id }}">
-                    <label for="{{ $id }}" class="text-[13px] font-semibold">{{ $l }} <span class="font-mono text-[11px] font-normal np-muted">{{ $k }}</span></label>
+                    <div class="flex items-center gap-1.5"><label for="{{ $id }}" class="text-[13px] font-semibold">{{ $l }} <span class="font-mono text-[11px] font-normal np-muted">{{ $k }}</span></label>@if (isset($tips[$k]))<x-info-tip :label="$l" :text="$tips[$k]" />@endif</div>
                     @if ($m['kind'] === 'bool')
                         <select id="{{ $id }}" wire:model="ini.{{ $kk }}" class="np-input" @disabled(! $canChange)>
                             <option value="">{{ __('Sunucunun değeri') }} ({{ in_array(strtolower((string) $m['server']), ['1', 'on'], true) ? __('açık') : __('kapalı') }})</option>

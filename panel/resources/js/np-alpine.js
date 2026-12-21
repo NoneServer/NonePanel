@@ -361,6 +361,14 @@ document.addEventListener('alpine:init', () => {
         destroy() { if (this._o) this._o.disconnect(); },
     }));
 
+    // "i" bilgi baloncuğu (#143): tıklayınca açılır/kapanır, fareyle üzerine gelince de görünür
+    Alpine.data('npInfoTip', () => ({
+        open: false, pinned: false,
+        toggle() { this.pinned = !this.pinned; this.open = this.pinned; },
+        hover(on) { if (!this.pinned && window.matchMedia('(hover: hover)').matches) this.open = on; },
+        close() { this.pinned = false; this.open = false; },
+    }));
+
     Alpine.data('npClock', () => ({
         now: '',
         init() {
