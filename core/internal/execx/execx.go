@@ -69,6 +69,7 @@ var allowed = map[string]bool{
 	// e-posta (karar #124)
 	"/usr/sbin/postmap":   true,
 	"/usr/sbin/postconf":  true, // eski kurulumların Postfix ayarlarını güncelleme (saldırı testi 2)
+	"/usr/sbin/sendmail":  true, // PHP mail() iletilerini Postfix'e bırakma (karar #144)
 	"/usr/sbin/postqueue": true,
 	"/usr/sbin/postsuper": true,
 	"/usr/bin/doveadm":    true,

@@ -107,4 +107,44 @@
         @endif
     </form>
     @endif
+    @if ($mail)
+    <section class="np-card np-rise flex flex-col gap-4 !p-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+                <h2 class="text-[18px] font-bold">{{ __('PHP mail()') }}</h2>
+                <p class="mt-1 max-w-[760px] text-[13px] np-muted">{{ __('Sitenin PHP mail() ile gönderdiği e-postalar (iletişim formları, şifre sıfırlama, sipariş bildirimleri) sunucunun posta servisinden çıkar. Gönderen adresi alan adlarından biri değilse :f kullanılır, asıl adres yanıt adresine taşınır; böylece e-postaların spam sayılmaz.', ['f' => $mail['default_from']]) }}</p>
+            </div>
+            @if (! $mail['ready'])<span class="np-badge np-badge-off">{{ __('Sunucuda e-posta kurulu değil') }}</span>
+            @elseif ($mail['limit'] === 0)<span class="np-badge np-badge-off">{{ __('Paketinde kapalı') }}</span>
+            @else<span class="np-badge np-badge-ok">{{ __('Açık') }}</span>@endif
+        </div>
+        @if ($mail['limit'] !== 0)
+            @php $mp = $mail['limit'] > 0 ? min(100, (int) round($mail['used_hour'] * 100 / $mail['limit'])) : 0; @endphp
+            <div class="max-w-[520px]">
+                <div class="flex justify-between text-[13px]"><span class="np-muted">{{ __('Son bir saatte gönderilen alıcı') }}</span><span class="font-semibold">{{ $mail['used_hour'] }} / {{ $mail['limit'] < 0 ? '∞' : $mail['limit'] }}</span></div>
+                <div class="mt-1.5 h-1.5 overflow-hidden rounded-full" style="background:var(--track)"><div class="h-full rounded-full" style="width:{{ $mp }}%;background:{{ $mp >= 90 ? 'var(--accent)' : ($mp >= 75 ? 'var(--warning)' : 'var(--success)') }}"></div></div>
+            </div>
+        @endif
+        @if ($mail['recent'])
+            <div class="overflow-x-auto">
+                <table class="w-full text-[13px]">
+                    <thead><tr class="text-left np-muted"><th class="py-2 pr-4 font-semibold">{{ __('Zaman') }}</th><th class="py-2 pr-4 font-semibold">{{ __('Gönderen') }}</th><th class="py-2 pr-4 font-semibold">{{ __('Alıcı') }}</th><th class="py-2 pr-4 font-semibold">{{ __('Konu') }}</th><th class="py-2 font-semibold">{{ __('Durum') }}</th></tr></thead>
+                    <tbody>
+                        @foreach ($mail['recent'] as $r)
+                            <tr class="border-t" style="border-color:var(--border)">
+                                <td class="py-2 pr-4 whitespace-nowrap np-muted">{{ \Illuminate\Support\Carbon::parse($r['at'])->timezone(config('app.timezone'))->translatedFormat('j M H:i') }}</td>
+                                <td class="py-2 pr-4 font-mono text-[12px]">{{ $r['from'] ?: '—' }}@if (! empty($r['rewritten']))<x-info-tip :text="__('Formdaki gönderen adresi alan adlarından biri değildi; gönderen :f yapıldı, asıl adres yanıt adresine taşındı.', ['f' => $mail['default_from']])" />@endif</td>
+                                <td class="py-2 pr-4">{{ $r['to'] ?? 0 }}</td>
+                                <td class="py-2 pr-4 max-w-[260px] truncate" title="{{ $r['subject'] ?? '' }}">{{ $r['subject'] ?? '' }}</td>
+                                <td class="py-2">@if ($r['ok'])<span style="color:var(--success)">{{ __('gönderildi') }}</span>@else<span style="color:var(--accent-text)" title="{{ $r['error'] ?? '' }}">{{ __('reddedildi') }}</span> <span class="text-[12px] np-muted">{{ \Illuminate\Support\Str::limit($r['error'] ?? '', 60) }}</span>@endif</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @else
+            <p class="text-[13px] np-muted">{{ __('Henüz PHP mail() ile gönderim yok.') }}</p>
+        @endif
+    </section>
+    @endif
 </div>

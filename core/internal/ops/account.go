@@ -115,6 +115,7 @@ type AccountState struct {
 	BackupDays   int                   `json:"backup_days,omitempty"`   // hesabın arşivleri en fazla kaç gün saklanır; 0 = sunucu ayarı (karar #136)
 	PHPOff       []string              `json:"php_off,omitempty"`       // hesapta kapatılan PHP eklentileri (karar #138)
 	PHPIni       map[string]string     `json:"php_ini,omitempty"`       // hesabın PHP ayarları (izin listesi, karar #138)
+	PHPMailHour  *int                  `json:"php_mail_hour,omitempty"` // PHP mail() saatlik alıcı sınırı; nil = 100, 0 kapalı, -1 sınırsız (karar #144)
 	IP           string                `json:"ip,omitempty"`            // boş = ana (paylaşımlı) IP
 	DedicatedIP  bool                  `json:"dedicated_ip,omitempty"`  // özel IP: site yalnızca bu IP\'de, çıkış bu IP\'den
 	SSL          *SSLState             `json:"ssl,omitempty"`
@@ -294,6 +295,7 @@ php_admin_flag[log_errors] = on
 php_admin_flag[allow_url_include] = off
 php_admin_flag[expose_php] = off
 php_admin_value[disable_functions] = exec,passthru,shell_exec,system,proc_open,popen,pcntl_exec,pcntl_fork,dl,posix_kill,posix_setuid,posix_setgid,putenv
+php_admin_value[sendmail_path] = /usr/bin/nonecore sendmail -t -i
 `, u, h, s.Limits.FPMChildren) + renderPHPIni(s)
 }
 
@@ -474,6 +476,7 @@ func SyncAccounts(ctx context.Context) error {
 	appSyncAll(ctx)     // Python uygulamalarının servis dosyaları (#110)
 	syncVhosts(ctx)
 	syncPHPScans(ctx) // hesap eklenti klasörleri sürüm/eklenti değişikliğinden sonra güncel kalsın (#138)
+	syncFPMConfs(ctx) // havuz şablonu yeni sürümde değiştiyse (ör. PHP mail(), #144) hesaplara uygulanır
 	return applyNft(ctx, nil, "")
 }
 
@@ -1330,6 +1333,8 @@ func accountAccess(rctx context.Context, raw json.RawMessage) (any, *Error) {
 		OutboundDB   *bool  `json:"outbound_db"`
 		OutboundMail *bool  `json:"outbound_mail"`
 		BackupDays   *int   `json:"backup_days"` // 0 ya da -1 = sunucu ayarı
+
+		PHPMailHour *int `json:"php_mail_hour"`
 	}
 	if e := decodeParams(raw, &p); e != nil {
 		return nil, e
@@ -1356,6 +1361,13 @@ func accountAccess(rctx context.Context, raw json.RawMessage) (any, *Error) {
 		st.OutboundMail = *p.OutboundMail
 	}
 	changed := netChanged
+	if p.PHPMailHour != nil {
+		v := max(*p.PHPMailHour, -1)
+		if st.PHPMailHour == nil || *st.PHPMailHour != v {
+			st.PHPMailHour = &v
+			changed = true
+		}
+	}
 	if p.BackupDays != nil {
 		d := max(*p.BackupDays, 0)
 		changed = changed || d != st.BackupDays
@@ -1398,5 +1410,27 @@ func quietConsole() {
 	}
 	if b, err := os.ReadFile("/proc/sys/kernel/printk"); err == nil && !strings.HasPrefix(strings.TrimSpace(string(b)), "3") {
 		_ = os.WriteFile("/proc/sys/kernel/printk", []byte("3 4 1 3\n"), 0o644)
+	}
+}
+
+// syncFPMConfs hesap PHP-FPM havuz dosyalarını kayıtlardan yeniden üretir; değişen hesabın FPM'i kesintisiz yeniden yüklenir
+func syncFPMConfs(ctx context.Context) {
+	states, err := allStates()
+	if err != nil {
+		return
+	}
+	for _, s := range states {
+		p := filepath.Join(fpmConfDir, s.Username, "php-fpm.conf")
+		want := renderFPMConf(s)
+		if !fileDiffers(p, want) {
+			continue
+		}
+		if err := writeFileAtomic(p, []byte(want), 0o644); err != nil {
+			log.Printf("FPM yapılandırması %s: %v", s.Username, err)
+			continue
+		}
+		if s.Status == "active" {
+			_ = systemctl(ctx, "reload", "nonepanel-fpm@"+s.Username+".service")
+		}
 	}
 }

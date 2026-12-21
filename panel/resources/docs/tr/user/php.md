@@ -24,3 +24,12 @@ Sunucuda kurulu eklentilerden sitende hangilerinin yükleneceğini seçersin. İ
 Bellek sınırı, en büyük dosya yükleme, form gönderimi, çalışma süresi, form alanı sayısı, oturum ömrü, saat dilimi, hataları gösterme, kısa açılış etiketi ve adresten dosya açma. Boş bırakılan ayar sunucunun değerini kullanır (kutunun içinde görünür). Bellek sınırı paketinin belleğini aşamaz. Yükleme boyutunu artırınca web sunucusunun sınırı da otomatik açılır. **Sunucu değerlerine dön** tüm ayarlarını siler.
 
 Bu iki bölümü değiştirmek için paketinde PHP sürüm seçici açık olmalı.
+
+## PHP mail()
+
+Sitenin PHP `mail()` ile gönderdiği e-postalar (iletişim formları, şifre sıfırlama, sipariş bildirimleri) ek ayar gerekmeden sunucunun posta servisinden çıkar.
+
+- Gönderen adresi alan adlarından biriyse olduğu gibi kalır. Değilse (ör. iletişim formunda ziyaretçinin Gmail adresi) gönderen `noreply@ana-alan-adın` olur, ziyaretçinin adresi **yanıt adresine** taşınır: "Yanıtla" dediğinde ziyaretçiye gider, e-posta spam sayılmaz.
+- Paketin bir saatte en fazla kaç alıcıya gönderebileceğini belirler (sayaç bu sayfada görünür); bir iletide en fazla 50 alıcı, 25 MB.
+- Son gönderimler ve reddedilenler (nedeniyle) bu sayfadaki listede görünür.
+- Daha güvenilir teslim için sitende SMTP eklentisiyle bir e-posta hesabının bilgileri de kullanılabilir.

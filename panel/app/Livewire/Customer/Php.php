@@ -23,6 +23,7 @@ class Php extends Component
     public array $ini = [];
     public string $q = '';
     public bool $showAll = false;
+    public ?array $mail = null; // PHP mail() durumu (karar #144)
 
     public function mount(CustomerCore $core): void
     {
@@ -41,6 +42,7 @@ class Php extends Component
             // Livewire özellik yollarında nokta ayırıcıdır: anahtarlarda nokta yerine "__" (date.timezone → date__timezone)
             $this->iniMeta = collect($a['ini'] ?? [])->keyBy(fn ($x) => str_replace('.', '__', $x['key']))->all();
             $this->ini = collect($this->iniMeta)->map(fn ($x) => (string) ($x['value'] ?? ''))->all();
+            $this->mail = rescue(fn () => $core->call('php.mail.status', timeout: 20), null, false);
             $this->error = null;
         } catch (NoneCoreException $e) {
             $this->error = $e->getMessage();

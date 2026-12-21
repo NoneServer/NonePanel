@@ -1244,6 +1244,9 @@ func StartMailPolicy(ctx context.Context) {
 				if _, err := os.Stat(mailPolicy); err != nil {
 					mailPolicyListen(ctx)
 				}
+				if _, err := os.Stat(phpMailSock); err != nil {
+					phpMailListen(ctx) // PHP mail() (#144)
+				}
 				if _, err := os.Stat(mailRCSock); err != nil {
 					mailEnsureFiles(ctx)
 					mailRCListen(ctx)

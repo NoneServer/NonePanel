@@ -927,5 +927,16 @@
  "PHP bu ayarla uyarı verdi: %s",
  "kurum bilgilerinde geçersiz karakter var",
  "özel anahtar gerekli (ya da önce panelde CSR oluştur)",
- "ülke iki harfli kod olmalı (ör. TR)"
+ "ülke iki harfli kod olmalı (ör. TR)",
+ "Postfix iletiyi almadı: %s",
+ "alıcı yok",
+ "bir iletide en fazla %d alıcı olabilir",
+ "bu hesapta PHP mail() kapalı; hizmet sağlayıcınla görüş",
+ "bu kullanıcı bir NonePanel hesabı değil",
+ "hesap askıda; e-posta gönderilemez",
+ "ileti 25 MB'tan büyük",
+ "ileti başlığı okunamadı",
+ "ileti okunamadı: %v",
+ "saatlik gönderim sınırı doldu (%d alıcı/saat)",
+ "sunucuda e-posta bileşeni kurulu değil"
 ]

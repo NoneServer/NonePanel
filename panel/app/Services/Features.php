@@ -63,6 +63,7 @@ class Features
             }
         }
         $params['backup_days'] = max(0, (int) self::effective($a, 'backups')); // 0/-1 = sunucunun genel saklama kuralı (karar #136)
+        $params['php_mail_hour'] = (int) self::effective($a, 'php_mail_hour'); // PHP mail() (karar #144)
         $core->call('account.access', $params, timeout: 60);
         // müşteri zamanlanmış görevleri: özellik kapalıysa duraklatılır, kayıtlar kalır (karar #96)
         $core->call('acron.pause', ['username' => $a->username, 'paused' => ! self::effective($a, 'cron')], timeout: 30);

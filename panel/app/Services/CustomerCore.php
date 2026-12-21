@@ -23,6 +23,7 @@ class CustomerCore extends NoneCore
         // hesabın PHP eklentileri ve ayarları (karar #138): yalnızca root'un açtığı eklentiler, izin listesindeki ayarlar
         'php.account.get' => ['username', []],
         'php.account.set' => ['username', ['off', 'ini']],
+        'php.mail.status' => ['username', []], // PHP mail() sınırı ve son gönderimler (karar #144)
         'db.list' => ['username', []],
         'db.create' => ['username', ['name']],
         'db.delete' => ['username', ['name', 'confirm']],

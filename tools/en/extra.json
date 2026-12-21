@@ -3031,5 +3031,15 @@
  "PHP'nin tarih ve saatleri hesapladığı saat dilimi (ör. Europe/Istanbul).": "The time zone PHP uses for dates and times (e.g. Europe/Istanbul).",
  "Açıkken PHP hataları ziyaretçiye sayfada gösterilir. Yalnızca hata ararken aç; yayındaki sitede kapalı olmalı.": "When on, PHP errors are shown to visitors on the page. Turn it on only while debugging; keep it off on a live site.",
  "<?php yerine kısa <? açılışına izin verir. Yalnızca eski kodlar ister.": "Allows the short <? opening tag instead of <?php. Only old code needs it.",
- "PHP'nin dosya işlevleriyle internet adreslerini açabilmesi. Birçok eklenti güncelleme ve API için ister.": "Lets PHP's file functions open internet addresses. Many plugins need it for updates and APIs."
+ "PHP'nin dosya işlevleriyle internet adreslerini açabilmesi. Birçok eklenti güncelleme ve API için ister.": "Lets PHP's file functions open internet addresses. Many plugins need it for updates and APIs.",
+ "PHP mail() gönderimi (saatlik)": "PHP mail() sending (hourly)",
+ "Sitelerin PHP mail() ile (iletişim formları, şifre sıfırlama, sipariş e-postaları) bir saatte gönderebileceği en fazla alıcı. Gönderen hesabın alan adı değilse noreply@ana alan adı olur, asıl adres yanıt adresine taşınır. 0 kapalı, -1 sınırsız (önerilmez).": "The most recipients sites can send to per hour with PHP mail() (contact forms, password resets, order emails). If the sender isn't one of the account's domains, it becomes noreply@main domain and the original address moves to Reply-To. 0 off, -1 unlimited (not recommended).",
+ "PHP mail()": "PHP mail()",
+ "Sitenin PHP mail() ile gönderdiği e-postalar (iletişim formları, şifre sıfırlama, sipariş bildirimleri) sunucunun posta servisinden çıkar. Gönderen adresi alan adlarından biri değilse :f kullanılır, asıl adres yanıt adresine taşınır; böylece e-postaların spam sayılmaz.": "Email your site sends with PHP mail() (contact forms, password resets, order notifications) goes out through the server's mail service. If the sender isn't one of your domains, :f is used and the original address moves to Reply-To, so your email isn't treated as spam.",
+ "Sunucuda e-posta kurulu değil": "Email isn't installed on the server",
+ "Paketinde kapalı": "Off in your package",
+ "Son bir saatte gönderilen alıcı": "Recipients in the last hour",
+ "Formdaki gönderen adresi alan adlarından biri değildi; gönderen :f yapıldı, asıl adres yanıt adresine taşındı.": "The form's sender address wasn't one of your domains; the sender was set to :f and the original address moved to Reply-To.",
+ "gönderildi": "sent",
+ "Henüz PHP mail() ile gönderim yok.": "No PHP mail() sends yet."
 }

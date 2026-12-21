@@ -927,3 +927,14 @@
 926	the organization details contain an invalid character
 927	a private key is required (or create a CSR in the panel first)
 928	the country must be a two-letter code (e.g. TR)
+929	Postfix didn't accept the message: %s
+930	no recipients
+931	a message can have at most %d recipients
+932	PHP mail() is off for this account; contact your provider
+933	this user isn't a NonePanel account
+934	the account is suspended; email can't be sent
+935	the message is larger than 25 MB
+936	the message header couldn't be read
+937	the message couldn't be read: %v
+938	the hourly sending limit is reached (%d recipients/hour)
+939	the email component isn't installed on the server
