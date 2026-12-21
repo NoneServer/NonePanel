@@ -36,6 +36,7 @@ class Alerts
         'reboot_required' => ['Yeniden başlatma gerekiyor', 'info', false],
         'ticket_new' => ['Yeni destek talebi', 'info', true],
         'ticket_reply' => ['Destek talebine müşteri yanıtı', 'info', true],
+        'vendor_reply' => ['NonePanel desteğinden yanıt', 'info', true], // karar #145
         'login_new_device' => ['Yeni cihazdan panel girişi', 'info', false], // e-posta ayrıca yalnızca giriş yapan yöneticiye (#104)
         'site_down' => ['Site erişilemiyor', 'critical', true],   // izleme (#123)
         'site_up' => ['Site yeniden erişilebilir', 'info', true],

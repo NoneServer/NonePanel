@@ -95,5 +95,6 @@ return [
     ['key' => 'api', 'label' => 'API anahtarları', 'icon' => 'key', 'route' => 'api.keys'],
     ['key' => 'audit', 'label' => 'Audit kayıtları', 'icon' => 'list', 'route' => 'audit.index'],
     ['key' => 'appearance', 'label' => 'Görünüm', 'icon' => 'palette', 'route' => 'appearance'],
+    ['key' => 'vendor-support', 'label' => 'NonePanel desteği', 'icon' => 'sparkle', 'route' => 'vendor.support'],
     ['key' => 'help', 'label' => 'Yardım', 'icon' => 'info', 'route' => 'help'],
 ];

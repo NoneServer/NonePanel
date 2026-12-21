@@ -33,3 +33,5 @@
 
 # gofmt -w geçici dosyaları
 *.go.[0-9]*
+/vendor-support-server/
+/noneserver-destek-modulu.zip
