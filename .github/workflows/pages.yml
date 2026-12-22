@@ -3,7 +3,9 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/pages.yml']
+    paths: ['site/**', '.github/workflows/pages.yml', 'core/internal/ops/webapps.go', 'core/internal/ops/siteinfo.go', 'core/cmd/siteinfo/**']
+  schedule:
+    - cron: '17 3 * * *' # her gün: uygulama ve PHP sürümlerini tazele (info.json)
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,6 +27,22 @@ jobs:
         run: |
           if [ -f site/release/nonepanel.json ]; then grep -q 'BEGIN PUBLIC KEY' site/install.sh; fi
           bash -n site/install.sh
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+      - name: info.json (tanıtım sitelerinin okuduğu güncel sürüm bilgileri)
+        env:
+          NP_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          cd core
+          if go run ./cmd/siteinfo ../site/release/nonepanel.json > /tmp/info.json && python3 -c "import json,sys;d=json.load(open('/tmp/info.json'));sys.exit(0 if d.get('apps') and sum(1 for a in d['apps'] if a.get('version')) >= len(d['apps'])-1 and d.get('php') else 1)"; then
+            cp /tmp/info.json ../site/info.json
+          else
+            echo "::warning::info.json eksik üretildi; yayındaki son sürüm korunuyor"
+            curl -fsS https://nonepanel.noneserver.com/info.json -o ../site/info.json || cp /tmp/info.json ../site/info.json || true
+          fi
+          cat ../site/info.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

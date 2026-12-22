@@ -38,3 +38,6 @@
 /usb-ikon/
 /imza/
 noneserver-tanitim/
+
+# her gün GitHub Actions üretir (tanıtım sitelerinin canlı bilgileri)
+site/info.json

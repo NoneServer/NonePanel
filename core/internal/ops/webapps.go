@@ -165,6 +165,9 @@ func waGet(ctx context.Context, url string, limit int64) ([]byte, error) {
 	req.Header.Set("User-Agent", "NonePanel/"+Version+" (curl-compatible)") // download.phpbb.com yalnızca curl/wget benzeri istemcilere yanıt veriyor
 	if strings.HasPrefix(url, "https://api.github.com/") {
 		req.Header.Set("Accept", "application/vnd.github+json")
+		if t := os.Getenv("NP_GITHUB_TOKEN"); t != "" { // yalnızca site bilgisi üretimi (GitHub Actions); sunucularda tanımlı değil
+			req.Header.Set("Authorization", "Bearer "+t)
+		}
 	}
 	resp, err := waHTTP.Do(req)
 	if err != nil {
