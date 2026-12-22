@@ -31,7 +31,8 @@ class AppServiceProvider extends ServiceProvider
         \Illuminate\Support\Facades\Event::listen(\Laravel\Fortify\Events\TwoFactorAuthenticationFailed::class, \App\Listeners\ReportFailedLogin::class);
 
         // Panel saatleri sunucunun saat dilimiyle gösterir (Sunucu işlemleri → Saat'te değişebilir)
-        $tz = \Illuminate\Support\Facades\Cache::get('np.server_tz');
+        // Önbellek veritabanında; ilk kurulumda (tablo yokken, package:discover) okunamaz: o zaman varsayılan kalır
+        $tz = rescue(fn () => \Illuminate\Support\Facades\Cache::get('np.server_tz'), null, false);
         if ($tz && in_array($tz, timezone_identifiers_list(), true)) {
             config(['app.timezone' => $tz]);
             date_default_timezone_set($tz);
