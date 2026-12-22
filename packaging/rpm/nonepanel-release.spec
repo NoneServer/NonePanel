@@ -25,5 +25,5 @@ install -D -m 0644 %{SOURCE1} %{buildroot}%{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY
 %{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-nonepanel
 
 %changelog
-* Wed Dec 09 2026 Volkan <noreply@noneserver.com> - 10-0.1
+* Wed Dec 09 2026 NoneServer <noreply@noneserver.com> - 10-0.1
 - İlk sürüm

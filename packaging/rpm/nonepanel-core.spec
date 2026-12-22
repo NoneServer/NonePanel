@@ -87,5 +87,5 @@ fi
 %dir %attr(0750,root,root) %{_sharedstatedir}/nonepanel
 
 %changelog
-* Wed Dec 09 2026 Volkan <noreply@noneserver.com> - 0.1.0-0.1
+* Wed Dec 09 2026 NoneServer <noreply@noneserver.com> - 0.1.0-0.1
 - İlk paket: NoneCore (system.info, php.list), nonepanel CLI, preflight, kota ve PKI adımları

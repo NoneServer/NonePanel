@@ -33,7 +33,7 @@ func TestKeyChecks(t *testing.T) {
 	if e := checkKeyStrength(pk); e != nil {
 		t.Error(e)
 	}
-	if _, e := cleanComment("ofis bilgisayarı (Volkan)"); e != nil {
+	if _, e := cleanComment("ofis bilgisayarı (Ahmet)"); e != nil {
 		t.Error(e)
 	}
 	for _, bad := range []string{"a\nb", "x;rm -rf", strings.Repeat("a", 65), "a\"b"} {
