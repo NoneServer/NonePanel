@@ -3078,5 +3078,12 @@
  "Öneri": "Suggestion",
  "NonePanel desteğinden yanıt": "Reply from NonePanel support",
  "NonePanel desteğinden yanıt: :s": "Reply from NonePanel support: :s",
- "NonePanel ekibi destek talebini yanıtladı.": "The NonePanel team replied to your request."
+ "NonePanel ekibi destek talebini yanıtladı.": "The NonePanel team replied to your request.",
+ "bu hesapta PHP mail() kapalı; hizmet sağlayıcınla görüş": "PHP mail() is disabled for this account; contact your hosting provider",
+ "hesap askıda; e-posta gönderilemez": "account is suspended; email cannot be sent",
+ "sunucuda e-posta bileşeni kurulu değil": "the email component is not installed on the server",
+ "alıcı yok": "no recipients",
+ "ileti başlığı okunamadı": "could not read the message headers",
+ "saatlik gönderim sınırı doldu (:n alıcı/saat)": "hourly sending limit reached (:n recipients/hour)",
+ "bir iletide en fazla :n alıcı olabilir": "a message can have at most :n recipients"
 }

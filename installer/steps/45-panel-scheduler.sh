@@ -7,7 +7,7 @@ log() { printf '[scheduler] %s\n' "$*"; }
 PHP=$(command -v php84)
 cat > /etc/systemd/system/nonepanel-scheduler.service <<U
 [Unit]
-Description=NonePanel zamanlanmış işleri
+Description=NonePanel scheduled jobs
 After=network.target mariadb.service nonecore.service
 
 [Service]
@@ -23,7 +23,7 @@ ProtectHome=yes
 U
 cat > /etc/systemd/system/nonepanel-scheduler.timer <<'U'
 [Unit]
-Description=NonePanel zamanlanmış işleri (her dakika)
+Description=NonePanel scheduled jobs (every minute)
 
 [Timer]
 OnCalendar=*-*-* *:*:00

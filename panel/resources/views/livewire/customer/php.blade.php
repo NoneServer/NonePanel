@@ -136,7 +136,7 @@
                                 <td class="py-2 pr-4 font-mono text-[12px]">{{ $r['from'] ?: '—' }}@if (! empty($r['rewritten']))<x-info-tip :text="__('Formdaki gönderen adresi alan adlarından biri değildi; gönderen :f yapıldı, asıl adres yanıt adresine taşındı.', ['f' => $mail['default_from']])" />@endif</td>
                                 <td class="py-2 pr-4">{{ $r['to'] ?? 0 }}</td>
                                 <td class="py-2 pr-4 max-w-[260px] truncate" title="{{ $r['subject'] ?? '' }}">{{ $r['subject'] ?? '' }}</td>
-                                <td class="py-2">@if ($r['ok'])<span style="color:var(--success)">{{ __('gönderildi') }}</span>@else<span style="color:var(--accent-text)" title="{{ $r['error'] ?? '' }}">{{ __('reddedildi') }}</span> <span class="text-[12px] np-muted">{{ \Illuminate\Support\Str::limit($r['error'] ?? '', 60) }}</span>@endif</td>
+                                <td class="py-2">@if ($r['ok'])<span style="color:var(--success)">{{ __('gönderildi') }}</span>@else<span style="color:var(--accent-text)" title="{{ \App\Livewire\Customer\Php::mailError($r['error'] ?? '') }}">{{ __('reddedildi') }}</span> <span class="text-[12px] np-muted">{{ \Illuminate\Support\Str::limit(\App\Livewire\Customer\Php::mailError($r['error'] ?? ''), 60) }}</span>@endif</td>
                             </tr>
                         @endforeach
                     </tbody>

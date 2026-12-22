@@ -13,15 +13,20 @@ class Translator extends Base
 {
     public function get($key, array $replace = [], $locale = null, $fallback = true)
     {
-        $line = parent::get($key, $replace, $locale, $fallback);
-        if (! is_string($line) || ! str_contains($line, '{')) {
+        // Önce ham satır alınır, çoğul blokları seçilir, yer tutucular EN SON yazılır.
+        // (Tersi olursa ":a" yer tutucusu "{a:account|…}" içindeki ":account"ı bozar → "{a2ccount|…}".)
+        $line = parent::get($key, [], $locale, $fallback);
+        if (! is_string($line)) {
             return $line;
         }
+        if (str_contains($line, '{')) {
+            $line = preg_replace_callback('/\{([a-z_]+):([^|{}]*)\|([^{}]*)\}/', function ($m) use ($replace) {
+                $v = $replace[$m[1]] ?? null;
 
-        return preg_replace_callback('/\{([a-z_]+):([^|{}]*)\|([^{}]*)\}/', function ($m) use ($replace) {
-            $v = $replace[$m[1]] ?? null;
+                return is_numeric($v) && abs((float) $v) == 1 ? $m[2] : $m[3];
+            }, $line);
+        }
 
-            return is_numeric($v) && abs((float) $v) == 1 ? $m[2] : $m[3];
-        }, $line);
+        return $replace ? $this->makeReplacements($line, $replace) : $line;
     }
 }

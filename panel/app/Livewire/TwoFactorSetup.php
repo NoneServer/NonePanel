@@ -17,6 +17,14 @@ class TwoFactorSetup extends Component
 
     public bool $showRecovery = false;
 
+    /** Kurulum tamamlanmışsa bu sayfa yalnızca boş bir kurulum formu gösterirdi (QR yok): profile yönlendir */
+    public function mount()
+    {
+        if (auth()->user()->two_factor_confirmed_at) {
+            return $this->redirectRoute('profile', navigate: false);
+        }
+    }
+
     public function enable(EnableTwoFactorAuthentication $enable): void
     {
         $enable(auth()->user());

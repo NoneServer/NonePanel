@@ -41,7 +41,7 @@
 
         <section class="np-card np-rise flex flex-wrap items-center gap-4 !p-6">
             <span class="grid h-11 w-11 place-items-center rounded-2xl" style="background:{{ $site['on'] ? 'var(--success-soft)' : 'var(--surface-2)' }};color:{{ $site['on'] ? 'var(--success)' : 'inherit' }}"><x-icon name="{{ $site['on'] ? 'check' : 'globe' }}" :size="20" /></span>
-            <div class="min-w-0 flex-1">
+            <div class="min-w-[200px] flex-1">
                 <div class="text-[16px] font-bold">{{ $site['on'] ? __('Apache arkasında') : __('Doğrudan nginx') }}</div>
                 <div class="mt-0.5 text-[13px] np-muted">{{ $site['on']
                     ? __('.htaccess kuralları geçerli. Kök klasör: :r', ['r' => '~/'.$site['root']])

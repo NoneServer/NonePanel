@@ -154,4 +154,27 @@ class Php extends Component
 
         return view('livewire.customer.php', ['allowedVersions' => $this->allowed(), 'canChange' => (bool) Features::effective(auth('customer')->user(), 'php_selector'), 'extList' => $list])->title(__('PHP'));
     }
+
+    /** NoneCore'un PHP mail() günlüğüne yazdığı (Türkçe) ret nedeni → geçerli dil */
+    public static function mailError(string $e): string
+    {
+        $map = [
+            'bu hesapta PHP mail() kapalı; hizmet sağlayıcınla görüş' => __('bu hesapta PHP mail() kapalı; hizmet sağlayıcınla görüş'),
+            'hesap askıda; e-posta gönderilemez' => __('hesap askıda; e-posta gönderilemez'),
+            'sunucuda e-posta bileşeni kurulu değil' => __('sunucuda e-posta bileşeni kurulu değil'),
+            'alıcı yok' => __('alıcı yok'),
+            'ileti başlığı okunamadı' => __('ileti başlığı okunamadı'),
+        ];
+        if (isset($map[$e])) {
+            return $map[$e];
+        }
+        if (preg_match('/^saatlik gönderim sınırı doldu \((\d+) alıcı\/saat\)$/u', $e, $m)) {
+            return __('saatlik gönderim sınırı doldu (:n alıcı/saat)', ['n' => $m[1]]);
+        }
+        if (preg_match('/^bir iletide en fazla (\d+) alıcı olabilir$/u', $e, $m)) {
+            return __('bir iletide en fazla :n alıcı olabilir', ['n' => $m[1]]);
+        }
+
+        return $e;
+    }
 }

@@ -15,7 +15,7 @@
     @if ($installed)
         <article class="np-card np-rise flex flex-wrap items-center gap-4 !p-5" style="border-color:var(--warning)">
             <span class="grid h-10 w-10 place-items-center rounded-xl" style="background:var(--warning-soft);color:var(--warning)"><x-icon name="shield" :size="18" /></span>
-            <div class="min-w-0 flex-1">
+            <div class="min-w-[200px] flex-1">
                 <div class="font-bold">{{ __('Tüm veritabanları (sunucu yöneticisi)') }}</div>
                 <div class="text-[13px] np-muted">{{ __('Sunucudaki bütün veritabanlarını ve veritabanı kullanıcılarını görür. 1 saatlik geçici kullanıcı; açmak için iki adımlı doğrulama kodu gerekir.') }}@if ($active['*'] ?? 0) · {{ __(':n açık phpMyAdmin oturumu', ['n' => $active['*']]) }}@endif</div>
             </div>

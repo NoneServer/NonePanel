@@ -38,7 +38,7 @@
                     <span class="min-w-0">
                         <span class="font-semibold">{{ __($ops[$e['op']] ?? $e['op']) }}</span>
                         @if ($s = \App\Livewire\Audit::summary($e))<span class="text-[13px] np-muted"> · {{ $s }}</span>@endif
-                        <span class="block truncate text-[12px] np-muted">{{ ($e['actor'] ?? '') === 'zamanlayıcı' ? __('zamanlayıcı') : (($e['actor'] ?? '') ?: ($e['transport'] === 'socket' ? __('sunucudan (root komut satırı)') : $e['peer'])) }}</span>
+                        <span class="block truncate text-[12px] np-muted">{{ ($e['actor'] ?? '') === 'zamanlayıcı' ? __('zamanlayıcı') : (($e['actor'] ?? '') !== '' ? preg_replace('/(^|→ )(customer|müşteri):/u', '$1'.__('müşteri').':', $e['actor']) : ($e['transport'] === 'socket' ? __('sunucudan (root komut satırı)') : $e['peer'])) }}</span>
                     </span>
                     <span class="flex items-center gap-2"><span class="np-badge {{ $r[1] }}">{{ $r[0] }}</span>@if (! empty($e['error_code']))<span class="font-mono text-[11px] np-muted">{{ $e['error_code'] }}</span>@endif</span>
                 </button>

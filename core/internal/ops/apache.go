@@ -224,7 +224,7 @@ ProxyFCGISetEnvIf "true" !PHP_ADMIN_VALUE
 const apacheUnitText = `# NonePanel: hesaba ait Apache (Apache uyumluluk modu, karar #109). Hesabın kullanıcısıyla, hesabın diliminde
 # ve PHP-FPM ile aynı kafeste çalışır: yalnızca kendi home'unu görür, yetkisi yoktur.
 [Unit]
-Description=NonePanel Apache hesabı %i
+Description=NonePanel Apache account %i
 After=network.target nonepanel-nft.service nonepanel-fpm@%i.service
 PartOf=nonepanel-accounts.target
 

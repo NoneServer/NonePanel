@@ -206,7 +206,7 @@ done
 # terminal oturumlarının toplam sınırı (her oturumun kendi sınırı ayrıca birim özelliklerinde)
 cat > /etc/systemd/system/nonepanel-term.slice <<'SL'
 [Unit]
-Description=NonePanel web terminali oturumları
+Description=NonePanel web terminal sessions
 [Slice]
 MemoryMax=4G
 TasksMax=1024
@@ -215,7 +215,7 @@ SL
 # kötü amaçlı yazılım taraması (karar #102): tüm tarama süreçlerinin toplam sınırı
 cat > /etc/systemd/system/nonepanel-scan.slice <<'SL'
 [Unit]
-Description=NonePanel kötü amaçlı yazılım taraması
+Description=NonePanel malware scan
 [Slice]
 MemoryMax=3G
 CPUQuota=100%

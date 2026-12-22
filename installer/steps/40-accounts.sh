@@ -31,14 +31,14 @@ semanage fcontext -l -C | grep -q '^/run/nonepanel-fpm' || semanage fcontext -a 
 log "systemd: hesap PHP-FPM şablonu"
 cat > /etc/systemd/system/nonepanel-accounts.target <<'U'
 [Unit]
-Description=NonePanel barındırma hesapları
+Description=NonePanel hosting accounts
 [Install]
 WantedBy=multi-user.target
 U
 cat > /etc/systemd/system/nonepanel-fpm@.service <<'U'
 # NonePanel: hesaba ait PHP-FPM (katman 2: süreç kafesi). ExecStart hesap drop-in'indedir (PHP sürümü).
 [Unit]
-Description=NonePanel PHP-FPM hesabı %i
+Description=NonePanel PHP-FPM account %i
 After=network.target nonepanel-nft.service
 PartOf=nonepanel-accounts.target
 
@@ -83,7 +83,7 @@ log "nftables: hesap çıkış kuralları açılışta yüklensin"
 chmod 0600 /etc/nonepanel/nft/nonepanel.nft
 cat > /etc/systemd/system/nonepanel-nft.service <<'U'
 [Unit]
-Description=NonePanel hesap ağ kuralları (nftables, skuid)
+Description=NonePanel account network rules (nftables, skuid)
 Wants=network-pre.target
 Before=network-pre.target nonepanel-accounts.target
 After=firewalld.service

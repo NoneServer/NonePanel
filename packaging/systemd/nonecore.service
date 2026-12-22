@@ -1,5 +1,5 @@
 [Unit]
-Description=NoneCore - NonePanel sunucu agent'ı
+Description=NoneCore - NonePanel server agent
 Documentation=https://noneserver.com
 After=network-online.target
 Wants=network-online.target

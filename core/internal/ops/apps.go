@@ -159,7 +159,7 @@ func renderAppUnit(s AccountState, a PyApp) string {
 	}
 	return fmt.Sprintf(`# NonePanel: Python uygulaması (karar #110) — NoneCore üretir, elle değiştirmeyin
 [Unit]
-Description=NonePanel Python uygulaması %[2]s (%[1]s)
+Description=NonePanel Python app %[2]s (%[1]s)
 After=network.target nonepanel-nft.service
 PartOf=nonepanel-accounts.target
 StartLimitIntervalSec=120

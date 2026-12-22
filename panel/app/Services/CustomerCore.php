@@ -294,6 +294,6 @@ class CustomerCore extends NoneCore
         $a = Auth::guard('customer')->user();
         $by = session('np_impersonator') ? 'root#'.session('np_impersonator').' → ' : '';
 
-        return $by.__('müşteri').':'.($a?->username ?? '?').' · '.request()->ip();
+        return $by.'customer:'.($a?->username ?? '?').' · '.request()->ip(); // dilden bağımsız kaydedilir; audit sayfası çevirir
     }
 }

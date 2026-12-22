@@ -1,7 +1,7 @@
 {{-- NonePanel ürün desteği (karar #145) --}}
 @php
     $err = fn ($k) => $errors->has($k) ? '<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">'.e($errors->first($k)).'</p>' : '';
-    $st = ['open' => [__('Yanıt bekleniyor'), 'np-badge-off'], 'answered' => [__('Yanıtlandı'), 'np-badge-ok'], 'closed' => [__('Kapalı'), 'np-badge-off']];
+    $st = ['open' => [__('Yanıt bekleniyor'), 'np-badge-off'], 'answered' => [__('Yanıtlandı'), 'np-badge-ok'], 'closed' => [\App\Support\Locale::c('Kapalı', 'talep'), 'np-badge-off']];
     $fmt = fn ($d) => $d ? \Illuminate\Support\Carbon::parse($d)->timezone(config('app.timezone'))->translatedFormat('j M Y H:i') : '';
 @endphp
 <div class="flex flex-col gap-6">
@@ -88,7 +88,7 @@
                     <span class="np-docs-cic"><x-icon name="mail" :size="20" /></span>
                     <h2 class="text-lg font-bold">{{ __('NonePanel ekibine ulaş') }}</h2>
                     <p class="max-w-[520px] text-sm np-muted">{{ __('Hata bildirimi, soru ya da öneri gönderebilirsin. Önce kullanım kılavuzuna bakmak çoğu soruyu hemen yanıtlar.') }}</p>
-                    <div class="flex gap-2"><a href="{{ route('help') }}" wire:navigate class="np-btn">{{ __('Kılavuzu aç') }}</a><button type="button" wire:click="compose" class="np-btn np-btn-primary">{{ __('Yeni mesaj') }}</button></div>
+                    <div class="flex gap-2"><a href="{{ route('help') }}" wire:navigate class="np-btn inline-flex items-center">{{ __('Kılavuzu aç') }}</a><button type="button" wire:click="compose" class="np-btn np-btn-primary">{{ __('Yeni mesaj') }}</button></div>
                 </div>
             @endif
         </div>
