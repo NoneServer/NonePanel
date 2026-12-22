@@ -32,6 +32,8 @@
     .np-tile { background: var(--surface-2); border-radius: var(--radius-lg); padding: 14px; }
     .np-btn { height: 44px; padding: 0 18px; border-radius: var(--radius-md); font-size: 14px; font-weight: 600; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); transition: transform .15s ease, background .15s ease; cursor: pointer; }
     .np-btn:active { transform: scale(.97); }
+    /* bağlantı olarak kullanılan düğmelerde metin dikeyde ortalı (özgüllük 0: flex/w-full gibi yardımcı sınıflar yine geçerli) */
+    :where(a.np-btn) { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; text-decoration: none; }
     .np-btn:disabled, .np-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; transform: none; }
     .np-btn-primary { border: 0; background: var(--accent); color: var(--on-accent); font-weight: 700; }
     .np-input { height: 50px; padding: 0 16px; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 15px; width: 100%; transition: border-color .18s, box-shadow .18s; }
