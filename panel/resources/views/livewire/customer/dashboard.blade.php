@@ -138,7 +138,7 @@
                 @endforeach
             </div>
             <dl class="grid grid-cols-[120px_1fr] gap-y-1.5 text-[13px]">
-                <dt class="np-muted">{{ __('İşlemci sınırı') }}</dt><dd>{{ ($L['cpu_percent'] ?? 0) > 0 ? __(':n çekirdek', ['n' => rtrim(rtrim(number_format($L['cpu_percent'] / 100, 2, ',', '.'), '0'), ',')]) : __('sınırsız') }}</dd>
+                <dt class="np-muted">{{ __('İşlemci sınırı') }}</dt><dd>{{ ($L['cpu_percent'] ?? 0) > 0 ? __(':n çekirdek', ['n' => rtrim(rtrim(number_format($L['cpu_percent'] / 100, 2, ',', '.'), '0'), ',.')]) : __('sınırsız') }}</dd>
                 <dt class="np-muted">{{ __('PHP') }}</dt><dd><span class="font-mono">{{ $acc['php'] ?? $me->php }}</span> · @if (($acc['fpm_state'] ?? '') === 'active')<span style="color:var(--success)">{{ __('çalışıyor') }}</span>@else<span class="np-muted">{{ __('boşta') }}</span>@endif</dd>
                 <dt class="np-muted">{{ __('IP adresi') }}</dt><dd class="font-mono">{{ ($acc['ip'] ?? '') ?: (($acc['main_ip'] ?? '') ?: '—') }}</dd>
             </dl>

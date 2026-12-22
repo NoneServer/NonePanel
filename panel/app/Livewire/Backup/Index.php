@@ -224,7 +224,7 @@ class Index extends Component
             $this->rcPhps = [];
         }
         $this->rcPhp = in_array($meta['php'] ?? '', $this->rcPhps, true) ? $meta['php'] : ($this->rcPhps[0] ?? '');
-        $this->rcPackage = \App\Models\Package::orderBy('id')->value('id');
+        $this->rcPackage = \App\Models\Package::shared()->orderBy('id')->value('id');
         $this->recreate = ['run' => $run, 'account' => $account, 'meta' => $meta];
     }
 

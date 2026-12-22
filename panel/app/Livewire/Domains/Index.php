@@ -177,6 +177,7 @@ class Index extends Component
         try {
             $r = $core->call('domain.add', ['username' => $this->mAccount, 'name' => $name, 'kind' => $sub ? 'sub' : 'addon', 'www' => $sub ? false : $this->mWww,
                 'docroot' => $this->mDocMode === 'custom' ? $this->mDocRoot : ''], timeout: 60);
+            \App\Support\AutoSsl::ensureEmail(app(\App\Services\NoneCore::class));
             $this->done = ['name' => $name, 'docroot' => $r['domain']['docroot'], 'existing' => $r['existing_dir'], 'username' => $this->mAccount];
             $this->modal = 'done';
             $this->dispatch('toast', type: 'ok', message: __(':d eklendi.', ['d' => $name]));

@@ -30,6 +30,7 @@ class Ssl extends Component
     public string $email = '';
     public string $directory = '';
     public string $caBundle = '';
+    public bool $autoSsl = true;
 
     /** issue | upload | remove */
     public ?string $modal = null;
@@ -66,6 +67,7 @@ class Ssl extends Component
         $this->email = $this->config['email'] ?? (auth()->user()->email ?? '');
         $this->directory = $this->env === 'custom' ? ($this->config['directory'] ?? '') : '';
         $this->caBundle = $this->config['ca_bundle'] ?? '';
+        $this->autoSsl = (bool) ($this->config['auto_ssl'] ?? true);
     }
 
     public function saveConfig(NoneCore $core): void
@@ -77,7 +79,7 @@ class Ssl extends Component
             'caBundle' => ['nullable', 'string', 'max:200'],
         ], ['directory.required_if' => __('Özel ACME sunucusu için dizin adresi gerekli.')], ['email' => __('e-posta'), 'directory' => __('dizin adresi')]);
         try {
-            $core->call('ssl.config.set', ['environment' => $this->env, 'email' => $this->email, 'directory' => $this->directory, 'ca_bundle' => $this->caBundle]);
+            $core->call('ssl.config.set', ['environment' => $this->env, 'email' => $this->email, 'directory' => $this->directory, 'ca_bundle' => $this->caBundle, 'auto_ssl' => $this->autoSsl]);
             $this->editConfig = false;
             $this->dispatch('toast', type: 'ok', message: __('SSL ayarları kaydedildi.'));
         } catch (NoneCoreException $e) {

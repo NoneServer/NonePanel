@@ -26,6 +26,8 @@ class Create extends Component
     public bool $usernameEdited = false;
     public string $email = '';
     public ?int $packageId = null;
+    public bool $custom = false;     // paket yerine hesaba özel sınırlar
+    public array $lim = [];          // özel sınırlar (Package::LIMITS)
     public string $php = '';
     public string $password = '';
     public string $ip = '';          // boş = ana IP
@@ -46,7 +48,9 @@ class Create extends Component
 
     public function mount(NoneCore $core): void
     {
-        $this->packageId = Package::where('is_default', true)->value('id') ?? Package::value('id');
+        $this->packageId = Package::shared()->where('is_default', true)->value('id') ?? Package::shared()->value('id');
+        $base = $this->packageId ? Package::find($this->packageId) : null;
+        $this->lim = $base ? $base->limits() : ['disk_mb' => 2048, 'inodes' => 150000, 'cpu_percent' => 100, 'memory_mb' => 1024, 'tasks' => 128, 'io_weight' => 100, 'fpm_children' => 10];
         $this->password = Index::newPassword();
         try {
             $list = $core->call('php.list');
@@ -78,13 +82,23 @@ class Create extends Component
 
     public function updatedPackageId(): void
     {
+        $this->custom = false;
+        if ($p = Package::find($this->packageId)) {
+            $this->lim = $p->limits(); // "Özel"e geçilirse seçilen paketin değerlerinden başlasın
+        }
+        $this->syncPhp();
+    }
+
+    public function useCustom(): void
+    {
+        $this->custom = true;
         $this->syncPhp();
     }
 
     /** PHP seçeneklerini pakete göre süz; varsayılan sürümü (PHP → Sürümler) seç */
     private function syncPhp(): void
     {
-        $pkg = $this->packageId ? Package::find($this->packageId) : null;
+        $pkg = $this->custom ? null : ($this->packageId ? Package::find($this->packageId) : null);
         $this->phpVersions = $pkg ? $pkg->allowedPhp($this->phpInstalled) : $this->phpInstalled;
         if (! in_array($this->php, $this->phpVersions, true)) {
             $def = Setting::get('php.default');
@@ -126,7 +140,14 @@ class Create extends Component
             'domain' => ['required', 'max:253', 'regex:/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+(xn--[a-z0-9-]{1,59}|[a-z]{2,63})$/', Rule::unique('accounts', 'domain')],
             'username' => ['required', 'regex:/^[a-z][a-z0-9]{2,15}$/', Rule::notIn(self::RESERVED), 'not_regex:/^systemd/', Rule::unique('accounts', 'username')],
             'email' => ['nullable', 'email:rfc', 'max:190'],
-            'packageId' => ['required', Rule::exists('packages', 'id')],
+            'packageId' => [Rule::requiredIf(! $this->custom), 'nullable', Rule::exists('packages', 'id')->whereNull('custom_for')],
+            'lim.disk_mb' => ['exclude_unless:custom,true', 'required', 'integer', 'between:50,4000000'],
+            'lim.inodes' => ['exclude_unless:custom,true', 'required', 'integer', 'between:1000,50000000'],
+            'lim.cpu_percent' => ['exclude_unless:custom,true', 'required', 'integer', 'between:10,6400'],
+            'lim.memory_mb' => ['exclude_unless:custom,true', 'required', 'integer', 'between:64,262144'],
+            'lim.tasks' => ['exclude_unless:custom,true', 'required', 'integer', 'between:16,10000'],
+            'lim.io_weight' => ['exclude_unless:custom,true', 'required', 'integer', 'between:1,10000'],
+            'lim.fpm_children' => ['exclude_unless:custom,true', 'required', 'integer', 'between:1,500'],
             'php' => ['required', Rule::in($this->phpVersions)],
             'password' => \App\Support\PasswordPolicy::rules('customer', [$this->username, $this->domain, $this->email]), // #105
             'cycle' => ['required', 'in:none,monthly,yearly,custom'],
@@ -153,7 +174,9 @@ class Create extends Component
     protected function validationAttributes(): array
     {
         return ['domain' => __('alan adı'), 'username' => __('kullanıcı adı'), 'email' => __('e-posta'), 'packageId' => __('paket'), 'php' => __('PHP sürümü'), 'password' => 'parola',
-            'expiresAt' => __('bitiş tarihi'), 'graceDays' => __('tolerans süresi')];
+            'expiresAt' => __('bitiş tarihi'), 'graceDays' => __('tolerans süresi'),
+            'lim.disk_mb' => __('disk'), 'lim.inodes' => __('dosya sayısı'), 'lim.cpu_percent' => 'CPU', 'lim.memory_mb' => 'RAM',
+            'lim.tasks' => __('işlem sınırı'), 'lim.io_weight' => __('disk önceliği'), 'lim.fpm_children' => __('PHP işçisi')];
     }
 
     public function save(NoneCore $core): void
@@ -164,7 +187,18 @@ class Create extends Component
 
             return;
         }
-        $package = Package::findOrFail($this->packageId);
+        if ($this->custom) {
+            // hesaba özel paket: özellikler (e-posta sınırları, SFTP…) varsayılan paketten kopyalanır,
+            // sonradan Paketler sayfasından düzenlenebilir
+            $base = Package::shared()->where('is_default', true)->first() ?? Package::shared()->first();
+            Package::where('custom_for', $this->username)->whereDoesntHave('accounts')->delete(); // yarım kalmış önceki deneme
+            $package = Package::create(array_merge(array_map('intval', $this->lim), [
+                'name' => 'custom:'.$this->username, 'custom_for' => $this->username, 'is_default' => false,
+                'features' => $base?->features, 'php_versions' => null,
+            ]));
+        } else {
+            $package = Package::findOrFail($this->packageId);
+        }
 
         try {
             $res = $core->call('account.create', [
@@ -174,7 +208,11 @@ class Create extends Component
                 'password' => $this->password,
                 'limits' => $package->limits(),
             ], timeout: 180);
+            \App\Support\AutoSsl::ensureEmail($core); // otomatik SSL için ACME adresi
         } catch (NoneCoreException $e) {
+            if ($package->isCustom()) {
+                $package->delete();
+            }
             $field = str_contains($e->getMessage(), __('alan adı')) ? 'domain' : (in_array($e->errorCode, ['conflict'], true) ? 'username' : 'form');
             $this->addError($field, $e->getMessage());
 
@@ -231,6 +269,11 @@ class Create extends Component
             unset($this->ipChoices[$this->ip]); // özel IP artık dolu
         }
         $this->reset('domain', 'username', 'usernameEdited', 'email', 'created', 'ip');
+        if ($this->custom) {
+            $this->packageId = Package::shared()->where('is_default', true)->value('id') ?? Package::shared()->value('id');
+            $this->custom = false;
+            $this->syncPhp();
+        }
         $this->password = Index::newPassword();
         $this->resetErrorBag();
     }
@@ -238,8 +281,8 @@ class Create extends Component
     public function render()
     {
         return view('livewire.accounts.create', [
-            'packages' => Package::orderBy('disk_mb')->get(),
-            'selected' => $this->packageId ? Package::find($this->packageId) : null,
+            'packages' => Package::shared()->orderBy('disk_mb')->get(),
+            'selected' => $this->custom ? null : ($this->packageId ? Package::find($this->packageId) : null),
         ]);
     }
 }

@@ -43,6 +43,34 @@
                 <div><div class="np-muted">{{ __('Alan adı / e-posta hesabı') }}</div><div class="mt-0.5 font-mono font-semibold">{{ $status['domains'] ?? 0 }} / {{ $status['boxes'] ?? 0 }}</div></div>
                 <div><div class="np-muted">{{ __('Sunucu adı') }}</div><div class="mt-0.5 truncate font-mono font-semibold" title="{{ $status['hostname'] ?? '' }}">{{ $status['hostname'] ?? '' }}</div></div>
             </section>
+            <div wire:init="checkPtr">
+                @foreach ($ptr ?? [] as $p)
+                    <section class="np-card flex flex-col gap-3 !p-5 sm:flex-row sm:items-start" role="alert" style="border-color:var(--warning)">
+                        <span class="shrink-0" style="color:var(--warning)"><x-icon name="alert" :size="22" /></span>
+                        <div class="min-w-0 flex-1 text-sm">
+                            @if ($p['ptr'] === '')
+                                <p class="font-bold">{{ __(':ip adresinin ters DNS (PTR) kaydı yok', ['ip' => $p['ip']]) }}</p>
+                            @elseif (! $p['forward'])
+                                <p class="font-bold">{{ __(':ip adresinin ters DNS kaydı (:ptr) bu IP\'ye çözülmüyor', ['ip' => $p['ip'], 'ptr' => $p['ptr']]) }}</p>
+                            @else
+                                <p class="font-bold">{{ __(':ip adresinin ters DNS kaydı (:ptr) sunucu adıyla aynı değil', ['ip' => $p['ip'], 'ptr' => $p['ptr']]) }}</p>
+                            @endif
+                            <p class="mt-1 np-muted">
+                                @if ($p['ptr'] === '' || ! $p['forward'])
+                                    {{ __('E-posta bu IP\'den gönderiliyor. Gmail, Outlook ve Hotmail ters kaydı olmayan sunucuların iletilerini reddeder (450 4.7.25) ya da istenmeyenlere atar.') }}
+                                @else
+                                    {{ __('İletiler çoğu yere ulaşır ama bazı alıcılar sunucu adıyla eşleşmeyen ters kaydı şüpheli sayar.') }}
+                                @endif
+                                {{ __('Ters kaydı IP\'nin sahibi olan sunucu sağlayıcın ayarlar: sağlayıcının panelinden ya da destek talebiyle :ip → :host kaydını iste.', ['ip' => $p['ip'], 'host' => $p['hostname']]) }}
+                            </p>
+                        </div>
+                        <div class="flex shrink-0 gap-2">
+                            <a href="{{ route('dns.ptr') }}" wire:navigate class="np-btn !h-9 text-[13px]">{{ __('Ters DNS') }}</a>
+                            <button type="button" wire:click="checkPtr(true)" wire:loading.attr="disabled" wire:target="checkPtr" class="np-btn !h-9 text-[13px]">{{ __('Yeniden denetle') }}</button>
+                        </div>
+                    </section>
+                @endforeach
+            </div>
             @if ($showQueue)
                 <section class="np-card flex flex-col gap-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">

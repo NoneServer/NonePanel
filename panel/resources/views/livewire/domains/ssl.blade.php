@@ -38,6 +38,10 @@
                     <div class="flex flex-col gap-2"><label for="ssl-ca" class="text-[13px] font-semibold">{{ __('Güvenilen CA dosyası') }} <span class="font-normal np-muted">{{ __('(isteğe bağlı)') }}</span></label><input id="ssl-ca" wire:model="caBundle" value="{{ $caBundle }}" class="np-input font-mono text-sm" placeholder="/etc/nonepanel/acme/ca.pem"></div>
                 </div>
             @endif
+            <label class="flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 md:max-w-2xl" style="border-color:var(--border)">
+                <input type="checkbox" wire:model="autoSsl" class="mt-1">
+                <span class="text-sm"><span class="font-semibold">{{ __('Otomatik SSL') }}</span><span class="block text-[13px] np-muted">{{ __('Sertifikası olmayan alan adlarına, bu sunucuyu gösterdikleri anda Let\'s Encrypt sertifikası alınır (hesap ya da alan adı eklenince ve saatte bir denenir).') }}</span></span>
+            </label>
             <div class="flex flex-col gap-2 md:max-w-md"><label for="ssl-mail" class="text-[13px] font-semibold">{{ __('E-posta') }}</label>
                 <input id="ssl-mail" type="email" wire:model="email" value="{{ $email }}" class="np-input" autocomplete="email">{!! $err('email') ?: '<p class="text-[12px] np-muted">'.e(__('Sağlayıcı önemli duyuruları ve süre uyarılarını bu adrese gönderir.')).'</p>' !!}</div>
             <div class="flex justify-end gap-2.5">
@@ -89,6 +93,18 @@
                         </div>
                     @else
                         <p class="mt-1 text-[13px] np-muted">{{ __('Site yalnızca HTTP ile açılıyor; tarayıcılar "güvenli değil" uyarısı gösterir.') }}</p>
+                        @php $au = $r['auto'] ?? null; @endphp
+                        @if ($r['via'] ?? false)
+                        @elseif ($r['no_auto'] ?? false)
+                            <p class="mt-1 text-[13px] np-muted">{{ __('Sertifika elle kaldırıldığı için otomatik SSL bu alan adına dokunmuyor.') }}</p>
+                        @elseif (! ($config['auto_ssl'] ?? true))
+                        @elseif ($au && $au['state'] === 'dns')
+                            <p class="mt-1 text-[13px] np-muted">{{ __('Otomatik SSL bekliyor: alan adı henüz bu sunucuyu göstermiyor. DNS yayılınca sertifika kendiliğinden alınır.') }}</p>
+                        @elseif ($au && $au['state'] === 'failed')
+                            <p class="mt-2 rounded-lg px-3 py-2 text-[13px]" style="background:var(--accent-soft);color:var(--accent-text)">{{ __('Otomatik SSL alınamadı (:t), 6 saat sonra yeniden denenecek:', ['t' => \Carbon\Carbon::parse($au['at'])->diffForHumans()]) }} {{ $au['error'] ?? '' }}</p>
+                        @elseif (($config['email'] ?? '') !== '' && ($config['environment'] ?? '') !== 'custom')
+                            <p class="mt-1 text-[13px] np-muted">{{ __('Otomatik SSL açık: alan adı bu sunucuyu gösteriyorsa sertifika birkaç dakika içinde gelir.') }}</p>
+                        @endif
                     @endif
                 </div>
                 <div class="flex flex-wrap items-center gap-2 lg:justify-end">

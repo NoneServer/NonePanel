@@ -143,7 +143,7 @@
                     <div class="mt-4 flex flex-col gap-2"><label for="e-pkg" class="text-[13px] font-semibold">{{ __('Paket') }}</label>
                         <select id="e-pkg" wire:model="editPackage" class="np-input">
                             @if (! $editPackage)<option value="">{{ __('Paketsiz (mevcut sınırlar korunur)') }}</option>@endif
-                            @foreach (\App\Models\Package::orderBy('disk_mb')->get() as $pk)<option value="{{ $pk->id }}" @selected($pk->id === $editPackage)>{{ $pk->label() }} · {{ $mb($pk->disk_mb) }} · {{ $mb($pk->memory_mb) }} RAM</option>@endforeach
+                            @foreach (\App\Models\Package::where(fn ($q) => $q->whereNull('custom_for')->orWhere('custom_for', $pending['username'] ?? ''))->orderBy('disk_mb')->get() as $pk)<option value="{{ $pk->id }}" @selected($pk->id === $editPackage)>{{ $pk->label() }} · {{ $mb($pk->disk_mb) }} · {{ $mb($pk->memory_mb) }} RAM</option>@endforeach
                         </select>
                         @error('editPackage')<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@enderror</div>
                     <div class="mt-3 flex flex-col gap-2"><label for="e-php" class="text-[13px] font-semibold">{{ __('PHP sürümü') }}</label>

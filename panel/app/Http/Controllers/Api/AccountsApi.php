@@ -98,7 +98,7 @@ class AccountsApi
         if ($v->fails()) {
             return $this->fail('invalid_params', $v->errors()->first(), 422, $v->errors()->toArray());
         }
-        $pkg = Package::where('id', $in['package'])->orWhere('name', $in['package'])->first();
+        $pkg = Package::shared()->where(fn ($q) => $q->where('id', $in['package'])->orWhere('name', $in['package']))->first();
         if (! $pkg) {
             return $this->fail('invalid_params', __('Paket bulunamadı.'), 422, ['package' => [__('Paket bulunamadı.')]]);
         }
@@ -196,7 +196,7 @@ class AccountsApi
         if (! $a) {
             return $this->fail('not_found', __('Hesap bulunamadı.'), 404);
         }
-        $pkg = Package::where('id', $r->input('package'))->orWhere('name', (string) $r->input('package'))->first();
+        $pkg = Package::shared()->where(fn ($q) => $q->where('id', $r->input('package'))->orWhere('name', (string) $r->input('package')))->first();
         if (! $pkg) {
             return $this->fail('invalid_params', __('Paket bulunamadı.'), 422);
         }
@@ -226,6 +226,7 @@ class AccountsApi
             return $this->core($e);
         }
         $a->delete();
+        Package::where('custom_for', $a->username)->whereDoesntHave('accounts')->delete();
 
         return $this->ok(['username' => $username, 'deleted' => true, 'warnings' => $res['warnings'] ?? []]);
     }
@@ -248,7 +249,7 @@ class AccountsApi
 
     public function packages()
     {
-        return $this->ok(Package::orderBy('id')->get()->map(fn ($p) => ['id' => $p->id, 'name' => $p->name, 'label' => $p->label(), 'limits' => $p->limits()])->values());
+        return $this->ok(Package::shared()->orderBy('id')->get()->map(fn ($p) => ['id' => $p->id, 'name' => $p->name, 'label' => $p->label(), 'limits' => $p->limits()])->values());
     }
 
     public function server(NoneCore $core)

@@ -1,4 +1,4 @@
-@php $mb = fn ($v) => $v >= 1024 ? rtrim(rtrim(\App\Support\Locale::num($v / 1024, 1), '0'), ',').' GB' : $v.' MB'; @endphp
+@php $mb = fn ($v) => $v >= 1024 ? rtrim(rtrim(\App\Support\Locale::num($v / 1024, 1), '0'), ',.').' GB' : $v.' MB'; @endphp
 <div class="flex flex-col gap-6">
     <section class="np-rise flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -19,7 +19,7 @@
                     </div>
                 </div>
                 <dl class="grid grid-cols-3 gap-2 text-sm">
-                    @foreach ([['Disk', $mb($p->disk_mb)], ['RAM', $mb($p->memory_mb)], ['CPU', __(':n çk', ['n' => $p->cpu_percent / 100])], [__('Dosya'), \App\Support\Locale::num($p->inodes / 1000, 0).' B'], [__('İşlem'), $p->tasks], ['PHP', $p->php_versions ? implode(', ', $p->php_versions) : __('tümü')]] as [$k, $v])
+                    @foreach ([['Disk', $mb($p->disk_mb)], ['RAM', $mb($p->memory_mb)], ['CPU', __(':n çk', ['n' => $p->cpu_percent / 100])], [__('Dosya'), __(':n B', ['n' => \App\Support\Locale::num($p->inodes / 1000, 0)])], [__('İşlem sınırı'), $p->tasks], ['PHP', $p->php_versions ? implode(', ', $p->php_versions) : __('tümü')]] as [$k, $v])
                         <div class="np-tile !p-3"><dt class="text-[12px] np-muted">{{ $k }}</dt><dd class="mt-0.5 font-mono font-semibold">{{ $v }}</dd></div>
                     @endforeach
                 </dl>
@@ -34,11 +34,44 @@
         @endforeach
     </section>
 
+    @if ($customs->isNotEmpty())
+        <section class="flex flex-col gap-1">
+            <h2 class="text-lg font-bold">{{ __('Hesaba özel sınırlar') }}</h2>
+            <p class="text-[13px] np-muted">{{ __('Paket seçmeden açılan hesapların kendi sınırları. Seçim listelerinde görünmez; hesap silinince kendiliğinden kaldırılır.') }}</p>
+        </section>
+        <section class="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+        @foreach ($customs as $p)
+            <article wire:key="pc-{{ $p->id }}" class="np-card np-rise flex flex-col gap-4">
+                <div class="flex items-start gap-3">
+                    <div class="grid h-11 w-11 flex-none place-items-center rounded-[14px]" style="background:var(--accent-soft);color:var(--accent-text)"><x-icon name="box" :size="22" /></div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-2"><h2 class="text-lg font-bold">{{ $p->label() }}</h2>@if ($p->is_default)<span class="np-badge np-badge-ok">{{ __('varsayılan') }}</span>@endif</div>
+                        <p class="text-[13px] np-muted">{{ $p->blurb() ?: __('Açıklama yok') }}</p>
+                    </div>
+                </div>
+                <dl class="grid grid-cols-3 gap-2 text-sm">
+                    @foreach ([['Disk', $mb($p->disk_mb)], ['RAM', $mb($p->memory_mb)], ['CPU', __(':n çk', ['n' => $p->cpu_percent / 100])], [__('Dosya'), __(':n B', ['n' => \App\Support\Locale::num($p->inodes / 1000, 0)])], [__('İşlem sınırı'), $p->tasks], ['PHP', $p->php_versions ? implode(', ', $p->php_versions) : __('tümü')]] as [$k, $v])
+                        <div class="np-tile !p-3"><dt class="text-[12px] np-muted">{{ $k }}</dt><dd class="mt-0.5 font-mono font-semibold">{{ $v }}</dd></div>
+                    @endforeach
+                </dl>
+                <div class="mt-auto flex items-center justify-between border-t pt-3.5" style="border-color:var(--border)">
+                    <span class="text-[13px] np-muted">{{ __(':n hesap', ['n' => $p->accounts_count]) }}</span>
+                    <div class="flex gap-2">
+                        <button type="button" wire:click="edit({{ $p->id }})" class="np-btn inline-flex !h-10 items-center gap-1.5 !px-3.5 text-[13px]"><x-icon name="edit" :size="16" />{{ __('Düzenle') }}</button>
+                        <button type="button" wire:click="askDelete({{ $p->id }})" class="grid h-10 w-10 place-items-center rounded-xl" style="background:var(--accent-soft);color:var(--accent-text)" aria-label="{{ __(':u sil', ['u' => $p->name]) }}" title="{{ __('Sil') }}"><x-icon name="trash" :size="17" /></button>
+                    </div>
+                </div>
+            </article>
+        @endforeach
+    </section>
+    @endif
+
     @if ($editing !== null)
         <div class="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto p-4 sm:items-start sm:pt-[8vh]" style="background:var(--scrim)" x-data x-on:keydown.escape.window="$wire.cancel()" wire:key="pkg-form">
             <form wire:submit="save" role="dialog" aria-modal="true" aria-labelledby="pf-title" class="np-rise w-full max-w-[560px] rounded-3xl border p-7" style="background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-modal)" x-trap.noscroll="true">
-                <h2 id="pf-title" class="text-xl font-bold">{{ $editing ? __('Paketi düzenle') : __('Yeni paket') }}</h2>
+                <h2 id="pf-title" class="text-xl font-bold">{{ $editingCustom ? __('Hesaba özel sınırlar') : ($editing ? __('Paketi düzenle') : __('Yeni paket')) }}</h2>
                 <div class="mt-5 grid gap-4 sm:grid-cols-2">
+                    @unless ($editingCustom)
                     <div class="flex flex-col gap-2 sm:col-span-2"><label for="pf-name" class="text-[13px] font-semibold">{{ __('Paket adı') }}</label><input id="pf-name" wire:model="form.name" class="np-input" maxlength="64" autofocus>@error('form.name')<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@enderror</div>
                     <div class="flex flex-col gap-2 sm:col-span-2"><label for="pf-desc" class="text-[13px] font-semibold">{{ __('Açıklama') }}</label><input id="pf-desc" wire:model="form.description" class="np-input" maxlength="200"></div>
                     <details class="sm:col-span-2 rounded-xl px-4 py-3" style="background:var(--surface-2)" @if (filled($form['name_en'] ?? null) || filled($form['description_en'] ?? null) || $errors->has('form.name_en')) open @endif>
@@ -49,6 +82,7 @@
                             <div class="flex flex-col gap-2"><label for="pf-desc-en" class="text-[13px] font-semibold">{{ __('Açıklama (English)') }}</label><input id="pf-desc-en" wire:model="form.description_en" class="np-input" maxlength="200" lang="en" placeholder="{{ __('ör. Single site, low traffic') }}"></div>
                         </div>
                     </details>
+                    @endunless
                     @foreach (\App\Support\LimitHelp::FIELDS as $f => [$label, $hint])
                         <div class="flex flex-col gap-2">
                             <div class="flex items-center gap-1.5"><label for="pf-{{ $f }}" class="text-[13px] font-semibold">{{ __($label) }}</label><x-info-tip :label="__($label)" :text="\App\Support\LimitHelp::text($f)" /></div>
@@ -68,7 +102,7 @@
                         @endunless
                         @error('phpPick')<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@enderror
                     </fieldset>
-                    <label class="flex items-center gap-2.5 self-center text-sm font-semibold"><input type="checkbox" wire:model="form.is_default" class="h-[18px] w-[18px]" style="accent-color:var(--accent)">{{ __('Varsayılan paket') }}</label>
+                    @unless ($editingCustom)<label class="flex items-center gap-2.5 self-center text-sm font-semibold"><input type="checkbox" wire:model="form.is_default" class="h-[18px] w-[18px]" style="accent-color:var(--accent)">{{ __('Varsayılan paket') }}</label>@endunless
                     @php $using = $editing ? \App\Models\Account::where('package_id', $editing)->count() : 0; @endphp
                     @if ($using)
                         <label class="flex items-start gap-2.5 rounded-xl p-3.5 text-sm sm:col-span-2" style="background:var(--info-soft)"><input type="checkbox" wire:model="applyExisting" class="mt-0.5 h-[18px] w-[18px] flex-none" style="accent-color:var(--accent)"><span><strong>{{ __('Bu paketi kullanan :n hesaba da uygula.', ['n' => $using]) }}</strong> <span class="np-muted">{{ __('Yeni sınırlar hemen devreye girer. Disk kotasını hesabın kullandığından küçük yaparsan hesap yeni dosya yazamaz.') }}</span></span></label>

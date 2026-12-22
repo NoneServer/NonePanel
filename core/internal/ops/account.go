@@ -118,7 +118,11 @@ type AccountState struct {
 	PHPMailHour  *int                  `json:"php_mail_hour,omitempty"` // PHP mail() saatlik alıcı sınırı; nil = 100, 0 kapalı, -1 sınırsız (karar #144)
 	IP           string                `json:"ip,omitempty"`            // boş = ana (paylaşımlı) IP
 	DedicatedIP  bool                  `json:"dedicated_ip,omitempty"`  // özel IP: site yalnızca bu IP\'de, çıkış bu IP\'den
+	OldIP        string                `json:"old_ip,omitempty"`        // IP değişiminden sonra geçiş süresince eski adreste de yanıt ver
+	OldDedicated bool                  `json:"old_dedicated,omitempty"` // eski adres özel IP miydi (boş/paylaşımlı = tüm adresler)
+	OldIPUntil   *time.Time            `json:"old_ip_until,omitempty"`  // geçiş süresinin sonu
 	SSL          *SSLState             `json:"ssl,omitempty"`
+	NoAutoSSL    []string              `json:"no_auto_ssl,omitempty"` // sertifikası elle kaldırılan alan adları: otomatik SSL dokunmaz
 	Domains      []SiteDomain          `json:"domains,omitempty"`     // ek alan adları ve alt alan adları
 	Redirects    []Redirect            `json:"redirects,omitempty"`   // yönlendirmeler
 	Rules        map[string]SiteRules  `json:"rules,omitempty"`       // alan adı → web sunucusu kuralları
@@ -320,15 +324,32 @@ func vhostListen(s AccountState, port string) string {
 	if port == "443" {
 		ssl = " ssl"
 	}
+	all := "    listen " + port + ssl + ";\n    listen [::]:" + port + ssl + ";\n"
 	if s.DedicatedIP && s.IP != "" {
-		if a, err := netip.ParseAddr(s.IP); err == nil {
-			if a.Is4() {
-				return "    listen " + a.String() + ":" + port + ssl + ";\n"
+		if out := listenAddr(s.IP, port, ssl); out != "" {
+			// IP değişiminden sonraki geçiş süresi: DNS önbellekleri eski adresi gösterdiği sürece site orada da açılır
+			if s.OldIPUntil != nil && time.Now().Before(*s.OldIPUntil) && s.OldIP != s.IP {
+				if old := listenAddr(s.OldIP, port, ssl); s.OldDedicated && old != "" {
+					out += old
+				} else {
+					out += all
+				}
 			}
-			return "    listen [" + a.String() + "]:" + port + ssl + ";\n"
+			return out
 		}
 	}
-	return "    listen " + port + ssl + ";\n    listen [::]:" + port + ssl + ";\n"
+	return all
+}
+
+func listenAddr(ip, port, ssl string) string {
+	a, err := netip.ParseAddr(ip)
+	if err != nil {
+		return ""
+	}
+	if a.Is4() {
+		return "    listen " + a.String() + ":" + port + ssl + ";\n"
+	}
+	return "    listen [" + a.String() + "]:" + port + ssl + ";\n"
 }
 
 const acmeLocation = `    location ^~ /.well-known/acme-challenge/ {

@@ -1,4 +1,4 @@
-@php $mb = fn ($v) => $v >= 1024 ? rtrim(rtrim(\App\Support\Locale::num($v / 1024, 1), '0'), ',').' GB' : $v.' MB'; @endphp
+@php $mb = fn ($v) => $v >= 1024 ? rtrim(rtrim(\App\Support\Locale::num($v / 1024, 1), '0'), ',.').' GB' : $v.' MB'; @endphp
 <div class="flex flex-col gap-6">
     <section class="np-rise flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -21,7 +21,7 @@
                 <x-copy-field label="Müşteri paneli" :value="\App\Support\Panel::userUrl()" />
             </div>
             <div class="mt-4 rounded-xl p-3.5 text-[13px]" style="background:var(--info-soft);color:var(--text)">
-                {!! \App\Support\Locale::html('Dosyaları :dir klasörüne yükle. Alan adı bu sunucuyu gösterdiğinde (DNS kaydı ya da nameserver), SSL sertifikasını Alan adları → SSL sayfasından tek tıkla alabilirsin.', ['dir' => '<span class="font-mono">public_html</span>']) !!}
+                {!! \App\Support\Locale::html('Dosyaları :dir klasörüne yükle. Alan adı bu sunucuyu gösterdiğinde (DNS kaydı ya da nameserver) SSL sertifikası otomatik alınır; durumunu Alan adları → SSL sayfasında görebilirsin.', ['dir' => '<span class="font-mono">public_html</span>']) !!}
             </div>
             <div class="mt-6 flex flex-wrap justify-end gap-2.5">
                 <button type="button" wire:click="another" class="np-btn">{{ __('Bir hesap daha') }}</button>
@@ -37,14 +37,14 @@
 
             <div class="flex flex-col gap-2">
                 <label for="domain" class="text-[13px] font-semibold">{{ __('Alan adı') }}</label>
-                <input id="domain" wire:model.blur="domain" class="np-input" placeholder="{{ __('ornek.com') }}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" required autofocus>
+                <input id="domain" wire:model.live.blur="domain" class="np-input" placeholder="{{ __('ornek.com') }}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" required autofocus>
                 @error('domain')<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@else<p class="text-[12px] np-muted">{{ __('www öneki ve http:// gerekmez; :www otomatik eklenir.', ['www' => 'www.'.($domain ?: __('ornek.com'))]) }}</p>@enderror
             </div>
 
             <div class="grid gap-5 sm:grid-cols-2">
                 <div class="flex flex-col gap-2">
                     <label for="username" class="text-[13px] font-semibold">{{ __('Kullanıcı adı') }}</label>
-                    <input id="username" wire:model.blur="username" class="np-input font-mono" placeholder="{{ __('ornek') }}" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+                    <input id="username" wire:model.live.blur="username" class="np-input font-mono" placeholder="{{ __('ornek') }}" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" required>
                     @error('username')<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@else<p class="text-[12px] np-muted">{{ __('SFTP girişi ve sistem kullanıcısı. Sonradan değiştirilemez.') }}</p>@enderror
                 </div>
                 <div class="flex flex-col gap-2">
@@ -59,14 +59,32 @@
                 <div class="grid gap-2.5 sm:grid-cols-3">
                     @foreach ($packages as $p)
                         <label wire:key="pkg-{{ $p->id }}" class="relative flex cursor-pointer flex-col gap-1 rounded-2xl border-2 p-4 transition-colors"
-                            style="border-color:{{ $packageId === $p->id ? 'var(--accent)' : 'var(--border)' }};background:{{ $packageId === $p->id ? 'var(--accent-soft)' : 'var(--surface-2)' }}">
+                            style="border-color:{{ ! $custom && $packageId === $p->id ? 'var(--accent)' : 'var(--border)' }};background:{{ ! $custom && $packageId === $p->id ? 'var(--accent-soft)' : 'var(--surface-2)' }}">
                             <input type="radio" wire:model.live="packageId" value="{{ $p->id }}" class="sr-only">
                             <span class="font-bold">{{ $p->label() }}</span>
                             <span class="font-mono text-[13px]">{{ $mb($p->disk_mb) }} · {{ $mb($p->memory_mb) }} RAM</span>
                             <span class="text-[12px] np-muted">{{ $p->blurb() }}</span>
                         </label>
                     @endforeach
+                    <button type="button" wire:click="useCustom" aria-pressed="{{ $custom ? 'true' : 'false' }}" class="flex flex-col items-start gap-1 rounded-2xl border-2 border-dashed p-4 text-left transition-colors"
+                        style="border-color:{{ $custom ? 'var(--accent)' : 'var(--border)' }};background:{{ $custom ? 'var(--accent-soft)' : 'transparent' }}">
+                        <span class="font-bold">{{ __('Özel') }}</span>
+                        <span class="text-[12px] np-muted">{{ __('Paket seçmeden bu hesaba özel sınırlar') }}</span>
+                    </button>
                 </div>
+                @if ($custom)
+                    @php $limF = [['disk_mb', __('Disk'), 'MB'], ['memory_mb', 'RAM', 'MB'], ['cpu_percent', 'CPU', __('% (100 = 1 çekirdek)')], ['inodes', __('Dosya sayısı'), ''], ['tasks', __('İşlem sınırı'), ''], ['fpm_children', __('PHP işçisi'), ''], ['io_weight', __('Disk önceliği'), '1–10000']]; @endphp
+                    <div class="mt-2 grid gap-3 rounded-2xl border p-4 sm:grid-cols-2 lg:grid-cols-4" style="border-color:var(--border);background:var(--surface-2)">
+                        @foreach ($limF as [$k, $l, $u])
+                            <div class="flex flex-col gap-1.5">
+                                <label for="lim-{{ $k }}" class="text-[12px] font-semibold">{{ $l }} @if ($u)<span class="font-normal np-muted">{{ $u }}</span>@endif</label>
+                                <input id="lim-{{ $k }}" type="number" inputmode="numeric" wire:model.live.blur="lim.{{ $k }}" class="np-input font-mono">
+                                @error('lim.'.$k)<p class="text-[12px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@enderror
+                            </div>
+                        @endforeach
+                        <p class="text-[12px] np-muted sm:col-span-2 lg:col-span-4">{{ __('Diğer özellikler (e-posta, SFTP, yedek…) varsayılan paketten kopyalanır. Sonradan Paketler sayfasında "Hesaba özel" bölümünden değiştirebilirsin.') }}</p>
+                    </div>
+                @endif
                 @error('packageId')<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@enderror
                 <a href="{{ route('accounts.packages') }}" wire:navigate class="self-start text-[13px] font-semibold hover:underline" style="color:var(--accent-text)">{{ __('Paketleri düzenle') }}</a>
             </fieldset>
@@ -147,11 +165,12 @@
 
         {{-- Özet --}}
         <aside class="flex flex-col gap-4 xl:sticky xl:top-6">
-            @if ($selected)
+            @php $sl = $selected ? $selected->limits() : ($custom ? array_map('intval', $lim) : null); @endphp
+            @if ($sl)
             <section class="np-card">
-                <h2 class="text-lg font-bold">{{ $selected->label() }}</h2>
+                <h2 class="text-lg font-bold">{{ $selected ? $selected->label() : __('Özel sınırlar') }}</h2>
                 <dl class="mt-3 grid grid-cols-2 gap-2.5 text-sm">
-                    @foreach ([['Disk', $mb($selected->disk_mb)], [__('Dosya sayısı'), \App\Support\Locale::num($selected->inodes, 0)], ['RAM', $mb($selected->memory_mb)], ['CPU', __(':n çekirdek', ['n' => $selected->cpu_percent / 100])], [__('İşlem sınırı'), $selected->tasks], [__('PHP işçisi'), $selected->fpm_children]] as [$k, $v])
+                    @foreach ([['Disk', $mb($sl['disk_mb'])], [__('Dosya sayısı'), \App\Support\Locale::num($sl['inodes'], 0)], ['RAM', $mb($sl['memory_mb'])], ['CPU', __(':n çekirdek', ['n' => $sl['cpu_percent'] / 100])], [__('İşlem sınırı'), $sl['tasks']], [__('PHP işçisi'), $sl['fpm_children']]] as [$k, $v])
                         <div class="np-tile !p-3"><dt class="text-[12px] np-muted">{{ $k }}</dt><dd class="mt-0.5 font-mono font-semibold">{{ $v }}</dd></div>
                     @endforeach
                 </dl>

@@ -9,7 +9,7 @@ class Package extends Model
 {
     public const LIMITS = ['disk_mb', 'inodes', 'cpu_percent', 'memory_mb', 'tasks', 'io_weight', 'fpm_children'];
 
-    protected $fillable = ['name', 'name_en', 'description', 'description_en', 'disk_mb', 'inodes', 'cpu_percent', 'memory_mb', 'tasks', 'io_weight', 'fpm_children', 'php_versions', 'features', 'is_default'];
+    protected $fillable = ['name', 'name_en', 'description', 'description_en', 'disk_mb', 'inodes', 'cpu_percent', 'memory_mb', 'tasks', 'io_weight', 'fpm_children', 'php_versions', 'features', 'is_default', 'custom_for'];
 
     protected function casts(): array
     {
@@ -21,15 +21,33 @@ class Package extends Model
         return $this->hasMany(Account::class);
     }
 
+    /** Paylaşılan paketler: hesaba özel sınırlar (custom_for) seçim listelerinde görünmez */
+    public function scopeShared($q)
+    {
+        return $q->whereNull('custom_for');
+    }
+
+    public function isCustom(): bool
+    {
+        return filled($this->custom_for);
+    }
+
     /** Geçerli dildeki ad (İngilizcesi boşsa Türkçesi) */
     public function label(): string
     {
+        if ($this->isCustom()) {
+            return __('Özel sınırlar (:u)', ['u' => $this->custom_for]);
+        }
+
         return app()->getLocale() === 'en' && filled($this->name_en) ? $this->name_en : (string) $this->name;
     }
 
     /** Geçerli dildeki açıklama (İngilizcesi boşsa Türkçesi) */
     public function blurb(): ?string
     {
+        if ($this->isCustom()) {
+            return __('Yalnızca :u hesabı kullanır', ['u' => $this->custom_for]);
+        }
         return app()->getLocale() === 'en' && filled($this->description_en) ? $this->description_en : $this->description;
     }
 

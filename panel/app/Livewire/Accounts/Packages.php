@@ -95,6 +95,9 @@ class Packages extends Component
     public function save(NoneCore $core): void
     {
         $data = $this->validate()['form'];
+        if ($this->editing && Package::whereKey($this->editing)->whereNotNull('custom_for')->exists()) {
+            $data['is_default'] = false; // hesaba özel sınırlar varsayılan paket olamaz
+        }
         foreach (['name_en', 'description_en'] as $k) {
             $data[$k] = trim((string) ($data[$k] ?? '')) ?: null;
         }
@@ -163,7 +166,9 @@ class Packages extends Component
     public function render()
     {
         return view('livewire.accounts.packages', [
-            'packages' => Package::withCount('accounts')->orderBy('disk_mb')->get(),
+            'packages' => Package::shared()->withCount('accounts')->orderBy('disk_mb')->get(),
+            'customs' => Package::whereNotNull('custom_for')->withCount('accounts')->orderBy('custom_for')->get(),
+            'editingCustom' => $this->editing ? (bool) Package::whereKey($this->editing)->value('custom_for') : false,
             'deletingPkg' => $this->deleting ? Package::withCount('accounts')->find($this->deleting) : null,
         ]);
     }

@@ -244,6 +244,7 @@ class Index extends Component
                     }
                     $res = $core->call('account.delete', ['username' => $u, 'confirm' => $u], timeout: 180);
                     Account::where('username', $u)->delete();
+                    Package::where('custom_for', $u)->whereDoesntHave('accounts')->delete(); // hesaba özel sınırlar
                     $this->toast('ok', __(':u silindi. Dosyaları karantinada tutulur.', ['u' => $u]));
                     if (! empty($res['warnings'])) {
                         $this->toast('error', __('Silme uyarı ile tamamlandı: ').Str::limit(implode(' · ', $res['warnings']), 160));

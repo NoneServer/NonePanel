@@ -72,12 +72,44 @@ class Index extends Component
 
     public ?array $shown = null;
 
+    public ?array $ptr = null; // e-postanın çıktığı IP'lerin ters DNS durumu (yalnızca root)
+
     public function mount(NoneCore $core): void
     {
         if ($this->account !== '' && ! Account::where('username', $this->account)->exists()) {
             $this->account = '';
         }
         $this->load($core);
+    }
+
+    /**
+     * E-postanın çıktığı IP'nin (varsayılan rota) ters DNS kaydı yoksa ya da başka bir IP'ye çözülüyorsa
+     * Gmail/Outlook iletileri reddeder (450 4.7.25) ya da istenmeyenlere atar. Sayfa açılınca ayrıca
+     * yüklenir (DNS sorgusu sürebilir), sonuç 6 saat önbellekte durur.
+     */
+    public function checkPtr(NoneCore $core, bool $fresh = false): void
+    {
+        if ($this->isUser() || ! ($this->status['installed'] ?? false)) {
+            return;
+        }
+        if ($fresh) {
+            cache()->forget('np.mail.ptr');
+        }
+        try {
+            $rows = cache()->remember('np.mail.ptr', now()->addHours(6), function () use ($core) {
+                $d = $core->call('dns.ptr.status', timeout: 90);
+
+                return collect($d['ips'] ?? [])->filter(fn ($r) => ($r['main'] ?? false) && ($r['public'] ?? false))
+                    ->map(fn ($r) => ['ip' => $r['ip'], 'ptr' => $r['ptr'][0] ?? '', 'forward' => (bool) ($r['forward_ok'] ?? false),
+                        'match' => (bool) ($r['match_host'] ?? false), 'hostname' => $d['hostname'] ?? ''])->values()->all();
+            });
+            $this->ptr = collect($rows)->filter(fn ($r) => $r['ptr'] === '' || ! $r['forward'] || ! $r['match'])->values()->all();
+            if ($fresh) {
+                $this->dispatch('toast', type: $this->ptr ? 'error' : 'ok', message: $this->ptr ? __('Ters DNS kaydı hâlâ eksik.') : __('Ters DNS kaydı doğru görünüyor.'));
+            }
+        } catch (NoneCoreException) {
+            $this->ptr = [];
+        }
     }
 
     protected function isUser(): bool

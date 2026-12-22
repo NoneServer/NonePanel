@@ -59,7 +59,7 @@ class Migrate extends Component
 
     public function mount(NoneCore $core): void
     {
-        $this->packageId = Package::orderBy('id')->value('id');
+        $this->packageId = Package::shared()->orderBy('id')->value('id');
         try {
             $this->phps = collect($core->call('php.list')['versions'] ?? [])->where('usable', true)->pluck('version')->sortDesc()->values()->all();
         } catch (NoneCoreException) {
@@ -314,6 +314,6 @@ class Migrate extends Component
 
     public function render()
     {
-        return view('livewire.accounts.migrate', ['packages' => Package::orderBy('id')->get()])->title(__('Taşıma'));
+        return view('livewire.accounts.migrate', ['packages' => Package::shared()->orderBy('id')->get()])->title(__('Taşıma'));
     }
 }

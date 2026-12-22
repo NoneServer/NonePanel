@@ -156,6 +156,9 @@ func (s *Server) handleOp(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	result, opErr := runSafe(ops.WithLang(ctx, req.Lang), op, req.Params)
 
+	if opErr == nil {
+		ops.AfterSuccess(req.Op, req.Params)
+	}
 	resp := Response{RequestID: req.RequestID, OK: opErr == nil, Result: result, Error: opErr}
 	if !op.ReadOnly {
 		s.storeReplay(req.RequestID, req.Op, resp)

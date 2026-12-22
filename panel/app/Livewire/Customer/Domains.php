@@ -132,6 +132,7 @@ class Domains extends Component
                     }
                     try {
                         $core->call('domain.add', ['name' => $name, 'kind' => $sub ? 'sub' : 'addon', 'www' => $sub ? false : $this->mWww, 'docroot' => $this->mDocMode === 'custom' ? $this->mDocRoot : ''], timeout: 60);
+                        \App\Support\AutoSsl::ensureEmail(app(\App\Services\NoneCore::class));
                     } catch (NoneCoreException $e) {
                         $this->addError($field, $e->getMessage());
 

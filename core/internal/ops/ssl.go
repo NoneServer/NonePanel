@@ -60,7 +60,10 @@ type acmeConfig struct {
 	Directory string `json:"directory"`
 	Email     string `json:"email"`
 	CABundle  string `json:"ca_bundle,omitempty"` // yalnızca özel (test) ACME sunucusu için
+	AutoSSL   *bool  `json:"auto_ssl,omitempty"`  // sertifikası olmayan alan adlarına otomatik (boş = açık)
 }
+
+func (c acmeConfig) autoSSL() bool { return c.AutoSSL == nil || *c.AutoSSL }
 
 func init() {
 	register(Op{Name: "ssl.config", ReadOnly: true, Run: sslConfigGet})
@@ -119,7 +122,7 @@ func sslConfigGet(ctx context.Context, raw json.RawMessage) (any, *Error) {
 		env = "staging"
 	}
 	_, err := os.Stat(filepath.Join(acmeDir, "account.key"))
-	return map[string]any{"directory": c.Directory, "environment": env, "email": c.Email, "ca_bundle": c.CABundle, "registered": err == nil}, nil
+	return map[string]any{"directory": c.Directory, "environment": env, "email": c.Email, "ca_bundle": c.CABundle, "registered": err == nil, "auto_ssl": c.autoSSL()}, nil
 }
 
 func sslConfigSet(ctx context.Context, raw json.RawMessage) (any, *Error) {
@@ -128,11 +131,12 @@ func sslConfigSet(ctx context.Context, raw json.RawMessage) (any, *Error) {
 		Directory   string `json:"directory"`
 		Email       string `json:"email"`
 		CABundle    string `json:"ca_bundle"`
+		AutoSSL     *bool  `json:"auto_ssl"` // boş = değiştirme
 	}
 	if e := decodeParams(raw, &p); e != nil {
 		return nil, e
 	}
-	c := acmeConfig{Email: strings.TrimSpace(p.Email)}
+	c := acmeConfig{Email: strings.TrimSpace(p.Email), AutoSSL: p.AutoSSL}
 	if c.Email != "" && (len(c.Email) > 190 || !strings.Contains(c.Email, "@") || strings.ContainsAny(c.Email, " \r\n<>,;")) {
 		return nil, Errf("invalid_params", "geçersiz e-posta adresi")
 	}
@@ -158,6 +162,9 @@ func sslConfigSet(ctx context.Context, raw json.RawMessage) (any, *Error) {
 	acctMu.Lock()
 	defer acctMu.Unlock()
 	old := loadACMEConfig()
+	if c.AutoSSL == nil {
+		c.AutoSSL = old.AutoSSL
+	}
 	if err := os.MkdirAll(acmeDir, 0o700); err != nil {
 		return nil, Errf("internal", "%v", err)
 	}
@@ -169,20 +176,25 @@ func sslConfigSet(ctx context.Context, raw json.RawMessage) (any, *Error) {
 	if old.Directory != c.Directory || old.Email != c.Email {
 		_ = os.Remove(filepath.Join(acmeDir, "registered"))
 	}
-	return map[string]any{"directory": c.Directory, "email": c.Email}, nil
+	if c.autoSSL() && (!old.autoSSL() || old.Email == "") {
+		AutoSSLSoon("", time.Second)
+	}
+	return map[string]any{"directory": c.Directory, "email": c.Email, "auto_ssl": c.autoSSL()}, nil
 }
 
 // ------------------------------------------------------------------ durum
 
 type SSLInfo struct {
-	Kind     string    `json:"kind"` // primary | addon | sub
-	Username string    `json:"username"`
-	Domain   string    `json:"domain"`
-	Status   string    `json:"status"` // hesap durumu
-	SSL      *SSLState `json:"ssl"`
-	DaysLeft int       `json:"days_left"`
-	Active   bool      `json:"active"`
-	Via      string    `json:"via,omitempty"` // üst alan adının joker sertifikası (#107)
+	Kind     string       `json:"kind"` // primary | addon | sub
+	Username string       `json:"username"`
+	Domain   string       `json:"domain"`
+	Status   string       `json:"status"` // hesap durumu
+	SSL      *SSLState    `json:"ssl"`
+	DaysLeft int          `json:"days_left"`
+	Active   bool         `json:"active"`
+	Via      string       `json:"via,omitempty"`     // üst alan adının joker sertifikası (#107)
+	Auto     *autoSSLNote `json:"auto,omitempty"`    // son otomatik SSL denemesi (sertifikasızsa)
+	NoAuto   bool         `json:"no_auto,omitempty"` // sertifikası elle kaldırıldı: otomatik SSL almaz
 }
 
 func sslStatus(ctx context.Context, raw json.RawMessage) (any, *Error) {
@@ -203,6 +215,9 @@ func sslStatus(ctx context.Context, raw json.RawMessage) (any, *Error) {
 		}
 		for _, d := range domainInfos(s) {
 			i := SSLInfo{Username: s.Username, Domain: d.Name, Kind: d.Kind, Status: s.Status, SSL: d.SSL, Active: d.SSLOn, Via: d.SSLVia}
+			if !d.SSLOn {
+				i.Auto, i.NoAuto = autoSSLStatus(s.Username, d.Name), slices.Contains(s.NoAutoSSL, d.Name)
+			}
 			if d.SSL != nil && !d.SSL.NotAfter.IsZero() {
 				i.DaysLeft = int(time.Until(d.SSL.NotAfter).Hours() / 24)
 			}
@@ -280,9 +295,13 @@ func acmeClient(ctx context.Context) (*acme.Client, error) {
 
 // pointsHere alan adının A/AAAA kayıtlarından biri bu sunucuda mı
 func pointsHere(ctx context.Context, name string, local map[string]bool) (bool, []string) {
+	return pointsHereVia(ctx, net.DefaultResolver, name, local)
+}
+
+func pointsHereVia(ctx context.Context, r *net.Resolver, name string, local map[string]bool) (bool, []string) {
 	ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 	defer cancel()
-	addrs, err := net.DefaultResolver.LookupIPAddr(ctx, name)
+	addrs, err := r.LookupIPAddr(ctx, name)
 	if err != nil {
 		return false, nil
 	}
@@ -473,6 +492,11 @@ func installCert(ctx context.Context, s *AccountState, domain, typ string, chain
 		ns.Names = []string{leaf.Subject.CommonName}
 	}
 	*slot = &ns
+	host := s.Domain
+	if key != "" {
+		host = key
+	}
+	s.NoAutoSSL = slices.DeleteFunc(s.NoAutoSSL, func(h string) bool { return h == host })
 	if err := writeFileAtomic(filepath.Join(vhostDir, s.Username+".conf"), []byte(renderVhost(*s)), 0o644); err != nil {
 		restore()
 		return err
@@ -746,6 +770,13 @@ func sslRemove(rctx context.Context, raw json.RawMessage) (any, *Error) {
 		return nil, e
 	}
 	*slot = nil
+	host := s.Domain
+	if key != "" {
+		host = key
+	}
+	if !slices.Contains(s.NoAutoSSL, host) {
+		s.NoAutoSSL = append(s.NoAutoSSL, host) // kullanıcının kararı: otomatik SSL yeniden almasın
+	}
 	if err := writeFileAtomic(filepath.Join(vhostDir, s.Username+".conf"), []byte(renderVhost(s)), 0o644); err != nil {
 		return nil, Errf("internal", "%v", err)
 	}

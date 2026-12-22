@@ -216,7 +216,7 @@
                 <div class="mt-5 flex flex-col gap-3">
                     <div class="grid gap-3 sm:grid-cols-2">
                         <div class="flex flex-col gap-1.5"><label for="rc-p" class="text-[12px] font-semibold np-muted">{{ __('Paket') }}</label>
-                            <select id="rc-p" wire:model="rcPackage" class="np-input">@foreach (\App\Models\Package::orderBy('id')->get() as $pk)<option value="{{ $pk->id }}">{{ $pk->label() }}</option>@endforeach</select></div>
+                            <select id="rc-p" wire:model="rcPackage" class="np-input">@foreach (\App\Models\Package::shared()->orderBy('id')->get() as $pk)<option value="{{ $pk->id }}">{{ $pk->label() }}</option>@endforeach</select></div>
                         <div class="flex flex-col gap-1.5"><label for="rc-php" class="text-[12px] font-semibold np-muted">{{ __('PHP sürümü') }}</label>
                             <select id="rc-php" wire:model="rcPhp" class="np-input">@foreach ($rcPhps as $v)<option value="{{ $v }}">PHP {{ $v }}@if ($v === $m['php']) · {{ __('yedekteki') }}@endif</option>@endforeach</select></div>
                     </div>

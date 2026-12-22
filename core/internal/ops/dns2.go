@@ -231,6 +231,7 @@ type ptrRow struct {
 	LocalZone  string   `json:"local_zone"`  // ters bölge bu sunucudaysa
 	LocalPTR   string   `json:"local_ptr"`   // o bölgedeki PTR
 	ReverseFor string   `json:"reverse_for"` // PTR kaydının adı
+	Main       bool     `json:"main"`        // varsayılan rotanın kaynağı: e-posta bu IP'den çıkar
 }
 
 func dnsPTRStatus(ctx context.Context, raw json.RawMessage) (any, *Error) {
@@ -254,6 +255,7 @@ func dnsPTRStatus(ctx context.Context, raw json.RawMessage) (any, *Error) {
 		}
 	}
 	r := publicResolver()
+	mains := mainIPs(ctx)
 	rows := []ptrRow{}
 	for _, sa := range addrs {
 		a, err := netip.ParseAddr(sa.Address)
@@ -261,7 +263,7 @@ func dnsPTRStatus(ctx context.Context, raw json.RawMessage) (any, *Error) {
 			continue
 		}
 		name, zone := reverseName(a)
-		row := ptrRow{IP: a.String(), Family: sa.Family, Public: !a.IsPrivate() && !a.IsLinkLocalUnicast(), PTR: []string{}, ReverseFor: name}
+		row := ptrRow{IP: a.String(), Family: sa.Family, Public: !a.IsPrivate() && !a.IsLinkLocalUnicast(), PTR: []string{}, ReverseFor: name, Main: mains[a.String()]}
 		c, cancel := context.WithTimeout(ctx, 6*time.Second)
 		if names, err := r.LookupAddr(c, a.String()); err == nil {
 			for _, n := range names {

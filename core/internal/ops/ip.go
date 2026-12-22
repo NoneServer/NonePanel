@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"net/netip"
 	"os"
 	"path/filepath"
@@ -594,6 +595,13 @@ func ipAssign(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	if s.IP == old.IP && s.DedicatedIP == old.DedicatedIP {
 		return map[string]any{"username": s.Username, "ip": s.IP, "dedicated": s.DedicatedIP, "changed": false}, nil
 	}
+	// geçiş süresi: DNS kayıtları yeni IP'ye çevrilir ama önbellekler eski adresi bir süre daha gösterir;
+	// site o süre boyunca eski adreste de açılır (yalnızca yeni adres özel IP ise fark eder)
+	until := time.Now().Add(ipGrace).UTC()
+	s.OldIP, s.OldDedicated, s.OldIPUntil = old.IP, old.DedicatedIP, &until
+	if s.OldIP == s.IP {
+		s.OldIP, s.OldDedicated, s.OldIPUntil = "", false, nil
+	}
 	if err := applyAccountIP(ctx, s); err != nil {
 		_ = applyAccountIP(ctx, old)
 		return nil, Errf("failed", "%v", err)
@@ -608,6 +616,49 @@ func ipAssign(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	}
 	dnsN := dnsRepoint(ctx, s.Username, from, to)
 	return map[string]any{"username": s.Username, "ip": s.IP, "dedicated": s.DedicatedIP, "changed": true, "dns_updated": dnsN}, nil
+}
+
+const ipGrace = 2 * time.Hour
+
+// StartIPGrace IP değişiminin geçiş süresi bitince eski adresteki dinlemeyi kaldırır.
+func StartIPGrace(ctx context.Context) {
+	go func() {
+		t := time.NewTicker(5 * time.Minute)
+		defer t.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-t.C:
+			}
+			states, err := allStates()
+			if err != nil {
+				continue
+			}
+			for _, st := range states {
+				if st.OldIPUntil == nil || time.Now().Before(*st.OldIPUntil) {
+					continue
+				}
+				func() {
+					acctMu.Lock()
+					defer acctMu.Unlock()
+					s, e := loadState(st.Username)
+					if e != nil || s.OldIPUntil == nil || time.Now().Before(*s.OldIPUntil) {
+						return
+					}
+					s.OldIP, s.OldDedicated, s.OldIPUntil = "", false, nil
+					if err := writeFileAtomic(filepath.Join(vhostDir, s.Username+".conf"), []byte(renderVhost(s)), 0o644); err != nil {
+						return
+					}
+					if err := reloadNginx(ctx); err != nil {
+						log.Printf("ip geçiş süresi %s: nginx: %v", s.Username, err)
+						return
+					}
+					_ = saveState(s)
+				}()
+			}
+		}
+	}()
 }
 
 // applyAccountIP durumu kaydeder, vhost'u yazar, nginx'i yeniler ve çıkış (snat) kurallarını üretir.
