@@ -299,14 +299,14 @@ class Index extends Component
         if ($this->sModel === '' || ! collect($list)->contains('id', $this->sModel)) {
             $this->sModel = self::suggest($this->sProvider, $list);
         }
-        // yedek model önerisi: hafif ve az yoğun model (Gemini'de Flash-Lite, Claude'da Haiku, OpenAI'da mini)
+        // yedek model önerisi: hafif ve az yoğun model (Gemini'de Flash-Lite, Claude'da Haiku, OpenAI'da Luna/mini)
         if ($this->sFallback === '' || ! collect($list)->contains('id', $this->sFallback)) {
             $sug = self::suggestFallback($this->sProvider, $list);
             $this->sFallback = $sug !== $this->sModel ? $sug : '';
         }
     }
 
-    /** Önerilen varsayılan model: Claude'da Sonnet, Gemini'de Flash (ücretsiz katmanı olan), OpenAI'da ilk */
+    /** Önerilen varsayılan model: Claude'da Sonnet, Gemini'de Flash (ücretsiz katmanı olan), OpenAI'da Terra */
     public static function suggest(string $provider, array $list): string
     {
         $ids = array_column($list, 'id');
@@ -318,7 +318,8 @@ class Index extends Component
         return match ($provider) {
             'anthropic' => $pick('/sonnet/') ?? $ids[0],
             'gemini' => $pick('/^gemini-flash-latest$/') ?? $newest('/^gemini-([\d.]+)-flash$/') ?? $pick('/flash(?!-lite)/') ?? $ids[0],
-            default => $pick('/^gpt-[\d.]+(-[a-z]+)?$/') ?? $ids[0],
+            // OpenAI: en yeni Terra (orta sınıf, araç kullanımı iyi, makul fiyat); yoksa Luna; Astra/Sol pahalı olduğu için önerilmez
+            default => $newest('/^gpt-([\d.]+)-terra$/') ?? $newest('/^gpt-([\d.]+)-luna$/') ?? $pick('/^gpt-[\d.]+(-mini)?$/') ?? $ids[0],
         };
     }
 
@@ -332,7 +333,7 @@ class Index extends Component
         return match ($provider) {
             'anthropic' => $pick('/haiku/') ?? '',
             'gemini' => $pick('/^gemini-flash-lite-latest$/') ?? $newest('/^gemini-([\d.]+)-flash-lite$/') ?? '',
-            default => $pick('/^gpt-[\d.]+-mini$/') ?? '',
+            default => $newest('/^gpt-([\d.]+)-luna$/') ?? $pick('/^gpt-[\d.]+-mini$/') ?? '',
         } ?? '';
     }
 
