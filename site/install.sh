@@ -40,7 +40,13 @@ command -v sha256sum >/dev/null 2>&1 || die "sha256sum yok (coreutils)."
 command -v openssl >/dev/null 2>&1 || dnf -y -q install openssl >/dev/null || die "openssl kurulamadı."
 
 # >>> NP_KEYS
-NP_KEYS=''
+NP_KEYS='-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAcW6fa2rancNEcbKwe9a2XQQjbXkA6N5hJTxsCE18ax4=
+-----END PUBLIC KEY-----
+-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAvaBDLk42SibFOKcKlvQGiitNNoV6UzI4qvoWVDrerlc=
+-----END PUBLIC KEY-----
+'
 # <<< NP_KEYS
 
 mkdir -p "$DIR"

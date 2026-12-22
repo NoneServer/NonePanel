@@ -3,13 +3,17 @@
 Sürümler [anlamsal sürümleme](https://semver.org/lang/tr/) ile numaralanır. Panel, yeni sürümü ve bu notları
 Güncellemeler sayfasında gösterir.
 
-## 0.1.0 — ilk test sürümü
+## 0.1.0 — 2026-12-22 · ilk herkese açık sürüm
 
-- Hesaplar, paketler, hesap özellikleri; hesap izolasyonu (PHP-FPM kafesi, SFTP chroot, kaynak sınırları, çıkış güvenlik duvarı)
-- Alan adları, alt alan adları, yönlendirmeler, web sunucusu kuralları, SSL (Let's Encrypt / elle)
-- Çoklu PHP sürümü, eklentiler, php.ini
-- MySQL / MariaDB: veritabanları, kullanıcılar ve yetkiler, uzaktan erişim, süreç listesi, ayarlar ve profiller, phpMyAdmin
-- Güvenlik duvarı, kara / beyaz liste, SSH ayarları ve anahtarları, kaba kuvvet koruması
-- IP adresleri, servisler, güncellemeler, sunucu işlemleri, bildirimler ve e-posta şablonları, denetim kayıtları
+- Hesap izolasyonu: ayrı Linux kullanıcısı, hesap başına PHP-FPM ve systemd kafesi, kaynak sınırları, hesap başına çıkış güvenlik duvarı, SFTP chroot
+- Root ve müşteri paneli; paketler, hesap özellikleri, kullanım süresi ve otomatik askıya alma
+- Alan adları, yönlendirmeler, web sunucusu kuralları, Apache (.htaccess) modu; Let's Encrypt (joker dahil) ve kendi sertifikan
+- Çoklu PHP, hesap başına eklenti ve php.ini, PHP mail(); MariaDB ve PostgreSQL, phpMyAdmin
+- E-posta (Postfix, Dovecot, Rspamd, Roundcube), DNS (PowerDNS, DNSSEC, ikincil DNS, Cloudflare)
+- Yedekleme (yerel ve şifreli Google Drive / OneDrive), izleme, bildirimler, CWP'den taşıma
+- Güvenlik: zorunlu 2FA, otomatik IP engelleme, ülke engelleme, WAF, zararlı yazılım taraması
+- Python uygulamaları, Git ile yayınlama, dosya yöneticisi, terminal, cron, FTP
+- REST API, MCP ve yapay zekâ asistanı; imzalı güncelleme ve otomatik geri alma
 - Türkçe ve İngilizce arayüz
-- Tek komutla kurulum
+
+English: [CHANGELOG.en.md](CHANGELOG.en.md)

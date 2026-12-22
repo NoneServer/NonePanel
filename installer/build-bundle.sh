@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Geliştirme makinesinde: kurulum paketi üretir → dist/nonepanel-<sürüm>.tar.gz (+ .sha256)
 # İçerik: derlenmiş NoneCore/nonepanel, installer, packaging, panel kaynağı (vendor/node_modules hariç;
-# sunucuda composer/npm ile kurulur), docs/TEST-LIST.md.
+# sunucuda composer/npm ile kurulur).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 VER=${VERSION:-0.1.0-dev+$(date -u +%Y%m%d%H%M)}
@@ -16,7 +16,7 @@ D=$STAGE/$NAME
 mkdir -p "$D/core/bin" "$D/docs"
 cp core/bin/nonecore core/bin/nonepanel "$D/core/bin/"
 cp -r installer packaging "$D/"
-[ -f docs/TEST-LIST.md ] && cp docs/TEST-LIST.md "$D/docs/" || true
+# iç belgeler (TEST-LIST, DECISIONS …) pakete girmez
 echo "$VER" > "$D/VERSION"
 tar -C panel --exclude=./vendor --exclude=./node_modules --exclude=./.env --exclude='./storage/logs/*' \
   --exclude='./storage/framework/*/*' --exclude='./bootstrap/cache/*.php' --exclude=./public/hot --exclude=./.git \

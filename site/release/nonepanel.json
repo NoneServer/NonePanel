@@ -1,0 +1,14 @@
+{
+  "product": "nonepanel",
+  "version": "0.1.0",
+  "date": "2026-12-22T11:45:35Z",
+  "url": "https://github.com/NoneServer/NonePanel/releases/download/v0.1.0/nonepanel-0.1.0.tar.gz",
+  "file": "nonepanel-0.1.0.tar.gz",
+  "sha256": "8165877d93e80d4a822584b2e63ebf05c11e89a9f4e413cbe07631a9cd186181",
+  "size": 10740060,
+  "security": false,
+  "notes": {
+    "en": "The first public release of NonePanel.\n\n• Account isolation: separate Linux user, per-account PHP-FPM and systemd cage, resource limits, per-account outbound firewall, SFTP chroot\n• Root and customer panels; packages, account features, billing periods and automatic suspension\n• Domains, redirects, web server rules, Apache (.htaccess) mode; Let's Encrypt (wildcard included) and your own certificates\n• Multiple PHP versions, per-account extensions and php.ini, PHP mail(); MariaDB and PostgreSQL, phpMyAdmin\n• Email (Postfix, Dovecot, Rspamd, Roundcube), DNS (PowerDNS, DNSSEC, secondary DNS, Cloudflare)\n• Backups (local and encrypted Google Drive / OneDrive), monitoring, alerts, migration from CWP\n• Security: mandatory 2FA, automatic IP banning, country blocking, WAF, malware scanning\n• Python apps, Git deployment, file manager, terminal, cron, FTP\n• REST API, MCP and an AI assistant; signed updates with automatic rollback\n• English and Turkish interface",
+    "tr": "NonePanel'in ilk herkese açık sürümü.\n\n• Hesap izolasyonu: ayrı Linux kullanıcısı, hesap başına PHP-FPM ve systemd kafesi, kaynak sınırları, hesap başına çıkış güvenlik duvarı, SFTP chroot\n• Root ve müşteri paneli; paketler, hesap özellikleri, kullanım süresi ve otomatik askıya alma\n• Alan adları, yönlendirmeler, web sunucusu kuralları, Apache (.htaccess) modu; Let's Encrypt (joker dahil) ve kendi sertifikan\n• Çoklu PHP, hesap başına eklenti ve php.ini, PHP mail(); MariaDB ve PostgreSQL, phpMyAdmin\n• E-posta (Postfix, Dovecot, Rspamd, Roundcube), DNS (PowerDNS, DNSSEC, ikincil DNS, Cloudflare)\n• Yedekleme (yerel ve şifreli Google Drive / OneDrive), izleme, bildirimler, CWP'den taşıma\n• Güvenlik: zorunlu 2FA, otomatik IP engelleme, ülke engelleme, WAF, zararlı yazılım taraması\n• Python uygulamaları, Git ile yayınlama, dosya yöneticisi, terminal, cron, FTP\n• REST API, MCP ve yapay zekâ asistanı; imzalı güncelleme ve otomatik geri alma\n• Türkçe ve İngilizce arayüz"
+  }
+}
