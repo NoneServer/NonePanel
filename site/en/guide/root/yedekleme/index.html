@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backups and restore · Root (admin) panel · NonePanel</title>
+<meta name="description" content="Automatic and manual account backups, retention, restoring and recreating a deleted account.">
+<link rel="canonical" href="https://nonepanel.noneserver.com/en/guide/root/yedekleme/"><link rel="alternate" hreflang="en" href="https://nonepanel.noneserver.com/en/guide/root/yedekleme/"><link rel="alternate" hreflang="tr" href="https://nonepanel.noneserver.com/kilavuz/root/yedekleme/">
+<meta property="og:type" content="website"><meta property="og:title" content="Backups and restore · Root (admin) panel · NonePanel">
+<meta property="og:description" content="Automatic and manual account backups, retention, restoring and recreating a deleted account."><meta property="og:url" content="https://nonepanel.noneserver.com/en/guide/root/yedekleme/">
+<meta property="og:image" content="https://nonepanel.noneserver.com/assets/img/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0E0D16">
+<link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=adf3e1d0">
+<script src="/assets/theme.js?v=adf3e1d0"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/en/" aria-label="NonePanel"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#14121F"/><circle cx="32" cy="32" r="17" fill="none" stroke="#F0353D" stroke-width="7"/><rect x="25" y="27" width="14" height="3.5" rx="1.75" fill="#fff"/><rect x="25" y="34" width="9" height="3.5" rx="1.75" fill="#fff" opacity=".6"/></svg><span class="wm">n<b>O</b>ne<span>panel</span></span></a>
+    <nav class="nav" id="nav"><a href="/en/#features">Features</a><a href="/en/install/">Install</a><a href="/en/guide/" aria-current="page">Guide</a><a href="https://github.com/NoneServer/NonePanel" target="_blank" rel="noopener" class="gh"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg><span>GitHub</span></a></nav>
+    <div class="tools">
+      <a class="btn ghost sm" href="/kilavuz/root/yedekleme/" hreflang="tr">TR</a>
+      <button class="btn ghost sm ic" type="button" data-theme-toggle aria-label="Toggle theme"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button>
+      <button class="btn ghost sm ic menu-btn" type="button" data-menu aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="wrap docs">
+  <aside class="side" id="side"><label class="search"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" placeholder="Search the guide…" data-search="en" aria-label="Search the guide…"></label><div class="results" hidden></div><nav class="side-nav" data-current="yedekleme"><div class="side-switch"><a href="/en/guide/root/" class=on>Root</a><a href="/en/guide/customer/">Customer</a></div><div class="side-sec"><div class="side-h">Getting started</div><a href="/en/guide/root/baslangic/" data-slug="baslangic">First login and basic use</a><a href="/en/guide/root/genel-bakis/" data-slug="genel-bakis">Overview (home page)</a><a href="/en/guide/root/profil/" data-slug="profil">Profile, password and two-factor authentication</a><a href="/en/guide/root/asistan/" data-slug="asistan">AI assistant</a><a href="/en/guide/root/destek/" data-slug="destek">Support tickets</a></div><div class="side-sec"><div class="side-h">Accounts</div><a href="/en/guide/root/hesaplar/" data-slug="hesaplar">Hosting accounts</a><a href="/en/guide/root/paketler/" data-slug="paketler">Packages</a><a href="/en/guide/root/ozellikler/" data-slug="ozellikler">Account features</a><a href="/en/guide/root/tasima/" data-slug="tasima">Migrating from an old server</a></div><div class="side-sec"><div class="side-h">Domains and sites</div><a href="/en/guide/root/alan-adlari/" data-slug="alan-adlari">Domains and subdomains</a><a href="/en/guide/root/ssl/" data-slug="ssl">SSL certificates</a><a href="/en/guide/root/yonlendirmeler/" data-slug="yonlendirmeler">Redirects</a><a href="/en/guide/root/kurallar/" data-slug="kurallar">Web server rules</a><a href="/en/guide/root/erisim-korumasi/" data-slug="erisim-korumasi">Access protection (folder password and hotlinking)</a><a href="/en/guide/root/apache/" data-slug="apache">Apache mode (.htaccess) and ready-made rules</a><a href="/en/guide/root/python-uygulamalari/" data-slug="python-uygulamalari">Python applications</a><a href="/en/guide/root/git/" data-slug="git">Deploy with Git</a></div><div class="side-sec"><div class="side-h">DNS and network</div><a href="/en/guide/root/dns/" data-slug="dns">DNS zones, records and nameservers</a><a href="/en/guide/root/dnssec/" data-slug="dnssec">DNSSEC</a><a href="/en/guide/root/ikincil-dns/" data-slug="ikincil-dns">Secondary DNS</a><a href="/en/guide/root/ters-dns/" data-slug="ters-dns">Reverse DNS (PTR)</a><a href="/en/guide/root/cloudflare/" data-slug="cloudflare">Cloudflare</a></div><div class="side-sec"><div class="side-h">Domains and sites</div><a href="/en/guide/root/eposta/" data-slug="eposta">Email</a></div><div class="side-sec"><div class="side-h">DNS and network</div><a href="/en/guide/root/ip-adresleri/" data-slug="ip-adresleri">IP addresses</a></div><div class="side-sec"><div class="side-h">PHP</div><a href="/en/guide/root/php/" data-slug="php">PHP versions, extensions and php.ini</a></div><div class="side-sec"><div class="side-h">Databases</div><a href="/en/guide/root/mysql/" data-slug="mysql">MySQL databases and users</a><a href="/en/guide/root/mysql-sunucu/" data-slug="mysql-sunucu">MySQL server (processes, remote access, settings, phpMyAdmin)</a><a href="/en/guide/root/postgresql/" data-slug="postgresql">PostgreSQL</a></div><div class="side-sec"><div class="side-h">Backups</div><a href="/en/guide/root/yedekleme/" data-slug="yedekleme">Backups and restore</a><a href="/en/guide/root/dis-hedefler/" data-slug="dis-hedefler">Remote backup (Google Drive / OneDrive)</a><a href="/en/guide/root/uygulama-kayitlari/" data-slug="uygulama-kayitlari">App registrations (Google / Microsoft)</a></div><div class="side-sec"><div class="side-h">Security</div><a href="/en/guide/root/guvenlik-duvari/" data-slug="guvenlik-duvari">Firewall, block list and allow list</a><a href="/en/guide/root/ssh/" data-slug="ssh">SSH settings</a><a href="/en/guide/root/otomatik-engelleme/" data-slug="otomatik-engelleme">Auto-ban</a><a href="/en/guide/root/ulke-engelleme/" data-slug="ulke-engelleme">Country blocking</a><a href="/en/guide/root/zararli-yazilim/" data-slug="zararli-yazilim">Virus and malware scanning</a><a href="/en/guide/root/waf/" data-slug="waf">Web application firewall (WAF)</a><a href="/en/guide/root/oturumlar-parola/" data-slug="oturumlar-parola">Sessions, login history and password policy</a></div><div class="side-sec"><div class="side-h">Server</div><a href="/en/guide/root/izleme/" data-slug="izleme">Monitoring</a><a href="/en/guide/root/servisler/" data-slug="servisler">Services and components</a><a href="/en/guide/root/ftp/" data-slug="ftp">FTP</a><a href="/en/guide/root/guncellemeler/" data-slug="guncellemeler">Updates</a><a href="/en/guide/root/sunucu-ayarlari/" data-slug="sunucu-ayarlari">Power, time, hostname and panel certificate</a><a href="/en/guide/root/zamanlanmis-gorevler/" data-slug="zamanlanmis-gorevler">Scheduled tasks (root cron)</a><a href="/en/guide/root/sunucu-sayfalari/" data-slug="sunucu-sayfalari">Server pages (errors, welcome, no site)</a><a href="/en/guide/root/gunlukler/" data-slug="gunlukler">System logs</a><a href="/en/guide/root/tutarlilik/" data-slug="tutarlilik">Consistency check</a><a href="/en/guide/root/karantina/" data-slug="karantina">Quarantine</a></div><div class="side-sec"><div class="side-h">Tools</div><a href="/en/guide/root/dosya-yoneticisi/" data-slug="dosya-yoneticisi">File manager</a><a href="/en/guide/root/terminal/" data-slug="terminal">Terminal and ready commands</a><a href="/en/guide/root/bildirimler/" data-slug="bildirimler">Notifications, email settings and templates</a><a href="/en/guide/root/api-mcp/" data-slug="api-mcp">API keys and MCP</a><a href="/en/guide/root/audit/" data-slug="audit">Audit log</a><a href="/en/guide/root/gorunum/" data-slug="gorunum">Appearance and branding</a></div><div class="side-sec"><div class="side-h">Help</div><a href="/en/guide/root/nonepanel-destegi/" data-slug="nonepanel-destegi">NonePanel support</a></div></nav></aside>
+  <main id="main" class="doc">
+    <div class="crumb"><a href="/en/guide/">Guide</a> / <a href="/en/guide/root/">Root (admin) panel</a> / Backups</div>
+    <h1>Backups and restore</h1>
+    <p class="lead">Automatic and manual account backups, retention, restoring and recreating a deleted account.</p>
+    <article class="md"><p>For each account, files, databases (MySQL and PostgreSQL) and DNS records are stored in a single <code>.tar.gz</code> archive (as in CWP). You can restore a whole account, just one folder or a single database.</p>
+<blockquote class="note">
+<p>These backups live on the <strong>same disk</strong> as the accounts. They protect against accidental deletion or a broken site, but not against disk failure. For that, also add a <a href="/en/guide/root/dis-hedefler/">remote destination</a>.</p>
+</blockquote>
+<h2 id="settings">Settings</h2>
+<p>The <strong>Settings</strong> button:</p>
+<ul>
+<li><strong>Back up automatically every day:</strong> when off, only manual backups are taken.</li>
+<li><strong>Backup directory:</strong> free and total space are shown.</li>
+<li><strong>Time:</strong> in server time. Night, when sites are quietest, is recommended.</li>
+<li><strong>Retention:</strong> <strong>Daily copies</strong>, <strong>Weekly copies</strong>, <strong>Monthly copies</strong>. Example: 7 + 4 + 3 = the last 7 days, the last 4 weeks and the last 3 months. One backup can count more than once, so the disk doesn't fill up as much. Older ones are deleted automatically.</li>
+<li><strong>What to back up:</strong><ul>
+<li><strong>Files</strong> (home directory; except <code>tmp</code>).</li>
+<li><strong>Databases and database users.</strong></li>
+<li><strong>Server settings</strong> (panel database, DNS, firewall, certificates): needed to move to a new server if this one is lost completely. It contains secret keys; the directory is accessible only to root.</li>
+<li>DNS records are always added to every account archive.</li>
+</ul>
+</li>
+<li><strong>Accounts included in the server backup:</strong> an unticked account is left out of automatic backups (it can still be backed up manually). New accounts are included automatically.</li>
+</ul>
+<h2 id="backup-list">Backup list</h2>
+<p>At the top: the schedule ("Every day 03:00" or <strong>Off</strong>), retention and how full the backup directory is. <strong>Filter by account</strong> shows a single account's backups.</p>
+<p>Each backup shows its type (<strong>Daily</strong>, <strong>Weekly</strong>, <strong>Monthly</strong>, <strong>Manual</strong>), state (<strong>running</strong>, <strong>done</strong>, <strong>with warnings</strong>, <strong>failed</strong>), number of accounts and size. If there are errors, <strong>Show log</strong>. On the account rows:</p>
+<ul>
+<li><strong>Download:</strong> downloads the account's archive to your computer.</li>
+<li><strong>Restore:</strong> see below.</li>
+<li><strong>Recreate:</strong> if the account no longer exists on the server (deleted).</li>
+<li><strong>Server settings:</strong> for disaster recovery; restored by hand.</li>
+<li><strong>Delete this backup:</strong> the backup and all account archives in it are deleted permanently.</li>
+</ul>
+<p><strong>Recent jobs</strong> shows the results of backup and restore jobs.</p>
+<h2 id="taking-a-manual-backup">Taking a manual backup</h2>
+<p><strong>Back up now</strong>: <strong>All included accounts and the server settings</strong> or <strong>Selected accounts</strong> → <strong>Start</strong>. The 5 newest manual backups are kept. The job runs in the background; you can leave the page (progress also appears on the <a href="/en/guide/root/genel-bakis/">Overview</a>).</p>
+<h2 id="restoring">Restoring</h2>
+<p>On the account row press <strong>Restore</strong>:</p>
+<ul>
+<li><strong>Everything:</strong> all files and all databases.</li>
+<li><strong>Files only:</strong> all of them or a single <strong>Folder</strong>.</li>
+<li><strong>Single database:</strong> choose from the list.</li>
+</ul>
+<p>Files from the backup <strong>overwrite</strong> the current ones; new files not in the backup are not deleted. The current state of a database being restored is first moved to <a href="/en/guide/root/karantina/">Quarantine</a>. Tick "I understand the current content will be overwritten" and start.</p>
+<h2 id="recreating-a-deleted-account">Recreating a deleted account</h2>
+<p>If an account was deleted, press <strong>Recreate</strong> on its row in a backup:</p>
+<ol>
+<li>Choose the <strong>Package</strong> and <strong>PHP version</strong> (the backup's are preselected; if the backup's PHP is not on the server another version is chosen).</li>
+<li><strong>Create and restore</strong>.</li>
+</ol>
+<p>The account is created with the same username and domain; addon domains and subdomains are added too, then all files and databases are restored. A new SFTP and customer panel password is shown <strong>once</strong>. The DNS zone is rebuilt from the template; SSL certificates must be obtained again.</p>
+<p>Customers can restore their own account from their panel too if the <strong>Restore from backup</strong> feature is on.</p></article>
+    <p class="src"><a href="https://github.com/NoneServer/NonePanel/blob/main/panel/resources/docs/en/root/yedekleme.md" target="_blank" rel="noopener"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg>View this page on GitHub</a></p>
+    <nav class="pn"><a class="prev" href="/en/guide/root/postgresql/"><small>Previous</small>PostgreSQL</a><a class="next" href="/en/guide/root/dis-hedefler/"><small>Next</small>Remote backup (Google Drive / OneDrive)</a></nav>
+  </main>
+  <aside class="toc"><div class="side-h">On this page</div><a href="#settings" class="l2">Settings</a><a href="#backup-list" class="l2">Backup list</a><a href="#taking-a-manual-backup" class="l2">Taking a manual backup</a><a href="#restoring" class="l2">Restoring</a><a href="#recreating-a-deleted-account" class="l2">Recreating a deleted account</a></aside>
+</div>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><a class="brand" href="/en/"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#14121F"/><circle cx="32" cy="32" r="17" fill="none" stroke="#F0353D" stroke-width="7"/><rect x="25" y="27" width="14" height="3.5" rx="1.75" fill="#fff"/><rect x="25" y="34" width="9" height="3.5" rx="1.75" fill="#fff" opacity=".6"/></svg><span class="wm">n<b>O</b>ne<span>panel</span></span></a><p>A secure, isolation-first hosting control panel.</p></div>
+    <nav>
+      <a href="/en/install/">Install</a><a href="/en/guide/">Guide</a>
+      <a href="https://github.com/NoneServer/NonePanel" target="_blank" rel="noopener">GitHub</a><a href="https://noneserver.com" target="_blank" rel="noopener">noneserver.com</a>
+    </nav>
+    <p class="small">Open source under AGPL-3.0 · © NoneServer</p>
+  </div>
+</footer>
+<script src="/assets/site.js?v=adf3e1d0" defer></script>
+</body>
+</html>

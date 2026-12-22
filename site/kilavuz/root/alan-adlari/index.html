@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alan adları ve alt alan adları · Root (yönetici) paneli · NonePanel</title>
+<meta name="description" content="Hesaplara ek alan adı ve alt alan adı ekleme, klasör değiştirme ve kaldırma.">
+<link rel="canonical" href="https://nonepanel.noneserver.com/kilavuz/root/alan-adlari/"><link rel="alternate" hreflang="tr" href="https://nonepanel.noneserver.com/kilavuz/root/alan-adlari/"><link rel="alternate" hreflang="en" href="https://nonepanel.noneserver.com/en/guide/root/alan-adlari/">
+<meta property="og:type" content="website"><meta property="og:title" content="Alan adları ve alt alan adları · Root (yönetici) paneli · NonePanel">
+<meta property="og:description" content="Hesaplara ek alan adı ve alt alan adı ekleme, klasör değiştirme ve kaldırma."><meta property="og:url" content="https://nonepanel.noneserver.com/kilavuz/root/alan-adlari/">
+<meta property="og:image" content="https://nonepanel.noneserver.com/assets/img/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0E0D16">
+<link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=adf3e1d0">
+<script src="/assets/theme.js?v=adf3e1d0"></script>
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/" aria-label="NonePanel"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#14121F"/><circle cx="32" cy="32" r="17" fill="none" stroke="#F0353D" stroke-width="7"/><rect x="25" y="27" width="14" height="3.5" rx="1.75" fill="#fff"/><rect x="25" y="34" width="9" height="3.5" rx="1.75" fill="#fff" opacity=".6"/></svg><span class="wm">n<b>O</b>ne<span>panel</span></span></a>
+    <nav class="nav" id="nav"><a href="/#ozellikler">Özellikler</a><a href="/kurulum/">Kurulum</a><a href="/kilavuz/" aria-current="page">Kılavuz</a><a href="https://github.com/NoneServer/NonePanel" target="_blank" rel="noopener" class="gh"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg><span>GitHub</span></a></nav>
+    <div class="tools">
+      <a class="btn ghost sm" href="/en/guide/root/alan-adlari/" hreflang="en">EN</a>
+      <button class="btn ghost sm ic" type="button" data-theme-toggle aria-label="Temayı değiştir"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button>
+      <button class="btn ghost sm ic menu-btn" type="button" data-menu aria-label="Menü" aria-controls="nav" aria-expanded="false"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="wrap docs">
+  <aside class="side" id="side"><label class="search"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" placeholder="Kılavuzda ara…" data-search="tr" aria-label="Kılavuzda ara…"></label><div class="results" hidden></div><nav class="side-nav" data-current="alan-adlari"><div class="side-switch"><a href="/kilavuz/root/" class=on>Root</a><a href="/kilavuz/musteri/">Müşteri</a></div><div class="side-sec"><div class="side-h">Başlangıç</div><a href="/kilavuz/root/baslangic/" data-slug="baslangic">Panele ilk giriş ve temel kullanım</a><a href="/kilavuz/root/genel-bakis/" data-slug="genel-bakis">Genel bakış (ana sayfa)</a><a href="/kilavuz/root/profil/" data-slug="profil">Profil, parola ve iki adımlı doğrulama</a><a href="/kilavuz/root/asistan/" data-slug="asistan">Yapay zekâ asistanı</a><a href="/kilavuz/root/destek/" data-slug="destek">Destek talepleri</a></div><div class="side-sec"><div class="side-h">Hesaplar</div><a href="/kilavuz/root/hesaplar/" data-slug="hesaplar">Barındırma hesapları</a><a href="/kilavuz/root/paketler/" data-slug="paketler">Paketler</a><a href="/kilavuz/root/ozellikler/" data-slug="ozellikler">Hesap özellikleri</a><a href="/kilavuz/root/tasima/" data-slug="tasima">Eski sunucudan taşıma</a></div><div class="side-sec"><div class="side-h">Alan adları ve siteler</div><a href="/kilavuz/root/alan-adlari/" data-slug="alan-adlari">Alan adları ve alt alan adları</a><a href="/kilavuz/root/ssl/" data-slug="ssl">SSL sertifikaları</a><a href="/kilavuz/root/yonlendirmeler/" data-slug="yonlendirmeler">Yönlendirmeler</a><a href="/kilavuz/root/kurallar/" data-slug="kurallar">Web sunucusu kuralları</a><a href="/kilavuz/root/erisim-korumasi/" data-slug="erisim-korumasi">Erişim koruması (klasör parolası ve hotlink)</a><a href="/kilavuz/root/apache/" data-slug="apache">Apache modu (.htaccess) ve hazır kurallar</a><a href="/kilavuz/root/python-uygulamalari/" data-slug="python-uygulamalari">Python uygulamaları</a><a href="/kilavuz/root/git/" data-slug="git">Git ile yayınlama</a></div><div class="side-sec"><div class="side-h">DNS ve ağ</div><a href="/kilavuz/root/dns/" data-slug="dns">DNS bölgeleri, kayıtlar ve nameserver&#x27;lar</a><a href="/kilavuz/root/dnssec/" data-slug="dnssec">DNSSEC</a><a href="/kilavuz/root/ikincil-dns/" data-slug="ikincil-dns">İkincil DNS</a><a href="/kilavuz/root/ters-dns/" data-slug="ters-dns">Ters DNS (PTR)</a><a href="/kilavuz/root/cloudflare/" data-slug="cloudflare">Cloudflare</a></div><div class="side-sec"><div class="side-h">Alan adları ve siteler</div><a href="/kilavuz/root/eposta/" data-slug="eposta">E-posta</a></div><div class="side-sec"><div class="side-h">DNS ve ağ</div><a href="/kilavuz/root/ip-adresleri/" data-slug="ip-adresleri">IP adresleri</a></div><div class="side-sec"><div class="side-h">PHP</div><a href="/kilavuz/root/php/" data-slug="php">PHP sürümleri, eklentiler ve php.ini</a></div><div class="side-sec"><div class="side-h">Veritabanları</div><a href="/kilavuz/root/mysql/" data-slug="mysql">MySQL veritabanları ve kullanıcılar</a><a href="/kilavuz/root/mysql-sunucu/" data-slug="mysql-sunucu">MySQL sunucusu (süreçler, uzaktan erişim, ayarlar, phpMyAdmin)</a><a href="/kilavuz/root/postgresql/" data-slug="postgresql">PostgreSQL</a></div><div class="side-sec"><div class="side-h">Yedekleme</div><a href="/kilavuz/root/yedekleme/" data-slug="yedekleme">Yedekleme ve geri yükleme</a><a href="/kilavuz/root/dis-hedefler/" data-slug="dis-hedefler">Dış yedekleme (Google Drive / OneDrive)</a><a href="/kilavuz/root/uygulama-kayitlari/" data-slug="uygulama-kayitlari">Uygulama kayıtları (Google / Microsoft)</a></div><div class="side-sec"><div class="side-h">Güvenlik</div><a href="/kilavuz/root/guvenlik-duvari/" data-slug="guvenlik-duvari">Güvenlik duvarı, kara liste ve beyaz liste</a><a href="/kilavuz/root/ssh/" data-slug="ssh">SSH ayarları</a><a href="/kilavuz/root/otomatik-engelleme/" data-slug="otomatik-engelleme">Otomatik engelleme</a><a href="/kilavuz/root/ulke-engelleme/" data-slug="ulke-engelleme">Ülke engelleme</a><a href="/kilavuz/root/zararli-yazilim/" data-slug="zararli-yazilim">Virüs ve kötü amaçlı yazılım taraması</a><a href="/kilavuz/root/waf/" data-slug="waf">Web güvenlik duvarı (WAF)</a><a href="/kilavuz/root/oturumlar-parola/" data-slug="oturumlar-parola">Oturumlar, giriş geçmişi ve parola politikası</a></div><div class="side-sec"><div class="side-h">Sunucu</div><a href="/kilavuz/root/izleme/" data-slug="izleme">İzleme</a><a href="/kilavuz/root/servisler/" data-slug="servisler">Servisler ve bileşenler</a><a href="/kilavuz/root/ftp/" data-slug="ftp">FTP</a><a href="/kilavuz/root/guncellemeler/" data-slug="guncellemeler">Güncellemeler</a><a href="/kilavuz/root/sunucu-ayarlari/" data-slug="sunucu-ayarlari">Güç, saat, sunucu adı ve panel sertifikası</a><a href="/kilavuz/root/sunucu-sayfalari/" data-slug="sunucu-sayfalari">Sunucu sayfaları (hata, karşılama, site yok)</a><a href="/kilavuz/root/zamanlanmis-gorevler/" data-slug="zamanlanmis-gorevler">Zamanlanmış görevler (root cron)</a><a href="/kilavuz/root/gunlukler/" data-slug="gunlukler">Sistem günlükleri</a><a href="/kilavuz/root/tutarlilik/" data-slug="tutarlilik">Tutarlılık denetimi</a><a href="/kilavuz/root/karantina/" data-slug="karantina">Karantina</a></div><div class="side-sec"><div class="side-h">Araçlar</div><a href="/kilavuz/root/dosya-yoneticisi/" data-slug="dosya-yoneticisi">Dosya yöneticisi</a><a href="/kilavuz/root/terminal/" data-slug="terminal">Terminal ve hazır komutlar</a><a href="/kilavuz/root/bildirimler/" data-slug="bildirimler">Bildirimler, e-posta ayarları ve şablonlar</a><a href="/kilavuz/root/api-mcp/" data-slug="api-mcp">API anahtarları ve MCP</a><a href="/kilavuz/root/audit/" data-slug="audit">Audit kayıtları</a><a href="/kilavuz/root/gorunum/" data-slug="gorunum">Görünüm ve marka</a></div><div class="side-sec"><div class="side-h">Yardım</div><a href="/kilavuz/root/nonepanel-destegi/" data-slug="nonepanel-destegi">NonePanel desteği</a></div></nav></aside>
+  <main id="main" class="doc">
+    <div class="crumb"><a href="/kilavuz/">Kılavuz</a> / <a href="/kilavuz/root/">Root (yönetici) paneli</a> / Alan adları ve siteler</div>
+    <h1>Alan adları ve alt alan adları</h1>
+    <p class="lead">Hesaplara ek alan adı ve alt alan adı ekleme, klasör değiştirme ve kaldırma.</p>
+    <article class="md"><p>Her hesabın bir <strong>birincil</strong> alan adı vardır (hesap açarken girilen). Buna ek olarak <strong>ek alan adları</strong> ve <strong>alt alan adları</strong> eklenebilir. Her biri ayrı bir sitedir ve aynı hesap kullanıcısı, aynı PHP ayarlarıyla, kendi klasöründen yayınlanır.</p>
+<p>Sayfanın iki sekmesi var: <strong>Alan adları</strong> ve <strong>Alt alan adları</strong>.</p>
+<h2 id="liste">Liste</h2>
+<ul>
+<li><strong>Hesap</strong> seçiciyle tek bir hesabın sitelerini, <strong>Alan adı ara</strong> ile belirli bir alan adını bul.</li>
+<li>Her satırda alan adı, türü (<strong>birincil</strong>, <strong>ek alan adı</strong>, <strong>alt alan adı</strong>), klasörü ve durumu görünür.</li>
+<li>Hesabın sınırı üstte yazar (ör. 2/5, <strong>Sınırsız</strong>). Sınır dolduysa <a href="/kilavuz/root/ozellikler/">Hesap özellikleri</a>'nden artır.</li>
+</ul>
+<p>Durum etiketleri:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Etiket</th>
+<th>Anlamı</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>özel klasör</td>
+<td>Site varsayılan klasör yerine seçilmiş bir klasörden yayınlanıyor.</td>
+</tr>
+<tr>
+<td>yönlendiriliyor / n yönlendirme</td>
+<td>Siteye tanımlı yönlendirme var (<a href="/kilavuz/root/yonlendirmeler/">Yönlendirmeler</a>).</td>
+</tr>
+<tr>
+<td>hesap askıda</td>
+<td>Hesap askıya alınmış; site "askıda" sayfası gösteriyor.</td>
+</tr>
+<tr>
+<td>klasör yok</td>
+<td>Sitenin klasörü diskte yok. <a href="/kilavuz/root/tutarlilik/">Tutarlılık denetimi</a> sayfasından <strong>Onar</strong> ile düzeltilebilir.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Satır düğmeleri: <strong>Yönlendir</strong> (<a href="/kilavuz/root/yonlendirmeler/">Yönlendirmeler</a>), <strong>Web sunucusu kuralları</strong> (<a href="/kilavuz/root/kurallar/">Web sunucusu kuralları</a>), <strong>Düzenle</strong> (klasör), <strong>Kaldır</strong>.</p>
+<h2 id="ek-alan-adi-eklemek">Ek alan adı eklemek</h2>
+<ol>
+<li><strong>Alan adı ekle</strong>'ye bas.</li>
+<li><strong>Hesap</strong> seç.</li>
+<li><strong>Alan adı</strong> yaz (ör. <code>ornek.com</code>). Türkçe karakterli alan adları için punycode (<code>xn--…</code>).</li>
+<li><strong>www ile de yayınla</strong> işaretliyse <code>www.ornek.com</code> da aynı siteyi açar.</li>
+<li><strong>Klasör:</strong> <strong>Otomatik</strong> seçersen <code>/home/&lt;hesap&gt;/&lt;alan adı&gt;/public_html</code> oluşturulur. <strong>Özel klasör</strong> seçersen <code>public_html</code> içinde (cPanel'deki gibi, ör. <code>public_html/blog</code>) ya da alan adı adlı bir klasörde olmalı. Klasör yoksa oluşturulur; varsa içindeki dosyalar korunur.</li>
+<li><strong>Ekle</strong>.</li>
+</ol>
+<p>Eklenince sitenin hazır olduğu, dosyaların SFTP ile hangi klasöre yükleneceği yazar. Buradan doğrudan <strong>SSL sertifikası al</strong>'a geçebilirsin.</p>
+<blockquote class="note">
+<p>Sitenin açılması için alan adının DNS kaydı (A / AAAA) bu sunucunun IP'sini göstermeli. DNS bu sunucudaysa kayıtlar otomatik oluşturulur (<a href="/kilavuz/root/dns/">DNS</a>).</p>
+</blockquote>
+<h2 id="alt-alan-adi-eklemek">Alt alan adı eklemek</h2>
+<p><strong>Alt alan adları</strong> sekmesinde <strong>Alt alan adı ekle</strong>: hesabı ve hesabın alan adını seç, alt alan adının ön ekini yaz (ör. <code>blog</code> → <code>blog.ornek.com</code>). Yalnızca küçük harf, rakam ve tire kullanılabilir; tireyle başlayıp bitemez. <code>www</code> alt alan adı olarak eklenemez; alan adıyla birlikte yayınlanır. Klasör seçimi ek alan adındaki gibidir.</p>
+<h2 id="klasoru-degistirmek">Klasörü değiştirmek</h2>
+<p><strong>Düzenle</strong> ile sitenin klasörünü değiştirebilirsin. Site yeni klasörden yayınlanır; eski klasördeki dosyalar <strong>taşınmaz ve silinmez</strong>.</p>
+<h2 id="kaldirmak">Kaldırmak</h2>
+<p><strong>Kaldır</strong>: site yayından kalkar; sertifikası ve yönlendirmeleri silinir. Hesabın kendisi ve diğer siteleri etkilenmez. Onay için alan adını aynen yazman gerekir.</p>
+<ul>
+<li><strong>Klasörünü de kaldır</strong> işaretlersen klasör <a href="/kilavuz/root/karantina/">Karantina</a>'ya taşınır ve saklama süresi dolunca silinir.</li>
+<li>İşaretlemezsen dosyalar hesapta kalır.</li>
+</ul>
+<p>Birincil alan adı buradan kaldırılamaz; hesabın kendisiyle birlikte silinir.</p></article>
+    <p class="src"><a href="https://github.com/NoneServer/NonePanel/blob/main/panel/resources/docs/tr/root/alan-adlari.md" target="_blank" rel="noopener"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg>Bu sayfayı GitHub'da gör</a></p>
+    <nav class="pn"><a class="prev" href="/kilavuz/root/tasima/"><small>Önceki</small>Eski sunucudan taşıma</a><a class="next" href="/kilavuz/root/ssl/"><small>Sonraki</small>SSL sertifikaları</a></nav>
+  </main>
+  <aside class="toc"><div class="side-h">Bu sayfada</div><a href="#liste" class="l2">Liste</a><a href="#ek-alan-adi-eklemek" class="l2">Ek alan adı eklemek</a><a href="#alt-alan-adi-eklemek" class="l2">Alt alan adı eklemek</a><a href="#klasoru-degistirmek" class="l2">Klasörü değiştirmek</a><a href="#kaldirmak" class="l2">Kaldırmak</a></aside>
+</div>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><a class="brand" href="/"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#14121F"/><circle cx="32" cy="32" r="17" fill="none" stroke="#F0353D" stroke-width="7"/><rect x="25" y="27" width="14" height="3.5" rx="1.75" fill="#fff"/><rect x="25" y="34" width="9" height="3.5" rx="1.75" fill="#fff" opacity=".6"/></svg><span class="wm">n<b>O</b>ne<span>panel</span></span></a><p>Güvenli, izolasyon odaklı hosting kontrol paneli.</p></div>
+    <nav>
+      <a href="/kurulum/">Kurulum</a><a href="/kilavuz/">Kılavuz</a>
+      <a href="https://github.com/NoneServer/NonePanel" target="_blank" rel="noopener">GitHub</a><a href="https://noneserver.com" target="_blank" rel="noopener">noneserver.com</a>
+    </nav>
+    <p class="small">AGPL-3.0 lisanslı açık kaynak · © NoneServer</p>
+  </div>
+</footer>
+<script src="/assets/site.js?v=adf3e1d0" defer></script>
+</body>
+</html>

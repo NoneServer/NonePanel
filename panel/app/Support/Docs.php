@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
  *   routes: accounts.index, accounts.create
  *   summary: Tek satırlık açıklama
  *   ---
- * Aynı dosyalar noneserver.com dokümantasyonunda da kullanılır. Dil dosyası yoksa Türkçesi gösterilir.
+ * Aynı dosyalardan nonepanel.noneserver.com kılavuzu üretilir (tools/site_build.py). Dil dosyası yoksa Türkçesi gösterilir.
  */
 final class Docs
 {

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nonepanel.noneserver.com/sitemap.xml

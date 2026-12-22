@@ -43,7 +43,6 @@
  "Sunucun, :br senin kuralların.": "Your server, :br your rules.",
  "Sunucuda :cmd ile kontrol et. Sayfa 5 saniyede bir yeniden dener.": "Check it on the server with :cmd. The page retries every 5 seconds.",
  "SFTP parolası :now gösteriliyor; panel saklamaz. Unutulursa hesap listesinden yenisini üretebilirsin.": "The SFTP password is shown :now; the panel doesn't store it. If it's lost, you can generate a new one from the account list.",
- "Dosyaları :dir klasörüne yükle. Alan adının DNS kaydı bu sunucunun IP'sini göstermeli; SSL ve DNS yönetimi sonraki adımlarda geliyor.": "Upload your files to the :dir folder. The domain's DNS record must point to this server's IP; SSL and DNS management are coming in the next steps.",
  "Onaylamak için :x yaz": "Type :x to confirm",
  "Sertifikalar şu an :env ile alınıyor; tarayıcılar bunlara güvenmez. Canlı siteler için ayarlardan Let's Encrypt'e geç.": "Certificates are currently issued by :env; browsers don't trust them. For live sites, switch to Let's Encrypt in the settings.",
  ":www adını da ekle": "Also include :www",
@@ -3085,5 +3084,6 @@
  "alıcı yok": "no recipients",
  "ileti başlığı okunamadı": "could not read the message headers",
  "saatlik gönderim sınırı doldu (:n alıcı/saat)": "hourly sending limit reached (:n recipients/hour)",
- "bir iletide en fazla :n alıcı olabilir": "a message can have at most :n recipients"
+ "bir iletide en fazla :n alıcı olabilir": "a message can have at most :n recipients",
+ "Dosyaları :dir klasörüne yükle. Alan adı bu sunucuyu gösterdiğinde (DNS kaydı ya da nameserver), SSL sertifikasını Alan adları → SSL sayfasından tek tıkla alabilirsin.": "Upload your files to the :dir folder. Once the domain points to this server (DNS record or nameservers), you can get an SSL certificate with one click on the Domains → SSL page."
 }

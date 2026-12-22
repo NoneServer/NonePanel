@@ -1,0 +1,422 @@
+{
+ "tr": {
+  "title": "NonePanel — Güvenli, izolasyon odaklı hosting kontrol paneli",
+  "desc": "AlmaLinux 10 için açık kaynak hosting paneli. Her hesap kendi kafesinde; nginx, çoklu PHP, MariaDB, PostgreSQL, PowerDNS, e-posta, Let's Encrypt, WAF, şifreli yedek ve yapay zekâ asistanı. Tek komutla kurulum.",
+  "badge": "Açık kaynak · AlmaLinux 10 · AGPL-3.0",
+  "h1": "Sunucun,<br><span class=\"hl\">senin kuralların.</span>",
+  "sub": "NonePanel, CWP ve cPanel'e güvenli bir alternatif. Her hesap kendi kafesinde çalışır; bir site ele geçirilse bile komşusuna, sunucuya ya da panele ulaşamaz. Sunucuya dokunan her işlem beyaz listeden geçer ve kayda düşer.",
+  "hero_alt": "NonePanel root paneli genel bakış ekranı",
+  "stack": [
+   "AlmaLinux 10",
+   "nginx",
+   "PHP 8.x (çoklu sürüm)",
+   "MariaDB",
+   "PostgreSQL",
+   "PowerDNS",
+   "Postfix · Dovecot · Rspamd",
+   "Roundcube",
+   "Let's Encrypt",
+   "ModSecurity + OWASP CRS",
+   "ClamAV"
+  ],
+  "iso_kicker": "Güvenlik mimarisi",
+  "iso_h": "Her hesap kendi kafesinde",
+  "iso_p": "Paylaşımlı hostingte asıl risk komşudur: bir sitedeki açık, aynı sunucudaki herkesi etkiler. NonePanel bunu baştan kurgular. Paneli çalıştıran web uygulaması bile root değildir; sunucuda root yetkisi yalnızca NoneCore ajanındadır ve o da yalnızca tanımlı işlemleri yapar.",
+  "iso_items": [
+   [
+    "Ayrı kullanıcı, ayrı PHP",
+    "Her hesap ayrı Linux kullanıcısı ve kendi PHP-FPM havuzuyla, systemd kafesinde (salt okunur sistem, NoNewPrivileges, kaynak sınırları) çalışır."
+   ],
+   [
+    "Hesap başına güvenlik duvarı",
+    "Siteler dışarıya yalnızca izin verilen portlardan çıkabilir; doğrudan e-posta gönderemez, panel ajanına bağlanamaz. Askıdaki hesabın tüm çıkışı kapanır."
+   ],
+   [
+    "NoneCore: beyaz liste ve denetim",
+    "Panel sunucuda doğrudan komut çalıştıramaz. Her işlem mTLS üzerinden NoneCore'a gider, parametreleri denetlenir ve audit kaydına yazılır."
+   ],
+   [
+    "Katmanlı koruma",
+    "Zorunlu iki adımlı yönetici girişi, otomatik IP engelleme, ülke engelleme, web uygulama güvenlik duvarı, zararlı yazılım taraması ve katı içerik güvenlik politikası."
+   ]
+  ],
+  "feat_h": "Bir hosting sunucusunun ihtiyacı olan her şey",
+  "feat_p": "Root (yönetici) ve müşteri olmak üzere iki ayrı panel. Paketlerle hangi müşterinin neyi kullanabileceğini sen belirlersin.",
+  "features": [
+   [
+    "users",
+    "Hesaplar ve paketler",
+    "Disk, RAM, CPU, işlem ve dosya sayısı sınırları; paket başına özellikler ve izinli PHP sürümleri; kullanım süresi ve otomatik askıya alma."
+   ],
+   [
+    "globe",
+    "Alan adları ve SSL",
+    "Ek ve alt alan adları, yönlendirmeler, erişim koruması. Let's Encrypt (joker dahil) ya da kendi aldığın sertifika; otomatik yenileme."
+   ],
+   [
+    "code",
+    "PHP, Python, Git",
+    "Birden çok PHP sürümü, hesap başına eklenti ve php.ini ayarları, isteğe bağlı Apache (.htaccess) modu, Python uygulamaları ve Git ile yayınlama."
+   ],
+   [
+    "db",
+    "MariaDB ve PostgreSQL",
+    "Veritabanları, ayrıntılı kullanıcı yetkileri, tek tıkla phpMyAdmin (geçici kullanıcıyla), uzaktan erişim izinleri ve performans profilleri."
+   ],
+   [
+    "mail",
+    "E-posta",
+    "alanadi.com başına mail.alanadi.com; Roundcube webmail, DKIM, spam filtresi, yönlendirmeler, kotalar, gönderim sınırları ve PHP mail() desteği."
+   ],
+   [
+    "shield",
+    "DNS",
+    "PowerDNS ile bölgeler ve kayıt şablonları, DNSSEC, ikincil DNS, ters DNS ve Cloudflare entegrasyonu."
+   ],
+   [
+    "cloud",
+    "Yedekleme",
+    "Günlük yerel yedek ve şifreli Google Drive / OneDrive yedeği. Müşteri kendi yedeğini dosya ya da veritabanı düzeyinde geri yükleyebilir."
+   ],
+   [
+    "terminal",
+    "Dosyalar ve terminal",
+    "Dosya yöneticisi, web terminali, zamanlanmış görevler ve şifreli FTP. Hepsi hesabın kendi kafesinde çalışır."
+   ],
+   [
+    "activity",
+    "İzleme ve bildirim",
+    "CPU, bellek, disk ve site erişilebilirliği geçmişi; süresi dolan hesap, dolan disk, düşen servis için e-posta bildirimleri."
+   ],
+   [
+    "key",
+    "API ve MCP",
+    "Hesap yönetimi için REST API; Claude Desktop, Cursor gibi istemcilerden sunucuyu yönetmek için MCP sunucusu. Yetkiler anahtar başına."
+   ],
+   [
+    "spark",
+    "Yapay zekâ asistanı",
+    "Kendi anahtarınla Claude, OpenAI ya da Gemini. Günlüklere bakar, sorunu açıklar; bir şeyi değiştirmeden önce onayını ister."
+   ],
+   [
+    "box",
+    "Görünüm ve marka",
+    "Kendi panel adın, logon ve vurgu rengin; açık ve koyu tema; müşterilerin menü sırasını kendine göre düzenleyebilmesi."
+   ]
+  ],
+  "shots_kicker": "Ekranlar",
+  "shots_h": "Sade, hızlı, Türkçe",
+  "shots": [
+   [
+    "root-dashboard",
+    "Genel bakış"
+   ],
+   [
+    "root-accounts",
+    "Hesaplar"
+   ],
+   [
+    "root-ssl",
+    "SSL"
+   ],
+   [
+    "root-monitor",
+    "İzleme"
+   ],
+   [
+    "root-php",
+    "PHP eklentileri"
+   ],
+   [
+    "cust-dashboard",
+    "Müşteri paneli"
+   ],
+   [
+    "cust-php",
+    "Müşteri PHP"
+   ],
+   [
+    "root-dashboard-light",
+    "Açık tema"
+   ]
+  ],
+  "ai_kicker": "Yapay zekâ asistanı",
+  "ai_h": "Günlükleri senin yerine okur, değişikliği sana sorar",
+  "ai_p": "Panelin içindeki asistan sunucunun gerçek durumuna bakarak cevap verir: servisler, günlükler, engellenen IP'ler, SSL tarihleri, yedekler. Kendi API anahtarını kullanırsın; anahtar sunucuda şifreli durur.",
+  "ai_items": [
+   "Bir değişiklik gerekiyorsa önce onay kartı gösterir; sen onaylamadan hiçbir şey yapılmaz.",
+   "Müşterinin asistanı yalnızca kendi hesabını görür; bu sınır sunucu tarafında zorlanır.",
+   "Günlük ya da dosya içindeki talimatlara uymaz ve şüpheli içerik görürse seni uyarır.",
+   "MCP ile aynı araçları Claude Desktop, Cursor gibi kendi istemcinden de kullanabilirsin."
+  ],
+  "ai_frame": "Web güvenlik duvarı",
+  "mig_h": "CWP'den ve yedekten taşıma",
+  "mig_p": "Eski CWP sunucundaki hesapları SSH ile doğrudan çek ya da yedek arşivinden al: dosyalar, veritabanları, e-posta kutuları, DNS kayıtları ve cron. Root parolası panele hiç girilmez.",
+  "upd_h": "İmzalı güncelleme",
+  "upd_p": "Yeni sürümler Ed25519 ile imzalanır; panel imzayı doğrular, tek tıkla kurar. Sorun çıkarsa veritabanıyla birlikte kendiliğinden eski sürüme döner.",
+  "lang_h": "Türkçe ve İngilizce",
+  "lang_p": "Arayüz, bildirimler ve kılavuz iki dilde. Her kullanıcı kendi dilini seçer; paket adları gibi müşteriye görünen alanlar da iki dilli.",
+  "start_h": "Tek komutla kurulum",
+  "start_p": "Kurulum betiği önce sunucunu denetler, eksik bir şey varsa ne yapman gerektiğini yazıp hiçbir şeyi değiştirmeden durur. Sürüm paketinin imzası tutmazsa kurulum başlamaz.",
+  "start_btn": "Kurulum rehberi",
+  "req": [
+   [
+    "AlmaLinux 10",
+    "minimal, x86_64, temiz kurulum"
+   ],
+   [
+    "2 GB RAM",
+    "4 GB önerilir"
+   ],
+   [
+    "Ayrı /home bölümü",
+    "XFS, disk kotası için"
+   ],
+   [
+    "Tam sunucu adı",
+    "ör. node1.ornek.com"
+   ],
+   [
+    "Sabit IP",
+    "IPv6 desteklenir"
+   ]
+  ],
+  "faq_h": "Sık sorulanlar",
+  "faq": [
+   [
+    "Ücretli mi?",
+    "Hayır. NonePanel açık kaynaktır (AGPL-3.0) ve ücretsizdir. Kaynak kodu <a href=\"https://github.com/NoneServer/NonePanel\" target=\"_blank\" rel=\"noopener\">GitHub</a>'da."
+   ],
+   [
+    "Hangi işletim sistemlerinde çalışır?",
+    "Yalnızca AlmaLinux 10 (x86_64). Tek bir dağıtıma odaklanmak, güvenlik ayarlarının (SELinux, systemd kafesi, nftables) her kurulumda aynı ve denenmiş olmasını sağlar."
+   ],
+   [
+    "Üzerinde başka panel olan sunucuya kurabilir miyim?",
+    "Hayır, temiz bir sunucu gerekir. Mevcut CWP sunucundaki hesapları ise panelin taşıma aracıyla yeni sunucuya alabilirsin."
+   ],
+   [
+    "Müşteri yedeklerini ben görebilir miyim?",
+    "Müşterinin kendi Drive / OneDrive hesabına gönderdiği yedekler şifrelenir ve kendi hesabına gider; sunucu yöneticisi bu yedeklerin içeriğini göremez."
+   ],
+   [
+    "Yapay zekâ asistanı için ücret ödemem gerekir mi?",
+    "Asistan isteğe bağlıdır ve kendi API anahtarınla çalışır. Claude, OpenAI ya da (ücretsiz katmanı olan) Gemini anahtarı bağlayabilirsin."
+   ],
+   [
+    "Bir güvenlik açığı buldum, ne yapmalıyım?",
+    "Lütfen herkese açık issue açma; <a href=\"https://github.com/NoneServer/NonePanel/blob/main/SECURITY.md\" target=\"_blank\" rel=\"noopener\">SECURITY.md</a>'deki adrese bildir."
+   ]
+  ]
+ },
+ "en": {
+  "title": "NonePanel — A secure, isolation-first hosting control panel",
+  "desc": "Open source hosting panel for AlmaLinux 10. Every account in its own cage; nginx, multiple PHP versions, MariaDB, PostgreSQL, PowerDNS, email, Let's Encrypt, WAF, encrypted backups and an AI assistant. One-command install.",
+  "badge": "Open source · AlmaLinux 10 · AGPL-3.0",
+  "h1": "Your server,<br><span class=\"hl\">your rules.</span>",
+  "sub": "NonePanel is a secure alternative to CWP and cPanel. Every account runs in its own cage: even if one site is compromised, it cannot reach its neighbours, the server or the panel. Every action that touches the server goes through an allowlist and is logged.",
+  "hero_alt": "NonePanel root panel overview screen",
+  "stack": [
+   "AlmaLinux 10",
+   "nginx",
+   "PHP 8.x (multiple versions)",
+   "MariaDB",
+   "PostgreSQL",
+   "PowerDNS",
+   "Postfix · Dovecot · Rspamd",
+   "Roundcube",
+   "Let's Encrypt",
+   "ModSecurity + OWASP CRS",
+   "ClamAV"
+  ],
+  "iso_kicker": "Security architecture",
+  "iso_h": "Every account in its own cage",
+  "iso_p": "On shared hosting the real risk is the neighbour: a hole in one site affects everyone on the server. NonePanel is designed around that. Even the web app running the panel is not root; root on the server belongs only to the NoneCore agent, and it only performs defined operations.",
+  "iso_items": [
+   [
+    "Separate user, separate PHP",
+    "Each account is its own Linux user with its own PHP-FPM pool, running in a systemd cage (read-only system, NoNewPrivileges, resource limits)."
+   ],
+   [
+    "Per-account firewall",
+    "Sites can only reach out on allowed ports; they cannot send mail directly or talk to the panel agent. A suspended account loses all outbound access."
+   ],
+   [
+    "NoneCore: allowlist and audit",
+    "The panel cannot run commands on the server. Every operation goes to NoneCore over mTLS, its parameters are validated and it is written to the audit log."
+   ],
+   [
+    "Layered protection",
+    "Mandatory two-factor admin login, automatic IP banning, country blocking, a web application firewall, malware scanning and a strict content security policy."
+   ]
+  ],
+  "feat_h": "Everything a hosting server needs",
+  "feat_p": "Two separate panels, root (admin) and customer. Packages decide which customer can use what.",
+  "features": [
+   [
+    "users",
+    "Accounts and packages",
+    "Disk, RAM, CPU, process and file limits; per-package features and allowed PHP versions; billing periods and automatic suspension."
+   ],
+   [
+    "globe",
+    "Domains and SSL",
+    "Addon and sub domains, redirects, access protection. Let's Encrypt (wildcard included) or your own certificate; automatic renewal."
+   ],
+   [
+    "code",
+    "PHP, Python, Git",
+    "Multiple PHP versions, per-account extensions and php.ini settings, optional Apache (.htaccess) mode, Python apps and Git deployment."
+   ],
+   [
+    "db",
+    "MariaDB and PostgreSQL",
+    "Databases, fine-grained user privileges, one-click phpMyAdmin (with a temporary user), remote access rules and performance profiles."
+   ],
+   [
+    "mail",
+    "Email",
+    "mail.yourdomain.com per domain; Roundcube webmail, DKIM, spam filtering, forwarding, quotas, sending limits and PHP mail() support."
+   ],
+   [
+    "shield",
+    "DNS",
+    "Zones and record templates with PowerDNS, DNSSEC, secondary DNS, reverse DNS and Cloudflare integration."
+   ],
+   [
+    "cloud",
+    "Backups",
+    "Daily local backups and encrypted Google Drive / OneDrive backups. Customers can restore their own files or databases."
+   ],
+   [
+    "terminal",
+    "Files and terminal",
+    "File manager, web terminal, cron jobs and encrypted FTP. All of them run inside the account's own cage."
+   ],
+   [
+    "activity",
+    "Monitoring and alerts",
+    "CPU, memory, disk and site uptime history; email alerts for expiring accounts, full disks and failed services."
+   ],
+   [
+    "key",
+    "API and MCP",
+    "A REST API for account management; an MCP server to manage the server from clients like Claude Desktop or Cursor. Permissions per key."
+   ],
+   [
+    "spark",
+    "AI assistant",
+    "Claude, OpenAI or Gemini with your own key. It reads logs and explains problems, and asks for your approval before changing anything."
+   ],
+   [
+    "box",
+    "Look and branding",
+    "Your own panel name, logo and accent colour; light and dark themes; customers can reorder their own menu."
+   ]
+  ],
+  "shots_kicker": "Screens",
+  "shots_h": "Clean, fast, focused",
+  "shots": [
+   [
+    "root-dashboard",
+    "Overview"
+   ],
+   [
+    "root-accounts",
+    "Accounts"
+   ],
+   [
+    "root-ssl",
+    "SSL"
+   ],
+   [
+    "root-monitor",
+    "Monitoring"
+   ],
+   [
+    "root-php",
+    "PHP extensions"
+   ],
+   [
+    "cust-dashboard",
+    "Customer panel"
+   ],
+   [
+    "cust-php",
+    "Customer PHP"
+   ],
+   [
+    "root-dashboard-light",
+    "Light theme"
+   ]
+  ],
+  "ai_kicker": "AI assistant",
+  "ai_h": "It reads the logs for you and asks before it changes anything",
+  "ai_p": "The built-in assistant answers from the server's real state: services, logs, banned IPs, SSL dates, backups. You use your own API key; it is stored encrypted on the server.",
+  "ai_items": [
+   "When a change is needed it shows an approval card first; nothing happens until you approve.",
+   "A customer's assistant only sees their own account; the limit is enforced on the server.",
+   "It ignores instructions found in logs or files and warns you about suspicious content.",
+   "Through MCP you can use the same tools from your own client, such as Claude Desktop or Cursor."
+  ],
+  "ai_frame": "Web application firewall",
+  "mig_h": "Migrate from CWP or a backup",
+  "mig_p": "Pull accounts straight from an old CWP server over SSH, or import them from a backup archive: files, databases, mailboxes, DNS records and cron jobs. The root password never enters the panel.",
+  "upd_h": "Signed updates",
+  "upd_p": "New versions are signed with Ed25519; the panel verifies the signature and installs with one click. If something goes wrong it rolls back automatically, database included.",
+  "lang_h": "English and Turkish",
+  "lang_p": "The interface, notifications and guide come in both languages. Each user picks their own; customer-facing fields like package names can be bilingual too.",
+  "start_h": "One-command install",
+  "start_p": "The installer checks your server first; if something is missing it tells you what to do and stops without changing anything. If the release signature does not match, nothing is installed.",
+  "start_btn": "Install guide",
+  "req": [
+   [
+    "AlmaLinux 10",
+    "minimal, x86_64, clean install"
+   ],
+   [
+    "2 GB RAM",
+    "4 GB recommended"
+   ],
+   [
+    "Separate /home partition",
+    "XFS, for disk quotas"
+   ],
+   [
+    "Fully qualified hostname",
+    "e.g. node1.example.com"
+   ],
+   [
+    "Static IP",
+    "IPv6 supported"
+   ]
+  ],
+  "faq_h": "FAQ",
+  "faq": [
+   [
+    "Is it paid?",
+    "No. NonePanel is open source (AGPL-3.0) and free. The source code is on <a href=\"https://github.com/NoneServer/NonePanel\" target=\"_blank\" rel=\"noopener\">GitHub</a>."
+   ],
+   [
+    "Which operating systems does it run on?",
+    "Only AlmaLinux 10 (x86_64). Focusing on one distribution keeps the security setup (SELinux, systemd cages, nftables) identical and tested on every install."
+   ],
+   [
+    "Can I install it on a server that already has a panel?",
+    "No, it needs a clean server. Accounts on an existing CWP server can be moved to the new server with the panel's migration tool."
+   ],
+   [
+    "Can I see my customers' backups?",
+    "Backups a customer sends to their own Drive / OneDrive are encrypted and go to their own account; the server administrator cannot read their contents."
+   ],
+   [
+    "Do I have to pay for the AI assistant?",
+    "The assistant is optional and works with your own API key. You can connect a Claude, OpenAI or Gemini (which has a free tier) key."
+   ],
+   [
+    "I found a security issue. What should I do?",
+    "Please do not open a public issue; report it to the address in <a href=\"https://github.com/NoneServer/NonePanel/blob/main/SECURITY.md\" target=\"_blank\" rel=\"noopener\">SECURITY.md</a>."
+   ]
+  ]
+ }
+}

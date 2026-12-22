@@ -18,7 +18,7 @@ curl -fsSLO https://nonepanel.noneserver.com/install.sh
 sh install.sh
 ```
 
-Gereksinimler, portlar, ilk ayarlar ve sorun giderme: [docs/KURULUM.md](docs/KURULUM.md) · English: [docs/INSTALL.md](docs/INSTALL.md) · Tanıtım: <https://noneserver.com/nonepanel>
+Gereksinimler, portlar, ilk ayarlar ve sorun giderme: [docs/KURULUM.md](docs/KURULUM.md) · English: [docs/INSTALL.md](docs/INSTALL.md) · Tanıtım ve kullanım kılavuzu: <https://nonepanel.noneserver.com>
 
 Kısaca: AlmaLinux 10 (x86_64), en az 2 GB RAM, **ayrı XFS `/home` bölümü** (disk kotası için),
 FQDN sunucu adı, sabit IP. Kurulum betiği sürümün imzasını doğrular; imza tutmazsa hiçbir şey kurmaz.

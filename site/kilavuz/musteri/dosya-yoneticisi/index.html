@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dosya yöneticisi · Müşteri paneli · NonePanel</title>
+<meta name="description" content="Dosya düzenleme, yükleme, indirme, taşıma, izinler, zip/tar.gz arşivleme ve açma.">
+<link rel="canonical" href="https://nonepanel.noneserver.com/kilavuz/musteri/dosya-yoneticisi/"><link rel="alternate" hreflang="tr" href="https://nonepanel.noneserver.com/kilavuz/musteri/dosya-yoneticisi/"><link rel="alternate" hreflang="en" href="https://nonepanel.noneserver.com/en/guide/customer/dosya-yoneticisi/">
+<meta property="og:type" content="website"><meta property="og:title" content="Dosya yöneticisi · Müşteri paneli · NonePanel">
+<meta property="og:description" content="Dosya düzenleme, yükleme, indirme, taşıma, izinler, zip/tar.gz arşivleme ve açma."><meta property="og:url" content="https://nonepanel.noneserver.com/kilavuz/musteri/dosya-yoneticisi/">
+<meta property="og:image" content="https://nonepanel.noneserver.com/assets/img/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0E0D16">
+<link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=adf3e1d0">
+<script src="/assets/theme.js?v=adf3e1d0"></script>
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/" aria-label="NonePanel"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#14121F"/><circle cx="32" cy="32" r="17" fill="none" stroke="#F0353D" stroke-width="7"/><rect x="25" y="27" width="14" height="3.5" rx="1.75" fill="#fff"/><rect x="25" y="34" width="9" height="3.5" rx="1.75" fill="#fff" opacity=".6"/></svg><span class="wm">n<b>O</b>ne<span>panel</span></span></a>
+    <nav class="nav" id="nav"><a href="/#ozellikler">Özellikler</a><a href="/kurulum/">Kurulum</a><a href="/kilavuz/" aria-current="page">Kılavuz</a><a href="https://github.com/NoneServer/NonePanel" target="_blank" rel="noopener" class="gh"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg><span>GitHub</span></a></nav>
+    <div class="tools">
+      <a class="btn ghost sm" href="/en/guide/customer/dosya-yoneticisi/" hreflang="en">EN</a>
+      <button class="btn ghost sm ic" type="button" data-theme-toggle aria-label="Temayı değiştir"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button>
+      <button class="btn ghost sm ic menu-btn" type="button" data-menu aria-label="Menü" aria-controls="nav" aria-expanded="false"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="wrap docs">
+  <aside class="side" id="side"><label class="search"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" placeholder="Kılavuzda ara…" data-search="tr" aria-label="Kılavuzda ara…"></label><div class="results" hidden></div><nav class="side-nav" data-current="dosya-yoneticisi"><div class="side-switch"><a href="/kilavuz/root/">Root</a><a href="/kilavuz/musteri/" class=on>Müşteri</a></div><div class="side-sec"><div class="side-h">Başlangıç</div><a href="/kilavuz/musteri/baslangic/" data-slug="baslangic">Panele giriş ve genel bakış</a><a href="/kilavuz/musteri/parola-guvenlik/" data-slug="parola-guvenlik">Parola ve güvenlik</a></div><div class="side-sec"><div class="side-h">Siteler</div><a href="/kilavuz/musteri/istatistikler/" data-slug="istatistikler">Ziyaretçi istatistikleri</a><a href="/kilavuz/musteri/alan-adlari/" data-slug="alan-adlari">Alan adları ve SSL</a><a href="/kilavuz/musteri/yonlendirmeler/" data-slug="yonlendirmeler">Yönlendirmeler</a><a href="/kilavuz/musteri/erisim-korumasi/" data-slug="erisim-korumasi">Erişim koruması (klasör parolası ve hotlink)</a><a href="/kilavuz/musteri/apache/" data-slug="apache">Apache modu (.htaccess)</a><a href="/kilavuz/musteri/ip-engelleme/" data-slug="ip-engelleme">IP engelleme ve hata sayfaları</a><a href="/kilavuz/musteri/php/" data-slug="php">PHP sürümü</a><a href="/kilavuz/musteri/dns/" data-slug="dns">DNS kayıtları</a></div><div class="side-sec"><div class="side-h">Alan adları</div><a href="/kilavuz/musteri/eposta/" data-slug="eposta">E-posta</a></div><div class="side-sec"><div class="side-h">Veritabanları</div><a href="/kilavuz/musteri/veritabanlari/" data-slug="veritabanlari">MySQL veritabanları ve phpMyAdmin</a><a href="/kilavuz/musteri/postgresql/" data-slug="postgresql">PostgreSQL</a></div><div class="side-sec"><div class="side-h">Dosyalar</div><a href="/kilavuz/musteri/dosya-yoneticisi/" data-slug="dosya-yoneticisi">Dosya yöneticisi</a><a href="/kilavuz/musteri/ftp/" data-slug="ftp">FTP hesapları</a><a href="/kilavuz/musteri/terminal/" data-slug="terminal">Terminal</a></div><div class="side-sec"><div class="side-h">Uygulamalar</div><a href="/kilavuz/musteri/python-uygulamalari/" data-slug="python-uygulamalari">Python uygulamaları</a><a href="/kilavuz/musteri/git/" data-slug="git">Git ile yayınlama</a><a href="/kilavuz/musteri/zamanlanmis-gorevler/" data-slug="zamanlanmis-gorevler">Zamanlanmış görevler (cron)</a></div><div class="side-sec"><div class="side-h">Yedekler</div><a href="/kilavuz/musteri/yedekler/" data-slug="yedekler">Yedekler ve geri yükleme</a><a href="/kilavuz/musteri/bulut-yedek/" data-slug="bulut-yedek">Kendi Drive / OneDrive yedeğim</a></div><div class="side-sec"><div class="side-h">Güvenlik</div><a href="/kilavuz/musteri/virus-taramasi/" data-slug="virus-taramasi">Virüs taraması</a></div><div class="side-sec"><div class="side-h">Yardım</div><a href="/kilavuz/musteri/asistan/" data-slug="asistan">Yapay zekâ asistanı</a><a href="/kilavuz/musteri/destek/" data-slug="destek">Destek</a></div></nav></aside>
+  <main id="main" class="doc">
+    <div class="crumb"><a href="/kilavuz/">Kılavuz</a> / <a href="/kilavuz/musteri/">Müşteri paneli</a> / Dosyalar</div>
+    <h1>Dosya yöneticisi</h1>
+    <p class="lead">Dosya düzenleme, yükleme, indirme, taşıma, izinler, zip/tar.gz arşivleme ve açma.</p>
+    <article class="md"><p>Sitenin dosyaları. Düzenle, yükle, indir, arşivle ya da arşiv aç; tüm işlemler hesabının izinleriyle yapılır ve ana klasörünün dışına çıkılamaz.</p>
+<h2 id="gezinme">Gezinme</h2>
+<p><strong>Konum</strong> satırı bulunduğun klasörü gösterir; klasör adlarına tıklayarak yukarı çıkabilir, <strong>Ana klasöre dön</strong> ile başa dönebilirsin. Sitenin dosyaları genellikle <code>public_html</code> içindedir.</p>
+<ul>
+<li><strong>Gizli dosyalar:</strong> <code>.htaccess</code>, <code>.env</code>, <code>.user.ini</code> gibi noktayla başlayan dosyaları gösterir.</li>
+<li><strong>Bu klasörde ara</strong>, <strong>Yenile</strong>.</li>
+</ul>
+<h2 id="olusturmak-ve-duzenlemek">Oluşturmak ve düzenlemek</h2>
+<ul>
+<li><strong>Yeni klasör</strong>, <strong>Yeni dosya</strong>.</li>
+<li>Bir metin dosyasının adına ya da <strong>Düzenle</strong>'ye tıkla → düzenle → <strong>Kaydet</strong>.</li>
+<li>Sen düzenlerken dosya başka yerden değiştiyse (SFTP ya da siten) uyarı çıkar; <strong>Yine de kaydet</strong> o değişikliği kaybettirir.</li>
+</ul>
+<h2 id="yuklemek-ve-indirmek">Yüklemek ve indirmek</h2>
+<ul>
+<li><strong>Yükle</strong> ya da dosyaları sayfaya <strong>sürükleyip bırak</strong>. <strong>Aynı adlı dosyaların üzerine yaz</strong> seçeneği.</li>
+<li>Bir <strong>zip</strong> ya da <strong>tar.gz</strong> yükleyince "Şimdi açmak ister misin?" diye sorulur.</li>
+<li>Dosya satırındaki <strong>İndir</strong>. Klasörü indirmek için önce <strong>Arşivle</strong>.</li>
+</ul>
+<h2 id="secerek-toplu-islem">Seçerek toplu işlem</h2>
+<p>Satırların başındaki kutularla seç (<strong>Tümünü seç</strong>):</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Düğme</th>
+<th>Ne yapar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Taşı / Kopyala</td>
+<td>Hedef klasöre (ana klasöre göre yol; klasör var olmalı).</td>
+</tr>
+<tr>
+<td>Arşivle</td>
+<td>Seçilenleri bir zip dosyasında toplar.</td>
+</tr>
+<tr>
+<td>İzinler</td>
+<td>Dosyalar için genelde <strong>644</strong>, klasörler için <strong>755</strong>. 777 ve 666 gibi herkesin yazabileceği izinler verilemez.</td>
+</tr>
+<tr>
+<td>Sil</td>
+<td><strong>Kalıcı olarak</strong> siler; geri alınamaz. Yedekten dönebilirsin (<a href="/kilavuz/musteri/yedekler/">Yedekler</a>).</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tek öğede <strong>Yeniden adlandır</strong>. Zip/tar.gz satırında <strong>Arşivi aç</strong>: hedef klasörü seç. Arşivdeki sembolik bağlantılar ve klasör dışına çıkmaya çalışan girdiler güvenlik için atlanır.</p>
+<p><strong>Güvenlik kuralları:</strong> herkesin yazabileceği izinler (ör. 777, 666) verilemez. Ana klasördeki <code>public_html</code>, <code>logs</code>, <code>tmp</code>, <code>apps</code> ve <code>.ssh</code> klasörleri panel tarafından kullanılır; silinemez, taşınamaz ve izinleri değiştirilemez (içlerindeki dosyalar serbest).</p></article>
+    <p class="src"><a href="https://github.com/NoneServer/NonePanel/blob/main/panel/resources/docs/tr/user/dosya-yoneticisi.md" target="_blank" rel="noopener"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg>Bu sayfayı GitHub'da gör</a></p>
+    <nav class="pn"><a class="prev" href="/kilavuz/musteri/postgresql/"><small>Önceki</small>PostgreSQL</a><a class="next" href="/kilavuz/musteri/ftp/"><small>Sonraki</small>FTP hesapları</a></nav>
+  </main>
+  <aside class="toc"><div class="side-h">Bu sayfada</div><a href="#gezinme" class="l2">Gezinme</a><a href="#olusturmak-ve-duzenlemek" class="l2">Oluşturmak ve düzenlemek</a><a href="#yuklemek-ve-indirmek" class="l2">Yüklemek ve indirmek</a><a href="#secerek-toplu-islem" class="l2">Seçerek toplu işlem</a></aside>
+</div>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><a class="brand" href="/"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#14121F"/><circle cx="32" cy="32" r="17" fill="none" stroke="#F0353D" stroke-width="7"/><rect x="25" y="27" width="14" height="3.5" rx="1.75" fill="#fff"/><rect x="25" y="34" width="9" height="3.5" rx="1.75" fill="#fff" opacity=".6"/></svg><span class="wm">n<b>O</b>ne<span>panel</span></span></a><p>Güvenli, izolasyon odaklı hosting kontrol paneli.</p></div>
+    <nav>
+      <a href="/kurulum/">Kurulum</a><a href="/kilavuz/">Kılavuz</a>
+      <a href="https://github.com/NoneServer/NonePanel" target="_blank" rel="noopener">GitHub</a><a href="https://noneserver.com" target="_blank" rel="noopener">noneserver.com</a>
+    </nav>
+    <p class="small">AGPL-3.0 lisanslı açık kaynak · © NoneServer</p>
+  </div>
+</footer>
+<script src="/assets/site.js?v=adf3e1d0" defer></script>
+</body>
+</html>

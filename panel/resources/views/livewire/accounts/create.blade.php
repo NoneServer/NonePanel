@@ -21,7 +21,7 @@
                 <x-copy-field label="Müşteri paneli" :value="\App\Support\Panel::userUrl()" />
             </div>
             <div class="mt-4 rounded-xl p-3.5 text-[13px]" style="background:var(--info-soft);color:var(--text)">
-                {!! \App\Support\Locale::html('Dosyaları :dir klasörüne yükle. Alan adının DNS kaydı bu sunucunun IP\'sini göstermeli; SSL ve DNS yönetimi sonraki adımlarda geliyor.', ['dir' => '<span class="font-mono">public_html</span>']) !!}
+                {!! \App\Support\Locale::html('Dosyaları :dir klasörüne yükle. Alan adı bu sunucuyu gösterdiğinde (DNS kaydı ya da nameserver), SSL sertifikasını Alan adları → SSL sayfasından tek tıkla alabilirsin.', ['dir' => '<span class="font-mono">public_html</span>']) !!}
             </div>
             <div class="mt-6 flex flex-wrap justify-end gap-2.5">
                 <button type="button" wire:click="another" class="np-btn">{{ __('Bir hesap daha') }}</button>

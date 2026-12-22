@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NonePanel kurulumu · NonePanel</title>
+<meta name="description" content="AlmaLinux 10 üzerine NonePanel kurulumu: gereksinimler, portlar, tek komutla kurulum, ilk ayarlar ve sorun giderme.">
+<link rel="canonical" href="https://nonepanel.noneserver.com/kurulum/"><link rel="alternate" hreflang="tr" href="https://nonepanel.noneserver.com/kurulum/"><link rel="alternate" hreflang="en" href="https://nonepanel.noneserver.com/en/install/">
+<meta property="og:type" content="website"><meta property="og:title" content="NonePanel kurulumu · NonePanel">
+<meta property="og:description" content="AlmaLinux 10 üzerine NonePanel kurulumu: gereksinimler, portlar, tek komutla kurulum, ilk ayarlar ve sorun giderme."><meta property="og:url" content="https://nonepanel.noneserver.com/kurulum/">
+<meta property="og:image" content="https://nonepanel.noneserver.com/assets/img/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0E0D16">
+<link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=adf3e1d0">
+<script src="/assets/theme.js?v=adf3e1d0"></script>
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/" aria-label="NonePanel"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#14121F"/><circle cx="32" cy="32" r="17" fill="none" stroke="#F0353D" stroke-width="7"/><rect x="25" y="27" width="14" height="3.5" rx="1.75" fill="#fff"/><rect x="25" y="34" width="9" height="3.5" rx="1.75" fill="#fff" opacity=".6"/></svg><span class="wm">n<b>O</b>ne<span>panel</span></span></a>
+    <nav class="nav" id="nav"><a href="/#ozellikler">Özellikler</a><a href="/kurulum/" aria-current="page">Kurulum</a><a href="/kilavuz/">Kılavuz</a><a href="https://github.com/NoneServer/NonePanel" target="_blank" rel="noopener" class="gh"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg><span>GitHub</span></a></nav>
+    <div class="tools">
+      <a class="btn ghost sm" href="/en/install/" hreflang="en">EN</a>
+      <button class="btn ghost sm ic" type="button" data-theme-toggle aria-label="Temayı değiştir"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button>
+      <button class="btn ghost sm ic menu-btn" type="button" data-menu aria-label="Menü" aria-controls="nav" aria-expanded="false"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="wrap docs nosidebar">
+  <main id="main" class="doc">
+    <h1>NonePanel kurulumu</h1>
+    <article class="md"><p>Bu belge NonePanel'i boş bir sunucuya kurmayı, ilk ayarları ve sorun gidermeyi anlatır.</p>
+<blockquote class="note">
+<p>NonePanel şu an <strong>0.x (geliştirme) sürümünde</strong>. Müşteri barındırmadan önce bir deneme sunucusunda kur ve dene.</p>
+</blockquote>
+<h2 id="1-gereksinimler">1. Gereksinimler</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>Gerekli</th>
+<th>Not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>İşletim sistemi</td>
+<td><strong>AlmaLinux 10</strong> (minimal), x86_64</td>
+<td>Temiz kurulum. Üzerinde başka panel (CWP, cPanel, Plesk, DirectAdmin, CyberPanel…) olmamalı</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td>2 çekirdek</td>
+<td>Daha azı uyarı verir</td>
+</tr>
+<tr>
+<td>RAM</td>
+<td><strong>en az 2 GB</strong></td>
+<td>4 GB önerilir; e-posta ve virüs taraması açılacaksa 4 GB+</td>
+</tr>
+<tr>
+<td>Disk</td>
+<td><code>/</code> için en az 10 GB boş</td>
+<td>Hesapların dosyaları <code>/home</code>'da durur</td>
+</tr>
+<tr>
+<td><strong>/home</strong></td>
+<td><strong>Ayrı bölüm, XFS</strong></td>
+<td>Hesap disk kotası için şart. İşletim sistemini kurarken bölümlendirmede <code>/home</code>'u ayrı oluştur. Sağlayıcının hazır imajında yoksa özel bölümlendirme seç ya da destekten iste</td>
+</tr>
+<tr>
+<td>Sunucu adı</td>
+<td>Tam ad (FQDN), ör. <code>node1.ornek.com</code></td>
+<td><code>hostnamectl set-hostname node1.ornek.com</code></td>
+</tr>
+<tr>
+<td>IP</td>
+<td>Sabit</td>
+<td>Ek IP'ler sonradan panelden eklenir; IPv6 desteklenir</td>
+</tr>
+<tr>
+<td>SELinux</td>
+<td>Enforcing</td>
+<td>AlmaLinux'ta varsayılan; kapatma</td>
+</tr>
+<tr>
+<td>Bağlantı</td>
+<td>İnternete çıkış</td>
+<td>Kurulum ve güncellemeler paketleri indirir</td>
+</tr>
+</tbody>
+</table></div>
+<p>Kurulum betiği bunların hepsini kurmadan önce denetler (<strong>ön kontrol</strong>). Engelleyici bir eksik varsa ne yapılacağını yazıp durur; hiçbir şeyi değiştirmez. Yalnızca denetlemek için kurulumdan önce de çalıştırabilirsin (bkz. 3. adım).</p>
+<h3 id="portlar">Portlar</h3>
+<p>Sağlayıcının kendi güvenlik duvarı ya da güvenlik grubu varsa bu portları orada da aç. Sunucunun kendi güvenlik duvarını kurulum ve panel ayarlar.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Port</th>
+<th>Ne için</th>
+<th>Ne zaman</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>22/tcp</td>
+<td>SSH (port panelden değiştirilebilir)</td>
+<td>her zaman</td>
+</tr>
+<tr>
+<td>80, 443/tcp</td>
+<td>Siteler, Let's Encrypt</td>
+<td>her zaman</td>
+</tr>
+<tr>
+<td>4643/tcp</td>
+<td>Root (yönetici) paneli</td>
+<td>her zaman</td>
+</tr>
+<tr>
+<td>4644/tcp</td>
+<td>Müşteri paneli</td>
+<td>her zaman</td>
+</tr>
+<tr>
+<td>53/tcp+udp</td>
+<td>DNS (alan adlarını bu sunucuda tutacaksan)</td>
+<td>her zaman</td>
+</tr>
+<tr>
+<td>25, 465, 587/tcp</td>
+<td>E-posta alma ve gönderme</td>
+<td>E-posta bileşeni kurulunca</td>
+</tr>
+<tr>
+<td>993, 995 (143, 110)/tcp</td>
+<td>IMAP, POP3</td>
+<td>E-posta bileşeni kurulunca</td>
+</tr>
+<tr>
+<td>21, 30000–30100/tcp</td>
+<td>FTP (yalnızca şifreli)</td>
+<td>FTP bileşeni kurulunca</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote class="note">
+<p>Birçok bulut sağlayıcı dışarı giden <strong>25</strong> numaralı portu kapalı tutar. Sunucudan e-posta gönderecekseniz sağlayıcıdan açılmasını isteyin.</p>
+</blockquote>
+<h2 id="2-kurmadan-once-dns">2. Kurmadan önce DNS</h2>
+<ul>
+<li><strong>Sunucu adı</strong> (ör. <code>node1.ornek.com</code>) için DNS'te sunucunun IP'sini gösteren bir <strong>A kaydı</strong> oluştur. Panel sertifikası (Let's Encrypt) ve e-posta bunu kullanır.</li>
+<li>E-posta gönderecekseniz sağlayıcının panelinden IP'nin <strong>ters DNS (PTR)</strong> kaydını sunucu adına ayarlat.</li>
+<li>Alan adlarının DNS'ini bu sunucuda tutacaksan <code>ns1.ornek.com</code> ve <code>ns2.ornek.com</code> adlarını alan adı firmasında <strong>glue (alt sunucu) kaydı</strong> olarak sunucunun IP'leriyle tanımla. Kurulumdan sonra panelde de aynı adları gir (DNS → Nameserver ayarları).</li>
+</ul>
+<p>Bunlar kurulumu engellemez; sonradan da yapılabilir.</p>
+<h2 id="3-kurulum">3. Kurulum</h2>
+<p>Sunucuya <strong>root</strong> olarak bağlan (SSH) ve şunu çalıştır:</p>
+<div class="code"><button class="cp" type="button" aria-label="copy"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><pre><code class="language-bash">cd /usr/local/src
+curl -fsSLO https://nonepanel.noneserver.com/install.sh
+sh install.sh
+</code></pre></div>
+<p>Betik şunları yapar:</p>
+<ol>
+<li>Sistemi denetler (root, AlmaLinux 10, x86_64).</li>
+<li>Son sürümün bilgisini indirir ve <strong>imzasını doğrular</strong>. Her NonePanel sürümü geliştiricinin çevrimdışı tuttuğu anahtarla imzalanır; imza tutmazsa ya da paket değiştirilmişse (boyut, SHA-256) kurulum hiçbir şey yapmadan durur.</li>
+<li>Paketi <code>/usr/local/src/nonepanel-&lt;sürüm&gt;</code> altına açar ve kurulumu başlatır.</li>
+</ol>
+<p>Kurulum 10–20 dakika sürer (bağlantı hızına göre). Adımlar ekranda ve <code>/var/log/nonepanel/install-&lt;zaman&gt;.log</code> dosyasında görünür:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Adım</th>
+<th>Ne yapar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ön kontrol</td>
+<td>Yukarıdaki gereksinimler</td>
+</tr>
+<tr>
+<td>NoneCore</td>
+<td>Sunucu ajanı (root olarak yalnızca izinli işlemleri yapan servis) ve <code>nonepanel</code> komutu</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>/home</code> disk kotası</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Panel ile NoneCore arasındaki sertifikalar</td>
+</tr>
+<tr>
+<td>30</td>
+<td>Web sunucusu (nginx), PHP, MariaDB, panel, güvenlik duvarı</td>
+</tr>
+<tr>
+<td>35</td>
+<td>Panel kodu</td>
+</tr>
+<tr>
+<td>40</td>
+<td>Hesap altyapısı (kafes, kaynak sınırları, SFTP)</td>
+</tr>
+<tr>
+<td>45–65</td>
+<td>Zamanlanmış işler, SSL, phpMyAdmin, DNS (PowerDNS), yedekleme</td>
+</tr>
+<tr>
+<td>Doğrulama</td>
+<td>40'a yakın denetim; sorun varsa <code>[FAIL]</code> olarak yazar</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="yeniden-baslatma-istegi">Yeniden başlatma isteği</h3>
+<p><code>/home</code> kotası ilk kez açılıyorsa kurulum <strong>"/home kotası yeniden başlatmadan sonra açılacak"</strong> deyip durur. Sunucuyu yeniden başlat ve kaldığı yerden devam et:</p>
+<div class="code"><button class="cp" type="button" aria-label="copy"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><pre><code class="language-bash">reboot
+# yeniden bağlanınca:
+cd /usr/local/src/nonepanel-*/ &amp;&amp; ./installer/install.sh --from=20
+</code></pre></div>
+<h3 id="yonetici-hesabi">Yönetici hesabı</h3>
+<p>Kurulumun sonunda panel yöneticisi sorulur (ad, e-posta, parola). Atladıysan ya da <code>--yes</code> ile kurduysan sonradan oluştur:</p>
+<div class="code"><button class="cp" type="button" aria-label="copy"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><pre><code class="language-bash">cd /opt/nonepanel/panel &amp;&amp; sudo -u nonepanel php84 artisan panel:admin-create
+</code></pre></div>
+<h3 id="secenekler">Seçenekler</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sh install.sh --yes</code></td>
+<td>Soru sormaz (yönetici oluşturmayı atlar)</td>
+</tr>
+<tr>
+<td><code>./installer/install.sh --from=40</code></td>
+<td>Paket klasöründen, belirli adımdan devam (adımlar tekrar çalıştırılabilir)</td>
+</tr>
+<tr>
+<td><code>NP_BASE=https://ayna.ornek.com/nonepanel sh install.sh</code></td>
+<td>Sürüm bilgisini başka bir adresten (ayna) al; imza yine denetlenir</td>
+</tr>
+<tr>
+<td><code>NP_FILE=/root/nonepanel-0.2.0.tar.gz sh install.sh</code></td>
+<td>İnternetten indirmeden, sunucudaki paketle kur. Yanında <code>nonepanel.json</code> ve <code>nonepanel.json.sig</code> varsa imza denetlenir</td>
+</tr>
+</tbody>
+</table></div>
+<p>Kurmadan yalnızca ön kontrol: paketi açtıktan sonra <code>bash installer/preflight.sh</code>; kurulumdan sonra <code>nonepanel preflight</code>.</p>
+<h2 id="4-i-lk-giris">4. İlk giriş</h2>
+<ol>
+<li>Kurulumun sonunda yazılan adresi aç: <code>https://SUNUCU_IP:4643</code>. Panel kurulumda ürettiği kendi sertifikasıyla gelir; tarayıcı ilk açılışta uyarı gösterir. Adres doğruysa devam et. Panel için Let's Encrypt sertifikası alınca uyarı kalkar (aşağıda).</li>
+<li>Yönetici e-postası ve parolasıyla gir.</li>
+<li><strong>İki adımlı doğrulama zorunludur</strong>: telefondaki bir doğrulama uygulamasıyla (Google/Microsoft Authenticator, Aegis…) QR kodu okut, kodu gir, <strong>kurtarma kodlarını güvenli bir yere kaydet</strong>.</li>
+</ol>
+<p>Müşteri paneli <code>https://SUNUCU_IP:4644</code> adresindedir; müşteriler hesap kullanıcı adı ya da alan adıyla girer.</p>
+<p>Panelin her sayfasında sağ üstteki <strong>?</strong> düğmesi o sayfanın kılavuzunu açar.</p>
+<h2 id="5-i-lk-ayarlar">5. İlk ayarlar</h2>
+<ol>
+<li><strong>Sunucu işlemleri → Sunucu adı:</strong> sunucu adını ve saat dilimini kontrol et, <strong>panel için Let's Encrypt sertifikası al</strong> (sunucu adının A kaydı gerekli). Sonra panele <code>https://node1.ornek.com:4643</code> ile uyarısız girersin.</li>
+<li><strong>Güvenlik → Beyaz liste:</strong> kendi sabit IP'n varsa ekle. Otomatik engelleme art arda yanlış parola deneyen IP'leri süreli engeller; beyaz listedeki adresler hiç engellenmez.</li>
+<li><strong>Güvenlik → SSH ayarları:</strong> anahtarla giriyorsan root parola girişini kapat (değişiklik önce onaylı denemeyle uygulanır, kilitlenmezsin).</li>
+<li><strong>Bildirimler → E-posta ayarları:</strong> bildirimlerin sana ulaşması için SMTP'yi gir ve test et.</li>
+<li><strong>DNS → Nameserver ayarları:</strong> DNS'i bu sunucuda tutacaksan ns1/ns2 adlarını gir.</li>
+<li><strong>Servisler → Bileşenler:</strong> ihtiyacın olanları kur — E-posta (Postfix, Dovecot, Rspamd, Roundcube webmail), FTP, PostgreSQL, ClamAV virüs taraması, web uygulama güvenlik duvarı (ModSecurity), Apache uyumluluk modu, ek Python sürümleri, WP-CLI…</li>
+<li><strong>Hesaplar → Paketler:</strong> müşterilere vereceğin kaynak paketlerini (disk, alan adı, e-posta kutusu, CPU/RAM sınırları…) oluştur.</li>
+<li><strong>Yedekleme:</strong> otomatik yedeği aç; mümkünse sunucu dışında bir hedef ekle (Dış yedekleme: Google Drive ya da OneDrive, şifreli).</li>
+<li>İlk hesabı aç (<strong>Hesaplar → Yeni hesap</strong>). Başka bir sunucudan (ör. CWP) gelecek hesaplar için <strong>Hesaplar → Eski sunucudan taşı</strong>.</li>
+</ol>
+<h2 id="6-guncelleme">6. Güncelleme</h2>
+<p>Yeni NonePanel sürümü çıkınca panel bildirim gönderir. <strong>Güncellemeler</strong> sayfasında sürüm notlarını oku ve <strong>Güncelle</strong>'ye bas. Kurulumdan önce geri dönüş noktası alınır; kurulum ya da denetim başarısız olursa panel kendiliğinden önceki sürüme döner. Son 3 geri dönüş noktasından birine elle de dönebilirsin.</p>
+<p>Panel açılmıyorsa SSH'tan:</p>
+<div class="code"><button class="cp" type="button" aria-label="copy"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><pre><code class="language-bash">nonepanel update                    # kurulu sürüm, yeni sürüm, geri dönüş noktaları
+nonepanel update apply              # son sürümü kur
+nonepanel update rollback &lt;nokta&gt;   # geri dön
+</code></pre></div>
+<p>İşletim sistemi paketlerinin güncellemeleri de aynı sayfada (dnf); güvenlik güncellemelerini düzenli kur.</p>
+<h2 id="7-sorun-giderme">7. Sorun giderme</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nonepanel status</code></td>
+<td>Sunucu özeti ve servislerin durumu</td>
+</tr>
+<tr>
+<td><code>nonepanel preflight</code></td>
+<td>Ön kontrolü yeniden çalıştırır</td>
+</tr>
+<tr>
+<td><code>bash /usr/local/src/nonepanel-*/installer/verify.sh</code></td>
+<td>Kurulum doğrulaması (40'a yakın denetim)</td>
+</tr>
+<tr>
+<td><code>/var/log/nonepanel/install-*.log</code></td>
+<td>Kurulum günlükleri</td>
+</tr>
+<tr>
+<td><code>journalctl -u nonecore -n 100</code></td>
+<td>NoneCore günlüğü</td>
+</tr>
+<tr>
+<td><code>journalctl -u 'nonepanel-selfupdate-*'</code></td>
+<td>Panel güncellemesi günlüğü</td>
+</tr>
+<tr>
+<td><code>nonepanel audit -n 50</code></td>
+<td>Son işlemler (kim, ne, sonuç)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sık karşılaşılanlar:</p>
+<ul>
+<li><strong>Kurulum bir adımda durdu:</strong> ekrandaki ve günlükteki hatayı düzelt, aynı klasörde <code>./installer/install.sh --from=&lt;adım&gt;</code> ile devam et. Adımlar tekrar çalıştırılabilir; mevcut veriler korunur.</li>
+<li><strong>"/home ayrı bir bölüm değil":</strong> işletim sistemini <code>/home</code> ayrı bir XFS bölümü olacak şekilde yeniden kur. Kota sonradan eklenemez.</li>
+<li><strong>Panele erişemiyorum (zaman aşımı):</strong> kendi IP'n otomatik engellenmiş olabilir (art arda yanlış parola). Sunucunun konsolundan: <code>nft delete element inet nonepanel_guard block4 { SENİN_IP }</code> ya da engelin süresinin dolmasını bekle (varsayılan 60 dakika). Kalıcı çözüm: IP'ni <strong>Güvenlik → Beyaz liste</strong>'ye ekle.</li>
+<li><strong>Let's Encrypt alınamıyor:</strong> alan adının A kaydı bu sunucuyu göstermeli ve 80 numaralı port dışarıdan açık olmalı.</li>
+<li><strong>E-posta dışarı gitmiyor:</strong> sağlayıcının 25 numaralı portu kapatıp kapatmadığını ve ters DNS (PTR) kaydını kontrol et.</li>
+</ul>
+<h2 id="8-kaldirma">8. Kaldırma</h2>
+<p>NonePanel sistemin birçok parçasını (web sunucusu, PHP, veritabanı, güvenlik duvarı, SELinux kuralları) yapılandırır; tam ve güvenli bir kaldırma aracı henüz yok. Paneli bırakmak istersen hesapları yedekle (Yedekleme) ve işletim sistemini yeniden kur.</p>
+<h2 id="guvenlik">Güvenlik</h2>
+<p>Bir güvenlik açığı bulursan herkese açık issue açma; <a href="https://github.com/NoneServer/NonePanel/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a>'deki adrese bildir.</p></article>
+  </main>
+  <aside class="toc"><div class="side-h">Bu sayfada</div><a href="#1-gereksinimler" class="l2">1. Gereksinimler</a><a href="#portlar" class="l3">Portlar</a><a href="#2-kurmadan-once-dns" class="l2">2. Kurmadan önce DNS</a><a href="#3-kurulum" class="l2">3. Kurulum</a><a href="#yeniden-baslatma-istegi" class="l3">Yeniden başlatma isteği</a><a href="#yonetici-hesabi" class="l3">Yönetici hesabı</a><a href="#secenekler" class="l3">Seçenekler</a><a href="#4-i-lk-giris" class="l2">4. İlk giriş</a><a href="#5-i-lk-ayarlar" class="l2">5. İlk ayarlar</a><a href="#6-guncelleme" class="l2">6. Güncelleme</a><a href="#7-sorun-giderme" class="l2">7. Sorun giderme</a><a href="#8-kaldirma" class="l2">8. Kaldırma</a><a href="#guvenlik" class="l2">Güvenlik</a></aside>
+</div>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><a class="brand" href="/"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#14121F"/><circle cx="32" cy="32" r="17" fill="none" stroke="#F0353D" stroke-width="7"/><rect x="25" y="27" width="14" height="3.5" rx="1.75" fill="#fff"/><rect x="25" y="34" width="9" height="3.5" rx="1.75" fill="#fff" opacity=".6"/></svg><span class="wm">n<b>O</b>ne<span>panel</span></span></a><p>Güvenli, izolasyon odaklı hosting kontrol paneli.</p></div>
+    <nav>
+      <a href="/kurulum/">Kurulum</a><a href="/kilavuz/">Kılavuz</a>
+      <a href="https://github.com/NoneServer/NonePanel" target="_blank" rel="noopener">GitHub</a><a href="https://noneserver.com" target="_blank" rel="noopener">noneserver.com</a>
+    </nav>
+    <p class="small">AGPL-3.0 lisanslı açık kaynak · © NoneServer</p>
+  </div>
+</footer>
+<script src="/assets/site.js?v=adf3e1d0" defer></script>
+</body>
+</html>

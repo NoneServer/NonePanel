@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MySQL databases and phpMyAdmin · Customer panel · NonePanel</title>
+<meta name="description" content="Creating MariaDB databases and users, granting access, passwords, deleting and phpMyAdmin.">
+<link rel="canonical" href="https://nonepanel.noneserver.com/en/guide/customer/veritabanlari/"><link rel="alternate" hreflang="en" href="https://nonepanel.noneserver.com/en/guide/customer/veritabanlari/"><link rel="alternate" hreflang="tr" href="https://nonepanel.noneserver.com/kilavuz/musteri/veritabanlari/">
+<meta property="og:type" content="website"><meta property="og:title" content="MySQL databases and phpMyAdmin · Customer panel · NonePanel">
+<meta property="og:description" content="Creating MariaDB databases and users, granting access, passwords, deleting and phpMyAdmin."><meta property="og:url" content="https://nonepanel.noneserver.com/en/guide/customer/veritabanlari/">
+<meta property="og:image" content="https://nonepanel.noneserver.com/assets/img/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0E0D16">
+<link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=adf3e1d0">
+<script src="/assets/theme.js?v=adf3e1d0"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/en/" aria-label="NonePanel"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#14121F"/><circle cx="32" cy="32" r="17" fill="none" stroke="#F0353D" stroke-width="7"/><rect x="25" y="27" width="14" height="3.5" rx="1.75" fill="#fff"/><rect x="25" y="34" width="9" height="3.5" rx="1.75" fill="#fff" opacity=".6"/></svg><span class="wm">n<b>O</b>ne<span>panel</span></span></a>
+    <nav class="nav" id="nav"><a href="/en/#features">Features</a><a href="/en/install/">Install</a><a href="/en/guide/" aria-current="page">Guide</a><a href="https://github.com/NoneServer/NonePanel" target="_blank" rel="noopener" class="gh"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg><span>GitHub</span></a></nav>
+    <div class="tools">
+      <a class="btn ghost sm" href="/kilavuz/musteri/veritabanlari/" hreflang="tr">TR</a>
+      <button class="btn ghost sm ic" type="button" data-theme-toggle aria-label="Toggle theme"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button>
+      <button class="btn ghost sm ic menu-btn" type="button" data-menu aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="wrap docs">
+  <aside class="side" id="side"><label class="search"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" placeholder="Search the guide…" data-search="en" aria-label="Search the guide…"></label><div class="results" hidden></div><nav class="side-nav" data-current="veritabanlari"><div class="side-switch"><a href="/en/guide/root/">Root</a><a href="/en/guide/customer/" class=on>Customer</a></div><div class="side-sec"><div class="side-h">Getting started</div><a href="/en/guide/customer/baslangic/" data-slug="baslangic">Signing in and overview</a><a href="/en/guide/customer/parola-guvenlik/" data-slug="parola-guvenlik">Password and security</a></div><div class="side-sec"><div class="side-h">Sites</div><a href="/en/guide/customer/istatistikler/" data-slug="istatistikler">Visitor statistics</a><a href="/en/guide/customer/alan-adlari/" data-slug="alan-adlari">Domains and SSL</a><a href="/en/guide/customer/yonlendirmeler/" data-slug="yonlendirmeler">Redirects</a><a href="/en/guide/customer/erisim-korumasi/" data-slug="erisim-korumasi">Access protection (folder password and hotlinking)</a><a href="/en/guide/customer/apache/" data-slug="apache">Apache mode (.htaccess)</a><a href="/en/guide/customer/ip-engelleme/" data-slug="ip-engelleme">IP blocking and error pages</a><a href="/en/guide/customer/php/" data-slug="php">PHP version</a><a href="/en/guide/customer/dns/" data-slug="dns">DNS records</a></div><div class="side-sec"><div class="side-h">Domains</div><a href="/en/guide/customer/eposta/" data-slug="eposta">Email</a></div><div class="side-sec"><div class="side-h">Databases</div><a href="/en/guide/customer/veritabanlari/" data-slug="veritabanlari">MySQL databases and phpMyAdmin</a><a href="/en/guide/customer/postgresql/" data-slug="postgresql">PostgreSQL</a></div><div class="side-sec"><div class="side-h">Files</div><a href="/en/guide/customer/dosya-yoneticisi/" data-slug="dosya-yoneticisi">File manager</a><a href="/en/guide/customer/ftp/" data-slug="ftp">FTP accounts</a><a href="/en/guide/customer/terminal/" data-slug="terminal">Terminal</a></div><div class="side-sec"><div class="side-h">Applications</div><a href="/en/guide/customer/python-uygulamalari/" data-slug="python-uygulamalari">Python applications</a><a href="/en/guide/customer/git/" data-slug="git">Deploy with Git</a><a href="/en/guide/customer/zamanlanmis-gorevler/" data-slug="zamanlanmis-gorevler">Scheduled tasks (cron)</a></div><div class="side-sec"><div class="side-h">Backups</div><a href="/en/guide/customer/yedekler/" data-slug="yedekler">Backups and restore</a><a href="/en/guide/customer/bulut-yedek/" data-slug="bulut-yedek">My Drive / OneDrive backup</a></div><div class="side-sec"><div class="side-h">Security</div><a href="/en/guide/customer/virus-taramasi/" data-slug="virus-taramasi">Virus scan</a></div><div class="side-sec"><div class="side-h">Help</div><a href="/en/guide/customer/asistan/" data-slug="asistan">AI assistant</a><a href="/en/guide/customer/destek/" data-slug="destek">Support</a></div></nav></aside>
+  <main id="main" class="doc">
+    <div class="crumb"><a href="/en/guide/">Guide</a> / <a href="/en/guide/customer/">Customer panel</a> / Databases</div>
+    <h1>MySQL databases and phpMyAdmin</h1>
+    <p class="lead">Creating MariaDB databases and users, granting access, passwords, deleting and phpMyAdmin.</p>
+    <article class="md"><p>Your MariaDB (MySQL-compatible) databases and users. Names start with your account's prefix (e.g. <code>account_wordpress</code>). When connecting from your site the server name is <strong>localhost</strong>. The top shows how many databases you use and your limit.</p>
+<h2 id="creating-a-database">Creating a database</h2>
+<ol>
+<li><strong>Create database</strong>.</li>
+<li><strong>Name:</strong> lowercase letters, digits and <code>_</code> (max 32 characters).</li>
+<li><strong>Also create a user with the same name and grant full access</strong> — recommended for single apps like WordPress.</li>
+<li><strong>Save</strong>. The <strong>Connection details</strong> (server, database, user, password) are shown <strong>once</strong>; copy them.</li>
+</ol>
+<h2 id="users-and-access">Users and access</h2>
+<ul>
+<li><strong>Add user:</strong> <strong>Username</strong>; a strong password is generated and shown once.</li>
+<li><strong>Grant user access</strong> (on the database row): choose the user and access level:<ul>
+<li><strong>Full access (for sites)</strong></li>
+<li><strong>Read-only (reporting)</strong></li>
+<li><strong>Revoke access:</strong> the user can no longer connect to this database.</li>
+</ul>
+</li>
+<li><strong>New password:</strong> shown once. Update the config file of the site using this user (e.g. <code>wp-config.php</code>).</li>
+<li><strong>Delete user:</strong> sites connecting with this user stop working.</li>
+</ul>
+<h2 id="import-and-export">Import and export</h2>
+<ul>
+<li><strong>Export:</strong> the whole database is saved to the <code>backups</code> folder as <code>.sql.gz</code> (e.g. <code>backups/account_wp-20261220-101500.sql.gz</code>). Download it from the <a href="/en/guide/customer/dosya-yoneticisi/">File manager</a>; the file counts toward your disk quota.</li>
+<li><strong>Import:</strong> loads a <code>.sql</code> or <code>.sql.gz</code> dump into the database. Upload the file to your account first with the File manager or SFTP (e.g. into <code>backups</code>); the dialog lists files in <code>backups</code> and <code>public_html</code>. Tables with the same names are replaced by the dump's; export first if you're not sure.</li>
+<li>The import runs as your database user with full rights on that database; the dump can't touch other databases. You need to grant a user access to the database first.</li>
+</ul>
+<h2 id="deleting-a-database">Deleting a database</h2>
+<p><strong>Delete</strong>: a backup is taken first and kept on the server. Type the database name to confirm.</p>
+<h2 id="phpmyadmin">phpMyAdmin</h2>
+<p>The <strong>phpMyAdmin</strong> button manages your databases in the browser. It opens with one click, without a password and with only your own databases. If phpMyAdmin is off in your package, the button isn't shown.</p>
+<h2 id="remote-access">Remote access</h2>
+<p>To connect to your database from outside the server (e.g. HeidiSQL or DBeaver on your computer, or an app on another server), allow the source IP address in the <strong>Remote access</strong> section.</p>
+<ul>
+<li><strong>Add rule:</strong> choose the database user, the IP address or network (at most /16, IPv4 only), the duration (1 hour, 1 day, 7 days, 30 days or no limit) and an optional note.</li>
+<li><strong>Allow this computer's IP:</strong> fills in the address you're connected to the panel from.</li>
+<li>To connect, use the IP shown in the section as the server address, <code>3306</code> as the port, and the database user's name and password.</li>
+<li>Your package sets how many rules you can have (the counter is shown in the section). Opening to everyone (anywhere) isn't possible; your provider can do it if needed.</li>
+<li>Expired rules are removed automatically. <strong>Remove</strong> takes a rule away at once and closes open connections from that address.</li>
+<li>Your home internet IP may change; if you can't connect, update the rule with your new IP.</li>
+</ul>
+<h2 id="detailed-privileges">Detailed privileges</h2>
+<p><strong>Grant user</strong> or clicking a user badge under a database opens the privileges window. The presets are <strong>Full access</strong>, <strong>Read only</strong>, <strong>Custom</strong> and <strong>Remove access</strong>; below them every privilege (Data, Structure, Advanced) is listed with a description. Tick boxes to choose privileges one by one; if your selection doesn't match a preset it becomes <strong>Custom</strong>. Privileges apply to that database only; the user can never reach other databases, server settings or the right to grant privileges to others (GRANT).</p></article>
+    <p class="src"><a href="https://github.com/NoneServer/NonePanel/blob/main/panel/resources/docs/en/user/veritabanlari.md" target="_blank" rel="noopener"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg>View this page on GitHub</a></p>
+    <nav class="pn"><a class="prev" href="/en/guide/customer/eposta/"><small>Previous</small>Email</a><a class="next" href="/en/guide/customer/postgresql/"><small>Next</small>PostgreSQL</a></nav>
+  </main>
+  <aside class="toc"><div class="side-h">On this page</div><a href="#creating-a-database" class="l2">Creating a database</a><a href="#users-and-access" class="l2">Users and access</a><a href="#import-and-export" class="l2">Import and export</a><a href="#deleting-a-database" class="l2">Deleting a database</a><a href="#phpmyadmin" class="l2">phpMyAdmin</a><a href="#remote-access" class="l2">Remote access</a><a href="#detailed-privileges" class="l2">Detailed privileges</a></aside>
+</div>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><a class="brand" href="/en/"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#14121F"/><circle cx="32" cy="32" r="17" fill="none" stroke="#F0353D" stroke-width="7"/><rect x="25" y="27" width="14" height="3.5" rx="1.75" fill="#fff"/><rect x="25" y="34" width="9" height="3.5" rx="1.75" fill="#fff" opacity=".6"/></svg><span class="wm">n<b>O</b>ne<span>panel</span></span></a><p>A secure, isolation-first hosting control panel.</p></div>
+    <nav>
+      <a href="/en/install/">Install</a><a href="/en/guide/">Guide</a>
+      <a href="https://github.com/NoneServer/NonePanel" target="_blank" rel="noopener">GitHub</a><a href="https://noneserver.com" target="_blank" rel="noopener">noneserver.com</a>
+    </nav>
+    <p class="small">Open source under AGPL-3.0 · © NoneServer</p>
+  </div>
+</footer>
+<script src="/assets/site.js?v=adf3e1d0" defer></script>
+</body>
+</html>

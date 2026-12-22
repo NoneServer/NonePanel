@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Installing NonePanel · NonePanel</title>
+<meta name="description" content="Installing NonePanel on AlmaLinux 10: requirements, ports, one-command install, first steps and troubleshooting.">
+<link rel="canonical" href="https://nonepanel.noneserver.com/en/install/"><link rel="alternate" hreflang="en" href="https://nonepanel.noneserver.com/en/install/"><link rel="alternate" hreflang="tr" href="https://nonepanel.noneserver.com/kurulum/">
+<meta property="og:type" content="website"><meta property="og:title" content="Installing NonePanel · NonePanel">
+<meta property="og:description" content="Installing NonePanel on AlmaLinux 10: requirements, ports, one-command install, first steps and troubleshooting."><meta property="og:url" content="https://nonepanel.noneserver.com/en/install/">
+<meta property="og:image" content="https://nonepanel.noneserver.com/assets/img/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0E0D16">
+<link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=adf3e1d0">
+<script src="/assets/theme.js?v=adf3e1d0"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/en/" aria-label="NonePanel"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#14121F"/><circle cx="32" cy="32" r="17" fill="none" stroke="#F0353D" stroke-width="7"/><rect x="25" y="27" width="14" height="3.5" rx="1.75" fill="#fff"/><rect x="25" y="34" width="9" height="3.5" rx="1.75" fill="#fff" opacity=".6"/></svg><span class="wm">n<b>O</b>ne<span>panel</span></span></a>
+    <nav class="nav" id="nav"><a href="/en/#features">Features</a><a href="/en/install/" aria-current="page">Install</a><a href="/en/guide/">Guide</a><a href="https://github.com/NoneServer/NonePanel" target="_blank" rel="noopener" class="gh"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg><span>GitHub</span></a></nav>
+    <div class="tools">
+      <a class="btn ghost sm" href="/kurulum/" hreflang="tr">TR</a>
+      <button class="btn ghost sm ic" type="button" data-theme-toggle aria-label="Toggle theme"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button>
+      <button class="btn ghost sm ic menu-btn" type="button" data-menu aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="wrap docs nosidebar">
+  <main id="main" class="doc">
+    <h1>Installing NonePanel</h1>
+    <article class="md"><p>This guide covers installing NonePanel on an empty server, the first settings and troubleshooting.</p>
+<blockquote class="note">
+<p>NonePanel is currently <strong>0.x (development)</strong>. Install and try it on a test server before hosting customers.</p>
+</blockquote>
+<h2 id="1-requirements">1. Requirements</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>Required</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Operating system</td>
+<td><strong>AlmaLinux 10</strong> (minimal), x86_64</td>
+<td>Clean install. No other panel (CWP, cPanel, Plesk, DirectAdmin, CyberPanel…)</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td>2 cores</td>
+<td>Fewer gives a warning</td>
+</tr>
+<tr>
+<td>RAM</td>
+<td><strong>at least 2 GB</strong></td>
+<td>4 GB recommended; 4 GB+ with email and virus scanning</td>
+</tr>
+<tr>
+<td>Disk</td>
+<td>at least 10 GB free on <code>/</code></td>
+<td>Account files live in <code>/home</code></td>
+</tr>
+<tr>
+<td><strong>/home</strong></td>
+<td><strong>Separate partition, XFS</strong></td>
+<td>Required for account disk quotas. Create <code>/home</code> as its own partition when installing the OS. If your provider's image doesn't have it, use custom partitioning or ask support</td>
+</tr>
+<tr>
+<td>Hostname</td>
+<td>Fully qualified (FQDN), e.g. <code>node1.example.com</code></td>
+<td><code>hostnamectl set-hostname node1.example.com</code></td>
+</tr>
+<tr>
+<td>IP</td>
+<td>Static</td>
+<td>More IPs can be added later in the panel; IPv6 is supported</td>
+</tr>
+<tr>
+<td>SELinux</td>
+<td>Enforcing</td>
+<td>The AlmaLinux default; don't disable it</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>Outbound internet</td>
+<td>Installation and updates download packages</td>
+</tr>
+</tbody>
+</table></div>
+<p>The installer checks all of this before changing anything (<strong>preflight</strong>). If something blocking is missing it tells you what to do and stops. You can also run only the check (see step 3).</p>
+<h3 id="ports">Ports</h3>
+<p>If your provider has its own firewall or security group, open these ports there too. The server's own firewall is configured by the installer and the panel.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Port</th>
+<th>For</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>22/tcp</td>
+<td>SSH (the port can be changed in the panel)</td>
+<td>always</td>
+</tr>
+<tr>
+<td>80, 443/tcp</td>
+<td>Websites, Let's Encrypt</td>
+<td>always</td>
+</tr>
+<tr>
+<td>4643/tcp</td>
+<td>Root (admin) panel</td>
+<td>always</td>
+</tr>
+<tr>
+<td>4644/tcp</td>
+<td>Customer panel</td>
+<td>always</td>
+</tr>
+<tr>
+<td>53/tcp+udp</td>
+<td>DNS (if domains use this server as nameserver)</td>
+<td>always</td>
+</tr>
+<tr>
+<td>25, 465, 587/tcp</td>
+<td>Receiving and sending email</td>
+<td>once the Email component is installed</td>
+</tr>
+<tr>
+<td>993, 995 (143, 110)/tcp</td>
+<td>IMAP, POP3</td>
+<td>once the Email component is installed</td>
+</tr>
+<tr>
+<td>21, 30000–30100/tcp</td>
+<td>FTP (encrypted only)</td>
+<td>once the FTP component is installed</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote class="note">
+<p>Many cloud providers block outbound port <strong>25</strong>. If the server will send email, ask your provider to open it.</p>
+</blockquote>
+<h2 id="2-dns-before-installing">2. DNS before installing</h2>
+<ul>
+<li>Create an <strong>A record</strong> for the hostname (e.g. <code>node1.example.com</code>) pointing to the server's IP. The panel certificate (Let's Encrypt) and email use it.</li>
+<li>If the server will send email, have your provider set the IP's <strong>reverse DNS (PTR)</strong> to the hostname.</li>
+<li>If domains will use this server as their nameserver, register <code>ns1.example.com</code> and <code>ns2.example.com</code> as <strong>glue (child nameserver) records</strong> at your registrar with the server's IPs. After installing, enter the same names in the panel (DNS → Nameserver settings).</li>
+</ul>
+<p>None of this blocks installation; it can be done later.</p>
+<h2 id="3-install">3. Install</h2>
+<p>Connect to the server as <strong>root</strong> (SSH) and run:</p>
+<div class="code"><button class="cp" type="button" aria-label="copy"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><pre><code class="language-bash">cd /usr/local/src
+curl -fsSLO https://nonepanel.noneserver.com/install.sh
+sh install.sh
+</code></pre></div>
+<p>The script:</p>
+<ol>
+<li>Checks the system (root, AlmaLinux 10, x86_64).</li>
+<li>Downloads the latest release information and <strong>verifies its signature</strong>. Every NonePanel release is signed with a key the developer keeps offline; if the signature doesn't match or the package was modified (size, SHA-256), it stops without installing anything.</li>
+<li>Extracts the package to <code>/usr/local/src/nonepanel-&lt;version&gt;</code> and starts the installation.</li>
+</ol>
+<p>Installation takes 10–20 minutes depending on the connection. Steps are shown on screen and in <code>/var/log/nonepanel/install-&lt;time&gt;.log</code>:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Preflight</td>
+<td>The requirements above</td>
+</tr>
+<tr>
+<td>NoneCore</td>
+<td>The server agent (a service that runs as root and only performs allowed operations) and the <code>nonepanel</code> command</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>/home</code> disk quota</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Certificates between the panel and NoneCore</td>
+</tr>
+<tr>
+<td>30</td>
+<td>Web server (nginx), PHP, MariaDB, the panel, firewall</td>
+</tr>
+<tr>
+<td>35</td>
+<td>Panel code</td>
+</tr>
+<tr>
+<td>40</td>
+<td>Account infrastructure (sandbox, resource limits, SFTP)</td>
+</tr>
+<tr>
+<td>45–65</td>
+<td>Scheduled jobs, SSL, phpMyAdmin, DNS (PowerDNS), backups</td>
+</tr>
+<tr>
+<td>Verification</td>
+<td>About 40 checks; problems are shown as <code>[FAIL]</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="reboot-request">Reboot request</h3>
+<p>If the <code>/home</code> quota is enabled for the first time, the installer says <strong>"/home quota will be enabled after a reboot"</strong> and stops. Reboot and continue where it stopped:</p>
+<div class="code"><button class="cp" type="button" aria-label="copy"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><pre><code class="language-bash">reboot
+# after reconnecting:
+cd /usr/local/src/nonepanel-*/ &amp;&amp; ./installer/install.sh --from=20
+</code></pre></div>
+<h3 id="admin-account">Admin account</h3>
+<p>At the end the installer asks for the panel admin (name, email, password). If you skipped it or installed with <code>--yes</code>, create it later:</p>
+<div class="code"><button class="cp" type="button" aria-label="copy"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><pre><code class="language-bash">cd /opt/nonepanel/panel &amp;&amp; sudo -u nonepanel php84 artisan panel:admin-create
+</code></pre></div>
+<h3 id="options">Options</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sh install.sh --yes</code></td>
+<td>No questions (skips creating the admin)</td>
+</tr>
+<tr>
+<td><code>./installer/install.sh --from=40</code></td>
+<td>From the package folder, continue from a given step (steps can be re-run)</td>
+</tr>
+<tr>
+<td><code>NP_BASE=https://mirror.example.com/nonepanel sh install.sh</code></td>
+<td>Get release information from another address (mirror); the signature is still checked</td>
+</tr>
+<tr>
+<td><code>NP_FILE=/root/nonepanel-0.2.0.tar.gz sh install.sh</code></td>
+<td>Install from a package on the server without downloading. If <code>nonepanel.json</code> and <code>nonepanel.json.sig</code> are next to it, the signature is checked</td>
+</tr>
+</tbody>
+</table></div>
+<p>Preflight only: after extracting the package <code>bash installer/preflight.sh</code>; after installation <code>nonepanel preflight</code>.</p>
+<h2 id="4-first-login">4. First login</h2>
+<ol>
+<li>Open the address printed at the end: <code>https://SERVER_IP:4643</code>. The panel starts with its own certificate created during installation, so the browser warns on first visit. If the address is right, continue. The warning goes away once you get a Let's Encrypt certificate for the panel (below).</li>
+<li>Sign in with the admin email and password.</li>
+<li><strong>Two-factor authentication is required</strong>: scan the QR code with an authenticator app (Google/Microsoft Authenticator, Aegis…), enter the code, and <strong>save the recovery codes somewhere safe</strong>.</li>
+</ol>
+<p>The customer panel is at <code>https://SERVER_IP:4644</code>; customers sign in with their account username or domain.</p>
+<p>The <strong>?</strong> button at the top right of every page opens the guide for that page.</p>
+<h2 id="5-first-settings">5. First settings</h2>
+<ol>
+<li><strong>Server tools → Server name:</strong> check the hostname and time zone, and <strong>get a Let's Encrypt certificate for the panel</strong> (the hostname needs an A record). Then open the panel at <code>https://node1.example.com:4643</code> without warnings.</li>
+<li><strong>Security → Allow list:</strong> add your own static IP, if you have one. Automatic blocking bans IPs that try wrong passwords repeatedly for a while; addresses on the allow list are never blocked.</li>
+<li><strong>Security → SSH settings:</strong> if you sign in with a key, turn off root password login (changes are applied with a confirmed trial first, so you can't lock yourself out).</li>
+<li><strong>Notifications → Email settings:</strong> enter SMTP and send a test so notifications reach you.</li>
+<li><strong>DNS → Nameserver settings:</strong> enter ns1/ns2 if domains will use this server as nameserver.</li>
+<li><strong>Services → Components:</strong> install what you need — Email (Postfix, Dovecot, Rspamd, Roundcube webmail), FTP, PostgreSQL, ClamAV virus scanning, web application firewall (ModSecurity), Apache compatibility mode, extra Python versions, WP-CLI…</li>
+<li><strong>Accounts → Packages:</strong> create the resource packages for your customers (disk, domains, mailboxes, CPU/RAM limits…).</li>
+<li><strong>Backup:</strong> turn on automatic backups and, if possible, add an off-server destination (External backup: Google Drive or OneDrive, encrypted).</li>
+<li>Create the first account (<strong>Accounts → New account</strong>). For accounts coming from another server (e.g. CWP), use <strong>Accounts → Migrate from old server</strong>.</li>
+</ol>
+<h2 id="6-updating">6. Updating</h2>
+<p>When a new NonePanel version is out, the panel sends a notification. Read the release notes on the <strong>Updates</strong> page and press <strong>Update</strong>. A restore point is created first; if installation or the health check fails, the panel rolls back to the previous version on its own. You can also roll back to one of the last 3 restore points yourself.</p>
+<p>If the panel doesn't open, over SSH:</p>
+<div class="code"><button class="cp" type="button" aria-label="copy"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><pre><code class="language-bash">nonepanel update                    # installed version, new version, restore points
+nonepanel update apply              # install the latest version
+nonepanel update rollback &lt;point&gt;   # roll back
+</code></pre></div>
+<p>Operating system package updates (dnf) are on the same page; install security updates regularly.</p>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nonepanel status</code></td>
+<td>Server summary and service status</td>
+</tr>
+<tr>
+<td><code>nonepanel preflight</code></td>
+<td>Run the preflight again</td>
+</tr>
+<tr>
+<td><code>bash /usr/local/src/nonepanel-*/installer/verify.sh</code></td>
+<td>Installation verification (about 40 checks)</td>
+</tr>
+<tr>
+<td><code>/var/log/nonepanel/install-*.log</code></td>
+<td>Installation logs</td>
+</tr>
+<tr>
+<td><code>journalctl -u nonecore -n 100</code></td>
+<td>NoneCore log</td>
+</tr>
+<tr>
+<td><code>journalctl -u 'nonepanel-selfupdate-*'</code></td>
+<td>Panel update log</td>
+</tr>
+<tr>
+<td><code>nonepanel audit -n 50</code></td>
+<td>Recent operations (who, what, result)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Common issues:</p>
+<ul>
+<li><strong>Installation stopped at a step:</strong> fix the error shown on screen and in the log, then continue in the same folder with <code>./installer/install.sh --from=&lt;step&gt;</code>. Steps can be re-run; existing data is kept.</li>
+<li><strong>"/home is not a separate partition":</strong> reinstall the OS with <code>/home</code> as a separate XFS partition. Quotas can't be added afterwards.</li>
+<li><strong>I can't reach the panel (timeout):</strong> your IP may have been blocked automatically (repeated wrong passwords). From the server console: <code>nft delete element inet nonepanel_guard block4 { YOUR_IP }</code>, or wait for the block to expire (60 minutes by default). For good: add your IP under <strong>Security → Allow list</strong>.</li>
+<li><strong>Let's Encrypt fails:</strong> the domain's A record must point to this server and port 80 must be reachable from outside.</li>
+<li><strong>Email isn't delivered outside:</strong> check whether your provider blocks port 25 and check the reverse DNS (PTR) record.</li>
+</ul>
+<h2 id="8-uninstalling">8. Uninstalling</h2>
+<p>NonePanel configures many parts of the system (web server, PHP, database, firewall, SELinux rules); there is no complete and safe uninstaller yet. To leave the panel, back up the accounts (Backup) and reinstall the OS.</p>
+<h2 id="security">Security</h2>
+<p>If you find a security issue, please don't open a public issue; report it to the address in <a href="https://github.com/NoneServer/NonePanel/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a>.</p></article>
+  </main>
+  <aside class="toc"><div class="side-h">On this page</div><a href="#1-requirements" class="l2">1. Requirements</a><a href="#ports" class="l3">Ports</a><a href="#2-dns-before-installing" class="l2">2. DNS before installing</a><a href="#3-install" class="l2">3. Install</a><a href="#reboot-request" class="l3">Reboot request</a><a href="#admin-account" class="l3">Admin account</a><a href="#options" class="l3">Options</a><a href="#4-first-login" class="l2">4. First login</a><a href="#5-first-settings" class="l2">5. First settings</a><a href="#6-updating" class="l2">6. Updating</a><a href="#7-troubleshooting" class="l2">7. Troubleshooting</a><a href="#8-uninstalling" class="l2">8. Uninstalling</a><a href="#security" class="l2">Security</a></aside>
+</div>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><a class="brand" href="/en/"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#14121F"/><circle cx="32" cy="32" r="17" fill="none" stroke="#F0353D" stroke-width="7"/><rect x="25" y="27" width="14" height="3.5" rx="1.75" fill="#fff"/><rect x="25" y="34" width="9" height="3.5" rx="1.75" fill="#fff" opacity=".6"/></svg><span class="wm">n<b>O</b>ne<span>panel</span></span></a><p>A secure, isolation-first hosting control panel.</p></div>
+    <nav>
+      <a href="/en/install/">Install</a><a href="/en/guide/">Guide</a>
+      <a href="https://github.com/NoneServer/NonePanel" target="_blank" rel="noopener">GitHub</a><a href="https://noneserver.com" target="_blank" rel="noopener">noneserver.com</a>
+    </nav>
+    <p class="small">Open source under AGPL-3.0 · © NoneServer</p>
+  </div>
+</footer>
+<script src="/assets/site.js?v=adf3e1d0" defer></script>
+</body>
+</html>
