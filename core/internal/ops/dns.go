@@ -19,6 +19,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -611,6 +612,26 @@ func zoneRRSets(zone, ip string, s DNSSettings) ([]pdnsRRSet, error) {
 		}
 		idx[k] = len(sets)
 		sets = append(sets, pdnsRRSet{Name: name, Type: t.Type, TTL: ttl, Records: []pdnsRecord{{Content: nc}}})
+	}
+	// nameserver'lar bu bölgenin altındaysa (ns1.<bölge>) adres kayıtları da bölgede olmalı; şablonda yoksa eklenir
+	for _, n := range s.Nameservers {
+		if n.IP == "" || isReverseZone(zone) || !strings.HasSuffix(strings.ToLower(n.Name), "."+zone) {
+			continue
+		}
+		typ := "A"
+		if strings.Contains(n.IP, ":") {
+			typ = "AAAA"
+		}
+		name := strings.ToLower(n.Name) + "."
+		k := name + "|" + typ
+		if i, ok := idx[k]; ok {
+			if !slices.ContainsFunc(sets[i].Records, func(r pdnsRecord) bool { return r.Content == n.IP }) {
+				sets[i].Records = append(sets[i].Records, pdnsRecord{Content: n.IP})
+			}
+			continue
+		}
+		idx[k] = len(sets)
+		sets = append(sets, pdnsRRSet{Name: name, Type: typ, TTL: s.DefaultTTL, Records: []pdnsRecord{{Content: n.IP}}})
 	}
 	return sets, nil
 }

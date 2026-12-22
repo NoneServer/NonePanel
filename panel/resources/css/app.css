@@ -38,6 +38,8 @@
     .np-btn-primary { border: 0; background: var(--accent); color: var(--on-accent); font-weight: 700; }
     .np-input { height: 50px; padding: 0 16px; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 15px; width: 100%; transition: border-color .18s, box-shadow .18s; }
     .np-input:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+    /* çok satırlı alanlar: sabit 50px yükseklik ve yatay-yalnız iç boşluk metni üste yapıştırıyordu (yardımcı sınıflar yine geçerli) */
+    textarea.np-input { height: auto; min-height: 50px; padding-top: 12px; padding-bottom: 12px; line-height: 1.5; }
     .np-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: var(--radius-pill); }
     /* asistan (#114): model yanıtındaki markdown ve "yazıyor" göstergesi */
     .np-md p { margin: 0 0 .6em; } .np-md p:last-child { margin-bottom: 0; }
