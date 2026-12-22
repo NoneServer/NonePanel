@@ -38,12 +38,22 @@ FILE=nonepanel-${VER//+/-}.tar.gz
 cp "$OUT/$NAME.tar.gz" "$REL/$FILE"
 KEY=${NP_SIGN_KEY:-}
 if [ -z "$KEY" ] && [[ $VER == *-dev* ]]; then KEY=.devkeys/release-dev.key; fi
-[ -n "$KEY" ] && [ -f "$KEY" ] || { echo "HATA: imza anahtarı yok (NP_SIGN_KEY)" >&2; exit 1; }
 URL=${NP_RELEASE_URL:-https://github.com/NoneServer/NonePanel/releases/download/v$VER/}
-SIGN=$(mktemp -d); (cd core && go build -o "$SIGN/npsign" ./cmd/npsign)
-"$SIGN/npsign" manifest -key "$KEY" -file "$REL/$FILE" -version "$VER" -url "${URL%/}/$FILE" -out "$REL" \
-  ${NP_SECURITY:+-security} ${NP_NOTES_TR:+-notes-tr "$NP_NOTES_TR"} ${NP_NOTES_EN:+-notes-en "$NP_NOTES_EN"}
-rm -rf "$SIGN"
+if [ -n "${NP_SIGN_EXTERNAL:-}" ]; then
+  # Üretim anahtarı bu makineye hiç gelmez: imzayı geliştirici kendi bilgisayarında npsign.exe ile atar
+  # (dist/release/imzala.cmd), sonra installer/release-finish.sh imzayı doğrulayıp site/release'e koyar.
+  N=""; [ -n "${NP_NOTES_TR:-}" ] && cp "$NP_NOTES_TR" "$REL/notes-tr.md" && N+=" -notes-tr notes-tr.md"
+  [ -n "${NP_NOTES_EN:-}" ] && cp "$NP_NOTES_EN" "$REL/notes-en.md" && N+=" -notes-en notes-en.md"
+  printf '@echo off\r\nrem NonePanel %s imzasi. Bu klasorde calistir: imzala.cmd npsign.exe-yolu anahtar-yolu\r\nif "%%~1"=="" (echo Kullanim: imzala.cmd C:\\yol\\npsign.exe E:\\Anahtarlar\\nonepanel-release.key & exit /b 2)\r\n"%%~1" manifest -key "%%~2" -file %s -version %s -url %s -out .%s%s\r\n' \
+    "$VER" "$FILE" "$VER" "${URL%/}/$FILE" "${NP_SECURITY:+ -security}" "$N" > "$REL/imzala.cmd"
+  echo "İmza bekleniyor: $REL/imzala.cmd"
+else
+  [ -n "$KEY" ] && [ -f "$KEY" ] || { echo "HATA: imza anahtarı yok (NP_SIGN_KEY ya da NP_SIGN_EXTERNAL=1)" >&2; exit 1; }
+  SIGN=$(mktemp -d); (cd core && go build -o "$SIGN/npsign" ./cmd/npsign)
+  "$SIGN/npsign" manifest -key "$KEY" -file "$REL/$FILE" -version "$VER" -url "${URL%/}/$FILE" -out "$REL" \
+    ${NP_SECURITY:+-security} ${NP_NOTES_TR:+-notes-tr "$NP_NOTES_TR"} ${NP_NOTES_EN:+-notes-en "$NP_NOTES_EN"}
+  rm -rf "$SIGN"
+fi
 # kurulum betiği: güvenilen anahtarlar PEM olarak gömülür (sunucuda openssl ile doğrulanır)
 PEMS=""
 for line in $( (grep -v '^\s*#' packaging/release-keys.txt || true) ) $( [[ $VER == *-dev* ]] && cat .devkeys/release-dev.pub 2>/dev/null ); do
@@ -64,7 +74,7 @@ chmod 0755 "$REL/nonepanel-install.sh"
 if [[ $VER != *-dev* ]]; then
   mkdir -p site/release
   cp "$REL/nonepanel-install.sh" site/install.sh
-  cp "$REL/nonepanel.json" "$REL/nonepanel.json.sig" site/release/
+  [ -f "$REL/nonepanel.json.sig" ] && cp "$REL/nonepanel.json" "$REL/nonepanel.json.sig" site/release/
 fi
 ls -la "$REL"
 echo "Sunucuda:  cd /usr/local/src && curl -fsSLO https://nonepanel.noneserver.com/install.sh && sh install.sh"

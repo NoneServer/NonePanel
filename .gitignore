@@ -35,3 +35,5 @@
 *.go.[0-9]*
 /vendor-support-server/
 /noneserver-destek-modulu.zip
+/usb-ikon/
+/imza/

@@ -2,3 +2,7 @@
 # Bu anahtarlardan biriyle imzalanmamış sürüm bildirimi sunucularda yok sayılır.
 # Özel anahtar yalnızca geliştiricinin bilgisayarında, çevrimdışı durur (core/cmd/npsign keygen).
 # Anahtar değişiminde yeni anahtar önce eklenir, bir sürüm boyunca ikisi birlikte kalır, sonra eskisi çıkarılır.
+# ana anahtar (sürümleri imzalar) — 2026-12-22
+np1:ec1fce16f816e939:cW6fa2rancNEcbKwe9a2XQQjbXkA6N5hJTxsCE18ax4=
+# acil durum anahtarı (yalnızca ana anahtar kaybolur ya da çalınırsa kullanılır) — 2026-12-22
+np1:4a08a7f5e6b1f56d:vaBDLk42SibFOKcKlvQGiitNNoV6UzI4qvoWVDrerlc=

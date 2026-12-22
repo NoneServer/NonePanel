@@ -1,13 +1,16 @@
 // npsign: NonePanel yayın imzalama aracı (karar #126). Yalnızca geliştiricinin bilgisayarında çalışır;
 // sunuculara kurulmaz. Özel anahtar depoya girmez, çevrimdışı saklanır.
 //
-//	npsign keygen <anahtar-dosyası>           yeni anahtar üretir (dosya 0600), açık anahtarı yazar
+//	npsign keygen <anahtar-dosyası>           yeni anahtar üretir, parolayla şifreler (scrypt + AES-256-GCM), açık anahtarı yazar
+//	npsign passwd <anahtar-dosyası>           anahtarın parolasını değiştirir (şifresiz eski dosyayı şifreler)
 //	npsign pub <anahtar-dosyası>              açık anahtar satırı ve PEM'i
 //	npsign manifest -key K -file PAKET -version V -url ADRES -out KLASÖR [-security] [-min V] [-notes-tr F] [-notes-en F]
 //	npsign verify <nonepanel.json> <nonepanel.json.sig> <anahtarlar-dosyası>
 package main
 
 import (
+	"crypto/aes"
+	"crypto/cipher"
 	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/sha256"
@@ -25,10 +28,88 @@ import (
 	"strings"
 	"time"
 
+	"golang.org/x/crypto/scrypt"
+	"golang.org/x/term"
+
 	"noneserver.com/nonecore/internal/release"
 )
 
-const privPrefix = "np1-private:"
+const (
+	privPrefix = "np1-private:"     // şifresiz (yalnızca geliştirme anahtarı)
+	encPrefix  = "np1-private-enc:" // base64(tuz 16 | nonce 12 | AES-GCM(seed 32))
+)
+
+// readPass parolayı ekrana yazmadan okur. NP_SIGN_PASS ortam değişkeni yalnızca otomasyon için (önerilmez).
+func readPass(prompt string) ([]byte, error) {
+	if v := os.Getenv("NP_SIGN_PASS"); v != "" {
+		return []byte(v), nil
+	}
+	fmt.Fprint(os.Stderr, prompt)
+	b, err := term.ReadPassword(int(os.Stdin.Fd()))
+	fmt.Fprintln(os.Stderr)
+	return b, err
+}
+
+func newPass() ([]byte, error) {
+	p1, err := readPass("Anahtar parolası (en az 12 karakter): ")
+	if err != nil {
+		return nil, err
+	}
+	if len([]rune(string(p1))) < 12 {
+		return nil, errors.New("parola en az 12 karakter olmalı")
+	}
+	p2, err := readPass("Parolayı tekrar yaz: ")
+	if err != nil {
+		return nil, err
+	}
+	if string(p1) != string(p2) {
+		return nil, errors.New("parolalar aynı değil")
+	}
+	return p1, nil
+}
+
+func kdf(pass, salt []byte) ([]byte, error) { return scrypt.Key(pass, salt, 1<<17, 8, 1, 32) }
+
+func sealSeed(seed, pass []byte) (string, error) {
+	salt := make([]byte, 16)
+	nonce := make([]byte, 12)
+	if _, err := rand.Read(salt); err != nil {
+		return "", err
+	}
+	if _, err := rand.Read(nonce); err != nil {
+		return "", err
+	}
+	k, err := kdf(pass, salt)
+	if err != nil {
+		return "", err
+	}
+	blk, _ := aes.NewCipher(k)
+	g, _ := cipher.NewGCM(blk)
+	out := append(append(salt, nonce...), g.Seal(nil, nonce, seed, []byte(encPrefix))...)
+	return encPrefix + base64.StdEncoding.EncodeToString(out) + "\n", nil
+}
+
+func openSeed(s string) ([]byte, error) {
+	raw, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(s, encPrefix))
+	if err != nil || len(raw) != 16+12+ed25519.SeedSize+16 {
+		return nil, errors.New("anahtar dosyası bozuk")
+	}
+	pass, err := readPass("Anahtar parolası: ")
+	if err != nil {
+		return nil, err
+	}
+	k, err := kdf(pass, raw[:16])
+	if err != nil {
+		return nil, err
+	}
+	blk, _ := aes.NewCipher(k)
+	g, _ := cipher.NewGCM(blk)
+	seed, err := g.Open(nil, raw[16:28], raw[28:], []byte(encPrefix))
+	if err != nil {
+		return nil, errors.New("parola yanlış (ya da dosya bozuk)")
+	}
+	return seed, nil
+}
 
 func main() {
 	if len(os.Args) < 2 {
@@ -40,6 +121,8 @@ func main() {
 		err = keygen(os.Args[2:])
 	case "pub":
 		err = pub(os.Args[2:])
+	case "passwd":
+		err = passwd(os.Args[2:])
 	case "manifest":
 		err = manifest(os.Args[2:])
 	case "verify":
@@ -54,7 +137,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "kullanım: npsign keygen|pub|manifest|verify (ayrıntı: core/cmd/npsign/main.go)")
+	fmt.Fprintln(os.Stderr, "kullanım: npsign keygen|passwd|pub|manifest|verify (ayrıntı: core/cmd/npsign/main.go)")
 	os.Exit(2)
 }
 
@@ -65,6 +148,10 @@ func keygen(a []string) error {
 	if _, err := os.Stat(a[0]); err == nil {
 		return errors.New("dosya zaten var; üzerine yazılmaz: " + a[0])
 	}
+	pass, err := newPass()
+	if err != nil {
+		return err
+	}
 	pk, sk, err := ed25519.GenerateKey(rand.Reader)
 	if err != nil {
 		return err
@@ -72,7 +159,11 @@ func keygen(a []string) error {
 	if err := os.MkdirAll(filepath.Dir(a[0]), 0o700); err != nil {
 		return err
 	}
-	if err := os.WriteFile(a[0], []byte(privPrefix+base64.StdEncoding.EncodeToString(sk.Seed())+"\n"), 0o600); err != nil {
+	data, err := sealSeed(sk.Seed(), pass)
+	if err != nil {
+		return err
+	}
+	if err := os.WriteFile(a[0], []byte(data), 0o600); err != nil {
 		return err
 	}
 	fmt.Println("Özel anahtar:", a[0], "(yedekle, kimseyle paylaşma, depoya koyma)")
@@ -85,14 +176,49 @@ func loadKey(path string) (ed25519.PrivateKey, error) {
 		return nil, err
 	}
 	s := strings.TrimSpace(string(b))
-	if !strings.HasPrefix(s, privPrefix) {
+	var seed []byte
+	switch {
+	case strings.HasPrefix(s, encPrefix):
+		if seed, err = openSeed(s); err != nil {
+			return nil, err
+		}
+	case strings.HasPrefix(s, privPrefix):
+		seed, err = base64.StdEncoding.DecodeString(strings.TrimPrefix(s, privPrefix))
+		if err != nil || len(seed) != ed25519.SeedSize {
+			return nil, errors.New("anahtar dosyası bozuk")
+		}
+	default:
 		return nil, errors.New("anahtar dosyası tanınmadı")
 	}
-	seed, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(s, privPrefix))
-	if err != nil || len(seed) != ed25519.SeedSize {
-		return nil, errors.New("anahtar dosyası bozuk")
-	}
 	return ed25519.NewKeyFromSeed(seed), nil
+}
+
+func passwd(a []string) error {
+	if len(a) != 1 {
+		usage()
+	}
+	sk, err := loadKey(a[0])
+	if err != nil {
+		return err
+	}
+	fmt.Fprintln(os.Stderr, "Yeni parola:")
+	pass, err := newPass()
+	if err != nil {
+		return err
+	}
+	data, err := sealSeed(sk.Seed(), pass)
+	if err != nil {
+		return err
+	}
+	tmp := a[0] + ".yeni"
+	if err := os.WriteFile(tmp, []byte(data), 0o600); err != nil {
+		return err
+	}
+	if err := os.Rename(tmp, a[0]); err != nil {
+		return err
+	}
+	fmt.Println("Parola değişti:", a[0])
+	return nil
 }
 
 func pub(a []string) error {
