@@ -5,6 +5,7 @@ Kaynaklar:
   panel/resources/docs/<tr|en>/<root|user>/*.md   panel içi kullanım kılavuzu (tek kaynak)
   docs/KURULUM.md, docs/INSTALL.md                   kurulum belgesi
   tools/site/landing.json                            ana sayfa metinleri (tr/en)
+  tools/site/faq.json                                sık sorulanlar ve sorun giderme (tr/en)
 Çıktı: site/ (index.html, en/, kurulum/, kilavuz/, assets/, sitemap.xml …).
 install.sh, release/ ve CNAME'e dokunmaz.
 
@@ -33,10 +34,11 @@ GUIDE = {
 HOME = {'tr': '/', 'en': '/en/'}
 INSTALL = {'tr': '/kurulum/', 'en': '/en/install/'}
 GUIDE_HOME = {'tr': '/kilavuz/', 'en': '/en/guide/'}
+FAQ = {'tr': '/sss/', 'en': '/en/faq/'}
 
 T = {
     'tr': {
-        'features': 'Özellikler', 'install': 'Kurulum', 'guide': 'Kılavuz', 'root_panel': 'Root (yönetici) paneli',
+        'features': 'Özellikler', 'install': 'Kurulum', 'guide': 'Kılavuz', 'faq': 'SSS', 'root_panel': 'Root (yönetici) paneli',
         'user_panel': 'Müşteri paneli', 'search': 'Kılavuzda ara…', 'on_this_page': 'Bu sayfada', 'prev': 'Önceki',
         'next': 'Sonraki', 'theme': 'Temayı değiştir', 'menu': 'Menü', 'copy': 'Kopyala', 'copied': 'Kopyalandı',
         'edit': 'Bu sayfayı GitHub\'da gör', 'no_results': 'Sonuç yok', 'footer': 'Güvenli, izolasyon odaklı hosting kontrol paneli.',
@@ -49,7 +51,7 @@ T = {
         'back_home': 'Ana sayfa',
     },
     'en': {
-        'features': 'Features', 'install': 'Install', 'guide': 'Guide', 'root_panel': 'Root (admin) panel',
+        'features': 'Features', 'install': 'Install', 'guide': 'Guide', 'faq': 'FAQ', 'root_panel': 'Root (admin) panel',
         'user_panel': 'Customer panel', 'search': 'Search the guide…', 'on_this_page': 'On this page', 'prev': 'Previous',
         'next': 'Next', 'theme': 'Toggle theme', 'menu': 'Menu', 'copy': 'Copy', 'copied': 'Copied',
         'edit': 'View this page on GitHub', 'no_results': 'No results', 'footer': 'A secure, isolation-first hosting control panel.',
@@ -214,7 +216,7 @@ def head(lang, title, desc, path, alt=None, extra=''):
 def header(lang, active, alt):
     t = T[lang]
     nav = [('features', HOME[lang] + '#ozellikler' if lang == 'tr' else HOME[lang] + '#features'),
-           ('install', INSTALL[lang]), ('guide', GUIDE_HOME[lang])]
+           ('install', INSTALL[lang]), ('guide', GUIDE_HOME[lang]), ('faq', FAQ[lang])]
     cur = ' aria-current="page"'
     links = ''.join(f'<a href="{u}"{cur if k == active else ""}>{t[k]}</a>' for k, u in nav)
     return f'''<body>
@@ -240,7 +242,7 @@ def footer(lang):
   <div class="wrap foot-in">
     <div><a class="brand" href="{HOME[lang]}">{LOGO}{WORDMARK}</a><p>{t['footer']}</p></div>
     <nav>
-      <a href="{INSTALL[lang]}">{t['install']}</a><a href="{GUIDE_HOME[lang]}">{t['guide']}</a>
+      <a href="{INSTALL[lang]}">{t['install']}</a><a href="{GUIDE_HOME[lang]}">{t['guide']}</a><a href="{FAQ[lang]}">{t['faq']}</a>
       <a href="{GITHUB}" target="_blank" rel="noopener">GitHub</a><a href="https://noneserver.com" target="_blank" rel="noopener">noneserver.com</a>
     </nav>
     <p class="small">{t['license']} · © NoneServer</p>
@@ -419,6 +421,51 @@ def build_install():
 ''' + footer(lang)
         write(INSTALL[lang], page)
 
+# ---------------------------------------------------------------- sss / sorun giderme
+
+
+def build_faq():
+    data = json.load(open(os.path.join(ROOT, 'tools', 'site', 'faq.json'), encoding='utf-8'))
+    for lang in ('tr', 'en'):
+        c, other = data[lang], ('en' if lang == 'tr' else 'tr')
+        total = sum(len(k['items']) for k in c['cats'])
+        chips = f'<button type="button" class="chip on" data-cat="">{html.escape(c["all"])} <b>{total}</b></button>' + ''.join(
+            f'<button type="button" class="chip" data-cat="{k["id"]}">{icon(k["icon"], 16)}{html.escape(k["title"])} <b>{len(k["items"])}</b></button>'
+            for k in c['cats'])
+        blocks = ''
+        for k in c['cats']:
+            items = ''
+            for it in k['items']:
+                body, _ = render_md(it['a'], lambda target: None)
+                fixed = (f'<span class="fx" title="{html.escape(c["fixed_in"])}">{icon("check", 14)}{html.escape(it["fixed"])}</span>'
+                         if it.get('fixed') else '')
+                items += f'''<details class="qa" id="{it['id']}" data-text="{html.escape((it['q'] + ' ' + it['a']).lower())}">
+  <summary><span class="qi">{icon(k['icon'], 18)}</span><span class="qt">{html.escape(it['q'])}</span>{fixed}<span class="chev" aria-hidden="true"></span></summary>
+  <div class="ans"><div class="ans-h">{icon('check', 16)}{html.escape(c['solved'])}</div><div class="md">{body}</div>
+  <button type="button" class="btn ghost sm cplink" data-copied="{html.escape(c['copied'])}">{icon('copy', 15)}<span>{html.escape(c['copy_link'])}</span></button></div>
+</details>
+'''
+            blocks += f'''<section class="qcat" data-cat="{k['id']}" id="k-{k['id']}">
+  <h2>{icon(k['icon'], 20)}{html.escape(k['title'])}<small>{len(k['items'])} {html.escape(c['count'])}</small></h2>
+  {items}</section>
+'''
+        page = head(lang, f'{c["title"]} · NonePanel', c['lead'], FAQ[lang], FAQ[other]) + header(lang, 'faq', FAQ[other])
+        page += f'''<main id="main" class="wrap faqp">
+  <div class="faq-hero">
+    <h1>{html.escape(c['title'])}</h1>
+    <p class="lead">{html.escape(c['lead'])}</p>
+    <label class="faq-search">{icon('search', 18)}<input type="search" id="faqq" placeholder="{html.escape(c['search'])}" autocomplete="off" spellcheck="false" aria-label="{html.escape(c['search'])}"></label>
+    <div class="chips" role="toolbar">{chips}</div>
+  </div>
+  <div class="faq-list">{blocks}<p class="faq-empty" hidden>{html.escape(c['empty'])}</p></div>
+  <aside class="faq-ask">
+    <h2>{html.escape(c['ask_h'])}</h2><p>{html.escape(c['ask_p'])}</p>
+    <a class="btn primary" href="{GITHUB}/issues/new" target="_blank" rel="noopener">{icon('github', 18)}{html.escape(c['ask_btn'])}</a>
+  </aside>
+</main>
+''' + footer(lang)
+        write(FAQ[lang], page)
+
 # ---------------------------------------------------------------- ana sayfa
 
 
@@ -531,7 +578,7 @@ def build_misc():
 
 def clean():
     # yalnızca üretilen yerler silinir; install.sh, release/, CNAME, assets/img|fonts kalır
-    for p in ('kilavuz', 'kurulum', 'en', 'index.html', '404.html', 'sitemap.xml', 'robots.txt',
+    for p in ('kilavuz', 'kurulum', 'sss', 'en', 'index.html', '404.html', 'sitemap.xml', 'robots.txt',
               'assets/search-tr.json', 'assets/search-en.json'):
         full = os.path.join(SITE, p)
         try:
@@ -548,7 +595,7 @@ VER = '1'
 if __name__ == '__main__':
     import hashlib
     h = hashlib.sha1()
-    for f in ('site.css', 'site.js', 'theme.js'):
+    for f in ('site.css', 'site.js', 'theme.js', 'faq.json'):
         p = os.path.join(ROOT, 'tools', 'site', f)
         h.update(open(p, 'rb').read())
     VER = h.hexdigest()[:8]
@@ -559,6 +606,7 @@ if __name__ == '__main__':
     docs = load_docs()
     build_guide(docs)
     build_install()
+    build_faq()
     build_landing()
     build_misc()
     print(f'{len(PAGES)} sayfa → site/ (tr kök {len(docs[("tr", "root")])}, müşteri {len(docs[("tr", "user")])})')

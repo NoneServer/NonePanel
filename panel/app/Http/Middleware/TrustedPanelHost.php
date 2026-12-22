@@ -17,6 +17,14 @@ class TrustedPanelHost
     {
         $host = strtolower(trim($request->getHost(), '[]'));
         if (! in_array($host, self::allowed(), true)) {
+            // müşteri kendi alan adıyla geldiyse (ornek.com:4644) panelin asıl adına yönlendir (karar #150).
+            // Hedef istekten değil sunucudan gelir: açık yönlendirme yok.
+            $bare = preg_replace('/^www\./', '', $host);
+            $name = strtolower((string) gethostname());
+            if ($name !== '' && str_contains($name, '.') && $request->isMethod('GET')
+                && rescue(fn () => \App\Models\Account::where('domain', $bare)->exists(), false, false)) {
+                return redirect()->away('https://'.$name.':'.(int) $request->server->get('SERVER_PORT').$request->getRequestUri(), 302);
+            }
             abort(421, 'Misdirected Request');
         }
 

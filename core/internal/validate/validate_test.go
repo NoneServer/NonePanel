@@ -3,7 +3,7 @@ package validate
 import "testing"
 
 func TestUsername(t *testing.T) {
-	ok := []string{"volkan01", "abc", "a1234567890bcdef"}
+	ok := []string{"ahmet01", "abc", "a1234567890bcdef"}
 	bad := []string{"", "ab", "1abc", "Ahmet", "root", "admin", "systemdx", "abc-def", "abc;rm", "a12345678901234567", "../x"}
 	for _, s := range ok {
 		if err := Username(s); err != nil {

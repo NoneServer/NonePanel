@@ -16,7 +16,7 @@ class NotificationBell extends Component
             return;
         }
         $n->markAsRead();
-        if ($url = $n->data['url'] ?? null) {
+        if ($url = \App\Services\Alerts::local($n->data['url'] ?? null)) {
             $this->redirect($url, navigate: true);
         }
     }

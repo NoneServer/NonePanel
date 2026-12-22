@@ -127,6 +127,7 @@ type AccountState struct {
 	ApachePort   int                   `json:"apache_port,omitempty"` // hesabın Apache'sinin 127.0.0.1 portu (#109)
 	Apps         []PyApp               `json:"apps,omitempty"`        // Python uygulamaları (#110)
 	Repos        []GitRepo             `json:"repos,omitempty"`       // Git ile yayınlama (#111)
+	WebApps      []WebApp              `json:"webapps,omitempty"`     // hazır uygulamalar (#149)
 	Reason       string                `json:"reason,omitempty"`
 	CreatedAt    time.Time             `json:"created_at"`
 	UpdatedAt    time.Time             `json:"updated_at"`
@@ -1095,6 +1096,7 @@ func accountDelete(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	_ = os.Remove(filepath.Join(vhostDir, u+".conf"))
 	apacheRemoveAccount(ctx, u) // Apache uyumluluk modu (#109)
 	appsPurge(ctx, u)           // Python uygulamaları (#110)
+	waPurge(u)                  // hazır uygulamalar (#149)
 	note(reloadNginx(ctx))
 	_ = os.RemoveAll(filepath.Join(systemdDir, "nonepanel-fpm@"+u+".service.d"))
 	_ = os.Remove(filepath.Join(systemdDir, "nonepanel-u-"+u+".slice"))

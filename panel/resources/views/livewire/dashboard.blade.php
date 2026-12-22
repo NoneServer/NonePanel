@@ -26,6 +26,21 @@
         <span class="np-badge np-badge-ok font-mono"><span class="np-beat h-[7px] w-[7px] rounded-full bg-current"></span>{{ __('canlı · 5 sn') }}</span>
     </section>
 
+    {{-- İsteğe bağlı bileşenler: kurulum yalnızca çekirdeği kurar; bir kerelik ipucu --}}
+    @if (count($missingComponents))
+        <section class="np-card np-rise flex flex-wrap items-center gap-4 !p-5" role="status" wire:key="comp-hint">
+            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl" style="background:var(--surface-2)"><x-icon name="box" :size="20" /></span>
+            <div class="min-w-[240px] flex-1">
+                <h2 class="text-[15px] font-bold">{{ __('İstediğin bileşenleri ekle') }}</h2>
+                <p class="mt-0.5 text-[13px] np-muted">{{ __('Kurulum yalnızca temel servisleri kurar. Şunlar henüz kurulu değil: :list. İhtiyacın olanları Bileşenler sayfasından tek tıkla kurabilirsin.', ['list' => implode(', ', $missingComponents)]) }}</p>
+            </div>
+            <div class="flex gap-2">
+                <a href="{{ route('services.components') }}" wire:navigate class="np-btn np-btn-primary">{{ __('Bileşenler') }}</a>
+                <button type="button" wire:click="dismissComponents" class="np-btn">{{ __('Bir daha gösterme') }}</button>
+            </div>
+        </section>
+    @endif
+
     {{-- Süren işler (karar #112) --}}
     @php $jobIcon = ['update' => 'refresh', 'component' => 'box', 'php' => 'code', 'waf' => 'shield', 'scan' => 'shield', 'backup' => 'box', 'app' => 'code', 'git' => 'code']; @endphp
     <section class="np-card np-rise flex flex-col gap-4 !p-6" aria-live="polite">

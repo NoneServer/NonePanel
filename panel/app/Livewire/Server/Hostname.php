@@ -48,6 +48,7 @@ class Hostname extends Component
         @set_time_limit(400);
         try {
             $r = $core->call('panel.cert.issue', [], timeout: 380);
+            \Illuminate\Support\Facades\Cache::forget('np.panel.public_root');
             $na = \Carbon\Carbon::parse($r['cert']['not_after'] ?? now())->translatedFormat('j F Y');
             $this->dispatch('toast', type: 'ok', message: __('Panel sertifikası alındı, :t tarihine kadar geçerli. Tarayıcıda sayfayı yenile.', ['t' => $na]));
         } catch (NoneCoreException $e) {
@@ -60,6 +61,7 @@ class Hostname extends Component
     {
         try {
             $core->call('panel.cert.reset');
+            \Illuminate\Support\Facades\Cache::forget('np.panel.public_root');
             $this->dispatch('toast', type: 'ok', message: __('Panel yeniden kurulum sertifikasını kullanıyor.'));
         } catch (NoneCoreException $e) {
             $this->dispatch('toast', type: 'error', message: $e->getMessage());

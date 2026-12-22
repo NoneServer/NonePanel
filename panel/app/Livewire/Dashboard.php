@@ -44,9 +44,23 @@ class Dashboard extends Component
         'dns' => 'DNS', 'mail' => 'E-posta', 'sys' => 'Sistem',
     ];
 
+    /** Kurulu olmayan isteğe bağlı bileşenler (bir kerelik ipucu; kapatılınca bir daha gösterilmez) */
+    public array $missingComponents = [];
+
     public function mount(NoneCore $core): void
     {
         $this->poll($core, full: true);
+        if (! \App\Models\Setting::get('notice.components.dismissed')) {
+            $this->missingComponents = rescue(fn () => collect($core->call('component.list', timeout: 20)['components'] ?? [])
+                ->filter(fn ($c) => ! $c['installed'] && ! $c['builtin'] && in_array($c['key'], ['mail', 'ftp', 'clamav', 'waf', 'postgresql'], true))
+                ->map(fn ($c) => $c['title'])->values()->all(), [], false);
+        }
+    }
+
+    public function dismissComponents(): void
+    {
+        \App\Models\Setting::put('notice.components.dismissed', true);
+        $this->missingComponents = [];
     }
 
     /** wire:poll ile 5 saniyede bir. Ağır okumalar (ağ, MySQL, audit) 10 saniyede bir. */

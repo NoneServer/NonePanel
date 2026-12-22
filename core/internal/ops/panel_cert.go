@@ -180,6 +180,7 @@ func panelCertIssue(rctx context.Context, _ json.RawMessage) (any, *Error) {
 	if err != nil {
 		return nil, Errf("failed", "%v", err)
 	}
+	syncPanelDomains(ctx) // müşteri paneline sitenin adıyla gelenler artık bu ada yönlenir (#150)
 	return map[string]any{"cert": pc}, nil
 }
 
@@ -197,11 +198,13 @@ func panelCertReset(rctx context.Context, _ json.RawMessage) (any, *Error) {
 		return nil, Errf("failed", "%v", err)
 	}
 	_ = os.Remove(panelCertState)
+	syncPanelDomains(ctx)
 	return map[string]any{"cert": PanelCert{Type: "self"}}, nil
 }
 
 // panelCertRenewDue SSL yenileyicisinden çağrılır: Let's Encrypt sertifikasının bitmesine renewBefore kala yeniler
 func panelCertRenewDue(ctx context.Context) {
+	syncPanelDomains(ctx) // güncellemeyle gelen sunucularda dosya ilk turda oluşur; site sertifikaları bitince düşer (#150)
 	pc := loadPanelCert()
 	if pc.Type != "acme" || time.Until(pc.NotAfter) > renewBefore {
 		return

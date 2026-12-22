@@ -987,6 +987,21 @@ func dnsRepoint(ctx context.Context, username, from, to string) int {
 		typ = "AAAA"
 	}
 	states, _ := allStates()
+	// yalnızca hesabın site adları (ve www'leri) taşınır: aynı bölgedeki sunucu adı (ör. none.alanadi.com),
+	// mail., ns1. gibi sunucunun ana IP'sinde kalması gereken kayıtlara dokunulmaz (canlı test bulgusu:
+	// panel adı ve mail kaydı özel IP'ye taşınınca SPF ve sunucu adı bozuluyordu)
+	sites := map[string]bool{}
+	for _, st := range states {
+		if st.Username != username {
+			continue
+		}
+		for _, x := range st.sites() {
+			sites[x.Host+"."], sites["www."+x.Host+"."] = true, true
+		}
+	}
+	if h, err := os.Hostname(); err == nil {
+		delete(sites, strings.TrimSuffix(strings.ToLower(h), ".")+".")
+	}
 	var zs []pdnsZone
 	if pdns(ctx, "GET", "/zones", nil, &zs) != nil {
 		return 0
@@ -1005,7 +1020,7 @@ func dnsRepoint(ctx context.Context, username, from, to string) int {
 		}
 		var ch []pdnsRRSet
 		for _, r := range z.RRSets {
-			if r.Type != typ {
+			if r.Type != typ || !sites[strings.ToLower(r.Name)] {
 				continue
 			}
 			hit := false

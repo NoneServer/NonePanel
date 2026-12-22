@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -67,6 +68,12 @@ func maskValue(v any) any {
 	switch t := v.(type) {
 	case map[string]any:
 		for k, val := range t {
+			// "key" bileşen, ayar gibi bir adı da taşıyabilir (component.install {"key":"mail"}): kısa küçük harfli ad gizli değildir
+			if strings.EqualFold(k, "key") {
+				if str, ok := val.(string); ok && reIdent.MatchString(str) {
+					continue
+				}
+			}
 			if isSecret(k) {
 				t[k] = "***"
 			} else {
@@ -81,8 +88,13 @@ func maskValue(v any) any {
 	return v
 }
 
+var reIdent = regexp.MustCompile(`^[a-z][a-z0-9_.-]{0,31}$`)
+
 func isSecret(k string) bool {
 	lk := strings.ToLower(k)
+	if lk == "pass" || strings.HasSuffix(lk, "_pass") || strings.HasPrefix(lk, "pass_") { // admin_pass, db_pass (karar #149)
+		return true
+	}
 	for _, s := range secretWords {
 		if strings.Contains(lk, s) {
 			return true

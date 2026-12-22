@@ -39,6 +39,7 @@ Route::middleware('customer')->group(function () {
     Route::get('/yonlendirmeler', Customer\Redirects::class)->name('u.redirects');
     Route::get('/erisim-korumasi', Customer\Access::class)->name('u.access');
     Route::get('/apache', Customer\Apache::class)->name('u.apache');
+    Route::get('/uygulama-kurulumu', Customer\WebApps::class)->name('u.webapps');
     Route::get('/uygulamalar', Customer\Apps::class)->name('u.apps');
     Route::get('/git', Customer\Git::class)->name('u.git');
     Route::get('/postgresql', Customer\Postgres::class)->name('u.pg');

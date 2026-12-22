@@ -1,0 +1,160 @@
+{
+ "tr": {
+  "title": "Sık sorulan sorular ve sorun giderme",
+  "lead": "Kurulumda ve canlı kullanımda karşılaşılan hatalar, nedenleri ve çözümleri. Hatanın metnini arama kutusuna yapıştır ya da kategoriye göz at.",
+  "search": "Hata mesajını ya da konuyu yaz…",
+  "all": "Tümü",
+  "solved": "Çözüm",
+  "fixed_in": "Bu sürümde kalıcı olarak düzeldi",
+  "copy_link": "Bağlantıyı kopyala",
+  "copied": "Kopyalandı",
+  "empty": "Bu aramayla eşleşen soru yok.",
+  "ask_h": "Sorunun burada yok mu?",
+  "ask_p": "Hatanın tam metnini, ne yaptığını ve NonePanel sürümünü yazarak GitHub'da bildir. Panel kullanıyorsan root panelinde \"NonePanel desteği\" sayfasından da yazabilirsin; sistem bilgisi otomatik eklenir.",
+  "ask_btn": "GitHub'da bildir",
+  "count": "soru",
+  "cats": [
+   {"id": "kurulum", "icon": "box", "title": "Kurulum", "items": [
+    {"id": "nginx-4644-permission", "q": "Kurulum \"bind() to 0.0.0.0:4644 failed (13: Permission denied)\" hatasıyla durdu", "fixed": "0.1.1",
+     "a": "SELinux, nginx'in panel portlarını (4643 ve 4644) dinlemesine izin vermedi. 0.1.1'den itibaren kurulum portları nginx başlamadan önce işaretliyor.\n\nEski bir kurulumda elle düzeltmek için:\n\n```bash\nsemanage port -a -t http_port_t -p tcp 4643 || semanage port -m -t http_port_t -p tcp 4643\nsemanage port -a -t http_port_t -p tcp 4644 || semanage port -m -t http_port_t -p tcp 4644\ncd /usr/local/src/nonepanel-*/ && ./installer/install.sh --from=30\n```"},
+    {"id": "vendor-autoload", "q": "\"vendor/autoload.php\" bulunamadı ya da \"cache table doesn't exist\" hatası", "fixed": "0.1.1",
+     "a": "Panel kurulumunda uygulama anahtarı Composer paketlerinden önce üretilmeye çalışılıyordu. 0.1.1'de sıra düzeltildi. Eski kurulumda en güncel kurulum betiğiyle panel adımından devam et:\n\n```bash\ncd /usr/local/src/nonepanel-*/ && ./installer/install.sh --from=35\n```\n\nAdımlar idempotenttir; aynı adımı birden çok kez çalıştırmak güvenlidir."},
+    {"id": "default-403", "q": "Sunucunun IP adresini tarayıcıda açınca 403 Forbidden çıkıyor", "fixed": "0.1.1",
+     "a": "NonePanel'in varsayılan sayfalarının durduğu klasör yanlış izinle (0700) oluşuyordu. Düzeltmek için:\n\n```bash\nchmod 0755 /usr/share/nonepanel\n```\n\n0.1.1'de klasör doğru izinle oluşuyor ve güncelleme mevcut sunucuları da düzeltiyor."},
+    {"id": "resume-install", "q": "Kurulum yarıda kaldı; baştan mı kurmalıyım?", "fixed": "",
+     "a": "Hayır. Kurulum adımları yeniden çalıştırılabilir. Hatanın çıktığı adımı günlükte (`/var/log/nonepanel/install-*.log`) görüp o adımdan devam edebilirsin:\n\n```bash\ncd /usr/local/src/nonepanel-*/ && ./installer/install.sh --from=<adım>\n```\n\nEn sonda `bash installer/verify.sh` kurulum denetimini çalıştırır; \"0 sorun\" görmelisin."},
+    {"id": "verify-ssh-warning", "q": "Kurulum denetimi \"SSH root parola girişi açık\" uyarısı veriyor", "fixed": "",
+     "a": "Bir hata değil, güvenlik önerisi. Root için SSH anahtarı ekle (`/root/.ssh/authorized_keys`), anahtarla bağlanabildiğini doğrula, sonra **Güvenlik → SSH ayarları** sayfasından parola girişini kapat. Panel, anahtarı olmayan root'u dışarıda bırakacak bir ayarı kaydetmez."}
+   ]},
+   {"id": "panel-erisimi", "icon": "lock", "title": "Panele erişim", "items": [
+    {"id": "421-misdirected", "q": "Müşteri paneline alan adıyla (ornek.com:4644) girince \"421 Misdirected Request\" çıkıyor", "fixed": "0.1.1",
+     "a": "Panel, sahte adresle yönlendirme saldırılarına karşı yalnızca sunucunun kendi adlarını kabul eder. Müşteri paneline sunucunun adıyla gir: `https://sunucu-adi:4644/`.\n\n0.1.1'den itibaren müşteri alan adıyla gelen ziyaretçi, o sitenin kendi sertifikasıyla karşılanıp panelin asıl adresine kendiliğinden yönlendirilir."},
+    {"id": "hsts-bad-cert", "q": "SSL aldıktan sonra ornek.com:4644 adresinde \"SSL_ERROR_BAD_CERT_DOMAIN\" çıkıyor ve istisna eklenemiyor", "fixed": "0.1.1",
+     "a": "Site SSL alınca tarayıcıya HSTS (\"bu alan adına her zaman güvenli bağlan\") bilgisi gider. Panel portu ise sunucunun sertifikasını sunduğu için tarayıcı istisnaya izin vermez. Panele sunucunun adıyla gir. 0.1.1'de müşteri alan adıyla gelindiğinde sitenin kendi sertifikası gösterilip panele yönlendirilir."},
+    {"id": "panel-cert", "q": "Panel her girişte sertifika uyarısı veriyor", "fixed": "",
+     "a": "Kurulum panel için kendi imzalı bir sertifika üretir. Sunucu adının (ör. `none.ornek.com`) A kaydı bu sunucuyu gösterdikten sonra **Sunucu işlemleri → Sunucu adı** sayfasından tek tıkla Let's Encrypt sertifikası al. Sertifika kendiliğinden yenilenir."},
+    {"id": "notification-ip", "q": "Bildirimlerdeki bağlantılar alan adı yerine IP adresine gidiyor", "fixed": "0.1.1",
+     "a": "Zamanlanmış görevler bağlantıyı kurulumdaki adresten (IP) üretiyordu. 0.1.1'de bildirim bağlantıları panel hangi adla açıldıysa o adla çalışır; e-postadaki bağlantılar panelin Let's Encrypt sertifikalı adını kullanır."}
+   ]},
+   {"id": "dns", "icon": "globe", "title": "DNS ve alan adları", "items": [
+    {"id": "dns-refused", "q": "Nameserver'ları sunucuya yönlendirdim ama alan adı çözülmüyor (REFUSED)", "fixed": "",
+     "a": "Kayıt firması sorguları sunucuya gönderiyor ama sunucuda o alan adının DNS bölgesi yok. **DNS → DNS bölgeleri**'den bölgeyi oluştur ya da alan adını bir hesaba ekle; bölge kendiliğinden açılır. Kontrol:\n\n```bash\ndig +short ornek.com @SUNUCU_IP\ndig +short ornek.com @8.8.8.8\n```\n\nİlki IP'yi döndürüyorsa sunucu hazırdır; ikincisi için önbelleklerin yenilenmesini bekle."},
+    {"id": "ns-glue", "q": "Kendi nameserver'larımı (ns1/ns2.ornek.com) nasıl kullanırım?", "fixed": "0.1.1",
+     "a": "1. Kayıt firmasında `ns1.ornek.com` ve `ns2.ornek.com` için alt alan adı kaydı (glue) oluşturup IP olarak sunucunun IP'sini gir.\n2. Alan adının nameserver'larını bu iki ada çevir.\n3. NonePanel'de **DNS → Nameserver ayarları**'na bu adları yaz.\n\n0.1.1'den itibaren bölgenin içindeki nameserver adları için A kayıtları kendiliğinden eklenir."},
+    {"id": "hostname-before-zone", "q": "Panel sunucu adıyla açılmıyor, IP ile açılıyor", "fixed": "",
+     "a": "Sunucu adı (ör. `none.ornek.com`) DNS'te bu sunucuyu göstermiyor. Alan adının DNS'i bu sunucudaysa önce bölgeyi oluştur ve sunucu adı için A kaydı ekle; DNS başka yerdeyse orada A kaydı aç."}
+   ]},
+   {"id": "e-posta", "icon": "mail", "title": "E-posta", "items": [
+    {"id": "ptr-450", "q": "Gönderilen posta \"450 4.7.25 Client host rejected: cannot find your hostname\" ile geri dönüyor", "fixed": "",
+     "a": "Sunucunun IP adresinin ters DNS (PTR) kaydı yok. Alıcı sunucu, adı bulunamayan IP'den posta kabul etmiyor. PTR'yi yalnızca IP'nin sahibi olan veri merkezi ekleyebilir; şu iletiyi gönder:\n\n> 185.0.2.10 IP adresi için ters DNS (PTR) kaydını **none.ornek.com** olarak ayarlar mısınız?\n\nIP ve ad senin sunucunun olmalı. Kayıt eklenince kuyruktaki iletiler kendiliğinden yeniden denenir. Kontrol: `dig +short -x SUNUCU_IP`"},
+    {"id": "spam-folder", "q": "Postalar Hotmail/Outlook'ta istenmeyenlere düşüyor", "fixed": "",
+     "a": "Önce SPF, DKIM ve DMARC'ın yerinde olduğunu kontrol et (NonePanel bunları bölgeye kendisi ekler). En sık sebepler PTR kaydının olmaması ve IP'nin yeni, geçmişi olmayan bir IP olması:\n\n- PTR kaydını veri merkezine ekletin.\n- Gelen iletiyi \"Gereksiz değil\" olarak işaretle.\n- Microsoft SNDS'e IP'yi kaydedip itibarı izle.\n- İlk günlerde az ve gerçek posta gönder."},
+    {"id": "spf-after-ip", "q": "Hesaba özel IP atadıktan sonra postalar SPF denetiminden kalıyor", "fixed": "0.1.1",
+     "a": "0.1.0, özel IP atanınca bölgedeki `mail.` ve sunucu adı kayıtlarını da yeni IP'ye çeviriyordu; posta ise ana IP'den gidiyor. **DNS**'ten `mail.ornek.com` ve sunucu adının A kaydını yeniden ana IP'ye çevir. 0.1.1'de yalnızca sitenin kayıtları taşınır."},
+    {"id": "mail-not-installed", "q": "E-posta sayfası \"E-posta bileşeni kurulu değil\" diyor", "fixed": "",
+     "a": "Kurulum yalnızca temel servisleri kurar. **Servisler → Bileşenler** sayfasından \"E-posta\"yı kur; Postfix, Dovecot, Rspamd ve Roundcube birlikte kurulur."}
+   ]},
+   {"id": "ip-ssl", "icon": "shield", "title": "IP adresleri ve SSL", "items": [
+    {"id": "ip-assign-ssl-error", "q": "Hesaba IP atadıktan sonra site \"SSL_ERROR_UNRECOGNIZED_NAME_ALERT\" veriyor", "fixed": "",
+     "a": "Özel IP atanınca site yalnızca yeni IP'den yayınlanır ve DNS kayıtları kendiliğinden güncellenir. Senin bilgisayarın ya da internet sağlayıcın eski IP'yi önbellekte tutuyorsa tarayıcı eski adrese gider. Kayıt süresi (genelde 1 saat) dolunca düzelir. Hemen denemek için:\n\n```bash\nipconfig /flushdns\n```\n\nkomutunu çalıştırıp tarayıcıyı yeniden başlat."},
+    {"id": "ssl-fails", "q": "Let's Encrypt sertifikası alınamıyor", "fixed": "",
+     "a": "Alan adı (ve www'si) bu sunucunun IP'sini göstermeli ve 80 portu dışarıdan açık olmalı. Kontrol: `dig +short ornek.com @8.8.8.8`. DNS yeni değiştiyse yayılmasını bekle. Aynı alan adı için kısa sürede çok deneme Let's Encrypt sınırına takılabilir; hata mesajı bunu söyler."}
+   ]},
+   {"id": "uygulamalar", "icon": "code", "title": "Uygulama kurulumu", "items": [
+    {"id": "install-disabled", "q": "Uygulamanın \"Kur\" düğmesi pasif", "fixed": "",
+     "a": "Kartta nedeni yazar:\n\n- **En az PHP x gerekir:** hesabın PHP sürümünü **PHP** sayfasından yükselt.\n- **Eksik eklentiler:** sunucu yöneticisi **PHP → Eklentiler**'den kurmalı.\n- **Dosya sayısı / disk sınırı:** paketin sınırını artır ya da yer aç. PrestaShop ve Nextcloud on binlerce dosya içerir."},
+    {"id": "laravel-main-domain", "q": "Laravel ya da Drupal ana alan adına kurulamıyor", "fixed": "",
+     "a": "Bu iki uygulamada sitenin kökü uygulamanın `public/` ya da `web/` klasörü olmalı; böylece `.env` ve kaynak kod web'den erişilemez. **Alan adları**'ndan bir alt alan adı (ör. `app.ornek.com`) ekle ve uygulamayı ona kur."},
+    {"id": "prestashop-8", "q": "Neden PrestaShop 9 değil de 8.2 kuruluyor?", "fixed": "",
+     "a": "NonePanel yalnızca özeti (sha256) doğrulanabilen paketleri kurar. PrestaShop 9 yalnızca prestashop.com'dan, doğrulama özeti yayımlanmadan dağıtılıyor; GitHub'da özetli olarak yayımlanan ve bakımı süren son dal 8.2."},
+    {"id": "no-one-click-update", "q": "OpenCart, PrestaShop ve Laravel neden tek tıkla güncellenmiyor?", "fixed": "",
+     "a": "Bu uygulamaların güvenilir bir komut satırı güncelleyicisi yok; yanlış bir güncelleme mağazayı bozabilir. NonePanel yeni sürümü bildirir; güncellemeyi uygulamanın kendi yönetim panelinden, önce yedek alarak yap."}
+   ]},
+   {"id": "guncelleme", "icon": "refresh", "title": "Güncellemeler", "items": [
+    {"id": "panel-update", "q": "NonePanel güncellemesi nasıl gelir?", "fixed": "",
+     "a": "Sunucu altı saatte bir yeni sürümü denetler; **Güncellemeler** sayfasında görünür, \"Şimdi denetle\" ile hemen de baktırabilirsin. Kurmadan önce paketin Ed25519 imzası ve özeti doğrulanır, yedek alınır; bir sorun çıkarsa panel kendiliğinden önceki sürüme döner."},
+    {"id": "reboot-required", "q": "Sistem güncellemesinden sonra \"yeniden başlatma gerekiyor\" uyarısı", "fixed": "",
+     "a": "Yeni çekirdek (kernel) ya da temel kütüphaneler geldi. Uygun bir saatte **Sunucu işlemleri → Güç yönetimi**'nden yeniden başlat; servisler, siteler ve DNS kendiliğinden ayağa kalkar."}
+   ]}
+  ]
+ },
+ "en": {
+  "title": "FAQ and troubleshooting",
+  "lead": "Errors seen during installation and live use, their causes and fixes. Paste the error text into the search box or browse by category.",
+  "search": "Type an error message or topic…",
+  "all": "All",
+  "solved": "Fix",
+  "fixed_in": "Permanently fixed in this version",
+  "copy_link": "Copy link",
+  "copied": "Copied",
+  "empty": "No question matches this search.",
+  "ask_h": "Not listed here?",
+  "ask_p": "Report it on GitHub with the full error text, what you were doing and your NonePanel version. If you run the panel, you can also write from the \"NonePanel support\" page in the root panel; system information is attached automatically.",
+  "ask_btn": "Report on GitHub",
+  "count": "questions",
+  "cats": [
+   {"id": "installation", "icon": "box", "title": "Installation", "items": [
+    {"id": "nginx-4644-permission", "q": "Installation stopped with \"bind() to 0.0.0.0:4644 failed (13: Permission denied)\"", "fixed": "0.1.1",
+     "a": "SELinux didn't allow nginx to listen on the panel ports (4643 and 4644). From 0.1.1 the installer labels the ports before nginx starts.\n\nTo fix an older install by hand:\n\n```bash\nsemanage port -a -t http_port_t -p tcp 4643 || semanage port -m -t http_port_t -p tcp 4643\nsemanage port -a -t http_port_t -p tcp 4644 || semanage port -m -t http_port_t -p tcp 4644\ncd /usr/local/src/nonepanel-*/ && ./installer/install.sh --from=30\n```"},
+    {"id": "vendor-autoload", "q": "\"vendor/autoload.php\" not found or \"cache table doesn't exist\"", "fixed": "0.1.1",
+     "a": "The panel step tried to create the application key before the Composer packages were installed. 0.1.1 fixes the order. On an older install, continue from the panel step with the latest installer:\n\n```bash\ncd /usr/local/src/nonepanel-*/ && ./installer/install.sh --from=35\n```\n\nSteps are idempotent; running one again is safe."},
+    {"id": "default-403", "q": "Opening the server's IP address in a browser shows 403 Forbidden", "fixed": "0.1.1",
+     "a": "The folder holding NonePanel's default pages was created with the wrong permissions (0700). To fix it:\n\n```bash\nchmod 0755 /usr/share/nonepanel\n```\n\n0.1.1 creates it correctly, and the update fixes existing servers too."},
+    {"id": "resume-install", "q": "The installation stopped halfway; do I have to start over?", "fixed": "",
+     "a": "No. Installation steps can be re-run. Find the failing step in the log (`/var/log/nonepanel/install-*.log`) and continue from it:\n\n```bash\ncd /usr/local/src/nonepanel-*/ && ./installer/install.sh --from=<step>\n```\n\nAt the end, `bash installer/verify.sh` runs the install check; you should see \"0 problems\"."},
+    {"id": "verify-ssh-warning", "q": "The install check warns that SSH root password login is enabled", "fixed": "",
+     "a": "It's a security recommendation, not an error. Add an SSH key for root (`/root/.ssh/authorized_keys`), make sure you can sign in with it, then turn off password login on **Security → SSH settings**. The panel won't save a setting that would lock out a root without a key."}
+   ]},
+   {"id": "panel-access", "icon": "lock", "title": "Panel access", "items": [
+    {"id": "421-misdirected", "q": "Opening the customer panel with a domain (example.com:4644) shows \"421 Misdirected Request\"", "fixed": "0.1.1",
+     "a": "To prevent redirect attacks with forged addresses, the panel only accepts the server's own names. Open the customer panel with the server's name: `https://server-name:4644/`.\n\nFrom 0.1.1, visitors who arrive with a customer domain get that site's own certificate and are redirected to the panel's real address automatically."},
+    {"id": "hsts-bad-cert", "q": "After getting SSL, example.com:4644 shows \"SSL_ERROR_BAD_CERT_DOMAIN\" and no exception can be added", "fixed": "0.1.1",
+     "a": "Once a site has SSL, the browser receives HSTS (\"always connect securely to this domain\"). The panel port serves the server's certificate, so the browser won't allow an exception. Use the server's name for the panel. In 0.1.1 a customer domain gets the site's own certificate and is redirected to the panel."},
+    {"id": "panel-cert", "q": "The panel shows a certificate warning every time", "fixed": "",
+     "a": "The installer creates a self-signed certificate for the panel. Once the server name (e.g. `none.example.com`) has an A record pointing to this server, get a Let's Encrypt certificate with one click on **Server tools → Server name**. It renews automatically."},
+    {"id": "notification-ip", "q": "Links in notifications go to the IP address instead of the domain", "fixed": "0.1.1",
+     "a": "Scheduled tasks built the link from the install-time address (the IP). In 0.1.1 notification links use whatever name the panel was opened with, and links in emails use the panel's Let's Encrypt name."}
+   ]},
+   {"id": "dns", "icon": "globe", "title": "DNS and domains", "items": [
+    {"id": "dns-refused", "q": "I pointed the nameservers to the server but the domain doesn't resolve (REFUSED)", "fixed": "",
+     "a": "The registrar sends queries to the server, but the server has no DNS zone for the domain. Create the zone under **DNS → DNS zones**, or add the domain to an account and the zone is created for you. To check:\n\n```bash\ndig +short example.com @SERVER_IP\ndig +short example.com @8.8.8.8\n```\n\nIf the first returns the IP the server is ready; for the second, wait for caches to refresh."},
+    {"id": "ns-glue", "q": "How do I use my own nameservers (ns1/ns2.example.com)?", "fixed": "0.1.1",
+     "a": "1. At the registrar, create host (glue) records for `ns1.example.com` and `ns2.example.com` with the server's IP.\n2. Switch the domain's nameservers to these two names.\n3. Enter the names under **DNS → Nameserver settings** in NonePanel.\n\nFrom 0.1.1, A records for nameserver names inside the zone are added automatically."},
+    {"id": "hostname-before-zone", "q": "The panel opens with the IP but not with the server name", "fixed": "",
+     "a": "The server name (e.g. `none.example.com`) doesn't point to this server in DNS. If the domain's DNS is on this server, create the zone first and add an A record for the server name; if DNS is elsewhere, add the A record there."}
+   ]},
+   {"id": "email", "icon": "mail", "title": "Email", "items": [
+    {"id": "ptr-450", "q": "Sent mail bounces with \"450 4.7.25 Client host rejected: cannot find your hostname\"", "fixed": "",
+     "a": "The server's IP address has no reverse DNS (PTR) record, and the receiving server refuses mail from an IP without a name. Only the data centre that owns the IP can add a PTR record; send them:\n\n> Could you set the reverse DNS (PTR) record of 185.0.2.10 to **none.example.com**?\n\nUse your own server's IP and name. Once it's added, queued messages are retried automatically. Check with `dig +short -x SERVER_IP`."},
+    {"id": "spam-folder", "q": "Mail lands in the junk folder at Hotmail/Outlook", "fixed": "",
+     "a": "First check that SPF, DKIM and DMARC are in place (NonePanel adds them to the zone itself). The usual causes are a missing PTR record and a new IP with no history:\n\n- Have the data centre add the PTR record.\n- Mark the message as \"Not junk\".\n- Register the IP with Microsoft SNDS to watch its reputation.\n- Send a small amount of genuine mail at first."},
+    {"id": "spf-after-ip", "q": "After assigning a dedicated IP to an account, mail fails SPF", "fixed": "0.1.1",
+     "a": "0.1.0 also moved the zone's `mail.` and server-name records to the new IP, while mail is still sent from the main IP. Under **DNS**, point the A records of `mail.example.com` and the server name back to the main IP. 0.1.1 moves only the site's records."},
+    {"id": "mail-not-installed", "q": "The email page says the email component isn't installed", "fixed": "",
+     "a": "The installer only sets up the core services. Install \"Email\" on **Services → Components**; Postfix, Dovecot, Rspamd and Roundcube are installed together."}
+   ]},
+   {"id": "ip-ssl", "icon": "shield", "title": "IP addresses and SSL", "items": [
+    {"id": "ip-assign-ssl-error", "q": "After assigning an IP to an account, the site shows \"SSL_ERROR_UNRECOGNIZED_NAME_ALERT\"", "fixed": "",
+     "a": "With a dedicated IP the site is served only on the new IP and the DNS records are updated automatically. If your computer or ISP still caches the old IP, the browser goes to the old address. It fixes itself when the record's TTL (usually 1 hour) expires. To try now, run:\n\n```bash\nipconfig /flushdns\n```\n\nand restart the browser."},
+    {"id": "ssl-fails", "q": "A Let's Encrypt certificate can't be issued", "fixed": "",
+     "a": "The domain (and its www) must point to this server's IP and port 80 must be reachable from outside. Check with `dig +short example.com @8.8.8.8`. If DNS just changed, wait for it to spread. Many attempts for the same domain in a short time can hit Let's Encrypt's rate limits; the error message says so."}
+   ]},
+   {"id": "apps", "icon": "code", "title": "App installer", "items": [
+    {"id": "install-disabled", "q": "An application's \"Install\" button is disabled", "fixed": "",
+     "a": "The card shows why:\n\n- **Requires PHP x or later:** raise the account's PHP version on the **PHP** page.\n- **Missing extensions:** the server administrator installs them under **PHP → Extensions**.\n- **File-count / disk limit:** raise the package limit or free some space. PrestaShop and Nextcloud contain tens of thousands of files."},
+    {"id": "laravel-main-domain", "q": "Laravel or Drupal can't be installed on the main domain", "fixed": "",
+     "a": "For these two the site root must be the application's `public/` or `web/` folder, so `.env` and the source code can't be reached from the web. Add a subdomain (e.g. `app.example.com`) under **Domains** and install the application there."},
+    {"id": "prestashop-8", "q": "Why is PrestaShop 8.2 installed instead of 9?", "fixed": "",
+     "a": "NonePanel only installs packages whose checksum (sha256) can be verified. PrestaShop 9 is distributed only from prestashop.com without a published checksum; the latest maintained branch published on GitHub with checksums is 8.2."},
+    {"id": "no-one-click-update", "q": "Why don't OpenCart, PrestaShop and Laravel update with one click?", "fixed": "",
+     "a": "These applications have no reliable command-line updater, and a bad update can break a store. NonePanel tells you about the new version; update from the application's own admin panel after taking a backup."}
+   ]},
+   {"id": "updates", "icon": "refresh", "title": "Updates", "items": [
+    {"id": "panel-update", "q": "How do NonePanel updates arrive?", "fixed": "",
+     "a": "The server checks for a new version every six hours; it appears on the **Updates** page, or press \"Check now\". Before installing, the package's Ed25519 signature and checksum are verified and a backup is taken; if something goes wrong the panel rolls back automatically."},
+    {"id": "reboot-required", "q": "\"Reboot required\" after a system update", "fixed": "",
+     "a": "A new kernel or core libraries were installed. Reboot at a convenient time from **Server tools → Power management**; services, sites and DNS come back up on their own."}
+   ]}
+  ]
+ }
+}

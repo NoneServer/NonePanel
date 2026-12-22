@@ -45,7 +45,7 @@ class PanelAlert extends Notification
             'baslik' => \App\Services\Alerts::text($this->title), 'mesaj' => \App\Services\Alerts::text($this->body),
             'seviye' => \App\Services\MailTemplates::levelName($this->level), '_level' => $this->level,
             'olay' => __(\App\Services\Alerts::EVENTS[$this->event][0] ?? $this->event),
-        ], $this->url));
+        ], \App\Support\Panel::publicUrl($this->url)));
 
         return (new \App\Mail\NpMail($r))->to($notifiable->email);
     }

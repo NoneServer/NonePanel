@@ -114,6 +114,21 @@ class Alerts
     }
 
     /** Bildir: aynı anahtar daha önce bildirildiyse hiçbir şey yapmaz. Gönderildiyse true. */
+    /**
+     * Bildirimdeki bağlantı paneli açan adrese göre: zamanlanmış görevler route()'u APP_URL ile (ör. IP) üretir;
+     * panel alan adıyla açıldıysa bağlantı da o adda kalmalı. Yalnızca yol + sorgu döner (açık yönlendirme yok).
+     */
+    public static function local(?string $url): ?string
+    {
+        if ($url === null || $url === '') {
+            return null;
+        }
+        $u = parse_url($url);
+        $path = '/'.ltrim((string) ($u['path'] ?? '/'), '/');
+
+        return $path.(isset($u['query']) ? '?'.$u['query'] : '').(isset($u['fragment']) ? '#'.$u['fragment'] : '');
+    }
+
     public static function raise(string $event, string $key, string|array $title, string|array $body, ?string $url = null): bool
     {
         if (DB::table('notifications')->where('dedupe_key', $key)->exists()) {

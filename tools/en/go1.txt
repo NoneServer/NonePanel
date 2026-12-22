@@ -938,3 +938,60 @@
 937	the message couldn't be read: %v
 938	the hourly sending limit is reached (%d recipients/hour)
 939	the email component isn't installed on the server
+940	%q is an easy-to-guess admin name; choose another one
+941	no installation archive was found in %s release %s
+942	%s %s requires PHP %s or later; the account's PHP version is %s
+943	%s %s requires PHP %s or later; the account's PHP version is %s (you can change it on the PHP page)
+944	%s can't be installed in a subfolder; it needs its own domain or subdomain
+945	%s can't be installed on the main domain (the site root must be its public/ folder); choose a subdomain (e.g. app.%s) or an addon domain
+946	%s is connected to a Python app; disconnect it first
+947	couldn't get the latest %s version: %v
+948	no checksum (sha256) is published for %s; a package that can't be verified isn't installed
+949	the root of %s is reserved for %s; choose another domain
+950	%s can't be updated with one click; update it from its own admin panel
+951	there's already an application at %s%s (%s)
+952	%[3]s at %[1]s/%[2]s lives inside this application's folder; remove it first
+953	%s: HTTP %d
+954	%s: the archive address isn't https
+955	%s: unexpected version format: %q
+956	%s: no stable release found
+957	%s: the response is too large
+958	%s: couldn't read the checksum
+959	ERROR: %v
+960	required extensions aren't enabled for PHP %s: %s (the server administrator can install them under PHP → Extensions)
+961	couldn't install WP-CLI: %v
+962	installing WP-CLI
+963	couldn't get the latest WordPress version: %v
+964	couldn't read the WordPress version
+965	the subfolder may only contain lowercase letters, digits, - and _ (e.g. shop or blog)
+966	the archive is in the cache; checksum verified
+967	see the log for details
+968	unknown application: %s
+969	this folder name can't be used: %s
+970	a job is running for this application
+971	a job is running for this application; wait for it to finish
+972	the files are in quarantine: %s
+973	the update failed and the backup was restored: %s
+974	preparation was interrupted; try again
+975	at most %d applications can be installed per account
+976	downloaded (%.1f MB), sha256 checksum verified
+977	the downloaded archive's checksum doesn't match (expected %s, got %s); not installed
+978	downloading: %s
+979	installation failed: %s
+980	an application whose installation didn't complete can't be updated
+981	couldn't read the phpBB version
+982	the site name must be 1–80 characters
+983	no such application
+984	couldn't read the database details: %v
+985	couldn't create the database user: %v
+986	couldn't create the database: %v
+987	the database was deleted; its backup: %s
+988	the database wasn't deleted because it couldn't be backed up: %v
+989	the admin username must be 3–32 characters; letters, digits, dot, - and _ are allowed
+990	the admin password must be 12–72 characters and can't contain spaces, quotes or \
+991	the admin password must contain a lowercase letter, an uppercase letter and a digit
+992	~/%s is a link (symlink); can't install
+993	~/%s couldn't be moved to quarantine: %v
+994	~/%s isn't a folder
+995	%s contains about %d files; the account has room for %d more files (limit %d). Raise the package's file limit or free some space.
+996	%s takes about %d MB; the account's disk quota has %d MB left.

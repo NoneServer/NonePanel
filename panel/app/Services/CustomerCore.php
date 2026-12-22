@@ -51,6 +51,13 @@ class CustomerCore extends NoneCore
         'domain.hotlink.set' => ['username', ['host', 'enabled', 'search', 'allow']],
         'domain.protect.set' => ['username', ['host', 'path', 'realm', 'users', 'remove']],
         // Git ile yayınlama (karar #111): yalnızca kendi hesabı
+        // hazır uygulama kurulumu (karar #149): yalnızca kendi hesabı ve kendi alan adları (NoneCore denetler)
+        'webapp.catalog' => ['username', []],
+        'webapp.list' => ['username', []],
+        'webapp.install' => ['username', ['app', 'host', 'path', 'title', 'admin_user', 'admin_pass', 'admin_mail', 'locale']],
+        'webapp.update' => ['username', ['id']],
+        'webapp.remove' => ['username', ['id', 'keep_db']],
+        'webapp.log' => ['username', ['id']],
         'git.list' => ['username', []],
         'git.save' => ['username', ['name', 'create', 'url', 'branch', 'path', 'app', 'composer']],
         'git.remove' => ['username', ['name']],
@@ -171,6 +178,7 @@ class CustomerCore extends NoneCore
         'term.open' => 'terminal',
         'domain.apache.fix' => 'apache_compat', 'domain.apache.template' => 'apache_compat',
         'app.save' => 'python', 'app.install' => 'python',
+        'webapp.install' => 'webapps', 'webapp.update' => 'webapps', // listelemek ve kaldırmak her zaman serbest
         'git.save' => 'git', 'git.deploy' => 'git', 'git.key' => 'git', 'git.hook.rotate' => 'git', // git.remove her zaman serbest
         'pg.db.create' => 'postgresql', 'pg.user.create' => 'postgresql', 'pg.user.password' => 'postgresql', // silmek ve yetki kaldırmak serbest
         // app.control yalnızca başlatırken (call() içinde); durdurmak ve kaldırmak her zaman serbest

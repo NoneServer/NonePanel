@@ -115,4 +115,47 @@
     }, { rootMargin: '-80px 0px -70% 0px' });
     Object.keys(map).forEach(function (id) { var h = d.getElementById(id); if (h) io.observe(h); });
   }
+
+  // SSS: arama, kategori süzgeci, bağlantıdan açma, bağlantı kopyalama
+  var fq = d.getElementById('faqq');
+  if (fq) {
+    var cat = '', qas = d.querySelectorAll('.qa'), cats = d.querySelectorAll('.qcat'), empty = d.querySelector('.faq-empty');
+    var lc = function (s) { return s.toLocaleLowerCase(d.documentElement.lang === 'tr' ? 'tr' : 'en'); };
+    var apply = function () {
+      var q = lc(fq.value.trim()), any = false;
+      cats.forEach(function (c) {
+        var shown = 0;
+        c.querySelectorAll('.qa').forEach(function (a) {
+          var ok = (!cat || c.dataset.cat === cat) && (!q || lc(a.dataset.text).indexOf(q) >= 0);
+          a.hidden = !ok; if (ok) shown++;
+          if (q && ok) a.open = true;
+        });
+        c.hidden = shown === 0; if (shown) any = true;
+      });
+      empty.hidden = any;
+    };
+    var t;
+    fq.addEventListener('input', function () { clearTimeout(t); t = setTimeout(apply, 120); });
+    d.querySelectorAll('.chip').forEach(function (b) {
+      b.addEventListener('click', function () {
+        cat = b.dataset.cat;
+        d.querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); });
+        apply();
+      });
+    });
+    var openHash = function () {
+      var el = location.hash && d.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (el && el.classList.contains('qa')) { el.open = true; setTimeout(function () { el.scrollIntoView({ block: 'start' }); }, 30); }
+    };
+    openHash(); window.addEventListener('hashchange', openHash);
+    d.querySelectorAll('.cplink').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.closest('.qa').id, url = location.origin + location.pathname + '#' + id;
+        if (history.replaceState) history.replaceState(null, '', '#' + id);
+        var sp = b.querySelector('span'), old = sp.textContent;
+        var done = function () { b.classList.add('ok'); sp.textContent = b.dataset.copied; setTimeout(function () { b.classList.remove('ok'); sp.textContent = old; }, 1600); };
+        if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () {}); else done();
+      });
+    });
+  }
 })();

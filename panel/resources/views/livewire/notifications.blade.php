@@ -33,7 +33,7 @@
                         <div class="mt-0.5 text-sm np-muted">{{ \App\Services\Alerts::show($n->data, 'body') }}</div>
                         <div class="mt-1.5 flex flex-wrap gap-3 text-[12px] np-muted">
                             <span title="{{ $n->created_at->timezone(config('app.timezone'))->translatedFormat('j F Y H:i') }}">{{ $n->created_at->diffForHumans() }}</span>
-                            @if (! empty($n->data['url']))<a href="{{ $n->data['url'] }}" wire:navigate wire:click="read('{{ $n->id }}')" class="font-semibold" style="color:var(--accent-text)">{{ __('Git →') }}</a>@endif
+                            @if (! empty($n->data['url']))<a href="{{ \App\Services\Alerts::local($n->data['url']) }}" wire:navigate wire:click="read('{{ $n->id }}')" class="font-semibold" style="color:var(--accent-text)">{{ __('Git →') }}</a>@endif
                             @unless ($n->read_at)<button type="button" wire:click="read('{{ $n->id }}')" class="font-semibold">{{ __('Okundu') }}</button>@endunless
                         </div>
                     </div>

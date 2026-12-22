@@ -24,6 +24,7 @@ return [
         ['label' => 'Erişim koruması', 'route' => 'domains.access'],
         ['label' => 'Apache modu', 'route' => 'domains.apache'],
     ]],
+    ['key' => 'webapps', 'label' => 'Uygulama kurulumu', 'icon' => 'box', 'route' => 'webapps.index'],
     ['key' => 'apps', 'label' => 'Python uygulamaları', 'icon' => 'code', 'route' => 'apps.index'],
     ['key' => 'git', 'label' => 'Git ile yayınlama', 'icon' => 'refresh', 'route' => 'git.index'],
     ['key' => 'dns', 'label' => 'DNS', 'icon' => 'dns', 'children' => [

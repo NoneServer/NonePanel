@@ -229,7 +229,7 @@ func renderSiteBlocks(b *strings.Builder, s AccountState, st site) {
 	if up := max(iniMB(s.PHPIni["upload_max_filesize"]), iniMB(s.PHPIni["post_max_size"])); up > 0 && up > max(rules.UploadMB, 64) {
 		rules.UploadMB = min(up, 2048)
 	}
-	body := siteBodyRules(st.Root, s.Username, rules, accessRules(s, st.Host, s.Rules[st.Host]))
+	body := siteBodyRules(st.Root, s.Username, rules, accessRules(s, st.Host, s.Rules[st.Host])+webappRules(s, st.Host))
 	if a := s.appFor(st.Host); a != nil && a.Port > 0 {
 		body = appBody(s, *a, s.Rules[st.Host], accessRules(s, st.Host, s.Rules[st.Host])) // Python uygulaması (#110)
 	} else if port := s.apachePortFor(st.Host); port > 0 {
@@ -309,7 +309,12 @@ func writeVhostOnly(ctx context.Context, s AccountState) error {
 	if err := writeAccessFiles(s); err != nil { // klasör koruması parola dosyaları (#106)
 		return err
 	}
+	oldPD, _ := os.ReadFile(panelDomainsConf)
+	writePanelDomains(&s) // müşteri paneline sitenin adıyla gelenler (#150)
 	if err := reloadNginx(ctx); err != nil {
+		if oldPD != nil {
+			_ = writeFileAtomic(panelDomainsConf, oldPD, 0o644)
+		}
 		if old != nil {
 			_ = writeFileAtomic(vh, old, 0o644)
 			_ = reloadNginx(ctx)

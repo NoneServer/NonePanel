@@ -14,6 +14,34 @@ class Panel
         return ($_SERVER['NP_PANEL'] ?? getenv('NP_PANEL') ?: '') === 'user';
     }
 
+    /**
+     * E-postalardaki bağlantılar için panelin herkese açık kökü: panelin Let's Encrypt sertifikası varsa onun adı
+     * (APP_URL kurulumda IP'dir ve tarayıcı uyarır), yoksa APP_URL. Bir saat önbellekte.
+     */
+    public static function publicRoot(): string
+    {
+        $app = rtrim((string) config('app.url'), '/');
+
+        return \Illuminate\Support\Facades\Cache::remember('np.panel.public_root', 3600, function () use ($app) {
+            $pc = rescue(fn () => app(\App\Services\NoneCore::class)->call('panel.cert.status', timeout: 10)['cert'] ?? [], [], false);
+            $name = $pc['names'][0] ?? '';
+            if (($pc['type'] ?? '') !== 'acme' || ! preg_match('/^[a-z0-9.-]+$/', $name)) {
+                return $app;
+            }
+            $port = parse_url($app, PHP_URL_PORT) ?: 4643;
+
+            return 'https://'.$name.':'.$port;
+        });
+    }
+
+    /** Panel içi bir adresi (ör. zamanlanmış görevin APP_URL ile ürettiği) herkese açık köke taşır */
+    public static function publicUrl(?string $url): ?string
+    {
+        $local = \App\Services\Alerts::local($url);
+
+        return $local === null ? null : self::publicRoot().$local;
+    }
+
     public static function userPort(): int
     {
         return (int) config('nonepanel.user_port', 4644);
