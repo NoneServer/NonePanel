@@ -45,11 +45,15 @@ if [ "$FROM" -le 0 ]; then
   trap - ERR
   PF=0; PF_OUT=$(bash "$ROOT/installer/preflight.sh" 2>&1) || PF=$?
   trap 'printf "\n%sKurulum %s. satırda durdu.%s Günlük: %s\nDüzeltip aynı komutu yeniden çalıştırabilirsin (adımlar idempotent).\n" "$R" "$LINENO" "$N" "$LOG"' ERR
-  echo "$PF_OUT"
+  BLOCK=""
   if [ $PF -ne 0 ]; then
     # Kabul edilebilir FAIL'ler: /home kotası kapalı (10-home-quota açar), güncellemede "kurulu panel: /opt/nonepanel"
     BLOCK=$(printf '%s\n' "$PF_OUT" | sed 's/\x1b\[[0-9;]*m//g' | grep '\[FAIL\]' | grep -v 'kotası kapalı' || true)
     [ $UPGRADE -eq 1 ] && BLOCK=$(printf '%s\n' "$BLOCK" | grep -v 'Kurulu panel bulundu: /opt/nonepanel$' || true)
+  fi
+  # kurulumun kendisinin düzelteceği FAIL'lerde "kurulum yapılamaz" yazmasın
+  if [ -z "$BLOCK" ]; then echo "$PF_OUT" | sed 's/ — kurulum yapılamaz\./ — kurulum bunları kendisi düzeltecek./'; else echo "$PF_OUT"; fi
+  if [ $PF -ne 0 ]; then
     if [ -z "$BLOCK" ]; then echo "Kalan uyarılar kurulumu engellemiyor; devam."
     elif [ $IGNORE_PF -eq 1 ]; then echo "UYARI: preflight hatalarına rağmen devam ediliyor (--ignore-preflight)"
     else echo "Preflight başarısız:"; echo "$BLOCK"; echo "Sorunları düzeltip tekrar çalıştır (yalnızca test için: --ignore-preflight)."; exit 1; fi
@@ -110,7 +114,7 @@ systemctl restart nonecore; sleep 1; systemctl is-active -q nonecore
 
 # ------------------------------------------------------------------ doğrulama
 step "Doğrulama"
-set +e; bash "$ROOT/installer/verify.sh"; VF=$?; set -e
+VF=0; bash "$ROOT/installer/verify.sh" || VF=$?   # ERR tuzağı "kurulum durdu" demesin; sonuç aşağıda bildirilir
 
 # ------------------------------------------------------------------ yönetici
 USERS=$(cd /opt/nonepanel/panel && sudo -u nonepanel php84 artisan tinker --execute='echo App\Models\User::count();' 2>/dev/null | tail -1)
