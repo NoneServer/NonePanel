@@ -180,8 +180,12 @@ sed -e "s|listen $PORT ssl;|listen $UPORT ssl;|" -e "s|listen \[::\]:$PORT ssl;|
     -e "s|        include fastcgi_params;|        include fastcgi_params;\n        fastcgi_param NP_PANEL user;\n        fastcgi_param APP_ROUTES_CACHE $APP/bootstrap/cache/routes-user.php;|" \
     /etc/nginx/conf.d/nonepanel.conf > /etc/nginx/conf.d/nonepanel-user.conf
 install -d -m 0755 /etc/nginx/nonepanel/user.d
+# panel portları nginx başlamadan önce SELinux'ta http_port_t olmalı (temiz kurulumda bind() Permission denied)
+semanage port -a -t http_port_t -p tcp $PORT 2>/dev/null || semanage port -m -t http_port_t -p tcp $PORT
+semanage port -a -t http_port_t -p tcp $UPORT 2>/dev/null || semanage port -m -t http_port_t -p tcp $UPORT
 nginx -t -q
-systemctl enable --now nginx >/dev/null 2>&1; systemctl reload nginx
+systemctl enable nginx >/dev/null 2>&1
+if systemctl is-active -q nginx; then systemctl reload nginx; else systemctl start nginx; fi
 
 log "web terminali (karar #94): nginx → 127.0.0.1:7444 (NoneCore), her panel kendi adıyla"
 install -d -m 0755 /etc/nginx/nonepanel/panel.d /etc/nginx/nonepanel/user.d

@@ -25,12 +25,13 @@ setenv SESSION_DRIVER database
 setenv SESSION_SECURE_COOKIE true
 setenv SESSION_ENCRYPT true
 setenv LOG_CHANNEL daily
-grep -q '^APP_KEY=base64' .env || php artisan key:generate --force -q
 sed -i 's|^\(#\s*\)\?APP_TIMEZONE=.*||' .env
 chown root:nonepanel .env; chmod 0640 .env
 
 # composer, sistemdeki /usr/bin/php ile değil panelin PHP 8.4 (Remi) sürümüyle çalışmalı
 php84 "$(command -v composer)" install --no-dev --optimize-autoloader -q
+# uygulama anahtarı: vendor kurulduktan sonra (temiz kurulumda vendor/ yok)
+grep -q '^APP_KEY=base64' .env || php84 artisan key:generate --force -q
 npm install --no-audit --no-fund --loglevel=error
 npm run build >/dev/null
 
