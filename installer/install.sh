@@ -66,7 +66,7 @@ if [ "$FROM" -le 1 ]; then
   dnf -y -q install openssl xfsprogs psmisc iproute NetworkManager policycoreutils policycoreutils-python-utils curl rsync tar iputils >/dev/null
   install -m 0755 "$ROOT/core/bin/nonecore" /usr/bin/nonecore.new && mv -f /usr/bin/nonecore.new /usr/bin/nonecore
   install -m 0755 "$ROOT/core/bin/nonepanel" /usr/bin/nonepanel
-  install -d -m 0755 /usr/libexec/nonepanel/steps
+  install -d -m 0755 /usr/libexec/nonepanel/steps /usr/share/nonepanel   # nginx bu klasördeki sayfalara erişir; NoneCore oluşturursa 0700 kalır
   install -m 0755 "$ROOT/installer/preflight.sh" /usr/libexec/nonepanel/preflight.sh
   install -m 0755 "$ROOT"/installer/steps/*.sh /usr/libexec/nonepanel/steps/
   install -m 0644 "$ROOT/packaging/systemd/nonecore.service" /usr/lib/systemd/system/nonecore.service

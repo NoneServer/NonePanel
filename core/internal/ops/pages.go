@@ -162,7 +162,9 @@ func isWelcome(b []byte) bool {
 
 // EnsurePages sayfaları yazar (NoneCore açılışında)
 func EnsurePages() {
-	for _, d := range []string{pagesDir, defaultSite} {
+	// NoneCore umask 077 ile çalışır: temiz kurulumda /usr/share/nonepanel'i ilk o oluşturursa 0700 kalır ve nginx
+	// sayfalara ulaşamaz (403). Üst klasör de açıkça 0755 yapılır.
+	for _, d := range []string{filepath.Dir(pagesDir), pagesDir, defaultSite} {
 		_ = os.MkdirAll(d, 0o755)
 		_ = os.Chmod(d, 0o755)
 	}
