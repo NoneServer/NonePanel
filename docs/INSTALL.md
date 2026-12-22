@@ -56,6 +56,15 @@ curl -fsSLO https://nonepanel.noneserver.com/install.sh
 sh install.sh
 ```
 
+**If noneserver.com is unreachable**, download the same script straight from GitHub; the release package comes from GitHub anyway and its signature is verified:
+
+```bash
+cd /usr/local/src
+curl -fsSLo install.sh https://github.com/NoneServer/NonePanel/releases/latest/download/nonepanel-install.sh
+sh install.sh
+```
+
+
 The script:
 
 1. Checks the system (root, AlmaLinux 10, x86_64).

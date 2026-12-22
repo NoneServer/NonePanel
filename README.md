@@ -18,6 +18,8 @@ curl -fsSLO https://nonepanel.noneserver.com/install.sh
 sh install.sh
 ```
 
+noneserver.com'a ulaşılamazsa aynı betik GitHub'dan: `curl -fsSLo install.sh https://github.com/NoneServer/NonePanel/releases/latest/download/nonepanel-install.sh && sh install.sh`
+
 Gereksinimler, portlar, ilk ayarlar ve sorun giderme: [docs/KURULUM.md](docs/KURULUM.md) · English: [docs/INSTALL.md](docs/INSTALL.md) · Tanıtım ve kullanım kılavuzu: <https://nonepanel.noneserver.com>
 
 Kısaca: AlmaLinux 10 (x86_64), en az 2 GB RAM, **ayrı XFS `/home` bölümü** (disk kotası için),

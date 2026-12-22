@@ -56,6 +56,15 @@ curl -fsSLO https://nonepanel.noneserver.com/install.sh
 sh install.sh
 ```
 
+**noneserver.com'a ulaşılamıyorsa** aynı betiği doğrudan GitHub'dan indir; kurulum paketi zaten GitHub'dan gelir ve imzası denetlenir:
+
+```bash
+cd /usr/local/src
+curl -fsSLo install.sh https://github.com/NoneServer/NonePanel/releases/latest/download/nonepanel-install.sh
+sh install.sh
+```
+
+
 Betik şunları yapar:
 
 1. Sistemi denetler (root, AlmaLinux 10, x86_64).
