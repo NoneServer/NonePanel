@@ -1,4 +1,4 @@
-# site/ klasörünü GitHub Pages'e yayınlar (nonepanel.noneserver.com): install.sh, sayfa, ileride latest.json
+# site/ klasörünü GitHub Pages'e yayınlar (nonepanel.noneserver.com): tanıtım, kılavuz, install.sh, release/
 name: Pages
 on:
   push:
@@ -20,8 +20,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: install.sh = installer/get.sh mi?
-        run: cmp installer/get.sh site/install.sh
+      - name: install.sh denetimi
+        # sürüm yayınlandıysa (site/release/nonepanel.json) kurulum betiğinde yayın anahtarları gömülü olmalı
+        run: |
+          if [ -f site/release/nonepanel.json ]; then grep -q 'BEGIN PUBLIC KEY' site/install.sh; fi
+          bash -n site/install.sh
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
