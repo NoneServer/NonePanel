@@ -43,6 +43,7 @@
                 <div><div class="np-muted">{{ __('Alan adı / e-posta hesabı') }}</div><div class="mt-0.5 font-mono font-semibold">{{ $status['domains'] ?? 0 }} / {{ $status['boxes'] ?? 0 }}</div></div>
                 <div><div class="np-muted">{{ __('Sunucu adı') }}</div><div class="mt-0.5 truncate font-mono font-semibold" title="{{ $status['hostname'] ?? '' }}">{{ $status['hostname'] ?? '' }}</div></div>
             </section>
+            <livewire:mail.relay wire:key="mail-relay" />
             <div wire:init="checkPtr">
                 @foreach ($ptr ?? [] as $p)
                     <section class="np-card flex flex-col gap-3 !p-5 sm:flex-row sm:items-start" role="alert" style="border-color:var(--warning)">
@@ -65,6 +66,7 @@
                             </p>
                         </div>
                         <div class="flex shrink-0 gap-2">
+                            <a href="#dis-smtp" class="np-btn !h-9 text-[13px]">{{ __('Dış SMTP kullan') }}</a>
                             <a href="{{ route('dns.ptr') }}" wire:navigate class="np-btn !h-9 text-[13px]">{{ __('Ters DNS') }}</a>
                             <button type="button" wire:click="checkPtr(true)" wire:loading.attr="disabled" wire:target="checkPtr" class="np-btn !h-9 text-[13px]">{{ __('Yeniden denetle') }}</button>
                         </div>

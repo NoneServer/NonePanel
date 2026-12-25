@@ -995,3 +995,21 @@
 994	~/%s isn't a folder
 995	%s contains about %d files; the account has room for %d more files (limit %d). Raise the package's file limit or free some space.
 996	%s takes about %d MB; the account's disk quota has %d MB left.
+997	%s is not an email domain on this server
+998	This message was sent from %s through %s to test NonePanel's external SMTP setting.
+999	NonePanel external SMTP test
+1000	the connection timed out (your provider may be blocking this port; try 465 or 2525 instead of 587)
+1001	the email component is not installed
+1002	choose at least one domain
+1003	invalid SMTP server name
+1004	invalid recipient address
+1005	invalid username
+1006	scope must be all or domains
+1007	username or password was not accepted: %v
+1008	the password can't contain spaces or line breaks
+1009	password is required
+1010	port must be 587, 465, 2525 or 25
+1011	the server doesn't offer authentication
+1012	the server doesn't support password login (%s)
+1013	the server doesn't support encrypted connections (STARTTLS)
+1014	turn on the external SMTP setting first

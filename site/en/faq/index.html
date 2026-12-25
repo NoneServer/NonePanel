@@ -12,8 +12,8 @@
 <meta name="theme-color" content="#0E0D16">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=bba1a64c">
-<script src="/assets/theme.js?v=bba1a64c"></script>
+<link rel="stylesheet" href="/assets/site.css?v=96b91a78">
+<script src="/assets/theme.js?v=96b91a78"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -174,13 +174,16 @@ from 0.1.1, a records for nameserver names inside the zone are added automatical
 
 &gt; could you set the reverse dns (ptr) record of 185.0.2.10 to **none.example.com**?
 
-use your own server&#x27;s ip and name. once it&#x27;s added, queued messages are retried automatically. check with `dig +short -x server_ip`.">
+use your own server&#x27;s ip and name. once it&#x27;s added, queued messages are retried automatically. check with `dig +short -x server_ip`.
+
+if the data centre won&#x27;t set a ptr record, from 0.1.1 you can send email through gmail / google workspace, microsoft 365, brevo, amazon ses, mailgun, sendgrid or zoho with **email → send through external smtp**. the email page also warns at the top when the ptr record is missing.">
   <summary><span class="qi"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span><span class="qt">Sent mail bounces with &quot;450 4.7.25 Client host rejected: cannot find your hostname&quot;</span><span class="chev" aria-hidden="true"></span></summary>
   <div class="ans"><div class="ans-h"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Fix</div><div class="md"><p>The server's IP address has no reverse DNS (PTR) record, and the receiving server refuses mail from an IP without a name. Only the data centre that owns the IP can add a PTR record; send them:</p>
 <blockquote class="note">
 <p>Could you set the reverse DNS (PTR) record of 185.0.2.10 to <strong>none.example.com</strong>?</p>
 </blockquote>
-<p>Use your own server's IP and name. Once it's added, queued messages are retried automatically. Check with <code>dig +short -x SERVER_IP</code>.</p></div>
+<p>Use your own server's IP and name. Once it's added, queued messages are retried automatically. Check with <code>dig +short -x SERVER_IP</code>.</p>
+<p>If the data centre won't set a PTR record, from 0.1.1 you can send email through Gmail / Google Workspace, Microsoft 365, Brevo, Amazon SES, Mailgun, SendGrid or Zoho with <strong>Email → Send through external SMTP</strong>. The Email page also warns at the top when the PTR record is missing.</p></div>
   <button type="button" class="btn ghost sm cplink" data-copied="Copied"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy link</span></button></div>
 </details>
 <details class="qa" id="spam-folder" data-text="mail lands in the junk folder at hotmail/outlook first check that spf, dkim and dmarc are in place (nonepanel adds them to the zone itself). the usual causes are a missing ptr record and a new ip with no history:
@@ -188,7 +191,8 @@ use your own server&#x27;s ip and name. once it&#x27;s added, queued messages ar
 - have the data centre add the ptr record.
 - mark the message as &quot;not junk&quot;.
 - register the ip with microsoft snds to watch its reputation.
-- send a small amount of genuine mail at first.">
+- send a small amount of genuine mail at first.
+- if you can&#x27;t get a ptr record, send through a trusted service with **email → send through external smtp** (0.1.1).">
   <summary><span class="qi"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span><span class="qt">Mail lands in the junk folder at Hotmail/Outlook</span><span class="chev" aria-hidden="true"></span></summary>
   <div class="ans"><div class="ans-h"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Fix</div><div class="md"><p>First check that SPF, DKIM and DMARC are in place (NonePanel adds them to the zone itself). The usual causes are a missing PTR record and a new IP with no history:</p>
 <ul>
@@ -196,6 +200,7 @@ use your own server&#x27;s ip and name. once it&#x27;s added, queued messages ar
 <li>Mark the message as "Not junk".</li>
 <li>Register the IP with Microsoft SNDS to watch its reputation.</li>
 <li>Send a small amount of genuine mail at first.</li>
+<li>If you can't get a PTR record, send through a trusted service with <strong>Email → Send through external SMTP</strong> (0.1.1).</li>
 </ul></div>
   <button type="button" class="btn ghost sm cplink" data-copied="Copied"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy link</span></button></div>
 </details>
@@ -218,17 +223,20 @@ use your own server&#x27;s ip and name. once it&#x27;s added, queued messages ar
 ipconfig /flushdns
 ```
 
-and restart the browser.">
-  <summary><span class="qi"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span class="qt">After assigning an IP to an account, the site shows &quot;SSL_ERROR_UNRECOGNIZED_NAME_ALERT&quot;</span><span class="chev" aria-hidden="true"></span></summary>
+and restart the browser.
+
+from 0.1.1 the site **keeps answering on the old ip for 2 hours** after the change, so visitors whose cache still has the old address see the site too.">
+  <summary><span class="qi"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span class="qt">After assigning an IP to an account, the site shows &quot;SSL_ERROR_UNRECOGNIZED_NAME_ALERT&quot;</span><span class="fx" title="Permanently fixed in this version"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>0.1.1</span><span class="chev" aria-hidden="true"></span></summary>
   <div class="ans"><div class="ans-h"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Fix</div><div class="md"><p>With a dedicated IP the site is served only on the new IP and the DNS records are updated automatically. If your computer or ISP still caches the old IP, the browser goes to the old address. It fixes itself when the record's TTL (usually 1 hour) expires. To try now, run:</p>
 <div class="code"><button class="cp" type="button" aria-label="copy"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><pre><code class="language-bash">ipconfig /flushdns
 </code></pre></div>
-<p>and restart the browser.</p></div>
+<p>and restart the browser.</p>
+<p>From 0.1.1 the site <strong>keeps answering on the old IP for 2 hours</strong> after the change, so visitors whose cache still has the old address see the site too.</p></div>
   <button type="button" class="btn ghost sm cplink" data-copied="Copied"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy link</span></button></div>
 </details>
-<details class="qa" id="ssl-fails" data-text="a let&#x27;s encrypt certificate can&#x27;t be issued the domain (and its www) must point to this server&#x27;s ip and port 80 must be reachable from outside. check with `dig +short example.com @8.8.8.8`. if dns just changed, wait for it to spread. many attempts for the same domain in a short time can hit let&#x27;s encrypt&#x27;s rate limits; the error message says so.">
+<details class="qa" id="ssl-fails" data-text="a let&#x27;s encrypt certificate can&#x27;t be issued the domain (and its www) must point to this server&#x27;s ip and port 80 must be reachable from outside. check with `dig +short example.com @8.8.8.8`. if dns just changed, wait for it to spread. many attempts for the same domain in a short time can hit let&#x27;s encrypt&#x27;s rate limits; the error message says so. from 0.1.1, with **autossl** on, the certificate is issued automatically as soon as the domain points to this server; let&#x27;s encrypt isn&#x27;t contacted before dns propagates, so no rate limit is wasted.">
   <summary><span class="qi"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span class="qt">A Let&#x27;s Encrypt certificate can&#x27;t be issued</span><span class="chev" aria-hidden="true"></span></summary>
-  <div class="ans"><div class="ans-h"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Fix</div><div class="md"><p>The domain (and its www) must point to this server's IP and port 80 must be reachable from outside. Check with <code>dig +short example.com @8.8.8.8</code>. If DNS just changed, wait for it to spread. Many attempts for the same domain in a short time can hit Let's Encrypt's rate limits; the error message says so.</p></div>
+  <div class="ans"><div class="ans-h"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Fix</div><div class="md"><p>The domain (and its www) must point to this server's IP and port 80 must be reachable from outside. Check with <code>dig +short example.com @8.8.8.8</code>. If DNS just changed, wait for it to spread. Many attempts for the same domain in a short time can hit Let's Encrypt's rate limits; the error message says so. From 0.1.1, with <strong>AutoSSL</strong> on, the certificate is issued automatically as soon as the domain points to this server; Let's Encrypt isn't contacted before DNS propagates, so no rate limit is wasted.</p></div>
   <button type="button" class="btn ghost sm cplink" data-copied="Copied"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy link</span></button></div>
 </details>
 </section>
@@ -293,6 +301,6 @@ and restart the browser.">
     <p class="small">Open source under AGPL-3.0 · © NoneServer</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=bba1a64c" defer></script>
+<script src="/assets/site.js?v=96b91a78" defer></script>
 </body>
 </html>

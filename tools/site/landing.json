@@ -46,17 +46,17 @@
    [
     "users",
     "Hesaplar ve paketler",
-    "Disk, RAM, CPU, işlem ve dosya sayısı sınırları; paket başına özellikler ve izinli PHP sürümleri; kullanım süresi ve otomatik askıya alma."
+    "Disk, RAM, CPU, işlem ve dosya sayısı sınırları; paketler ya da hesaba özel sınırlar; paket başına özellikler ve izinli PHP sürümleri; kullanım süresi ve otomatik askıya alma."
    ],
    [
     "globe",
     "Alan adları ve SSL",
-    "Ek ve alt alan adları, yönlendirmeler, erişim koruması. Let's Encrypt (joker dahil) ya da kendi aldığın sertifika; otomatik yenileme."
+    "Ek ve alt alan adları, yönlendirmeler, erişim koruması. Otomatik SSL: alan adı sunucuyu gösterdiği anda Let's Encrypt sertifikası (joker dahil) gelir; ya da kendi aldığın sertifika. Otomatik yenileme."
    ],
    [
     "code",
-    "PHP, Python, Git",
-    "Birden çok PHP sürümü, hesap başına eklenti ve php.ini ayarları, isteğe bağlı Apache (.htaccess) modu, Python uygulamaları ve Git ile yayınlama."
+    "Uygulamalar, PHP, Python",
+    "Tek tıkla WordPress, WooCommerce, OpenCart, PrestaShop, Joomla, Drupal, Laravel, Nextcloud ve phpBB; birden çok PHP sürümü, hesap başına eklenti ve php.ini, Apache (.htaccess) modu, Python uygulamaları ve Git ile yayınlama."
    ],
    [
     "db",
@@ -66,7 +66,7 @@
    [
     "mail",
     "E-posta",
-    "alanadi.com başına mail.alanadi.com; Roundcube webmail, DKIM, spam filtresi, yönlendirmeler, kotalar, gönderim sınırları ve PHP mail() desteği."
+    "alanadi.com başına mail.alanadi.com; Roundcube webmail, DKIM, spam filtresi, yönlendirmeler, kotalar, gönderim sınırları, PHP mail(), ters DNS denetimi ve isteğe bağlı Gmail / Microsoft 365 / Brevo / Amazon SES üzerinden gönderim."
    ],
    [
     "shield",
@@ -256,17 +256,17 @@
    [
     "users",
     "Accounts and packages",
-    "Disk, RAM, CPU, process and file limits; per-package features and allowed PHP versions; billing periods and automatic suspension."
+    "Disk, RAM, CPU, process and file-count limits; packages or account-specific limits; per-package features and allowed PHP versions; billing periods and automatic suspension."
    ],
    [
     "globe",
     "Domains and SSL",
-    "Addon and sub domains, redirects, access protection. Let's Encrypt (wildcard included) or your own certificate; automatic renewal."
+    "Addon and sub domains, redirects, access protection. AutoSSL: a Let's Encrypt certificate (wildcard included) arrives as soon as a domain points to the server; or bring your own certificate. Automatic renewal."
    ],
    [
     "code",
-    "PHP, Python, Git",
-    "Multiple PHP versions, per-account extensions and php.ini settings, optional Apache (.htaccess) mode, Python apps and Git deployment."
+    "Apps, PHP, Python",
+    "One-click WordPress, WooCommerce, OpenCart, PrestaShop, Joomla, Drupal, Laravel, Nextcloud and phpBB; multiple PHP versions, per-account extensions and php.ini, Apache (.htaccess) mode, Python apps and Git deployment."
    ],
    [
     "db",
@@ -276,7 +276,7 @@
    [
     "mail",
     "Email",
-    "mail.yourdomain.com per domain; Roundcube webmail, DKIM, spam filtering, forwarding, quotas, sending limits and PHP mail() support."
+    "mail.yourdomain.com for every domain; Roundcube webmail, DKIM, spam filter, forwarders, quotas, sending limits, PHP mail(), reverse DNS check and optional sending through Gmail / Microsoft 365 / Brevo / Amazon SES."
    ],
    [
     "shield",

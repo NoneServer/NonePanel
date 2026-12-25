@@ -34,6 +34,10 @@ Her paketin adı, açıklaması, sınırları ve kaç hesabın kullandığı gö
 
 Kaydettikten sonra kaç hesaba uygulandığı yazılır; uygulanamayan hesap olursa adları listelenir.
 
+## Hesaba özel sınırlar
+
+Hesap açarken paket yerine **Özel** seçilirse o hesabın sınırları bu bölümde, ayrı bir kart olarak görünür (**Özel sınırlar (hesap adı)**). Seçim listelerinde (yeni hesap, taşıma, geri yükleme, API) çıkmaz; **Düzenle** ile sınırları değiştirebilir, [Hesap özellikleri](ozellikler) sayfasından özelliklerini ayarlayabilirsin. Hesap silinince kendiliğinden kaldırılır.
+
 ## Paket silmek
 
 Bir paketi kullanan hesap varsa silinemez; önce hesapları başka pakete taşı. Kullanılmayan paket silindiğinde mevcut hesaplar etkilenmez.

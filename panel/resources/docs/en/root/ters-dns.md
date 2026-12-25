@@ -18,4 +18,6 @@ When the page opens, the internet reverse records of the server's IPs are checke
 
 Reverse records are usually managed by **the provider that gave you the IP** (your server company). In their panel's "Reverse DNS / PTR" section, set the server's name (hostname, e.g. `server.example.com`) for the IP. That name must also point to the same IP with an A record.
 
+The [Email](eposta) page also checks the reverse record of the IP mail is sent from and warns if there's a problem. If your provider won't set a reverse record, you can send email through a service such as Gmail, Brevo or Amazon SES with the [external SMTP](eposta) setting.
+
 If the provider delegated the reverse zone of your IP block to this server, **Manage on this server** opens the reverse zone here, and **Edit** lets you type the **Reverse record name** and save.

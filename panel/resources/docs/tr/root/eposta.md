@@ -3,7 +3,7 @@ title: E-posta
 section: Alan adları ve siteler
 order: 45
 routes: mail.index
-summary: E-posta bileşeni, kutular, yönlendirmeler, webmail (mail.alanadı), DKIM/SPF/DMARC, gönderim sınırı ve kuyruk.
+summary: E-posta bileşeni, kutular, yönlendirmeler, webmail (mail.alanadı), DKIM/SPF/DMARC, gönderim sınırı, kuyruk, ters DNS uyarısı ve dış SMTP ile gönderim.
 ---
 E-posta için önce **Servisler → Bileşenler**'den **E-posta** bileşenini kur. Birlikte kurulanlar:
 
@@ -48,8 +48,26 @@ Sayfanın üstündeki **Kuyruk** gönderilemeyip bekleyen iletileri, nedenleriyl
 
 ## Teslim edilebilirlik
 
-- Sunucunun IP'si için **ters DNS (PTR)** kaydı sunucu adını göstermeli; yoksa gönderilen e-postalar spama düşebilir (bunu barındırma firması ayarlar).
+- Sunucunun IP'si için **ters DNS (PTR)** kaydı sunucu adını göstermeli; yoksa Gmail, Outlook ve Hotmail iletileri reddeder (`450 4.7.25 … cannot find your hostname`) ya da istenmeyenlere atar. Bunu barındırma firması ayarlar. E-posta sayfası, e-postanın çıktığı IP'nin ters kaydını denetler ve sorun varsa sayfanın üstünde uyarır: kayıt yok, bu IP'ye çözülmüyor ya da sunucu adıyla aynı değil. Uyarıda sağlayıcıdan istemen gereken kayıt (`IP → sunucu adı`) yazar; **Yeniden denetle** düzelttikten sonra tekrar bakar. Ayrıntı: [Ters DNS](ters-dns).
 - SPF, DKIM ve DMARC kayıtları yerinde olmalı. DMARC `p=none` ile başlar; sorun yoksa `p=quarantine` yapılabilir.
 - Siteler e-postayı PHP `mail()` ile ya da tercihen bir kutunun bilgileriyle SMTP (587) üzerinden gönderebilir.
+
+## Dış SMTP ile gönderim
+
+Sağlayıcın ters kayıt vermiyorsa ya da iletiler yine de istenmeyenlere düşüyorsa, e-postayı doğrudan sunucudan değil güvenilir bir servis üzerinden gönderebilirsin. Sayfadaki **Dış SMTP ile gönderim** kartında **Ayarla**:
+
+- **Servis:** Gmail / Google Workspace, Microsoft 365, Brevo, Amazon SES, Mailgun, SendGrid, Zoho Mail ya da **Özel SMTP**. Seçince sunucu adresi ve port dolar (Amazon SES ve Mailgun'da bölgene göre değiştir).
+- **Kullanıcı adı** ve **parola**. Gmail'de hesapta 2 adımlı doğrulama açık olmalı ve parola yerine bir **uygulama şifresi** girilir. SendGrid'de kullanıcı adı `apikey`'dir. Amazon SES'te SMTP kimlik bilgileri SES panelinden oluşturulur.
+- **Hangi e-postalar?** **Sunucudan çıkan tüm e-posta** ya da **yalnızca seçtiğin alan adları** (ör. bir müşterinin alan adı kendi Google Workspace'inden gider, diğerleri doğrudan sunucudan).
+- **Dene ve kaydet:** panel servise şifreli bağlanıp kullanıcı adı ve parolayı dener; kabul edilmezse ayar kaydedilmez ve servisin yanıtı yazılır. Parola panelde saklanmaz, bir daha gösterilmez.
+- Açıkken aynı pencereden **Deneme iletisi gönder** ile bir adrese deneme gönderilir ve sonuç (gönderildi, reddedildi, yeniden denenecek) gösterilir.
+- **Kapat** e-postayı yeniden doğrudan sunucudan göndermeye döndürür; ayarlar saklanır.
+
+Dikkat edilecekler:
+
+- Gmail, Microsoft 365 ve Zoho yalnızca hesabın kendi adresinden (ve hesapta onaylanmış takma adlardan) gönderir; başka adreslerden gönderilen iletilerin göndereni bu hesapla değiştirilir ve günlük gönderim sınırı vardır. Birçok müşteri alan adı için Brevo, Amazon SES, Mailgun ya da SendGrid gibi bir servis kullan ve gönderen alan adlarını servisin panelinde doğrula.
+- Microsoft, Aralık 2026 sonundan itibaren parola ile SMTP girişini varsayılan olarak kapatıyor; Microsoft 365'te Exchange yöneticisinin bu posta kutusu için SMTP AUTH'u açması gerekir.
+- Gönderen alan adlarının **SPF** kaydına servisi ekle; pencerede örneği yazar (ör. `v=spf1 mx a include:_spf.google.com ~all`). DKIM imzası sunucuda atılmaya devam eder.
+- Tüm e-posta dış servisten çıkıyorsa ters DNS uyarısı gösterilmez.
 
 CWP'den taşırken kutular iletileri ve eski parolalarıyla taşınır: [Eski sunucudan taşıma](tasima).

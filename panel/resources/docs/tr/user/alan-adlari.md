@@ -32,7 +32,7 @@ Birincil alan adı kaldırılamaz. **klasör yok** etiketi görürsen sitenin kl
 
 Her alan adının satırında SSL durumu yazar.
 
-- **SSL sertifikası yok:** site yalnızca `http://` ile açılır ve tarayıcılar "güvenli değil" der. **Ücretsiz SSL al** → Let's Encrypt'ten ücretsiz sertifika alınır (birkaç saniye) ve süresi dolmadan kendiliğinden yenilenir. Alan adının DNS kaydı bu sunucuyu göstermeli. **www için de** seçeneği.
+- **SSL sertifikası yok:** site yalnızca `http://` ile açılır ve tarayıcılar "güvenli değil" der. **Ücretsiz SSL al** → Let's Encrypt'ten ücretsiz sertifika alınır (birkaç saniye) ve süresi dolmadan kendiliğinden yenilenir. Alan adının DNS kaydı bu sunucuyu göstermeli. **www için de** seçeneği. Sunucuda otomatik SSL açıksa (varsayılan) alan adın bu sunucuyu gösterdiği anda sertifika kendiliğinden alınır; düğmeye basmana gerek kalmaz.
 - **Joker sertifika (\*.alanadi):** tüm alt alan adlarını kapsar. Alan adının DNS'i bu sunucuda olmalı; 1–3 dakika sürebilir.
 - Sertifika varken: geçerlilik tarihi, **HTTPS'e yönlendir** (önerilir; HTTP ile geleni HTTPS'e yönlendirir), **Otomatik yenile**, **Yenile**, **Kaldır**.
 - Alt alan adı "joker sertifikasıyla korunuyor" yazıyorsa ayrı sertifikaya gerek yoktur; istersen **Kendi sertifikasını al**.

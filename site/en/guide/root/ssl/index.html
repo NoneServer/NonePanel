@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SSL certificates · Root (admin) panel · NonePanel</title>
-<meta name="description" content="Free certificates from Let&#x27;s Encrypt, wildcard certificates, uploading your own certificate and HTTPS redirect.">
+<meta name="description" content="Free certificates from Let&#x27;s Encrypt, AutoSSL, wildcard certificates, uploading your own certificate and HTTPS redirect.">
 <link rel="canonical" href="https://nonepanel.noneserver.com/en/guide/root/ssl/"><link rel="alternate" hreflang="en" href="https://nonepanel.noneserver.com/en/guide/root/ssl/"><link rel="alternate" hreflang="tr" href="https://nonepanel.noneserver.com/kilavuz/root/ssl/">
 <meta property="og:type" content="website"><meta property="og:title" content="SSL certificates · Root (admin) panel · NonePanel">
-<meta property="og:description" content="Free certificates from Let&#x27;s Encrypt, wildcard certificates, uploading your own certificate and HTTPS redirect."><meta property="og:url" content="https://nonepanel.noneserver.com/en/guide/root/ssl/">
+<meta property="og:description" content="Free certificates from Let&#x27;s Encrypt, AutoSSL, wildcard certificates, uploading your own certificate and HTTPS redirect."><meta property="og:url" content="https://nonepanel.noneserver.com/en/guide/root/ssl/">
 <meta property="og:image" content="https://nonepanel.noneserver.com/assets/img/og.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0E0D16">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=bba1a64c">
-<script src="/assets/theme.js?v=bba1a64c"></script>
+<link rel="stylesheet" href="/assets/site.css?v=96b91a78">
+<script src="/assets/theme.js?v=96b91a78"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -34,7 +34,7 @@
   <main id="main" class="doc">
     <div class="crumb"><a href="/en/guide/">Guide</a> / <a href="/en/guide/root/">Root (admin) panel</a> / Domains and sites</div>
     <h1>SSL certificates</h1>
-    <p class="lead">Free certificates from Let&#x27;s Encrypt, wildcard certificates, uploading your own certificate and HTTPS redirect.</p>
+    <p class="lead">Free certificates from Let&#x27;s Encrypt, AutoSSL, wildcard certificates, uploading your own certificate and HTTPS redirect.</p>
     <article class="md"><p>Every site can get a free certificate from Let's Encrypt; it is valid for 90 days and renews itself 30 days before expiry. You can also upload a certificate you bought.</p>
 <p>This page manages the sites' certificates. The certificate of the panel's own address (ports 4643 / 4644) is on the <a href="/en/guide/root/sunucu-ayarlari/">Hostname</a> page.</p>
 <h2 id="ssl-settings-do-this-first">SSL settings (do this first)</h2>
@@ -46,9 +46,19 @@
 <li><strong>Custom ACME server:</strong> an internal CA or another provider. Needs the <strong>ACME directory URL</strong> and an optional <strong>Trusted CA file</strong>.</li>
 </ul>
 </li>
-<li><strong>Email:</strong> the provider sends important notices and expiry warnings here. <strong>Required.</strong></li>
+<li><strong>AutoSSL:</strong> when on (the default), domains without a certificate get one automatically as soon as they point to this server (see below).</li>
+<li><strong>Email:</strong> the provider sends important notices and expiry warnings here. <strong>Required.</strong> If it was never set, the admin's email address is filled in when the first account or domain is added; you can change it here.</li>
 </ul>
 <p>These settings are shared by all accounts.</p>
+<h2 id="autossl">AutoSSL</h2>
+<p>When an account or domain is added, when an account's IP changes, and every hour, every domain without a certificate is checked:</p>
+<ul>
+<li>If the domain points to this server (for Let's Encrypt, according to public DNS) a certificate is issued within a few minutes; <code>www</code> is included if it points here too.</li>
+<li>If it doesn't, Let's Encrypt isn't contacted at all (no rate limit is wasted) and the row shows <strong>AutoSSL is waiting</strong>. Once DNS propagates the certificate is issued automatically.</li>
+<li>If Let's Encrypt rejects it, the error is shown on the row and the domain is retried after 6 hours.</li>
+<li>AutoSSL leaves alone any domain whose certificate you <strong>removed</strong> by hand; press <strong>Get from Let's Encrypt</strong> to get one again.</li>
+<li>Suspended accounts are skipped. To turn it off, untick <strong>SSL settings → AutoSSL</strong>.</li>
+</ul>
 <h2 id="list-and-filters">List and filters</h2>
 <p>Filters: <strong>All</strong>, <strong>Without certificate</strong>, <strong>Expiring soon</strong>, <strong>Problems</strong>. <strong>Search domains</strong> finds a single site.</p>
 <p>Certificate states:</p>
@@ -136,7 +146,7 @@
     <p class="src"><a href="https://github.com/NoneServer/NonePanel/blob/main/panel/resources/docs/en/root/ssl.md" target="_blank" rel="noopener"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg>View this page on GitHub</a></p>
     <nav class="pn"><a class="prev" href="/en/guide/root/alan-adlari/"><small>Previous</small>Domains and subdomains</a><a class="next" href="/en/guide/root/yonlendirmeler/"><small>Next</small>Redirects</a></nav>
   </main>
-  <aside class="toc"><div class="side-h">On this page</div><a href="#ssl-settings-do-this-first" class="l2">SSL settings (do this first)</a><a href="#list-and-filters" class="l2">List and filters</a><a href="#getting-a-certificate-from-let-s-encrypt" class="l2">Getting a certificate from Let&#x27;s Encrypt</a><a href="#wildcard-certificate" class="l3">Wildcard certificate</a><a href="#certificate-options" class="l2">Certificate options</a><a href="#uploading-your-own-certificate" class="l2">Uploading your own certificate</a><a href="#removing-a-certificate" class="l2">Removing a certificate</a><a href="#your-own-certificate-paid-ov-ev" class="l2">Your own certificate (paid, OV, EV)</a></aside>
+  <aside class="toc"><div class="side-h">On this page</div><a href="#ssl-settings-do-this-first" class="l2">SSL settings (do this first)</a><a href="#autossl" class="l2">AutoSSL</a><a href="#list-and-filters" class="l2">List and filters</a><a href="#getting-a-certificate-from-let-s-encrypt" class="l2">Getting a certificate from Let&#x27;s Encrypt</a><a href="#wildcard-certificate" class="l3">Wildcard certificate</a><a href="#certificate-options" class="l2">Certificate options</a><a href="#uploading-your-own-certificate" class="l2">Uploading your own certificate</a><a href="#removing-a-certificate" class="l2">Removing a certificate</a><a href="#your-own-certificate-paid-ov-ev" class="l2">Your own certificate (paid, OV, EV)</a></aside>
 </div>
 <footer class="foot">
   <div class="wrap foot-in">
@@ -148,6 +158,6 @@
     <p class="small">Open source under AGPL-3.0 · © NoneServer</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=bba1a64c" defer></script>
+<script src="/assets/site.js?v=96b91a78" defer></script>
 </body>
 </html>

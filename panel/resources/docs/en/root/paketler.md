@@ -34,6 +34,10 @@ Each package shows its name, description, limits and how many accounts use it. T
 
 After saving, the number of accounts it was applied to is shown; any accounts it couldn't be applied to are listed.
 
+## Account-specific limits
+
+If **Custom** is chosen instead of a package when creating an account, that account's limits appear in this section as their own card (**Custom limits (account name)**). They don't appear in selection lists (new account, migration, restore, API); use **Edit** to change the limits and the [Account features](ozellikler) page for its features. They're removed automatically when the account is deleted.
+
 ## Deleting a package
 
 A package used by accounts can't be deleted; move those accounts to another package first. Deleting an unused package doesn't affect existing accounts.

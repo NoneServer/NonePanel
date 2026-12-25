@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Email · Root (admin) panel · NonePanel</title>
-<meta name="description" content="The mail component, mailboxes, forwarders, webmail (mail.yourdomain), DKIM/SPF/DMARC, sending limit and queue.">
+<meta name="description" content="The mail component, mailboxes, forwarders, webmail (mail.yourdomain), DKIM/SPF/DMARC, sending limit, queue, reverse DNS warning and sending through external SMTP.">
 <link rel="canonical" href="https://nonepanel.noneserver.com/en/guide/root/eposta/"><link rel="alternate" hreflang="en" href="https://nonepanel.noneserver.com/en/guide/root/eposta/"><link rel="alternate" hreflang="tr" href="https://nonepanel.noneserver.com/kilavuz/root/eposta/">
 <meta property="og:type" content="website"><meta property="og:title" content="Email · Root (admin) panel · NonePanel">
-<meta property="og:description" content="The mail component, mailboxes, forwarders, webmail (mail.yourdomain), DKIM/SPF/DMARC, sending limit and queue."><meta property="og:url" content="https://nonepanel.noneserver.com/en/guide/root/eposta/">
+<meta property="og:description" content="The mail component, mailboxes, forwarders, webmail (mail.yourdomain), DKIM/SPF/DMARC, sending limit, queue, reverse DNS warning and sending through external SMTP."><meta property="og:url" content="https://nonepanel.noneserver.com/en/guide/root/eposta/">
 <meta property="og:image" content="https://nonepanel.noneserver.com/assets/img/og.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0E0D16">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=bba1a64c">
-<script src="/assets/theme.js?v=bba1a64c"></script>
+<link rel="stylesheet" href="/assets/site.css?v=96b91a78">
+<script src="/assets/theme.js?v=96b91a78"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -34,7 +34,7 @@
   <main id="main" class="doc">
     <div class="crumb"><a href="/en/guide/">Guide</a> / <a href="/en/guide/root/">Root (admin) panel</a> / Domains and sites</div>
     <h1>Email</h1>
-    <p class="lead">The mail component, mailboxes, forwarders, webmail (mail.yourdomain), DKIM/SPF/DMARC, sending limit and queue.</p>
+    <p class="lead">The mail component, mailboxes, forwarders, webmail (mail.yourdomain), DKIM/SPF/DMARC, sending limit, queue, reverse DNS warning and sending through external SMTP.</p>
     <article class="md"><p>First install the <strong>Mail</strong> component from <strong>Services → Components</strong>. It installs:</p>
 <ul>
 <li><strong>Postfix:</strong> receiving (25) and sending (465 SSL, 587 STARTTLS; only with a mailbox password, only from the mailbox's own address).</li>
@@ -69,15 +69,32 @@
 <p><strong>Queue</strong> at the top shows messages waiting to be delivered, with the reason: <strong>Retry all</strong>, delete one by one, or <strong>Empty queue</strong>.</p>
 <h2 id="deliverability">Deliverability</h2>
 <ul>
-<li>The server IP's <strong>reverse DNS (PTR)</strong> must show the server name, or sent mail may land in spam (your hosting provider sets this).</li>
+<li>The server IP's <strong>reverse DNS (PTR)</strong> must show the server name, or Gmail, Outlook and Hotmail reject the messages (<code>450 4.7.25 … cannot find your hostname</code>) or put them in spam. Your hosting provider sets this. The Email page checks the reverse record of the IP mail is sent from and warns at the top if there's a problem: no record, it doesn't resolve back to this IP, or it doesn't match the hostname. The warning shows the record to ask your provider for (<code>IP → hostname</code>); <strong>Check again</strong> looks again after you fix it. Details: <a href="/en/guide/root/ters-dns/">Reverse DNS</a>.</li>
 <li>SPF, DKIM and DMARC records should be in place. DMARC starts with <code>p=none</code>; once things look fine it can be <code>p=quarantine</code>.</li>
 <li>Sites can send mail with PHP <code>mail()</code> or, better, over SMTP (587) with a mailbox's credentials.</li>
+</ul>
+<h2 id="sending-through-external-smtp">Sending through external SMTP</h2>
+<p>If your provider won't set a reverse record, or messages still land in spam, you can send email through a trusted service instead of directly from the server. On the page's <strong>Send through external SMTP</strong> card press <strong>Set up</strong>:</p>
+<ul>
+<li><strong>Service:</strong> Gmail / Google Workspace, Microsoft 365, Brevo, Amazon SES, Mailgun, SendGrid, Zoho Mail or <strong>Custom SMTP</strong>. Choosing one fills in the server address and port (for Amazon SES and Mailgun change it to your region).</li>
+<li><strong>Username</strong> and <strong>password</strong>. For Gmail, 2-step verification must be on for the account and you enter an <strong>app password</strong> instead of the password. For SendGrid the username is <code>apikey</code>. For Amazon SES the SMTP credentials are created in the SES console.</li>
+<li><strong>Which email?</strong> <strong>All email leaving the server</strong> or <strong>only the domains you choose</strong> (e.g. one customer's domain goes out through their own Google Workspace, the rest directly from the server).</li>
+<li><strong>Test and save:</strong> the panel connects to the service over an encrypted connection and tries the username and password; if they're rejected nothing is saved and the service's reply is shown. The password isn't stored in the panel and is never shown again.</li>
+<li>While it's on, <strong>Send a test message</strong> in the same window sends a test to an address and shows the result (sent, rejected, will retry).</li>
+<li><strong>Turn off</strong> goes back to sending directly from the server; the settings are kept.</li>
+</ul>
+<p>Things to keep in mind:</p>
+<ul>
+<li>Gmail, Microsoft 365 and Zoho only send from the account's own address (and aliases confirmed in the account); messages from other addresses get this account as sender, and there's a daily sending limit. For many customer domains use a service such as Brevo, Amazon SES, Mailgun or SendGrid and verify the sending domains in its dashboard.</li>
+<li>From the end of December 2026 Microsoft turns off password-based SMTP login by default; for Microsoft 365 an Exchange admin must enable SMTP AUTH for the mailbox.</li>
+<li>Add the service to the <strong>SPF</strong> record of the sending domains; the window shows an example (e.g. <code>v=spf1 mx a include:_spf.google.com ~all</code>). DKIM signing still happens on the server.</li>
+<li>If all email goes out through the external service, the reverse DNS warning isn't shown.</li>
 </ul>
 <p>When migrating from CWP, mailboxes come over with their messages and old passwords: <a href="/en/guide/root/tasima/">Migrating from an old server</a>.</p></article>
     <p class="src"><a href="https://github.com/NoneServer/NonePanel/blob/main/panel/resources/docs/en/root/eposta.md" target="_blank" rel="noopener"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg>View this page on GitHub</a></p>
     <nav class="pn"><a class="prev" href="/en/guide/root/cloudflare/"><small>Previous</small>Cloudflare</a><a class="next" href="/en/guide/root/ip-adresleri/"><small>Next</small>IP addresses</a></nav>
   </main>
-  <aside class="toc"><div class="side-h">On this page</div><a href="#mailboxes-and-forwarders" class="l2">Mailboxes and forwarders</a><a href="#enabling-mail-on-a-domain" class="l2">Enabling mail on a domain</a><a href="#limits" class="l2">Limits</a><a href="#queue" class="l2">Queue</a><a href="#deliverability" class="l2">Deliverability</a></aside>
+  <aside class="toc"><div class="side-h">On this page</div><a href="#mailboxes-and-forwarders" class="l2">Mailboxes and forwarders</a><a href="#enabling-mail-on-a-domain" class="l2">Enabling mail on a domain</a><a href="#limits" class="l2">Limits</a><a href="#queue" class="l2">Queue</a><a href="#deliverability" class="l2">Deliverability</a><a href="#sending-through-external-smtp" class="l2">Sending through external SMTP</a></aside>
 </div>
 <footer class="foot">
   <div class="wrap foot-in">
@@ -89,6 +106,6 @@
     <p class="small">Open source under AGPL-3.0 · © NoneServer</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=bba1a64c" defer></script>
+<script src="/assets/site.js?v=96b91a78" defer></script>
 </body>
 </html>

@@ -12,8 +12,8 @@
 <meta name="theme-color" content="#0E0D16">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=bba1a64c">
-<script src="/assets/theme.js?v=bba1a64c"></script>
+<link rel="stylesheet" href="/assets/site.css?v=96b91a78">
+<script src="/assets/theme.js?v=96b91a78"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -82,6 +82,7 @@
 <li><strong>Apply</strong> (asks for a verification code).</li>
 </ol>
 <p><strong>DNS:</strong> if DNS is hosted on this server, A records in the account's zones that point to the old IP are switched to the new IP automatically (zones connected to Cloudflare are synced too). If DNS is elsewhere, update the records there; the site won't open on that IP until DNS points to it.</p>
+<p><strong>Grace period:</strong> even after DNS records change, caches on the internet keep pointing to the old IP for a while. So when an account moves to a dedicated IP, the site <strong>keeps answering on the old address for 2 hours</strong>, then only on the new IP. During that time visitors see the site (with its certificate) whichever IP they reach.</p>
 <p>An IP can also be chosen when creating an account (<a href="/en/guide/root/hesaplar/">Accounts</a>).</p>
 <h2 id="removing-an-ip">Removing an IP</h2>
 <p><strong>Remove</strong>: the IP is removed from the pool and deleted from the server. If accounts are assigned to it, move them to another IP first. If the address is used for something else on the server, tick <strong>Keep on the server, only remove from the pool</strong>. The main IP can't be removed.</p></article>
@@ -100,6 +101,6 @@
     <p class="small">Open source under AGPL-3.0 · © NoneServer</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=bba1a64c" defer></script>
+<script src="/assets/site.js?v=96b91a78" defer></script>
 </body>
 </html>

@@ -12,8 +12,8 @@
 <meta name="theme-color" content="#0E0D16">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=bba1a64c">
-<script src="/assets/theme.js?v=bba1a64c"></script>
+<link rel="stylesheet" href="/assets/site.css?v=96b91a78">
+<script src="/assets/theme.js?v=96b91a78"></script>
 </head>
 <body>
 <a class="skip" href="#main">İçeriğe geç</a>
@@ -174,13 +174,16 @@ dig +short ornek.com @8.8.8.8
 
 &gt; 185.0.2.10 ip adresi için ters dns (ptr) kaydını **none.ornek.com** olarak ayarlar mısınız?
 
-ip ve ad senin sunucunun olmalı. kayıt eklenince kuyruktaki iletiler kendiliğinden yeniden denenir. kontrol: `dig +short -x sunucu_ip`">
+ip ve ad senin sunucunun olmalı. kayıt eklenince kuyruktaki iletiler kendiliğinden yeniden denenir. kontrol: `dig +short -x sunucu_ip`
+
+veri merkezi ptr vermiyorsa 0.1.1&#x27;den itibaren e-postayı **e-posta → dış smtp ile gönderim** ile gmail / google workspace, microsoft 365, brevo, amazon ses, mailgun, sendgrid ya da zoho üzerinden gönderebilirsin. e-posta sayfası da ptr eksikse sayfanın üstünde uyarır.">
   <summary><span class="qi"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span><span class="qt">Gönderilen posta &quot;450 4.7.25 Client host rejected: cannot find your hostname&quot; ile geri dönüyor</span><span class="chev" aria-hidden="true"></span></summary>
   <div class="ans"><div class="ans-h"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Çözüm</div><div class="md"><p>Sunucunun IP adresinin ters DNS (PTR) kaydı yok. Alıcı sunucu, adı bulunamayan IP'den posta kabul etmiyor. PTR'yi yalnızca IP'nin sahibi olan veri merkezi ekleyebilir; şu iletiyi gönder:</p>
 <blockquote class="note">
 <p>185.0.2.10 IP adresi için ters DNS (PTR) kaydını <strong>none.ornek.com</strong> olarak ayarlar mısınız?</p>
 </blockquote>
-<p>IP ve ad senin sunucunun olmalı. Kayıt eklenince kuyruktaki iletiler kendiliğinden yeniden denenir. Kontrol: <code>dig +short -x SUNUCU_IP</code></p></div>
+<p>IP ve ad senin sunucunun olmalı. Kayıt eklenince kuyruktaki iletiler kendiliğinden yeniden denenir. Kontrol: <code>dig +short -x SUNUCU_IP</code></p>
+<p>Veri merkezi PTR vermiyorsa 0.1.1'den itibaren e-postayı <strong>E-posta → Dış SMTP ile gönderim</strong> ile Gmail / Google Workspace, Microsoft 365, Brevo, Amazon SES, Mailgun, SendGrid ya da Zoho üzerinden gönderebilirsin. E-posta sayfası da PTR eksikse sayfanın üstünde uyarır.</p></div>
   <button type="button" class="btn ghost sm cplink" data-copied="Kopyalandı"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Bağlantıyı kopyala</span></button></div>
 </details>
 <details class="qa" id="spam-folder" data-text="postalar hotmail/outlook&#x27;ta istenmeyenlere düşüyor önce spf, dkim ve dmarc&#x27;ın yerinde olduğunu kontrol et (nonepanel bunları bölgeye kendisi ekler). en sık sebepler ptr kaydının olmaması ve ip&#x27;nin yeni, geçmişi olmayan bir ip olması:
@@ -188,7 +191,8 @@ ip ve ad senin sunucunun olmalı. kayıt eklenince kuyruktaki iletiler kendiliğ
 - ptr kaydını veri merkezine ekletin.
 - gelen iletiyi &quot;gereksiz değil&quot; olarak işaretle.
 - microsoft snds&#x27;e ip&#x27;yi kaydedip itibarı izle.
-- i̇lk günlerde az ve gerçek posta gönder.">
+- i̇lk günlerde az ve gerçek posta gönder.
+- ptr alınamıyorsa **e-posta → dış smtp ile gönderim** ile güvenilir bir servis üzerinden gönder (0.1.1).">
   <summary><span class="qi"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span><span class="qt">Postalar Hotmail/Outlook&#x27;ta istenmeyenlere düşüyor</span><span class="chev" aria-hidden="true"></span></summary>
   <div class="ans"><div class="ans-h"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Çözüm</div><div class="md"><p>Önce SPF, DKIM ve DMARC'ın yerinde olduğunu kontrol et (NonePanel bunları bölgeye kendisi ekler). En sık sebepler PTR kaydının olmaması ve IP'nin yeni, geçmişi olmayan bir IP olması:</p>
 <ul>
@@ -196,6 +200,7 @@ ip ve ad senin sunucunun olmalı. kayıt eklenince kuyruktaki iletiler kendiliğ
 <li>Gelen iletiyi "Gereksiz değil" olarak işaretle.</li>
 <li>Microsoft SNDS'e IP'yi kaydedip itibarı izle.</li>
 <li>İlk günlerde az ve gerçek posta gönder.</li>
+<li>PTR alınamıyorsa <strong>E-posta → Dış SMTP ile gönderim</strong> ile güvenilir bir servis üzerinden gönder (0.1.1).</li>
 </ul></div>
   <button type="button" class="btn ghost sm cplink" data-copied="Kopyalandı"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Bağlantıyı kopyala</span></button></div>
 </details>
@@ -218,17 +223,20 @@ ip ve ad senin sunucunun olmalı. kayıt eklenince kuyruktaki iletiler kendiliğ
 ipconfig /flushdns
 ```
 
-komutunu çalıştırıp tarayıcıyı yeniden başlat.">
-  <summary><span class="qi"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span class="qt">Hesaba IP atadıktan sonra site &quot;SSL_ERROR_UNRECOGNIZED_NAME_ALERT&quot; veriyor</span><span class="chev" aria-hidden="true"></span></summary>
+komutunu çalıştırıp tarayıcıyı yeniden başlat.
+
+0.1.1&#x27;den itibaren site, ip değişiminden sonra **2 saat boyunca eski ip&#x27;de de** açılır; önbellekteki eski adrese giden ziyaretçiler de siteyi görür.">
+  <summary><span class="qi"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span class="qt">Hesaba IP atadıktan sonra site &quot;SSL_ERROR_UNRECOGNIZED_NAME_ALERT&quot; veriyor</span><span class="fx" title="Bu sürümde kalıcı olarak düzeldi"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>0.1.1</span><span class="chev" aria-hidden="true"></span></summary>
   <div class="ans"><div class="ans-h"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Çözüm</div><div class="md"><p>Özel IP atanınca site yalnızca yeni IP'den yayınlanır ve DNS kayıtları kendiliğinden güncellenir. Senin bilgisayarın ya da internet sağlayıcın eski IP'yi önbellekte tutuyorsa tarayıcı eski adrese gider. Kayıt süresi (genelde 1 saat) dolunca düzelir. Hemen denemek için:</p>
 <div class="code"><button class="cp" type="button" aria-label="copy"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><pre><code class="language-bash">ipconfig /flushdns
 </code></pre></div>
-<p>komutunu çalıştırıp tarayıcıyı yeniden başlat.</p></div>
+<p>komutunu çalıştırıp tarayıcıyı yeniden başlat.</p>
+<p>0.1.1'den itibaren site, IP değişiminden sonra <strong>2 saat boyunca eski IP'de de</strong> açılır; önbellekteki eski adrese giden ziyaretçiler de siteyi görür.</p></div>
   <button type="button" class="btn ghost sm cplink" data-copied="Kopyalandı"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Bağlantıyı kopyala</span></button></div>
 </details>
-<details class="qa" id="ssl-fails" data-text="let&#x27;s encrypt sertifikası alınamıyor alan adı (ve www&#x27;si) bu sunucunun ip&#x27;sini göstermeli ve 80 portu dışarıdan açık olmalı. kontrol: `dig +short ornek.com @8.8.8.8`. dns yeni değiştiyse yayılmasını bekle. aynı alan adı için kısa sürede çok deneme let&#x27;s encrypt sınırına takılabilir; hata mesajı bunu söyler.">
+<details class="qa" id="ssl-fails" data-text="let&#x27;s encrypt sertifikası alınamıyor alan adı (ve www&#x27;si) bu sunucunun ip&#x27;sini göstermeli ve 80 portu dışarıdan açık olmalı. kontrol: `dig +short ornek.com @8.8.8.8`. dns yeni değiştiyse yayılmasını bekle. aynı alan adı için kısa sürede çok deneme let&#x27;s encrypt sınırına takılabilir; hata mesajı bunu söyler. 0.1.1&#x27;den itibaren **otomatik ssl** açıkken sertifika, alan adı bu sunucuyu gösterdiği anda kendiliğinden alınır; dns yayılmadan let&#x27;s encrypt&#x27;e gidilmediği için hız sınırı da harcanmaz.">
   <summary><span class="qi"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span class="qt">Let&#x27;s Encrypt sertifikası alınamıyor</span><span class="chev" aria-hidden="true"></span></summary>
-  <div class="ans"><div class="ans-h"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Çözüm</div><div class="md"><p>Alan adı (ve www'si) bu sunucunun IP'sini göstermeli ve 80 portu dışarıdan açık olmalı. Kontrol: <code>dig +short ornek.com @8.8.8.8</code>. DNS yeni değiştiyse yayılmasını bekle. Aynı alan adı için kısa sürede çok deneme Let's Encrypt sınırına takılabilir; hata mesajı bunu söyler.</p></div>
+  <div class="ans"><div class="ans-h"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Çözüm</div><div class="md"><p>Alan adı (ve www'si) bu sunucunun IP'sini göstermeli ve 80 portu dışarıdan açık olmalı. Kontrol: <code>dig +short ornek.com @8.8.8.8</code>. DNS yeni değiştiyse yayılmasını bekle. Aynı alan adı için kısa sürede çok deneme Let's Encrypt sınırına takılabilir; hata mesajı bunu söyler. 0.1.1'den itibaren <strong>otomatik SSL</strong> açıkken sertifika, alan adı bu sunucuyu gösterdiği anda kendiliğinden alınır; DNS yayılmadan Let's Encrypt'e gidilmediği için hız sınırı da harcanmaz.</p></div>
   <button type="button" class="btn ghost sm cplink" data-copied="Kopyalandı"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Bağlantıyı kopyala</span></button></div>
 </details>
 </section>
@@ -293,6 +301,6 @@ komutunu çalıştırıp tarayıcıyı yeniden başlat.">
     <p class="small">AGPL-3.0 lisanslı açık kaynak · © NoneServer</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=bba1a64c" defer></script>
+<script src="/assets/site.js?v=96b91a78" defer></script>
 </body>
 </html>

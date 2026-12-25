@@ -67,12 +67,14 @@ Kurulumdan sonra: root (yönetici) paneli `https://<sunucu>:4643`, müşteri pan
 - Tutarlılık denetimi, denetim kayıtları, panel oturumları ve parola politikası
 
 **Barındırma**
-- İki panel: root (yönetici) ve müşteri; paketler, hesap başına özellikler, izinli PHP sürümleri, kullanım süresi ve otomatik askıya alma
+- İki panel: root (yönetici) ve müşteri; paketler ya da hesaba özel sınırlar, hesap başına özellikler, izinli PHP sürümleri, kullanım süresi ve otomatik askıya alma
 - Alan adları, ek ve alt alan adları, yönlendirmeler, erişim koruması, web sunucusu kuralları, isteğe bağlı Apache (.htaccess) modu
-- Let's Encrypt (joker dahil), kendi sertifikanı yükleme (CSR panelde üretilir), otomatik yenileme
+- Let's Encrypt (joker dahil) ve otomatik SSL: alan adı sunucuyu gösterdiği anda sertifika kendiliğinden alınır; kendi sertifikanı yükleme (CSR panelde üretilir), otomatik yenileme
+- Tek tıkla uygulama kurulumu: WordPress, WooCommerce, OpenCart, PrestaShop, Joomla, Drupal, Laravel, Nextcloud, phpBB — resmi kaynaktan, sağlama toplamı doğrulanarak; yeni sürüm bildirimi ve yedek alarak güncelleme
+- IP yönetimi: paylaşımlı ve özel IP'ler; IP değişiminde DNS kayıtları çevrilir, site 2 saat eski adreste de açık kalır
 - Birden çok PHP sürümü, hesap başına eklenti ve `php.ini` ayarları, PHP `mail()` (gönderim sınırlı ve hesaba bağlı)
 - MariaDB ve PostgreSQL: veritabanları, ayrıntılı kullanıcı yetkileri, tek tıkla phpMyAdmin (geçici kullanıcıyla), uzaktan erişim
-- E-posta: Postfix, Dovecot, Rspamd (spam, DKIM), Roundcube; alan adı başına `mail.alanadi.com`, yönlendirme, kota, gönderim sınırı
+- E-posta: Postfix, Dovecot, Rspamd (spam, DKIM), Roundcube; alan adı başına `mail.alanadi.com`, yönlendirme, kota, gönderim sınırı, ters DNS (PTR) denetimi; isteğe bağlı dış SMTP ile gönderim (Gmail / Google Workspace, Microsoft 365, Brevo, Amazon SES, Mailgun, SendGrid, Zoho)
 - DNS: PowerDNS, kayıt şablonları, DNSSEC, ikincil DNS, ters DNS, Cloudflare
 - Python uygulamaları, Git ile yayınlama, dosya yöneticisi, web terminali, zamanlanmış görevler, şifreli FTP — hepsi hesabın kafesinde
 

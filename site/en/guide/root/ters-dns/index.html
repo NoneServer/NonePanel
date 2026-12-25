@@ -12,8 +12,8 @@
 <meta name="theme-color" content="#0E0D16">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=bba1a64c">
-<script src="/assets/theme.js?v=bba1a64c"></script>
+<link rel="stylesheet" href="/assets/site.css?v=96b91a78">
+<script src="/assets/theme.js?v=96b91a78"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -44,6 +44,7 @@
 <p><strong>Check again</strong> repeats the check.</p>
 <h2 id="fixing-a-reverse-record">Fixing a reverse record</h2>
 <p>Reverse records are usually managed by <strong>the provider that gave you the IP</strong> (your server company). In their panel's "Reverse DNS / PTR" section, set the server's name (hostname, e.g. <code>server.example.com</code>) for the IP. That name must also point to the same IP with an A record.</p>
+<p>The <a href="/en/guide/root/eposta/">Email</a> page also checks the reverse record of the IP mail is sent from and warns if there's a problem. If your provider won't set a reverse record, you can send email through a service such as Gmail, Brevo or Amazon SES with the <a href="/en/guide/root/eposta/">external SMTP</a> setting.</p>
 <p>If the provider delegated the reverse zone of your IP block to this server, <strong>Manage on this server</strong> opens the reverse zone here, and <strong>Edit</strong> lets you type the <strong>Reverse record name</strong> and save.</p></article>
     <p class="src"><a href="https://github.com/NoneServer/NonePanel/blob/main/panel/resources/docs/en/root/ters-dns.md" target="_blank" rel="noopener"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg>View this page on GitHub</a></p>
     <nav class="pn"><a class="prev" href="/en/guide/root/ikincil-dns/"><small>Previous</small>Secondary DNS</a><a class="next" href="/en/guide/root/cloudflare/"><small>Next</small>Cloudflare</a></nav>
@@ -60,6 +61,6 @@
     <p class="small">Open source under AGPL-3.0 · © NoneServer</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=bba1a64c" defer></script>
+<script src="/assets/site.js?v=96b91a78" defer></script>
 </body>
 </html>

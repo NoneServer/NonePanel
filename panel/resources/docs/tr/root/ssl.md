@@ -3,7 +3,7 @@ title: SSL sertifikaları
 section: Alan adları ve siteler
 order: 31
 routes: domains.ssl
-summary: Let's Encrypt ile ücretsiz sertifika, joker sertifika, kendi sertifikanı yükleme ve HTTPS yönlendirmesi.
+summary: Let's Encrypt ile ücretsiz sertifika, otomatik SSL, joker sertifika, kendi sertifikanı yükleme ve HTTPS yönlendirmesi.
 ---
 Her site için Let's Encrypt'ten ücretsiz sertifika alınabilir; sertifika 90 gün geçerlidir ve bitişine 30 gün kala kendiliğinden yenilenir. İstersen kendi aldığın sertifikayı da yükleyebilirsin.
 
@@ -17,9 +17,20 @@ Sertifika almadan önce sayfanın üstündeki **SSL ayarları**'nı aç:
   - **Let's Encrypt:** gerçek, tarayıcıların güvendiği ücretsiz sertifika. Normalde bunu seç.
   - **Let's Encrypt test ortamı:** denemeler için; tarayıcı güvenmez ama hız sınırı yok.
   - **Özel ACME sunucusu:** kurum içi CA ya da başka bir sağlayıcı. **ACME dizin adresi** ve isteğe bağlı **Güvenilen CA dosyası** gerekir.
-- **E-posta:** sağlayıcı önemli duyuruları ve süre uyarılarını bu adrese gönderir. **Zorunlu.**
+- **Otomatik SSL:** açıkken (varsayılan) sertifikası olmayan alan adlarına, bu sunucuyu gösterdikleri anda kendiliğinden sertifika alınır (aşağıda).
+- **E-posta:** sağlayıcı önemli duyuruları ve süre uyarılarını bu adrese gönderir. **Zorunlu.** Hiç girilmediyse ilk hesap ya da alan adı eklenirken yöneticinin e-posta adresi yazılır; buradan değiştirebilirsin.
 
 Bu ayarlar tüm hesaplar için ortaktır.
+
+## Otomatik SSL
+
+Hesap ya da alan adı ekleyince, hesabın IP'si değişince ve ayrıca saatte bir, sertifikası olmayan her alan adı denetlenir:
+
+- Alan adı (Let's Encrypt'te internetteki DNS'e göre) bu sunucuyu gösteriyorsa sertifika birkaç dakika içinde alınır; `www` de bu sunucuyu gösteriyorsa sertifikaya eklenir.
+- Göstermiyorsa Let's Encrypt'e hiç gidilmez (hız sınırı boşa harcanmaz); satırda **Otomatik SSL bekliyor** yazar. DNS yayılınca kendiliğinden alınır.
+- Let's Encrypt reddederse hata satırda görünür ve aynı alan adı 6 saat sonra yeniden denenir.
+- Sertifikasını elle **kaldırdığın** alan adına otomatik SSL dokunmaz; yeniden almak için **Let's Encrypt ile al**'a bas.
+- Askıdaki hesaplar atlanır. Kapatmak için **SSL ayarları → Otomatik SSL** işaretini kaldır.
 
 ## Liste ve filtreler
 

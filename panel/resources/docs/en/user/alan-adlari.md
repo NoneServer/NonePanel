@@ -32,7 +32,7 @@ The primary domain can't be removed. If you see a **folder missing** label the s
 
 Each domain's row shows its SSL state.
 
-- **No SSL certificate:** the site only opens with `http://` and browsers say "not secure". **Get free SSL** → a free certificate from Let's Encrypt is obtained (a few seconds) and renewed automatically before it expires. The domain's DNS record must point to this server. A **for www too** option is available.
+- **No SSL certificate:** the site only opens with `http://` and browsers say "not secure". **Get free SSL** → a free certificate from Let's Encrypt is obtained (a few seconds) and renewed automatically before it expires. The domain's DNS record must point to this server. A **for www too** option is available. If AutoSSL is on for the server (the default), the certificate is issued automatically as soon as the domain points here; you don't need to press the button.
 - **Wildcard certificate (\*.domain):** covers all subdomains. The domain's DNS must be on this server; it can take 1–3 minutes.
 - With a certificate: expiry date, **Redirect to HTTPS** (recommended; sends HTTP visitors to HTTPS), **Auto-renew**, **Renew**, **Remove**.
 - If a subdomain says it is "protected by the wildcard certificate", it doesn't need its own; if you want one, **Get its own certificate**.

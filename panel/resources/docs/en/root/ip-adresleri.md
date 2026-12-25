@@ -40,6 +40,8 @@ Each IP shows its address, type, note and assigned accounts. Warnings:
 
 **DNS:** if DNS is hosted on this server, A records in the account's zones that point to the old IP are switched to the new IP automatically (zones connected to Cloudflare are synced too). If DNS is elsewhere, update the records there; the site won't open on that IP until DNS points to it.
 
+**Grace period:** even after DNS records change, caches on the internet keep pointing to the old IP for a while. So when an account moves to a dedicated IP, the site **keeps answering on the old address for 2 hours**, then only on the new IP. During that time visitors see the site (with its certificate) whichever IP they reach.
+
 An IP can also be chosen when creating an account ([Accounts](hesaplar)).
 
 ## Removing an IP

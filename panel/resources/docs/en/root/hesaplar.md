@@ -36,7 +36,7 @@ Click the expiry date to open the **extend** dialog: pick a new date or use **+1
 2. **Domain:** e.g. `example.com`; no `www.` or `http://`, `www` is added automatically. For internationalised domains use punycode (`xn--…`).
 3. **Username:** 3–16 characters, starts with a lowercase letter, only a–z and 0–9. It is the SFTP login and system user name; **it can't be changed later**.
 4. **Email** (optional): for notices such as quota full or SSL renewal, and for the customer panel.
-5. **Package:** resource limits. The package's disk, CPU, RAM, process and PHP worker values are shown below it. If there is no package yet, create one in [Packages](paketler) first.
+5. **Package:** resource limits. The package's disk, CPU, RAM, process and PHP worker values are shown below it. If there is no package yet, create one in [Packages](paketler) first. If you don't want to pick a package, choose **Custom** and enter disk, RAM, CPU, file count, process limit, PHP workers and disk priority for this account only; other features (email, SFTP, backups…) are copied from the default package and can be changed later under **Account-specific limits** on the [Packages](paketler) page.
 6. **PHP version:** installed versions allowed by the package.
 7. **IP address:** **Main IP (shared)** or a free **dedicated** IP ([IP addresses](ip-adresleri)).
 8. **SFTP password:** generated automatically; show/hide and **Generate a new password** buttons. The panel doesn't store it; it is shown once after creation, so save it.
@@ -51,7 +51,7 @@ The cage that is built:
 - **Network:** outbound only web and DNS; direct email (25) closed. Can be opened with package features ([Features](ozellikler)).
 - **Access:** caged SFTP only, no shell. The web terminal can be enabled through features.
 
-NonePanel's "site ready" page is placed in the new site's root folder; it is replaced once the customer uploads their own files.
+NonePanel's "site ready" page is placed in the new site's root folder; it is replaced once the customer uploads their own files. If the domain points to this server, its SSL certificate arrives within a few minutes via [AutoSSL](ssl).
 
 ## Editing an account
 

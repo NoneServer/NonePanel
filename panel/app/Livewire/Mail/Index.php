@@ -95,6 +95,11 @@ class Index extends Component
         if ($fresh) {
             cache()->forget('np.mail.ptr');
         }
+        if (($this->status['relay']['scope'] ?? '') === 'all') { // tüm e-posta dış SMTP'den çıkıyor: PTR önemsiz
+            $this->ptr = [];
+
+            return;
+        }
         try {
             $rows = cache()->remember('np.mail.ptr', now()->addHours(6), function () use ($core) {
                 $d = $core->call('dns.ptr.status', timeout: 90);
@@ -110,6 +115,13 @@ class Index extends Component
         } catch (NoneCoreException) {
             $this->ptr = [];
         }
+    }
+
+    #[\Livewire\Attributes\On('mail-relay-changed')]
+    public function relayChanged(NoneCore $core): void
+    {
+        $this->load($core);
+        $this->checkPtr($core);
     }
 
     protected function isUser(): bool

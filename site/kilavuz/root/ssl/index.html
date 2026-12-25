@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SSL sertifikaları · Root (yönetici) paneli · NonePanel</title>
-<meta name="description" content="Let&#x27;s Encrypt ile ücretsiz sertifika, joker sertifika, kendi sertifikanı yükleme ve HTTPS yönlendirmesi.">
+<meta name="description" content="Let&#x27;s Encrypt ile ücretsiz sertifika, otomatik SSL, joker sertifika, kendi sertifikanı yükleme ve HTTPS yönlendirmesi.">
 <link rel="canonical" href="https://nonepanel.noneserver.com/kilavuz/root/ssl/"><link rel="alternate" hreflang="tr" href="https://nonepanel.noneserver.com/kilavuz/root/ssl/"><link rel="alternate" hreflang="en" href="https://nonepanel.noneserver.com/en/guide/root/ssl/">
 <meta property="og:type" content="website"><meta property="og:title" content="SSL sertifikaları · Root (yönetici) paneli · NonePanel">
-<meta property="og:description" content="Let&#x27;s Encrypt ile ücretsiz sertifika, joker sertifika, kendi sertifikanı yükleme ve HTTPS yönlendirmesi."><meta property="og:url" content="https://nonepanel.noneserver.com/kilavuz/root/ssl/">
+<meta property="og:description" content="Let&#x27;s Encrypt ile ücretsiz sertifika, otomatik SSL, joker sertifika, kendi sertifikanı yükleme ve HTTPS yönlendirmesi."><meta property="og:url" content="https://nonepanel.noneserver.com/kilavuz/root/ssl/">
 <meta property="og:image" content="https://nonepanel.noneserver.com/assets/img/og.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0E0D16">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=bba1a64c">
-<script src="/assets/theme.js?v=bba1a64c"></script>
+<link rel="stylesheet" href="/assets/site.css?v=96b91a78">
+<script src="/assets/theme.js?v=96b91a78"></script>
 </head>
 <body>
 <a class="skip" href="#main">İçeriğe geç</a>
@@ -34,7 +34,7 @@
   <main id="main" class="doc">
     <div class="crumb"><a href="/kilavuz/">Kılavuz</a> / <a href="/kilavuz/root/">Root (yönetici) paneli</a> / Alan adları ve siteler</div>
     <h1>SSL sertifikaları</h1>
-    <p class="lead">Let&#x27;s Encrypt ile ücretsiz sertifika, joker sertifika, kendi sertifikanı yükleme ve HTTPS yönlendirmesi.</p>
+    <p class="lead">Let&#x27;s Encrypt ile ücretsiz sertifika, otomatik SSL, joker sertifika, kendi sertifikanı yükleme ve HTTPS yönlendirmesi.</p>
     <article class="md"><p>Her site için Let's Encrypt'ten ücretsiz sertifika alınabilir; sertifika 90 gün geçerlidir ve bitişine 30 gün kala kendiliğinden yenilenir. İstersen kendi aldığın sertifikayı da yükleyebilirsin.</p>
 <p>Bu sayfa sitelerin sertifikalarını yönetir. Panelin kendi adresinin (4643 / 4644 portları) sertifikası <a href="/kilavuz/root/sunucu-ayarlari/">Sunucu adı</a> sayfasındadır.</p>
 <h2 id="ssl-ayarlari-ilk-is">SSL ayarları (ilk iş)</h2>
@@ -46,9 +46,19 @@
 <li><strong>Özel ACME sunucusu:</strong> kurum içi CA ya da başka bir sağlayıcı. <strong>ACME dizin adresi</strong> ve isteğe bağlı <strong>Güvenilen CA dosyası</strong> gerekir.</li>
 </ul>
 </li>
-<li><strong>E-posta:</strong> sağlayıcı önemli duyuruları ve süre uyarılarını bu adrese gönderir. <strong>Zorunlu.</strong></li>
+<li><strong>Otomatik SSL:</strong> açıkken (varsayılan) sertifikası olmayan alan adlarına, bu sunucuyu gösterdikleri anda kendiliğinden sertifika alınır (aşağıda).</li>
+<li><strong>E-posta:</strong> sağlayıcı önemli duyuruları ve süre uyarılarını bu adrese gönderir. <strong>Zorunlu.</strong> Hiç girilmediyse ilk hesap ya da alan adı eklenirken yöneticinin e-posta adresi yazılır; buradan değiştirebilirsin.</li>
 </ul>
 <p>Bu ayarlar tüm hesaplar için ortaktır.</p>
+<h2 id="otomatik-ssl">Otomatik SSL</h2>
+<p>Hesap ya da alan adı ekleyince, hesabın IP'si değişince ve ayrıca saatte bir, sertifikası olmayan her alan adı denetlenir:</p>
+<ul>
+<li>Alan adı (Let's Encrypt'te internetteki DNS'e göre) bu sunucuyu gösteriyorsa sertifika birkaç dakika içinde alınır; <code>www</code> de bu sunucuyu gösteriyorsa sertifikaya eklenir.</li>
+<li>Göstermiyorsa Let's Encrypt'e hiç gidilmez (hız sınırı boşa harcanmaz); satırda <strong>Otomatik SSL bekliyor</strong> yazar. DNS yayılınca kendiliğinden alınır.</li>
+<li>Let's Encrypt reddederse hata satırda görünür ve aynı alan adı 6 saat sonra yeniden denenir.</li>
+<li>Sertifikasını elle <strong>kaldırdığın</strong> alan adına otomatik SSL dokunmaz; yeniden almak için <strong>Let's Encrypt ile al</strong>'a bas.</li>
+<li>Askıdaki hesaplar atlanır. Kapatmak için <strong>SSL ayarları → Otomatik SSL</strong> işaretini kaldır.</li>
+</ul>
 <h2 id="liste-ve-filtreler">Liste ve filtreler</h2>
 <p>Filtreler: <strong>Tümü</strong>, <strong>Sertifikasız</strong>, <strong>Yakında doluyor</strong>, <strong>Sorunlu</strong>. <strong>Alan adı ara</strong> ile tek siteyi bul.</p>
 <p>Her sitenin sertifika durumu:</p>
@@ -136,7 +146,7 @@
     <p class="src"><a href="https://github.com/NoneServer/NonePanel/blob/main/panel/resources/docs/tr/root/ssl.md" target="_blank" rel="noopener"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg>Bu sayfayı GitHub'da gör</a></p>
     <nav class="pn"><a class="prev" href="/kilavuz/root/alan-adlari/"><small>Önceki</small>Alan adları ve alt alan adları</a><a class="next" href="/kilavuz/root/yonlendirmeler/"><small>Sonraki</small>Yönlendirmeler</a></nav>
   </main>
-  <aside class="toc"><div class="side-h">Bu sayfada</div><a href="#ssl-ayarlari-ilk-is" class="l2">SSL ayarları (ilk iş)</a><a href="#liste-ve-filtreler" class="l2">Liste ve filtreler</a><a href="#let-s-encrypt-ile-sertifika-almak" class="l2">Let&#x27;s Encrypt ile sertifika almak</a><a href="#joker-sertifika" class="l3">Joker sertifika</a><a href="#sertifika-secenekleri" class="l2">Sertifika seçenekleri</a><a href="#kendi-sertifikani-yuklemek" class="l2">Kendi sertifikanı yüklemek</a><a href="#sertifikayi-kaldirmak" class="l2">Sertifikayı kaldırmak</a><a href="#kendi-sertifikan-ucretli-ov-ev" class="l2">Kendi sertifikan (ücretli, OV, EV)</a></aside>
+  <aside class="toc"><div class="side-h">Bu sayfada</div><a href="#ssl-ayarlari-ilk-is" class="l2">SSL ayarları (ilk iş)</a><a href="#otomatik-ssl" class="l2">Otomatik SSL</a><a href="#liste-ve-filtreler" class="l2">Liste ve filtreler</a><a href="#let-s-encrypt-ile-sertifika-almak" class="l2">Let&#x27;s Encrypt ile sertifika almak</a><a href="#joker-sertifika" class="l3">Joker sertifika</a><a href="#sertifika-secenekleri" class="l2">Sertifika seçenekleri</a><a href="#kendi-sertifikani-yuklemek" class="l2">Kendi sertifikanı yüklemek</a><a href="#sertifikayi-kaldirmak" class="l2">Sertifikayı kaldırmak</a><a href="#kendi-sertifikan-ucretli-ov-ev" class="l2">Kendi sertifikan (ücretli, OV, EV)</a></aside>
 </div>
 <footer class="foot">
   <div class="wrap foot-in">
@@ -148,6 +158,6 @@
     <p class="small">AGPL-3.0 lisanslı açık kaynak · © NoneServer</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=bba1a64c" defer></script>
+<script src="/assets/site.js?v=96b91a78" defer></script>
 </body>
 </html>

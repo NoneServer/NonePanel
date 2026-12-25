@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E-posta · Root (yönetici) paneli · NonePanel</title>
-<meta name="description" content="E-posta bileşeni, kutular, yönlendirmeler, webmail (mail.alanadı), DKIM/SPF/DMARC, gönderim sınırı ve kuyruk.">
+<meta name="description" content="E-posta bileşeni, kutular, yönlendirmeler, webmail (mail.alanadı), DKIM/SPF/DMARC, gönderim sınırı, kuyruk, ters DNS uyarısı ve dış SMTP ile gönderim.">
 <link rel="canonical" href="https://nonepanel.noneserver.com/kilavuz/root/eposta/"><link rel="alternate" hreflang="tr" href="https://nonepanel.noneserver.com/kilavuz/root/eposta/"><link rel="alternate" hreflang="en" href="https://nonepanel.noneserver.com/en/guide/root/eposta/">
 <meta property="og:type" content="website"><meta property="og:title" content="E-posta · Root (yönetici) paneli · NonePanel">
-<meta property="og:description" content="E-posta bileşeni, kutular, yönlendirmeler, webmail (mail.alanadı), DKIM/SPF/DMARC, gönderim sınırı ve kuyruk."><meta property="og:url" content="https://nonepanel.noneserver.com/kilavuz/root/eposta/">
+<meta property="og:description" content="E-posta bileşeni, kutular, yönlendirmeler, webmail (mail.alanadı), DKIM/SPF/DMARC, gönderim sınırı, kuyruk, ters DNS uyarısı ve dış SMTP ile gönderim."><meta property="og:url" content="https://nonepanel.noneserver.com/kilavuz/root/eposta/">
 <meta property="og:image" content="https://nonepanel.noneserver.com/assets/img/og.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0E0D16">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=bba1a64c">
-<script src="/assets/theme.js?v=bba1a64c"></script>
+<link rel="stylesheet" href="/assets/site.css?v=96b91a78">
+<script src="/assets/theme.js?v=96b91a78"></script>
 </head>
 <body>
 <a class="skip" href="#main">İçeriğe geç</a>
@@ -34,7 +34,7 @@
   <main id="main" class="doc">
     <div class="crumb"><a href="/kilavuz/">Kılavuz</a> / <a href="/kilavuz/root/">Root (yönetici) paneli</a> / Alan adları ve siteler</div>
     <h1>E-posta</h1>
-    <p class="lead">E-posta bileşeni, kutular, yönlendirmeler, webmail (mail.alanadı), DKIM/SPF/DMARC, gönderim sınırı ve kuyruk.</p>
+    <p class="lead">E-posta bileşeni, kutular, yönlendirmeler, webmail (mail.alanadı), DKIM/SPF/DMARC, gönderim sınırı, kuyruk, ters DNS uyarısı ve dış SMTP ile gönderim.</p>
     <article class="md"><p>E-posta için önce <strong>Servisler → Bileşenler</strong>'den <strong>E-posta</strong> bileşenini kur. Birlikte kurulanlar:</p>
 <ul>
 <li><strong>Postfix:</strong> e-posta alma (25) ve gönderme (465 SSL, 587 STARTTLS; yalnızca kutu parolasıyla, yalnızca kutunun kendi adresinden).</li>
@@ -69,15 +69,32 @@
 <p>Sayfanın üstündeki <strong>Kuyruk</strong> gönderilemeyip bekleyen iletileri, nedenleriyle gösterir: <strong>Hepsini yeniden dene</strong>, tek tek sil ya da <strong>Kuyruğu boşalt</strong>.</p>
 <h2 id="teslim-edilebilirlik">Teslim edilebilirlik</h2>
 <ul>
-<li>Sunucunun IP'si için <strong>ters DNS (PTR)</strong> kaydı sunucu adını göstermeli; yoksa gönderilen e-postalar spama düşebilir (bunu barındırma firması ayarlar).</li>
+<li>Sunucunun IP'si için <strong>ters DNS (PTR)</strong> kaydı sunucu adını göstermeli; yoksa Gmail, Outlook ve Hotmail iletileri reddeder (<code>450 4.7.25 … cannot find your hostname</code>) ya da istenmeyenlere atar. Bunu barındırma firması ayarlar. E-posta sayfası, e-postanın çıktığı IP'nin ters kaydını denetler ve sorun varsa sayfanın üstünde uyarır: kayıt yok, bu IP'ye çözülmüyor ya da sunucu adıyla aynı değil. Uyarıda sağlayıcıdan istemen gereken kayıt (<code>IP → sunucu adı</code>) yazar; <strong>Yeniden denetle</strong> düzelttikten sonra tekrar bakar. Ayrıntı: <a href="/kilavuz/root/ters-dns/">Ters DNS</a>.</li>
 <li>SPF, DKIM ve DMARC kayıtları yerinde olmalı. DMARC <code>p=none</code> ile başlar; sorun yoksa <code>p=quarantine</code> yapılabilir.</li>
 <li>Siteler e-postayı PHP <code>mail()</code> ile ya da tercihen bir kutunun bilgileriyle SMTP (587) üzerinden gönderebilir.</li>
+</ul>
+<h2 id="dis-smtp-ile-gonderim">Dış SMTP ile gönderim</h2>
+<p>Sağlayıcın ters kayıt vermiyorsa ya da iletiler yine de istenmeyenlere düşüyorsa, e-postayı doğrudan sunucudan değil güvenilir bir servis üzerinden gönderebilirsin. Sayfadaki <strong>Dış SMTP ile gönderim</strong> kartında <strong>Ayarla</strong>:</p>
+<ul>
+<li><strong>Servis:</strong> Gmail / Google Workspace, Microsoft 365, Brevo, Amazon SES, Mailgun, SendGrid, Zoho Mail ya da <strong>Özel SMTP</strong>. Seçince sunucu adresi ve port dolar (Amazon SES ve Mailgun'da bölgene göre değiştir).</li>
+<li><strong>Kullanıcı adı</strong> ve <strong>parola</strong>. Gmail'de hesapta 2 adımlı doğrulama açık olmalı ve parola yerine bir <strong>uygulama şifresi</strong> girilir. SendGrid'de kullanıcı adı <code>apikey</code>'dir. Amazon SES'te SMTP kimlik bilgileri SES panelinden oluşturulur.</li>
+<li><strong>Hangi e-postalar?</strong> <strong>Sunucudan çıkan tüm e-posta</strong> ya da <strong>yalnızca seçtiğin alan adları</strong> (ör. bir müşterinin alan adı kendi Google Workspace'inden gider, diğerleri doğrudan sunucudan).</li>
+<li><strong>Dene ve kaydet:</strong> panel servise şifreli bağlanıp kullanıcı adı ve parolayı dener; kabul edilmezse ayar kaydedilmez ve servisin yanıtı yazılır. Parola panelde saklanmaz, bir daha gösterilmez.</li>
+<li>Açıkken aynı pencereden <strong>Deneme iletisi gönder</strong> ile bir adrese deneme gönderilir ve sonuç (gönderildi, reddedildi, yeniden denenecek) gösterilir.</li>
+<li><strong>Kapat</strong> e-postayı yeniden doğrudan sunucudan göndermeye döndürür; ayarlar saklanır.</li>
+</ul>
+<p>Dikkat edilecekler:</p>
+<ul>
+<li>Gmail, Microsoft 365 ve Zoho yalnızca hesabın kendi adresinden (ve hesapta onaylanmış takma adlardan) gönderir; başka adreslerden gönderilen iletilerin göndereni bu hesapla değiştirilir ve günlük gönderim sınırı vardır. Birçok müşteri alan adı için Brevo, Amazon SES, Mailgun ya da SendGrid gibi bir servis kullan ve gönderen alan adlarını servisin panelinde doğrula.</li>
+<li>Microsoft, Aralık 2026 sonundan itibaren parola ile SMTP girişini varsayılan olarak kapatıyor; Microsoft 365'te Exchange yöneticisinin bu posta kutusu için SMTP AUTH'u açması gerekir.</li>
+<li>Gönderen alan adlarının <strong>SPF</strong> kaydına servisi ekle; pencerede örneği yazar (ör. <code>v=spf1 mx a include:_spf.google.com ~all</code>). DKIM imzası sunucuda atılmaya devam eder.</li>
+<li>Tüm e-posta dış servisten çıkıyorsa ters DNS uyarısı gösterilmez.</li>
 </ul>
 <p>CWP'den taşırken kutular iletileri ve eski parolalarıyla taşınır: <a href="/kilavuz/root/tasima/">Eski sunucudan taşıma</a>.</p></article>
     <p class="src"><a href="https://github.com/NoneServer/NonePanel/blob/main/panel/resources/docs/tr/root/eposta.md" target="_blank" rel="noopener"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg>Bu sayfayı GitHub'da gör</a></p>
     <nav class="pn"><a class="prev" href="/kilavuz/root/cloudflare/"><small>Önceki</small>Cloudflare</a><a class="next" href="/kilavuz/root/ip-adresleri/"><small>Sonraki</small>IP adresleri</a></nav>
   </main>
-  <aside class="toc"><div class="side-h">Bu sayfada</div><a href="#kutular-ve-yonlendirmeler" class="l2">Kutular ve yönlendirmeler</a><a href="#alan-adinda-postanin-acilmasi" class="l2">Alan adında postanın açılması</a><a href="#sinirlar" class="l2">Sınırlar</a><a href="#kuyruk" class="l2">Kuyruk</a><a href="#teslim-edilebilirlik" class="l2">Teslim edilebilirlik</a></aside>
+  <aside class="toc"><div class="side-h">Bu sayfada</div><a href="#kutular-ve-yonlendirmeler" class="l2">Kutular ve yönlendirmeler</a><a href="#alan-adinda-postanin-acilmasi" class="l2">Alan adında postanın açılması</a><a href="#sinirlar" class="l2">Sınırlar</a><a href="#kuyruk" class="l2">Kuyruk</a><a href="#teslim-edilebilirlik" class="l2">Teslim edilebilirlik</a><a href="#dis-smtp-ile-gonderim" class="l2">Dış SMTP ile gönderim</a></aside>
 </div>
 <footer class="foot">
   <div class="wrap foot-in">
@@ -89,6 +106,6 @@
     <p class="small">AGPL-3.0 lisanslı açık kaynak · © NoneServer</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=bba1a64c" defer></script>
+<script src="/assets/site.js?v=96b91a78" defer></script>
 </body>
 </html>

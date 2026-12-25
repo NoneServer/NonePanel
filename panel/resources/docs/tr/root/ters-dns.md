@@ -18,4 +18,6 @@ Sayfa açılınca sunucunun IP'lerinin internetteki ters kayıtları denetlenir.
 
 Ters kaydı çoğunlukla **IP'yi veren sağlayıcı** (sunucu firması) yönetir. Sağlayıcının panelinde "Reverse DNS / PTR" bölümünden IP için sunucunun adını (hostname, ör. `sunucu.ornek.com`) yaz. Bu ad da A kaydıyla aynı IP'yi göstermeli.
 
+[E-posta](eposta) sayfası da e-postanın çıktığı IP'nin ters kaydını denetler ve sorun varsa uyarır. Sağlayıcı ters kayıt vermiyorsa e-postayı [dış SMTP ile gönderim](eposta) ayarıyla Gmail, Brevo, Amazon SES gibi bir servis üzerinden gönderebilirsin.
+
 Sağlayıcı IP bloğunun ters bölgesini bu sunucuya devrettiyse **Bu sunucuda yönet** ile ters bölge burada açılır ve **Düzenle** ile **Ters kayıt adı** yazılıp kaydedilir.

@@ -53,7 +53,7 @@ func mailSetup(ctx context.Context) error {
 	if err := writeFileAtomic("/etc/yum.repos.d/rspamd.repo", []byte(repo), 0o644); err != nil {
 		return err
 	}
-	if err := sh(ctx, "/usr/bin/dnf", "-y", "-q", "install", "rspamd"); err != nil {
+	if err := sh(ctx, "/usr/bin/dnf", "-y", "-q", "install", "rspamd", "cyrus-sasl-plain"); err != nil { // cyrus-sasl-plain: dış SMTP (#156)
 		return fmt.Errorf("rspamd kurulamadı: %v", err)
 	}
 	for _, d := range []string{mailEtc, mailPfDir, mailCertDir, mailDKIMDir} {
@@ -186,6 +186,13 @@ func mailWritePostfix(ctx context.Context) error {
 			_ = os.WriteFile(p, nil, 0o600)
 		}
 	}
+	for _, f := range []string{relaySASL, relaySenders} { // dış SMTP haritaları (#156): master.cf'teki taşıma bunları açar
+		if _, err := os.Stat(f + ".lmdb"); os.IsNotExist(err) {
+			_ = os.WriteFile(f, nil, 0o600)
+			_ = sh(ctx, "/usr/sbin/postmap", "lmdb:"+f)
+			_ = os.Chmod(f+".lmdb", 0o600)
+		}
+	}
 	if err := pc(
 		"myhostname = "+host,
 		"mydestination = localhost.$mydomain, localhost",
@@ -253,9 +260,21 @@ func mailWritePostfix(ctx context.Context) error {
 	if i := strings.Index(mc, "\n# --- NonePanel"); i >= 0 {
 		mc = mc[:i+1]
 	}
+	// dış SMTP taşımaları (#156): kimlik doğrulama ve sertifika denetimi yalnızca bunlarda; kullanılmadıkça etkisiz
+	relay := func(name string, extra ...string) string {
+		s := name + " unix - - n - - smtp\n  -o syslog_name=postfix/" + name +
+			"\n  -o smtp_sasl_auth_enable=yes\n  -o smtp_sasl_password_maps=lmdb:" + relaySASL +
+			"\n  -o smtp_sasl_security_options=noanonymous\n  -o smtp_sasl_tls_security_options=noanonymous" +
+			"\n  -o smtp_tls_security_level=secure\n  -o smtp_tls_CAfile=/etc/pki/tls/certs/ca-bundle.crt\n  -o smtp_tls_secure_cert_match=nexthop"
+		for _, e := range extra {
+			s += "\n  " + e
+		}
+		return s
+	}
 	mc = strings.TrimRight(mc, "\n") + "\n# --- NonePanel (karar #124): gönderim portları — bu satırdan sonrası üretilir\n" +
 		master("submission", "-o smtpd_tls_security_level=encrypt") + "\n" +
-		master("smtps", "-o smtpd_tls_wrappermode=yes") + "\n"
+		master("smtps", "-o smtpd_tls_wrappermode=yes") + "\n" +
+		relay("nprelay") + "\n" + relay("nprelays", "-o smtp_tls_wrappermode=yes") + "\n"
 	return writeFileAtomic("/etc/postfix/master.cf", []byte(mc), 0o644)
 }
 

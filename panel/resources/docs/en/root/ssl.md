@@ -3,7 +3,7 @@ title: SSL certificates
 section: Domains and sites
 order: 31
 routes: domains.ssl
-summary: Free certificates from Let's Encrypt, wildcard certificates, uploading your own certificate and HTTPS redirect.
+summary: Free certificates from Let's Encrypt, AutoSSL, wildcard certificates, uploading your own certificate and HTTPS redirect.
 ---
 Every site can get a free certificate from Let's Encrypt; it is valid for 90 days and renews itself 30 days before expiry. You can also upload a certificate you bought.
 
@@ -17,9 +17,20 @@ Before getting certificates, open **SSL settings** at the top:
   - **Let's Encrypt:** real, free certificates trusted by browsers. Normally choose this.
   - **Let's Encrypt staging:** for testing; browsers don't trust it but there are no rate limits.
   - **Custom ACME server:** an internal CA or another provider. Needs the **ACME directory URL** and an optional **Trusted CA file**.
-- **Email:** the provider sends important notices and expiry warnings here. **Required.**
+- **AutoSSL:** when on (the default), domains without a certificate get one automatically as soon as they point to this server (see below).
+- **Email:** the provider sends important notices and expiry warnings here. **Required.** If it was never set, the admin's email address is filled in when the first account or domain is added; you can change it here.
 
 These settings are shared by all accounts.
+
+## AutoSSL
+
+When an account or domain is added, when an account's IP changes, and every hour, every domain without a certificate is checked:
+
+- If the domain points to this server (for Let's Encrypt, according to public DNS) a certificate is issued within a few minutes; `www` is included if it points here too.
+- If it doesn't, Let's Encrypt isn't contacted at all (no rate limit is wasted) and the row shows **AutoSSL is waiting**. Once DNS propagates the certificate is issued automatically.
+- If Let's Encrypt rejects it, the error is shown on the row and the domain is retried after 6 hours.
+- AutoSSL leaves alone any domain whose certificate you **removed** by hand; press **Get from Let's Encrypt** to get one again.
+- Suspended accounts are skipped. To turn it off, untick **SSL settings → AutoSSL**.
 
 ## List and filters
 

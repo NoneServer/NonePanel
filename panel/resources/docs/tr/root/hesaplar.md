@@ -36,7 +36,7 @@ Bitiş tarihine tıklarsan **süreyi uzatma** penceresi açılır: yeni tarih se
 2. **Alan adı:** `ornek.com` gibi yaz; `www.` ve `http://` gerekmez, `www` otomatik eklenir. Türkçe karakterli alan adları için punycode (`xn--…`) kullan.
 3. **Kullanıcı adı:** 3–16 karakter, küçük harfle başlar, yalnızca a–z ve 0–9. SFTP girişi ve sistem kullanıcısının adıdır; **sonradan değiştirilemez**.
 4. **E-posta** (isteğe bağlı): kota dolması, SSL yenileme gibi bildirimler ve müşteri paneli için.
-5. **Paket:** kaynak sınırları. Altında paketin disk, CPU, RAM, işlem ve PHP işçisi değerleri görünür. Paket yoksa önce [Paketler](paketler)'den oluştur.
+5. **Paket:** kaynak sınırları. Altında paketin disk, CPU, RAM, işlem ve PHP işçisi değerleri görünür. Paket yoksa önce [Paketler](paketler)'den oluştur. Paket seçmek istemiyorsan **Özel**'i seç ve disk, RAM, CPU, dosya sayısı, işlem sınırı, PHP işçisi ve disk önceliğini bu hesap için elle gir; diğer özellikler (e-posta, SFTP, yedek…) varsayılan paketten kopyalanır ve sonradan [Paketler](paketler) sayfasındaki **Hesaba özel sınırlar** bölümünden değiştirilebilir.
 6. **PHP sürümü:** pakete izin verilen kurulu sürümler listelenir.
 7. **IP adresi:** **Ana IP (paylaşımlı)** ya da boştaki **özel** bir IP ([IP adresleri](ip-adresleri)).
 8. **SFTP parolası:** otomatik üretilir; göster/gizle ve **Yeni parola üret** düğmeleri var. Panel saklamaz, hesap oluşunca bir kez gösterilir; kaydet.
@@ -51,7 +51,7 @@ Hesap oluşunca kurulan kafes:
 - **Ağ:** dışarıya yalnızca web ve DNS; doğrudan e-posta (25) kapalı. Paket özellikleriyle açılabilir ([Özellikler](ozellikler)).
 - **Erişim:** yalnızca kafesli SFTP, kabuk (shell) yok. Web terminali istenirse özellikten açılır.
 
-Yeni sitenin kök klasörüne NonePanel'in "site hazır" sayfası konur; müşteri kendi dosyalarını yükleyince yerini alır.
+Yeni sitenin kök klasörüne NonePanel'in "site hazır" sayfası konur; müşteri kendi dosyalarını yükleyince yerini alır. Alan adı bu sunucuyu gösteriyorsa SSL sertifikası [otomatik SSL](ssl) ile birkaç dakika içinde gelir.
 
 ## Hesabı düzenlemek
 

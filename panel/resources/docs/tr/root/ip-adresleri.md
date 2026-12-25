@@ -40,6 +40,8 @@ Her IP'nin adresi, türü, notu ve atanmış hesapları görünür. Uyarılar:
 
 **DNS:** DNS bu sunucudaysa hesabın bölgelerinde eski IP'yi gösteren A kayıtları yeni IP'ye kendiliğinden çevrilir (Cloudflare'e bağlı bölgeler de eşitlenir). DNS başka bir yerdeyse kayıtları orada güncelle; DNS yeni IP'yi göstermeden site o IP'den açılmaz.
 
+**Geçiş süresi:** DNS kayıtları değişse de internetteki önbellekler eski IP'yi bir süre daha gösterir. Bu yüzden hesap özel bir IP'ye taşınınca site **2 saat boyunca eski adreste de** açılır, sonra yalnızca yeni IP'de kalır. Bu sürede ziyaretçiler hangi IP'ye giderse gitsin siteyi (sertifikasıyla) görür.
+
 Hesap açarken de IP seçilebilir ([Hesaplar](hesaplar)).
 
 ## IP kaldırmak

@@ -207,6 +207,9 @@ func mailStatus(ctx context.Context, raw json.RawMessage) (any, *Error) {
 		boxes += len(d.Boxes)
 	}
 	out["domains"], out["boxes"] = domains, boxes
+	if rc := loadRelay(); rc.Enabled {
+		out["relay"] = map[string]any{"host": rc.Host, "scope": rc.Scope, "domains": rc.Domains}
+	}
 	if r, err := execx.Run(ctx, 15*time.Second, "/usr/sbin/postqueue", "-j"); err == nil {
 		out["queue"] = strings.Count(strings.TrimSpace(r.Stdout), "\n") + map[bool]int{true: 0, false: 1}[strings.TrimSpace(r.Stdout) == ""]
 	}

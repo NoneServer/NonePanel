@@ -67,12 +67,14 @@ After installing: root (admin) panel at `https://<server>:4643`, customer panel 
 - Consistency checks, audit log, panel sessions and password policy
 
 **Hosting**
-- Two panels: root (admin) and customer; packages, per-account features, allowed PHP versions, billing periods and automatic suspension
+- Two panels: root (admin) and customer; packages or account-specific limits, per-account features, allowed PHP versions, billing periods and automatic suspension
 - Domains, addon and sub domains, redirects, access protection, web server rules, optional Apache (.htaccess) mode
-- Let's Encrypt (wildcard included), your own certificates (CSR generated in the panel), automatic renewal
+- Let's Encrypt (wildcard included) and AutoSSL: a certificate is issued as soon as a domain points to the server; your own certificates (CSR generated in the panel), automatic renewal
+- One-click app installer: WordPress, WooCommerce, OpenCart, PrestaShop, Joomla, Drupal, Laravel, Nextcloud, phpBB — from the official source with checksum verification; new-version notices and updates with a backup first
+- IP management: shared and dedicated IPs; on an IP change DNS records are switched and the site keeps answering on the old address for 2 hours
 - Multiple PHP versions, per-account extensions and `php.ini` settings, PHP `mail()` (rate-limited and tied to the account)
 - MariaDB and PostgreSQL: databases, fine-grained privileges, one-click phpMyAdmin (temporary user), remote access
-- Email: Postfix, Dovecot, Rspamd (spam, DKIM), Roundcube; `mail.yourdomain.com` per domain, forwarding, quotas, sending limits
+- Email: Postfix, Dovecot, Rspamd (spam, DKIM), Roundcube; `mail.yourdomain.com` per domain, forwarding, quotas, sending limits, reverse DNS (PTR) check; optional sending through external SMTP (Gmail / Google Workspace, Microsoft 365, Brevo, Amazon SES, Mailgun, SendGrid, Zoho)
 - DNS: PowerDNS, record templates, DNSSEC, secondary DNS, reverse DNS, Cloudflare
 - Python apps, Git deployment, file manager, web terminal, cron jobs, encrypted FTP — all inside the account's cage
 
