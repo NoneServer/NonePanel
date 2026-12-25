@@ -3,7 +3,7 @@
 Versions follow [semantic versioning](https://semver.org/). The panel shows new versions and these notes on the Updates page.
 Türkçe: [CHANGELOG.md](CHANGELOG.md)
 
-## 0.1.1 — in preparation
+## 0.1.1 — 2026-12-25
 
 **New**
 - One-click app installer (root and customer panel): WordPress, WooCommerce, OpenCart, PrestaShop, Joomla, Drupal, Laravel, Nextcloud, phpBB. Downloaded from the official source with checksum verification; installed on the main domain or a subfolder with the database created automatically. New versions are announced, a backup is taken before updating and it rolls back if something goes wrong.

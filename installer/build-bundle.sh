@@ -46,7 +46,16 @@ if [ -n "${NP_SIGN_EXTERNAL:-}" ]; then
   [ -n "${NP_NOTES_EN:-}" ] && cp "$NP_NOTES_EN" "$REL/notes-en.md" && N+=" -notes-en notes-en.md"
   printf '@echo off\r\nrem NonePanel %s imzasi. Bu klasorde calistir: imzala.cmd npsign.exe-yolu anahtar-yolu\r\nif "%%~1"=="" (echo Kullanim: imzala.cmd C:\\yol\\npsign.exe E:\\Anahtarlar\\nonepanel-release.key & exit /b 2)\r\n"%%~1" manifest -key "%%~2" -file %s -version %s -url %s -out .%s%s\r\n' \
     "$VER" "$FILE" "$VER" "${URL%/}/$FILE" "${NP_SECURITY:+ -security}" "$N" > "$REL/imzala.cmd"
-  echo "İmza bekleniyor: $REL/imzala.cmd"
+  # İmza aracı ne imzalanacağını bu dosyadan okur; imzala.cmd elle imza için yedek yol olarak kalır.
+  NP_IB_VER="$VER" NP_IB_FILE="$FILE" NP_IB_URL="${URL%/}/$FILE" NP_IB_SEC="${NP_SECURITY:-}" NP_IB_MIN="${NP_MIN_VERSION:-}" \
+  NP_IB_TR="${NP_NOTES_TR:+notes-tr.md}" NP_IB_EN="${NP_NOTES_EN:+notes-en.md}" python3 - "$REL/imza-bilgi.json" <<'PY'
+import json, os, sys
+e = os.environ
+d = {"version": e["NP_IB_VER"], "file": e["NP_IB_FILE"], "url": e["NP_IB_URL"], "security": bool(e.get("NP_IB_SEC")),
+     "min": e.get("NP_IB_MIN") or None, "notes_tr": e.get("NP_IB_TR") or None, "notes_en": e.get("NP_IB_EN") or None}
+open(sys.argv[1], "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+PY
+  echo "İmza bekleniyor: $REL (imza aracı ya da imzala.cmd)"
 else
   [ -n "$KEY" ] && [ -f "$KEY" ] || { echo "HATA: imza anahtarı yok (NP_SIGN_KEY ya da NP_SIGN_EXTERNAL=1)" >&2; exit 1; }
   SIGN=$(mktemp -d); (cd core && go build -o "$SIGN/npsign" ./cmd/npsign)

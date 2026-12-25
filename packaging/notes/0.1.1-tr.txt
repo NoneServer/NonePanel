@@ -1,0 +1,13 @@
+Canlı testte bulunan sorunların düzeltmeleri ve yeni özellikler.
+
+• Tek tıkla uygulama kurulumu: WordPress, WooCommerce, OpenCart, PrestaShop, Joomla, Drupal, Laravel, Nextcloud, phpBB — resmi kaynaktan, sağlama toplamı doğrulanarak; yeni sürüm bildirimi ve yedek alarak güncelleme
+• Otomatik SSL: alan adı sunucuyu gösterdiği anda Let's Encrypt sertifikası kendiliğinden alınır
+• Dış SMTP ile gönderim (Gmail / Google Workspace, Microsoft 365, Brevo, Amazon SES, Mailgun, SendGrid, Zoho ya da kendi SMTP sunucun)
+• Alan adının e-postası Google Workspace, Microsoft 365 ya da başka bir sağlayıcıda: MX ve SPF tek tıkla
+• E-posta sayfasında ters DNS (PTR) uyarısı; paket seçmeden hesaba özel sınırlar
+• IP değişiminden sonra site 2 saat eski adreste de açılır; IP atamada sunucunun kendi DNS kayıtları artık taşınmaz
+• Müşteri paneline sitenin adıyla gelince 421 ve HSTS sertifika hatası giderildi; bildirim bağlantıları panelin adresine gider
+• Kurulum düzeltmeleri: SELinux panel portları, Composer sırası, IP ile açılınca 403
+• nonepanel.noneserver.com'da sık sorulan sorular ve sorun giderme sayfası
+
+Bu sürümün kurulum adımları değişti; güncelleme kurulum betiğini yeniden çalıştırır.

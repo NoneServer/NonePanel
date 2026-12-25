@@ -1,0 +1,13 @@
+Fixes for issues found in live testing, plus new features.
+
+• One-click app installer: WordPress, WooCommerce, OpenCart, PrestaShop, Joomla, Drupal, Laravel, Nextcloud, phpBB — from the official source with checksum verification; new-version notices and updates with a backup first
+• AutoSSL: a Let's Encrypt certificate is issued as soon as a domain points to the server
+• Sending through external SMTP (Gmail / Google Workspace, Microsoft 365, Brevo, Amazon SES, Mailgun, SendGrid, Zoho or your own SMTP server)
+• A domain's email at Google Workspace, Microsoft 365 or another provider: MX and SPF in one click
+• Reverse DNS (PTR) warning on the Email page; account-specific limits without a package
+• After an IP change the site keeps answering on the old address for 2 hours; assigning an IP no longer moves the server's own DNS records
+• Fixed 421 and the HSTS certificate error when opening the customer panel with the site's name; notification links use the panel's address
+• Installation fixes: SELinux panel ports, Composer order, 403 when opened by IP
+• FAQ and troubleshooting page on nonepanel.noneserver.com
+
+This release changes installation steps; the update re-runs the installer.

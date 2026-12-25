@@ -3,7 +3,7 @@
 Sürümler [anlamsal sürümleme](https://semver.org/lang/tr/) ile numaralanır. Panel, yeni sürümü ve bu notları
 Güncellemeler sayfasında gösterir.
 
-## 0.1.1 — hazırlanıyor
+## 0.1.1 — 2026-12-25
 
 **Yeni**
 - Tek tıkla uygulama kurulumu (root ve müşteri paneli): WordPress, WooCommerce, OpenCart, PrestaShop, Joomla, Drupal, Laravel, Nextcloud, phpBB. Resmi kaynaktan, sağlama toplamı doğrulanarak indirilir; ana alan adına ya da alt klasöre kurulur, veritabanı kendiliğinden açılır. Yeni sürüm bildirilir, güncellemeden önce yedek alınır ve sorun olursa geri dönülür.
