@@ -4,7 +4,7 @@
 
 # NonePanel
 
-**Güvenli, izolasyon odaklı hosting kontrol paneli — AlmaLinux 10 için CWP / cPanel alternatifi**
+**Güvenli, izolasyon odaklı hosting kontrol paneli — AlmaLinux 10 için**
 
 [![Lisans: AGPL-3.0](https://img.shields.io/badge/lisans-AGPL--3.0-E5262E)](LICENSE)
 [![AlmaLinux 10](https://img.shields.io/badge/AlmaLinux-10-0F4266)](https://almalinux.org)

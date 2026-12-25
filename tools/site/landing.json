@@ -4,7 +4,7 @@
   "desc": "AlmaLinux 10 için açık kaynak hosting paneli. Her hesap kendi kafesinde; nginx, çoklu PHP, MariaDB, PostgreSQL, PowerDNS, e-posta, Let's Encrypt, WAF, şifreli yedek ve yapay zekâ asistanı. Tek komutla kurulum.",
   "badge": "Açık kaynak · AlmaLinux 10 · AGPL-3.0",
   "h1": "Sunucun,<br><span class=\"hl\">senin kuralların.</span>",
-  "sub": "NonePanel, CWP ve cPanel'e güvenli bir alternatif. Her hesap kendi kafesinde çalışır; bir site ele geçirilse bile komşusuna, sunucuya ya da panele ulaşamaz. Sunucuya dokunan her işlem beyaz listeden geçer ve kayda düşer.",
+  "sub": "NonePanel, güvenliği ve yalıtımı temel alan bir hosting kontrol paneli. Her hesap kendi kafesinde çalışır; bir site ele geçirilse bile komşusuna, sunucuya ya da panele ulaşamaz. Sunucuya dokunan her işlem beyaz listeden geçer ve kayda düşer.",
   "hero_alt": "NonePanel root paneli genel bakış ekranı",
   "stack": [
    "AlmaLinux 10",
@@ -214,7 +214,7 @@
   "desc": "Open source hosting panel for AlmaLinux 10. Every account in its own cage; nginx, multiple PHP versions, MariaDB, PostgreSQL, PowerDNS, email, Let's Encrypt, WAF, encrypted backups and an AI assistant. One-command install.",
   "badge": "Open source · AlmaLinux 10 · AGPL-3.0",
   "h1": "Your server,<br><span class=\"hl\">your rules.</span>",
-  "sub": "NonePanel is a secure alternative to CWP and cPanel. Every account runs in its own cage: even if one site is compromised, it cannot reach its neighbours, the server or the panel. Every action that touches the server goes through an allowlist and is logged.",
+  "sub": "NonePanel is a hosting control panel built on security and isolation. Every account runs in its own cage: even if one site is compromised, it cannot reach its neighbours, the server or the panel. Every action that touches the server goes through an allowlist and is logged.",
   "hero_alt": "NonePanel root panel overview screen",
   "stack": [
    "AlmaLinux 10",
