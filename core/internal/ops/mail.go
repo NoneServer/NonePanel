@@ -326,6 +326,7 @@ func mailList(ctx context.Context, raw json.RawMessage) (any, *Error) {
 			"webmail":     "https://mail." + n, "host": "mail." + n})
 	}
 	out := map[string]any{"installed": mailInstalled(), "domains": doms, "hostname": hostname()}
+	out["external"] = mailExternalList(p.Username)
 	if p.Username != "" {
 		l := s.limits(p.Username)
 		out["limits"] = l
@@ -362,6 +363,9 @@ func mailBoxCreate(ctx context.Context, raw json.RawMessage) (any, *Error) {
 	}
 	st, dom, e := mailAcctDomain(p.Username, p.Domain)
 	if e != nil {
+		return nil, e
+	}
+	if e := mailExternalBlock(ctx, dom); e != nil {
 		return nil, e
 	}
 	local := strings.ToLower(strings.TrimSpace(p.Local))
@@ -648,6 +652,9 @@ func mailAliasSet(ctx context.Context, raw json.RawMessage) (any, *Error) {
 	}
 	st, dom, e := mailAcctDomain(p.Username, p.Domain)
 	if e != nil {
+		return nil, e
+	}
+	if e := mailExternalBlock(ctx, dom); e != nil {
 		return nil, e
 	}
 	local := strings.ToLower(strings.TrimSpace(p.Local))

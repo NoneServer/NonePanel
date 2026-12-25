@@ -72,7 +72,16 @@ class Index extends Component
 
     public ?array $shown = null;
 
-    public ?array $ptr = null; // e-postanın çıktığı IP'lerin ters DNS durumu (yalnızca root)
+    public ?array $ptr = null;
+
+    // e-postası dışarıda (karar #157)
+    public string $mProvider = 'google';
+
+    public string $mMx = '';
+
+    public string $mSpf = '';
+
+    public ?array $extResult = null; // DNS başka yerdeyse eklenecek kayıtlar // e-postanın çıktığı IP'lerin ters DNS durumu (yalnızca root)
 
     public function mount(NoneCore $core): void
     {
@@ -122,6 +131,23 @@ class Index extends Component
     {
         $this->load($core);
         $this->checkPtr($core);
+    }
+
+    /** alan adının "e-postası dışarıda" kaydı (mail.list → external) */
+    public function external(string $dom): ?array
+    {
+        return collect($this->mail['external'] ?? [])->firstWhere('domain', $dom);
+    }
+
+    public function updatedMProvider(): void
+    {
+        $dom = $this->target ?? $this->mDomain;
+        if ($this->mProvider === 'microsoft' && ! str_contains($this->mMx, 'outlook') && ! str_contains($this->mMx, 'microsoft')) {
+            $this->mMx = '0 '.str_replace('.', '-', (string) $dom).'.mail.protection.outlook.com';
+        }
+        if ($this->mProvider === 'other' && (str_contains($this->mMx, 'outlook.com') || str_contains($this->mMx, 'microsoft'))) {
+            $this->mMx = '';
+        }
     }
 
     protected function isUser(): bool
@@ -209,6 +235,15 @@ class Index extends Component
         $this->mPassword = \App\Livewire\Accounts\Index::newPassword();
         $lim = (int) ($this->mail['limits']['box_mb'] ?? 1024);
         $this->mQuota = $lim > 0 ? min(1024, $lim) : 1024;
+        if ($modal === 'external') {
+            $x = $this->external($domain ?: $target);
+            $this->mProvider = $x['provider'] ?? 'google';
+            $dom = $domain ?: $target;
+            $this->mMx = $x && $x['provider'] !== 'google' ? implode("\n", array_map(fn ($m) => rtrim($m, '.'), $x['mx'] ?? []))
+                : '0 '.str_replace('.', '-', $dom).'.mail.protection.outlook.com';
+            $this->mSpf = ($x['provider'] ?? '') === 'other' ? (string) ($x['spf'] ?? '') : '';
+            $this->extResult = null;
+        }
         if ($modal === 'quota') {
             $this->mQuota = (int) ($this->box($target)['quota_mb'] ?? $this->mQuota);
         }
@@ -350,6 +385,21 @@ class Index extends Component
                     $core->call('mail.alias.set', $u + ['domain' => substr(strrchr($this->target, '@'), 1), 'local' => $al['local'] ?? '', 'to' => []], timeout: 60);
                     $this->dispatch('toast', type: 'ok', message: __('Yönlendirme silindi.'));
                     break;
+                case 'external':
+                    $r = $core->call('mail.external.set', $u + ['domain' => $this->target, 'provider' => $this->mProvider,
+                        'mx' => $this->mProvider === 'google' ? [] : array_values(array_filter(array_map('trim', preg_split('/\R/', $this->mMx)))),
+                        'spf' => $this->mProvider === 'other' ? trim($this->mSpf) : ''], timeout: 90);
+                    $this->dispatch('toast', type: 'ok', message: ($r['dns_local'] ?? false)
+                        ? __(':d için e-posta sağlayıcısı :p olarak ayarlandı; DNS kayıtları güncellendi.', ['d' => $this->target, 'p' => self::providerName($this->mProvider)])
+                        : __(':d için e-posta sağlayıcısı :p olarak ayarlandı; alan adı firmanda yapılacak kayıtlar kartta.', ['d' => $this->target, 'p' => self::providerName($this->mProvider)]));
+                    break;
+                case 'internal':
+                    $r = $core->call('mail.external.set', $u + ['domain' => $this->target, 'provider' => 'none'], timeout: 90);
+                    $this->dispatch('toast', type: 'ok', message: __(':d yeniden bu sunucunun e-postasını kullanıyor.', ['d' => $this->target]));
+                    if (! ($r['dns_local'] ?? true)) {
+                        $this->extResult = ['domain' => $this->target, 'records' => $r['records'] ?? []];
+                    }
+                    break;
                 case 'disable':
                     $core->call('mail.domain.disable', $u + ['domain' => $this->target], timeout: 60);
                     $this->dispatch('toast', type: 'ok', message: __(':d için e-posta kapatıldı.', ['d' => $this->target]));
@@ -391,6 +441,11 @@ class Index extends Component
     {
         $this->shown = null;
         $this->modal = null;
+    }
+
+    public static function providerName(string $p): string
+    {
+        return match ($p) { 'google' => 'Google Workspace', 'microsoft' => 'Microsoft 365', default => __('dış sağlayıcı') };
     }
 
     public function render()

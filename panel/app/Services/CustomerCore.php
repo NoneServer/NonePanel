@@ -108,6 +108,7 @@ class CustomerCore extends NoneCore
         'mail.box.delete' => ['username', ['address', 'confirm']],
         'mail.alias.set' => ['username', ['domain', 'local', 'to']],
         'mail.domain.disable' => ['username', ['domain']],
+        'mail.external.set' => ['username', ['domain', 'provider', 'mx', 'spf']], // e-postası Google/Microsoft'ta (#157)
         'mail.cert.issue' => ['username', ['domain']],
         'dns.zone.get' => ['zone', ['zone']],
         'dns.check' => ['zone', ['zone']],

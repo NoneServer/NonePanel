@@ -9,6 +9,7 @@ Güncellemeler sayfasında gösterir.
 - Tek tıkla uygulama kurulumu (root ve müşteri paneli): WordPress, WooCommerce, OpenCart, PrestaShop, Joomla, Drupal, Laravel, Nextcloud, phpBB. Resmi kaynaktan, sağlama toplamı doğrulanarak indirilir; ana alan adına ya da alt klasöre kurulur, veritabanı kendiliğinden açılır. Yeni sürüm bildirilir, güncellemeden önce yedek alınır ve sorun olursa geri dönülür.
 - Otomatik SSL: sertifikası olmayan alan adlarına, bu sunucuyu gösterdikleri anda Let's Encrypt sertifikası alınır (hesap / alan adı eklenince, IP değişince ve saatte bir). Elle kaldırılan sertifika yeniden alınmaz; SSL ayarlarından kapatılabilir.
 - Dış SMTP ile gönderim: PTR kaydı alınamayan sunucularda e-posta Gmail / Google Workspace, Microsoft 365, Brevo, Amazon SES, Mailgun, SendGrid, Zoho ya da kendi SMTP sunucun üzerinden gönderilebilir; tüm gönderim ya da yalnızca seçili alan adları. Kaydederken bağlantı ve parola denenir, deneme iletisi gönderilebilir.
+- Alan adının e-postası Google Workspace, Microsoft 365 ya da başka bir sağlayıcıda (root ve müşteri paneli): MX, SPF ve gerekiyorsa autodiscover kayıtları tek tıkla yazılır, burada kutu açılması engellenir; tek tıkla sunucunun e-postasına geri dönülür.
 - E-posta sayfasında ters DNS (PTR) uyarısı: kayıt yoksa ya da yanlışsa neden reddedildiği ve sağlayıcıdan istenecek kayıt yazılır.
 - Paket seçmeden hesaba özel sınırlar ("Özel"); Paketler sayfasında ayrı bölüm.
 - Genel bakışta kurulmamış bileşenler (e-posta, FTP, virüs taraması, WAF, PostgreSQL) için bir kerelik hatırlatma.

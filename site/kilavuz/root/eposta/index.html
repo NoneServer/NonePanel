@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E-posta · Root (yönetici) paneli · NonePanel</title>
-<meta name="description" content="E-posta bileşeni, kutular, yönlendirmeler, webmail (mail.alanadı), DKIM/SPF/DMARC, gönderim sınırı, kuyruk, ters DNS uyarısı ve dış SMTP ile gönderim.">
+<meta name="description" content="E-posta bileşeni, kutular, yönlendirmeler, webmail (mail.alanadı), DKIM/SPF/DMARC, gönderim sınırı, kuyruk, ters DNS uyarısı, dış SMTP ile gönderim ve Google Workspace / Microsoft 365 ile kullanım.">
 <link rel="canonical" href="https://nonepanel.noneserver.com/kilavuz/root/eposta/"><link rel="alternate" hreflang="tr" href="https://nonepanel.noneserver.com/kilavuz/root/eposta/"><link rel="alternate" hreflang="en" href="https://nonepanel.noneserver.com/en/guide/root/eposta/">
 <meta property="og:type" content="website"><meta property="og:title" content="E-posta · Root (yönetici) paneli · NonePanel">
-<meta property="og:description" content="E-posta bileşeni, kutular, yönlendirmeler, webmail (mail.alanadı), DKIM/SPF/DMARC, gönderim sınırı, kuyruk, ters DNS uyarısı ve dış SMTP ile gönderim."><meta property="og:url" content="https://nonepanel.noneserver.com/kilavuz/root/eposta/">
+<meta property="og:description" content="E-posta bileşeni, kutular, yönlendirmeler, webmail (mail.alanadı), DKIM/SPF/DMARC, gönderim sınırı, kuyruk, ters DNS uyarısı, dış SMTP ile gönderim ve Google Workspace / Microsoft 365 ile kullanım."><meta property="og:url" content="https://nonepanel.noneserver.com/kilavuz/root/eposta/">
 <meta property="og:image" content="https://nonepanel.noneserver.com/assets/img/og.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0E0D16">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=96b91a78">
-<script src="/assets/theme.js?v=96b91a78"></script>
+<link rel="stylesheet" href="/assets/site.css?v=8e2aeeb9">
+<script src="/assets/theme.js?v=8e2aeeb9"></script>
 </head>
 <body>
 <a class="skip" href="#main">İçeriğe geç</a>
@@ -34,7 +34,7 @@
   <main id="main" class="doc">
     <div class="crumb"><a href="/kilavuz/">Kılavuz</a> / <a href="/kilavuz/root/">Root (yönetici) paneli</a> / Alan adları ve siteler</div>
     <h1>E-posta</h1>
-    <p class="lead">E-posta bileşeni, kutular, yönlendirmeler, webmail (mail.alanadı), DKIM/SPF/DMARC, gönderim sınırı, kuyruk, ters DNS uyarısı ve dış SMTP ile gönderim.</p>
+    <p class="lead">E-posta bileşeni, kutular, yönlendirmeler, webmail (mail.alanadı), DKIM/SPF/DMARC, gönderim sınırı, kuyruk, ters DNS uyarısı, dış SMTP ile gönderim ve Google Workspace / Microsoft 365 ile kullanım.</p>
     <article class="md"><p>E-posta için önce <strong>Servisler → Bileşenler</strong>'den <strong>E-posta</strong> bileşenini kur. Birlikte kurulanlar:</p>
 <ul>
 <li><strong>Postfix:</strong> e-posta alma (25) ve gönderme (465 SSL, 587 STARTTLS; yalnızca kutu parolasıyla, yalnızca kutunun kendi adresinden).</li>
@@ -62,6 +62,21 @@
 <li>DNS başka yerdeyse <strong>Bağlantı ve DNS</strong> penceresindeki kayıtları alan adı firmasında ekle. Genel DNS'te MX başka sunucuyu gösteriyorsa kartta uyarı çıkar (e-postalar buraya gelmez).</li>
 </ul>
 <p><strong>Bağlantı bilgileri</strong> (Outlook, telefon): gelen <code>mail.alanadı</code> IMAP 993 SSL ya da POP3 995 SSL; giden <code>mail.alanadı</code> 465 SSL ya da 587 STARTTLS, kimlik doğrulamalı; kullanıcı adı tam e-posta adresi.</p>
+<h2 id="google-workspace-microsoft-365-ya-da-baska-bir-saglayici">Google Workspace, Microsoft 365 ya da başka bir sağlayıcı</h2>
+<p>Kutular bu sunucuda değil de Google Workspace, Microsoft 365, Zoho gibi bir sağlayıcıda olacaksa, alan adının kartında <strong>Google / Microsoft kullan</strong>'a bas (alan adında burada kutu ya da yönlendirme yoksa görünür):</p>
+<ul>
+<li><strong>Google Workspace:</strong> MX kaydı <code>smtp.google.com</code> olur, SPF'e <code>include:_spf.google.com</code> eklenir.</li>
+<li><strong>Microsoft 365:</strong> MX kaydı Microsoft 365 yönetim merkezindeki değer olur (önerilen değer <code>alanadi-com.mail.protection.outlook.com</code>, çoğu kiracıda doğrudur), SPF'e <code>include:spf.protection.outlook.com</code>, ayrıca <code>autodiscover</code> kaydı eklenir.</li>
+<li><strong>Başka sağlayıcı:</strong> sağlayıcının verdiği MX kayıtları ve isteğe bağlı SPF eklentisi (ör. <code>include:zoho.eu</code>).</li>
+</ul>
+<p>Alan adının DNS'i bu sunucudaysa kayıtlar kendiliğinden güncellenir; sunucunun e-posta programı kayıtları (autoconfig, SRV) kaldırılır. DNS başka yerdeyse kartta alan adı firmasında yapılacak kayıtlar listelenir. Bundan sonra:</p>
+<ul>
+<li>Bu alan adına gelen e-posta sağlayıcıya gider; bu sunucudaki sitelerin o adreslere gönderdikleri de.</li>
+<li>Burada o alan adı için kutu ya da yönlendirme açılmaz.</li>
+<li>Sitelerin bu alan adıyla gönderdiği e-postalar için SPF'teki <code>a</code> korunur.</li>
+<li><strong>DKIM</strong>'i sağlayıcının panelinde aç ve verdiği kaydı DNS'e ekle (Google: <code>google._domainkey</code> TXT; Microsoft: iki CNAME).</li>
+</ul>
+<p><strong>Sağlayıcıyı değiştir</strong> ile başka sağlayıcıya geçilir (eski SPF eklentisi çıkarılır). <strong>Sunucunun e-postasını kullan</strong> MX'i yeniden <code>mail.alanadı</code> yapar, sağlayıcının SPF eklentisini çıkarır ve e-posta programı kayıtlarını geri ekler; ardından burada kutu açılabilir. Sağlayıcıdaki iletileri önce taşı.</p>
 <h2 id="sinirlar">Sınırlar</h2>
 <p><a href="/kilavuz/root/ozellikler/">Hesap özellikleri</a>'nde <strong>E-posta</strong> grubu: e-posta açık/kapalı, kutu sayısı, kutu başına en çok MB, yönlendirme sayısı, kutu başına saatlik gönderim (alıcı). -1 sınırsız. Paket için ya da tek hesap için ayarlanır; NoneCore da denetler. Saatlik sınır aşılınca e-posta geçici olarak reddedilir (istemci sonra yeniden dener): parolası çalınan bir kutunun spam göndermesini ve sunucunun IP'sinin kara listeye girmesini önler.</p>
 <p>Hesap askıya alınınca ya da e-posta özelliği kapatılınca kutular giriş yapamaz ve gönderemez, e-posta almaya devam eder.</p>
@@ -94,7 +109,7 @@
     <p class="src"><a href="https://github.com/NoneServer/NonePanel/blob/main/panel/resources/docs/tr/root/eposta.md" target="_blank" rel="noopener"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg>Bu sayfayı GitHub'da gör</a></p>
     <nav class="pn"><a class="prev" href="/kilavuz/root/cloudflare/"><small>Önceki</small>Cloudflare</a><a class="next" href="/kilavuz/root/ip-adresleri/"><small>Sonraki</small>IP adresleri</a></nav>
   </main>
-  <aside class="toc"><div class="side-h">Bu sayfada</div><a href="#kutular-ve-yonlendirmeler" class="l2">Kutular ve yönlendirmeler</a><a href="#alan-adinda-postanin-acilmasi" class="l2">Alan adında postanın açılması</a><a href="#sinirlar" class="l2">Sınırlar</a><a href="#kuyruk" class="l2">Kuyruk</a><a href="#teslim-edilebilirlik" class="l2">Teslim edilebilirlik</a><a href="#dis-smtp-ile-gonderim" class="l2">Dış SMTP ile gönderim</a></aside>
+  <aside class="toc"><div class="side-h">Bu sayfada</div><a href="#kutular-ve-yonlendirmeler" class="l2">Kutular ve yönlendirmeler</a><a href="#alan-adinda-postanin-acilmasi" class="l2">Alan adında postanın açılması</a><a href="#google-workspace-microsoft-365-ya-da-baska-bir-saglayici" class="l2">Google Workspace, Microsoft 365 ya da başka bir sağlayıcı</a><a href="#sinirlar" class="l2">Sınırlar</a><a href="#kuyruk" class="l2">Kuyruk</a><a href="#teslim-edilebilirlik" class="l2">Teslim edilebilirlik</a><a href="#dis-smtp-ile-gonderim" class="l2">Dış SMTP ile gönderim</a></aside>
 </div>
 <footer class="foot">
   <div class="wrap foot-in">
@@ -106,6 +121,6 @@
     <p class="small">AGPL-3.0 lisanslı açık kaynak · © NoneServer</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=96b91a78" defer></script>
+<script src="/assets/site.js?v=8e2aeeb9" defer></script>
 </body>
 </html>

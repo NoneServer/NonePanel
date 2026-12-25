@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Email · Root (admin) panel · NonePanel</title>
-<meta name="description" content="The mail component, mailboxes, forwarders, webmail (mail.yourdomain), DKIM/SPF/DMARC, sending limit, queue, reverse DNS warning and sending through external SMTP.">
+<meta name="description" content="The mail component, mailboxes, forwarders, webmail (mail.yourdomain), DKIM/SPF/DMARC, sending limit, queue, reverse DNS warning, sending through external SMTP and using Google Workspace / Microsoft 365.">
 <link rel="canonical" href="https://nonepanel.noneserver.com/en/guide/root/eposta/"><link rel="alternate" hreflang="en" href="https://nonepanel.noneserver.com/en/guide/root/eposta/"><link rel="alternate" hreflang="tr" href="https://nonepanel.noneserver.com/kilavuz/root/eposta/">
 <meta property="og:type" content="website"><meta property="og:title" content="Email · Root (admin) panel · NonePanel">
-<meta property="og:description" content="The mail component, mailboxes, forwarders, webmail (mail.yourdomain), DKIM/SPF/DMARC, sending limit, queue, reverse DNS warning and sending through external SMTP."><meta property="og:url" content="https://nonepanel.noneserver.com/en/guide/root/eposta/">
+<meta property="og:description" content="The mail component, mailboxes, forwarders, webmail (mail.yourdomain), DKIM/SPF/DMARC, sending limit, queue, reverse DNS warning, sending through external SMTP and using Google Workspace / Microsoft 365."><meta property="og:url" content="https://nonepanel.noneserver.com/en/guide/root/eposta/">
 <meta property="og:image" content="https://nonepanel.noneserver.com/assets/img/og.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0E0D16">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=96b91a78">
-<script src="/assets/theme.js?v=96b91a78"></script>
+<link rel="stylesheet" href="/assets/site.css?v=8e2aeeb9">
+<script src="/assets/theme.js?v=8e2aeeb9"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -34,7 +34,7 @@
   <main id="main" class="doc">
     <div class="crumb"><a href="/en/guide/">Guide</a> / <a href="/en/guide/root/">Root (admin) panel</a> / Domains and sites</div>
     <h1>Email</h1>
-    <p class="lead">The mail component, mailboxes, forwarders, webmail (mail.yourdomain), DKIM/SPF/DMARC, sending limit, queue, reverse DNS warning and sending through external SMTP.</p>
+    <p class="lead">The mail component, mailboxes, forwarders, webmail (mail.yourdomain), DKIM/SPF/DMARC, sending limit, queue, reverse DNS warning, sending through external SMTP and using Google Workspace / Microsoft 365.</p>
     <article class="md"><p>First install the <strong>Mail</strong> component from <strong>Services → Components</strong>. It installs:</p>
 <ul>
 <li><strong>Postfix:</strong> receiving (25) and sending (465 SSL, 587 STARTTLS; only with a mailbox password, only from the mailbox's own address).</li>
@@ -62,6 +62,21 @@
 <li>If DNS is elsewhere, add the records from the <strong>Connection and DNS</strong> window at your registrar. If public DNS has an MX pointing to another server, the card warns you (mail won't arrive here).</li>
 </ul>
 <p><strong>Connection details</strong> (Outlook, phone): incoming <code>mail.yourdomain</code> IMAP 993 SSL or POP3 995 SSL; outgoing <code>mail.yourdomain</code> 465 SSL or 587 STARTTLS with authentication; the username is the full email address.</p>
+<h2 id="google-workspace-microsoft-365-or-another-provider">Google Workspace, Microsoft 365 or another provider</h2>
+<p>If the mailboxes should live at a provider such as Google Workspace, Microsoft 365 or Zoho instead of this server, press <strong>Use Google / Microsoft</strong> on the domain's card (shown when the domain has no mailboxes or forwarders here):</p>
+<ul>
+<li><strong>Google Workspace:</strong> the MX record becomes <code>smtp.google.com</code> and <code>include:_spf.google.com</code> is added to SPF.</li>
+<li><strong>Microsoft 365:</strong> the MX record becomes the value from the Microsoft 365 admin center (the suggested <code>yourdomain-com.mail.protection.outlook.com</code> is right for most tenants); <code>include:spf.protection.outlook.com</code> and an <code>autodiscover</code> record are added.</li>
+<li><strong>Other provider:</strong> the MX records your provider gives you and an optional SPF include (e.g. <code>include:zoho.eu</code>).</li>
+</ul>
+<p>If the domain's DNS is on this server the records are updated automatically and the server's mail-app records (autoconfig, SRV) are removed. If DNS is elsewhere, the card lists the records to create at your registrar. After that:</p>
+<ul>
+<li>Mail sent to this domain goes to the provider, including mail sent to those addresses by sites on this server.</li>
+<li>No mailboxes or forwarders can be created for that domain here.</li>
+<li>The <code>a</code> in SPF is kept for mail that sites send with this domain.</li>
+<li>Turn on <strong>DKIM</strong> in the provider's dashboard and add the record it gives you to DNS (Google: <code>google._domainkey</code> TXT; Microsoft: two CNAMEs).</li>
+</ul>
+<p><strong>Change provider</strong> switches to another provider (the old SPF include is removed). <strong>Use this server's email</strong> sets the MX back to <code>mail.yourdomain</code>, removes the provider's SPF include and restores the mail-app records; after that mailboxes can be created here. Move the messages at the provider first.</p>
 <h2 id="limits">Limits</h2>
 <p>The <strong>Email</strong> group in <a href="/en/guide/root/ozellikler/">Account features</a>: mail on/off, number of mailboxes, max MB per mailbox, number of forwarders, hourly sending per mailbox (recipients). -1 is unlimited. Set per package or per account; NoneCore enforces them too. Over the hourly limit, mail is temporarily refused (the client retries later): this stops a mailbox with a stolen password from spamming and getting the server's IP blacklisted.</p>
 <p>When an account is suspended or its mail feature is turned off, mailboxes can't sign in or send but keep receiving mail.</p>
@@ -94,7 +109,7 @@
     <p class="src"><a href="https://github.com/NoneServer/NonePanel/blob/main/panel/resources/docs/en/root/eposta.md" target="_blank" rel="noopener"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg>View this page on GitHub</a></p>
     <nav class="pn"><a class="prev" href="/en/guide/root/cloudflare/"><small>Previous</small>Cloudflare</a><a class="next" href="/en/guide/root/ip-adresleri/"><small>Next</small>IP addresses</a></nav>
   </main>
-  <aside class="toc"><div class="side-h">On this page</div><a href="#mailboxes-and-forwarders" class="l2">Mailboxes and forwarders</a><a href="#enabling-mail-on-a-domain" class="l2">Enabling mail on a domain</a><a href="#limits" class="l2">Limits</a><a href="#queue" class="l2">Queue</a><a href="#deliverability" class="l2">Deliverability</a><a href="#sending-through-external-smtp" class="l2">Sending through external SMTP</a></aside>
+  <aside class="toc"><div class="side-h">On this page</div><a href="#mailboxes-and-forwarders" class="l2">Mailboxes and forwarders</a><a href="#enabling-mail-on-a-domain" class="l2">Enabling mail on a domain</a><a href="#google-workspace-microsoft-365-or-another-provider" class="l2">Google Workspace, Microsoft 365 or another provider</a><a href="#limits" class="l2">Limits</a><a href="#queue" class="l2">Queue</a><a href="#deliverability" class="l2">Deliverability</a><a href="#sending-through-external-smtp" class="l2">Sending through external SMTP</a></aside>
 </div>
 <footer class="foot">
   <div class="wrap foot-in">
@@ -106,6 +121,6 @@
     <p class="small">Open source under AGPL-3.0 · © NoneServer</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=96b91a78" defer></script>
+<script src="/assets/site.js?v=8e2aeeb9" defer></script>
 </body>
 </html>

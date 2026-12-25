@@ -1013,5 +1013,13 @@
  "sunucu kimlik doğrulama sunmuyor",
  "sunucu parola ile girişi desteklemiyor (%s)",
  "sunucu şifreli bağlantıyı (STARTTLS) desteklemiyor",
- "önce dış SMTP ayarını aç"
+ "önce dış SMTP ayarını aç",
+ "%s alan adında bu sunucuda e-posta kutusu ya da yönlendirme var; önce onları taşı ve sil (E-posta sayfasında \"E-postayı kapat\")",
+ "%s alan adının e-postası dışarıda (%s); burada kutu ya da yönlendirme açmak için önce E-posta sayfasından \"Sunucunun e-postasını kullan\"ı seç",
+ "1–10 MX kaydı gir",
+ "SPF eklentisi include:alan.adi biçiminde olmalı",
+ "en az bir MX kaydı gir (ör. 10 mx.saglayici.com)",
+ "geçersiz MX kaydı: %s (öncelik ve sunucu adı, ör. 10 mx.ornek.com)",
+ "sağlayıcı google, microsoft, other ya da none olmalı",
+ "dış sağlayıcı"
 ]

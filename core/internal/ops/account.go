@@ -1118,6 +1118,7 @@ func accountDelete(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	apacheRemoveAccount(ctx, u) // Apache uyumluluk modu (#109)
 	appsPurge(ctx, u)           // Python uygulamaları (#110)
 	waPurge(u)                  // hazır uygulamalar (#149)
+	mailExternalForget(u, "")   // e-postası dışarıdaki alan adları (#157)
 	note(reloadNginx(ctx))
 	_ = os.RemoveAll(filepath.Join(systemdDir, "nonepanel-fpm@"+u+".service.d"))
 	_ = os.Remove(filepath.Join(systemdDir, "nonepanel-u-"+u+".slice"))

@@ -1013,3 +1013,11 @@
 1012	the server doesn't support password login (%s)
 1013	the server doesn't support encrypted connections (STARTTLS)
 1014	turn on the external SMTP setting first
+1015	%s has mailboxes or forwarders on this server; move and delete them first ("Turn off email" on the Email page)
+1016	email for %s is hosted elsewhere (%s); to create mailboxes or forwarders here, first choose "Use this server's email" on the Email page
+1017	enter 1–10 MX records
+1018	the SPF entry must look like include:domain.name
+1019	enter at least one MX record (e.g. 10 mx.provider.com)
+1020	invalid MX record: %s (priority and server name, e.g. 10 mx.example.com)
+1021	provider must be google, microsoft, other or none
+1022	external provider

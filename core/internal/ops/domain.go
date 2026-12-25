@@ -640,6 +640,7 @@ func domainRemove(rctx context.Context, raw json.RawMessage) (any, *Error) {
 		}
 	}
 	MailAccountGone(context.Background(), p.Username, p.Name) // alan adının e-posta kayıtları (#124)
+	mailExternalForget(p.Username, p.Name)                    // e-postası dışarıdaysa kaydı (#157)
 	return res, nil
 }
 

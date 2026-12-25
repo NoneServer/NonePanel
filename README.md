@@ -74,7 +74,7 @@ Kurulumdan sonra: root (yönetici) paneli `https://<sunucu>:4643`, müşteri pan
 - IP yönetimi: paylaşımlı ve özel IP'ler; IP değişiminde DNS kayıtları çevrilir, site 2 saat eski adreste de açık kalır
 - Birden çok PHP sürümü, hesap başına eklenti ve `php.ini` ayarları, PHP `mail()` (gönderim sınırlı ve hesaba bağlı)
 - MariaDB ve PostgreSQL: veritabanları, ayrıntılı kullanıcı yetkileri, tek tıkla phpMyAdmin (geçici kullanıcıyla), uzaktan erişim
-- E-posta: Postfix, Dovecot, Rspamd (spam, DKIM), Roundcube; alan adı başına `mail.alanadi.com`, yönlendirme, kota, gönderim sınırı, ters DNS (PTR) denetimi; isteğe bağlı dış SMTP ile gönderim (Gmail / Google Workspace, Microsoft 365, Brevo, Amazon SES, Mailgun, SendGrid, Zoho)
+- E-posta: Postfix, Dovecot, Rspamd (spam, DKIM), Roundcube; alan adı başına `mail.alanadi.com`, yönlendirme, kota, gönderim sınırı, ters DNS (PTR) denetimi; isteğe bağlı dış SMTP ile gönderim (Gmail / Google Workspace, Microsoft 365, Brevo, Amazon SES, Mailgun, SendGrid, Zoho); kutuları Google Workspace ya da Microsoft 365'te olan alan adları için tek tıkla DNS
 - DNS: PowerDNS, kayıt şablonları, DNSSEC, ikincil DNS, ters DNS, Cloudflare
 - Python uygulamaları, Git ile yayınlama, dosya yöneticisi, web terminali, zamanlanmış görevler, şifreli FTP — hepsi hesabın kafesinde
 

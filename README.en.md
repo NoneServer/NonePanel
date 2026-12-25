@@ -74,7 +74,7 @@ After installing: root (admin) panel at `https://<server>:4643`, customer panel 
 - IP management: shared and dedicated IPs; on an IP change DNS records are switched and the site keeps answering on the old address for 2 hours
 - Multiple PHP versions, per-account extensions and `php.ini` settings, PHP `mail()` (rate-limited and tied to the account)
 - MariaDB and PostgreSQL: databases, fine-grained privileges, one-click phpMyAdmin (temporary user), remote access
-- Email: Postfix, Dovecot, Rspamd (spam, DKIM), Roundcube; `mail.yourdomain.com` per domain, forwarding, quotas, sending limits, reverse DNS (PTR) check; optional sending through external SMTP (Gmail / Google Workspace, Microsoft 365, Brevo, Amazon SES, Mailgun, SendGrid, Zoho)
+- Email: Postfix, Dovecot, Rspamd (spam, DKIM), Roundcube; `mail.yourdomain.com` per domain, forwarding, quotas, sending limits, reverse DNS (PTR) check; optional sending through external SMTP (Gmail / Google Workspace, Microsoft 365, Brevo, Amazon SES, Mailgun, SendGrid, Zoho); one-click DNS for domains whose mailboxes are at Google Workspace or Microsoft 365
 - DNS: PowerDNS, record templates, DNSSEC, secondary DNS, reverse DNS, Cloudflare
 - Python apps, Git deployment, file manager, web terminal, cron jobs, encrypted FTP — all inside the account's cage
 

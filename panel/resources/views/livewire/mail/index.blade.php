@@ -116,13 +116,23 @@
                 </section>
             @endif
 
+            @if ($extResult)
+                <section class="np-card flex flex-col gap-2 text-[13px]" role="status" style="border-color:var(--warning)">
+                    <p class="font-semibold">{{ __(':d için alan adı firmanın panelinde şu kayıtları yap:', ['d' => $extResult['domain']]) }}</p>
+                    <div class="overflow-x-auto"><table class="np-table w-full font-mono text-[12px]"><tbody>@foreach ($extResult['records'] as $rr)<tr><td>{{ $rr['name'] }}</td><td>{{ $rr['type'] }}</td><td class="break-all">{{ $rr['value'] }}</td></tr>@endforeach</tbody></table></div>
+                    <button type="button" wire:click="$set('extResult', null)" class="np-btn !h-9 self-start text-[13px]">{{ __('Tamam') }}</button>
+                </section>
+            @endif
             @foreach ($domains as $dn)
-                @php $d = $byDomain[$dn] ?? null; @endphp
+                @php $d = $byDomain[$dn] ?? null; $x = collect($mail['external'] ?? [])->firstWhere('domain', $dn); @endphp
                 <section wire:key="md-{{ $dn }}" class="np-card flex flex-col gap-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div class="min-w-0">
                             <h2 class="truncate text-lg font-bold">{{ $dn }}</h2>
-                            @if ($d)
+                            @if ($x)
+                                <p class="mt-0.5 flex flex-wrap items-center gap-2 text-[12px] np-muted"><span class="np-badge np-badge-ok">{{ \App\Livewire\Mail\Index::providerName($x['provider']) }}</span>
+                                    {{ __('Bu alan adının e-posta kutuları dışarıda (:p). Gelen e-posta oraya gider; bu sunucudaki sitelerin gönderdikleri de.', ['p' => \App\Livewire\Mail\Index::providerName($x['provider'])]) }}</p>
+                            @elseif ($d)
                                 <div class="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] np-muted">
                                     <a href="https://mail.{{ $dn }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 font-semibold hover:underline" style="color:var(--accent-text)"><x-icon name="external" :size="13" />{{ __('Webmail') }}: mail.{{ $dn }}</a>
                                     @if ($d['cert']['ok'])<span class="inline-flex items-center gap-1" style="color:var(--success)"><x-icon name="check" :size="13" />{{ __('SSL :t tarihine kadar', ['t' => \Illuminate\Support\Carbon::parse($d['cert']['not_after'])->translatedFormat('j M Y')]) }}</span>
@@ -136,10 +146,22 @@
                         <div class="flex flex-wrap gap-2">
                             @if ($d)<button type="button" wire:click="open('info', '{{ $dn }}', '{{ $dn }}')" class="np-btn !h-9 inline-flex items-center gap-1.5 text-[13px]"><x-icon name="info" :size="15" />{{ __('Bağlantı ve DNS') }}</button>@endif
                             @if ($d && $d['boxes'])<button type="button" wire:click="open('catchall', '{{ $dn }}', '{{ $dn }}')" class="np-btn !h-9 text-[13px]" title="{{ __('Bu alan adında olmayan adreslere gelen e-postalar') }}">{{ ($d['catch_all'] ?? '') ? __('Catch-all: :a', ['a' => $d['catch_all']]) : __('Catch-all') }}</button>@endif
+                            @if ($x)
+                                <button type="button" wire:click="open('external', '{{ $dn }}', '{{ $dn }}')" class="np-btn !h-9 text-[13px]">{{ __('Sağlayıcıyı değiştir') }}</button>
+                                <button type="button" wire:click="open('internal', '{{ $dn }}', '{{ $dn }}')" class="np-btn !h-9 text-[13px]">{{ __('Sunucunun e-postasını kullan') }}</button>
+                            @else
+                            @if (! $d || (! $d['boxes'] && ! $d['aliases']))<button type="button" wire:click="open('external', '{{ $dn }}', '{{ $dn }}')" class="np-btn !h-9 text-[13px]" title="{{ __('Kutular Google Workspace, Microsoft 365 ya da başka bir sağlayıcıda olsun') }}">{{ __('Google / Microsoft kullan') }}</button>@endif
                             <button type="button" wire:click="open('box', '', '{{ $dn }}')" class="np-btn !h-9 inline-flex items-center gap-1.5 text-[13px]" @disabled($boxFull || ! ($lim['enabled'] ?? true))><x-icon name="plus" :size="15" />{{ __('E-posta hesabı') }}</button>
                             @if ($d && ! $d['boxes'] && ! $d['aliases'])<button type="button" wire:click="open('disable', '{{ $dn }}')" class="np-btn !h-9 text-[13px]">{{ __('E-postayı kapat') }}</button>@endif
+                            @endif
                         </div>
                     </div>
+                    @if ($x && ! $x['dns_local'])
+                        <div class="rounded-xl p-3.5 text-[13px]" style="background:var(--warning-soft)">
+                            <p class="font-semibold">{{ __('Alan adının DNS\'i bu sunucuda değil. Alan adı firmanın panelinde şu kayıtları yap (eski MX kayıtlarını sil):') }}</p>
+                            <div class="mt-2 overflow-x-auto"><table class="np-table w-full font-mono text-[12px]"><tbody>@foreach ($x['records'] as $rr)<tr><td>{{ $rr['name'] }}</td><td>{{ $rr['type'] }}</td><td class="break-all">{{ $rr['value'] }}</td></tr>@endforeach</tbody></table></div>
+                        </div>
+                    @endif
                     @if ($d && ! ($d['mx_ok'] ?? true))<div class="flex items-start gap-2 rounded-xl p-3 text-[13px]" role="alert" style="background:var(--warning-soft);color:var(--text)"><span style="color:var(--warning)"><x-icon name="alert" :size="16" /></span><span>{{ __('Alan adının MX kaydı başka bir sunucuyu gösteriyor (:mx); e-postalar buraya gelmez. Buraya almak için MX kaydını mail.:d yap.', ['mx' => implode(', ', $d['mx']), 'd' => $dn]) }}</span></div>@endif
                     @if ($d && $d['cert']['error'] && ! $d['cert']['ok'])<p class="text-[12px] np-muted">{{ __('Son deneme: :e', ['e' => \Illuminate\Support\Str::limit($d['cert']['error'], 200)]) }} {{ __('mail.:d adının DNS\'te bu sunucuyu göstermesi gerekir.', ['d' => $dn]) }}</p>@endif
                     @if ($d && $d['boxes'])
@@ -230,6 +252,33 @@
                         <h2 id="mm-t" class="text-xl font-bold">{{ __(':a için yeni parola', ['a' => $target]) }}</h2>
                         @include('livewire.mail.partials.password')
                         <p class="text-[12px] np-muted">{{ __('Açık oturumlar (telefon, Outlook, webmail) kapanır; yeni parolayla girilmeli.') }}</p>
+                        @break
+                    @case('external')
+                        <h2 id="mm-t" class="text-xl font-bold">{{ __(':d e-postası başka bir sağlayıcıda', ['d' => $target]) }}</h2>
+                        <p class="text-[13px] np-muted">{{ __('Kutular sağlayıcıda olur; bu sunucuda bu alan adı için kutu açılmaz. Alan adının DNS\'i bu sunucudaysa MX ve SPF kayıtları kendiliğinden güncellenir.') }}</p>
+                        <fieldset class="grid gap-2 sm:grid-cols-3">
+                            <legend class="sr-only">{{ __('Sağlayıcı') }}</legend>
+                            @foreach (['google' => 'Google Workspace', 'microsoft' => 'Microsoft 365', 'other' => __('Başka sağlayıcı')] as $k => $l)
+                                <label class="flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold" style="border-color:{{ $mProvider === $k ? 'var(--accent)' : 'var(--border)' }}"><input type="radio" wire:model.live="mProvider" value="{{ $k }}">{{ $l }}</label>
+                            @endforeach
+                        </fieldset>
+                        @if ($mProvider === 'google')
+                            <p class="rounded-xl px-3.5 py-2.5 text-[13px]" style="background:var(--info-soft)">{{ __('MX kaydı smtp.google.com olur, SPF\'e include:_spf.google.com eklenir. Google Workspace yönetim panelinde alan adını doğrula ve Gmail → E-posta kimlik doğrulama (DKIM) bölümünden anahtar oluşturup verdiği TXT kaydını DNS\'e ekle.') }}</p>
+                        @else
+                            <div class="flex flex-col gap-1.5">
+                                <label for="mm-mx" class="text-[13px] font-semibold">{{ __('MX kayıtları') }} <span class="font-normal np-muted">{{ __('(her satıra bir tane: öncelik ve sunucu)') }}</span></label>
+                                <textarea id="mm-mx" wire:model="mMx" rows="3" class="np-input font-mono text-[13px]" spellcheck="false" placeholder="10 mx1.saglayici.com"></textarea>
+                                <p class="text-[12px] np-muted">{{ $mProvider === 'microsoft' ? __('Microsoft 365 yönetim merkezi → Ayarlar → Alan adları → DNS kayıtları\'ndaki MX değerini yaz; önerilen değer çoğu kiracıda doğrudur. SPF\'e include:spf.protection.outlook.com ve autodiscover kaydı eklenir. DKIM\'i Microsoft Defender portalından aç ve verdiği iki CNAME kaydını DNS\'e ekle.') : __('Sağlayıcının verdiği MX kayıtları (ör. Zoho, Yandex).') }}</p>
+                            </div>
+                            @if ($mProvider === 'other')
+                                <div class="flex flex-col gap-1.5"><label for="mm-spf" class="text-[13px] font-semibold">{{ __('SPF eklentisi') }} <span class="font-normal np-muted">{{ __('(isteğe bağlı)') }}</span></label>
+                                    <input id="mm-spf" wire:model="mSpf" class="np-input font-mono text-[13px]" placeholder="include:zoho.eu" spellcheck="false"></div>
+                            @endif
+                        @endif
+                        @break
+                    @case('internal')
+                        <h2 id="mm-t" class="text-xl font-bold">{{ __(':d yeniden bu sunucunun e-postasını kullansın mı?', ['d' => $target]) }}</h2>
+                        <p class="text-sm np-muted">{{ __('MX kaydı yeniden mail.:d olur ve sağlayıcının SPF eklentisi çıkarılır. Gelen e-postalar artık bu sunucuya gelir; sağlayıcıdaki iletileri önce taşı. Sonra burada e-posta hesaplarını açabilirsin.', ['d' => $target]) }}</p>
                         @break
                     @case('quota')
                         <h2 id="mm-t" class="text-xl font-bold">{{ __(':a kotası', ['a' => $target]) }}</h2>
@@ -356,7 +405,7 @@
                     @if ($modal === 'qall')
                         <button type="button" wire:click="queueAction('delete_all')" x-on:click="$wire.set('modal', null)" class="np-btn np-btn-primary">{{ __('Boşalt') }}</button>
                     @elseif ($modal !== 'info')
-                        <button type="submit" class="np-btn np-btn-primary" wire:loading.attr="disabled">{{ match ($modal) { 'delete', 'aliasdel' => __('Sil'), 'disable' => __('Kapat'), 'box' => __('Webmail\'i aç'), default => __('Kaydet') } }}</button>
+                        <button type="submit" class="np-btn np-btn-primary" wire:loading.attr="disabled">{{ match ($modal) { 'delete', 'aliasdel' => __('Sil'), 'disable' => __('Kapat'), 'box' => __('Webmail\'i aç'), 'internal' => __('Sunucunun e-postasına dön'), default => __('Kaydet') } }}</button>
                     @endif
                 </div>
             </form>

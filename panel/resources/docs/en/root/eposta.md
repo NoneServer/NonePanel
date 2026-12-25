@@ -3,7 +3,7 @@ title: Email
 section: Domains and sites
 order: 45
 routes: mail.index
-summary: The mail component, mailboxes, forwarders, webmail (mail.yourdomain), DKIM/SPF/DMARC, sending limit, queue, reverse DNS warning and sending through external SMTP.
+summary: The mail component, mailboxes, forwarders, webmail (mail.yourdomain), DKIM/SPF/DMARC, sending limit, queue, reverse DNS warning, sending through external SMTP and using Google Workspace / Microsoft 365.
 ---
 First install the **Mail** component from **Services → Components**. It installs:
 
@@ -35,6 +35,23 @@ The first mailbox or forwarder on a domain enables mail there:
 - If DNS is elsewhere, add the records from the **Connection and DNS** window at your registrar. If public DNS has an MX pointing to another server, the card warns you (mail won't arrive here).
 
 **Connection details** (Outlook, phone): incoming `mail.yourdomain` IMAP 993 SSL or POP3 995 SSL; outgoing `mail.yourdomain` 465 SSL or 587 STARTTLS with authentication; the username is the full email address.
+
+## Google Workspace, Microsoft 365 or another provider
+
+If the mailboxes should live at a provider such as Google Workspace, Microsoft 365 or Zoho instead of this server, press **Use Google / Microsoft** on the domain's card (shown when the domain has no mailboxes or forwarders here):
+
+- **Google Workspace:** the MX record becomes `smtp.google.com` and `include:_spf.google.com` is added to SPF.
+- **Microsoft 365:** the MX record becomes the value from the Microsoft 365 admin center (the suggested `yourdomain-com.mail.protection.outlook.com` is right for most tenants); `include:spf.protection.outlook.com` and an `autodiscover` record are added.
+- **Other provider:** the MX records your provider gives you and an optional SPF include (e.g. `include:zoho.eu`).
+
+If the domain's DNS is on this server the records are updated automatically and the server's mail-app records (autoconfig, SRV) are removed. If DNS is elsewhere, the card lists the records to create at your registrar. After that:
+
+- Mail sent to this domain goes to the provider, including mail sent to those addresses by sites on this server.
+- No mailboxes or forwarders can be created for that domain here.
+- The `a` in SPF is kept for mail that sites send with this domain.
+- Turn on **DKIM** in the provider's dashboard and add the record it gives you to DNS (Google: `google._domainkey` TXT; Microsoft: two CNAMEs).
+
+**Change provider** switches to another provider (the old SPF include is removed). **Use this server's email** sets the MX back to `mail.yourdomain`, removes the provider's SPF include and restores the mail-app records; after that mailboxes can be created here. Move the messages at the provider first.
 
 ## Limits
 

@@ -3,7 +3,7 @@ title: E-posta
 section: Alan adları
 order: 30
 routes: u.mail
-summary: Alan adlarında e-posta kutuları ve yönlendirmeler, webmail, Outlook ve telefon ayarları.
+summary: Alan adlarında e-posta kutuları ve yönlendirmeler, webmail, Outlook ve telefon ayarları; Google Workspace / Microsoft 365 ile kullanım.
 ---
 Sayfa: **E-posta**. Her alan adın (ana, ek ve alt alan adları) ayrı bir kartta görünür. Üstte paketinin sınırları yazar: kutu sayısı, yönlendirme sayısı, kutu başına en çok boyut ve saatlik gönderim.
 
@@ -29,6 +29,23 @@ Sayfa: **E-posta**. Her alan adın (ana, ek ve alt alan adları) ayrı bir kartt
 - **Outlook / telefon:** gelen sunucu `mail.alanadın` — IMAP 993 SSL (önerilen) ya da POP3 995 SSL; giden sunucu `mail.alanadın` — 465 SSL ya da 587 STARTTLS, **kimlik doğrulama açık**; kullanıcı adı tam e-posta adresi.
 - **Sitenden e-posta gönderme** (iletişim formu, WordPress vb.): sitenin e-posta ayarına (ör. WP Mail SMTP eklentisi) sunucu `mail.alanadın`, port 587 (STARTTLS) ya da 465 (SSL), kullanıcı adı olarak bir kutunun tam adresini ve parolasını yaz. Siteler güvenlik için sunucuya kimliksiz e-posta bırakamaz.
 - Kartta **Bağlantı ve DNS** bu bilgileri ve DNS kayıtlarını gösterir.
+
+## Google Workspace, Microsoft 365 ya da başka bir sağlayıcı
+
+Kutular bu sunucuda değil de Google Workspace, Microsoft 365, Zoho gibi bir sağlayıcıda olacaksa, alan adının kartında **Google / Microsoft kullan**'a bas (alan adında burada kutu ya da yönlendirme yoksa görünür):
+
+- **Google Workspace:** MX kaydı `smtp.google.com` olur, SPF'e `include:_spf.google.com` eklenir.
+- **Microsoft 365:** MX kaydı Microsoft 365 yönetim merkezindeki değer olur (önerilen değer `alanadi-com.mail.protection.outlook.com`, çoğu kiracıda doğrudur), SPF'e `include:spf.protection.outlook.com`, ayrıca `autodiscover` kaydı eklenir.
+- **Başka sağlayıcı:** sağlayıcının verdiği MX kayıtları ve isteğe bağlı SPF eklentisi (ör. `include:zoho.eu`).
+
+Alan adının DNS'i bu sunucudaysa kayıtlar kendiliğinden güncellenir; sunucunun e-posta programı kayıtları (autoconfig, SRV) kaldırılır. DNS başka yerdeyse kartta alan adı firmasında yapılacak kayıtlar listelenir. Bundan sonra:
+
+- Bu alan adına gelen e-posta sağlayıcıya gider; bu sunucudaki sitelerin o adreslere gönderdikleri de.
+- Burada o alan adı için kutu ya da yönlendirme açılmaz.
+- Sitelerin bu alan adıyla gönderdiği e-postalar için SPF'teki `a` korunur.
+- **DKIM**'i sağlayıcının panelinde aç ve verdiği kaydı DNS'e ekle (Google: `google._domainkey` TXT; Microsoft: iki CNAME).
+
+**Sağlayıcıyı değiştir** ile başka sağlayıcıya geçilir (eski SPF eklentisi çıkarılır). **Sunucunun e-postasını kullan** MX'i yeniden `mail.alanadı` yapar, sağlayıcının SPF eklentisini çıkarır ve e-posta programı kayıtlarını geri ekler; ardından burada kutu açılabilir. Sağlayıcıdaki iletileri önce taşı.
 
 ## DNS
 

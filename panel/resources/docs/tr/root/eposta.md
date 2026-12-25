@@ -3,7 +3,7 @@ title: E-posta
 section: Alan adları ve siteler
 order: 45
 routes: mail.index
-summary: E-posta bileşeni, kutular, yönlendirmeler, webmail (mail.alanadı), DKIM/SPF/DMARC, gönderim sınırı, kuyruk, ters DNS uyarısı ve dış SMTP ile gönderim.
+summary: E-posta bileşeni, kutular, yönlendirmeler, webmail (mail.alanadı), DKIM/SPF/DMARC, gönderim sınırı, kuyruk, ters DNS uyarısı, dış SMTP ile gönderim ve Google Workspace / Microsoft 365 ile kullanım.
 ---
 E-posta için önce **Servisler → Bileşenler**'den **E-posta** bileşenini kur. Birlikte kurulanlar:
 
@@ -35,6 +35,23 @@ Bir alan adındaki ilk kutu ya da yönlendirmeyle o alan adında posta açılır
 - DNS başka yerdeyse **Bağlantı ve DNS** penceresindeki kayıtları alan adı firmasında ekle. Genel DNS'te MX başka sunucuyu gösteriyorsa kartta uyarı çıkar (e-postalar buraya gelmez).
 
 **Bağlantı bilgileri** (Outlook, telefon): gelen `mail.alanadı` IMAP 993 SSL ya da POP3 995 SSL; giden `mail.alanadı` 465 SSL ya da 587 STARTTLS, kimlik doğrulamalı; kullanıcı adı tam e-posta adresi.
+
+## Google Workspace, Microsoft 365 ya da başka bir sağlayıcı
+
+Kutular bu sunucuda değil de Google Workspace, Microsoft 365, Zoho gibi bir sağlayıcıda olacaksa, alan adının kartında **Google / Microsoft kullan**'a bas (alan adında burada kutu ya da yönlendirme yoksa görünür):
+
+- **Google Workspace:** MX kaydı `smtp.google.com` olur, SPF'e `include:_spf.google.com` eklenir.
+- **Microsoft 365:** MX kaydı Microsoft 365 yönetim merkezindeki değer olur (önerilen değer `alanadi-com.mail.protection.outlook.com`, çoğu kiracıda doğrudur), SPF'e `include:spf.protection.outlook.com`, ayrıca `autodiscover` kaydı eklenir.
+- **Başka sağlayıcı:** sağlayıcının verdiği MX kayıtları ve isteğe bağlı SPF eklentisi (ör. `include:zoho.eu`).
+
+Alan adının DNS'i bu sunucudaysa kayıtlar kendiliğinden güncellenir; sunucunun e-posta programı kayıtları (autoconfig, SRV) kaldırılır. DNS başka yerdeyse kartta alan adı firmasında yapılacak kayıtlar listelenir. Bundan sonra:
+
+- Bu alan adına gelen e-posta sağlayıcıya gider; bu sunucudaki sitelerin o adreslere gönderdikleri de.
+- Burada o alan adı için kutu ya da yönlendirme açılmaz.
+- Sitelerin bu alan adıyla gönderdiği e-postalar için SPF'teki `a` korunur.
+- **DKIM**'i sağlayıcının panelinde aç ve verdiği kaydı DNS'e ekle (Google: `google._domainkey` TXT; Microsoft: iki CNAME).
+
+**Sağlayıcıyı değiştir** ile başka sağlayıcıya geçilir (eski SPF eklentisi çıkarılır). **Sunucunun e-postasını kullan** MX'i yeniden `mail.alanadı` yapar, sağlayıcının SPF eklentisini çıkarır ve e-posta programı kayıtlarını geri ekler; ardından burada kutu açılabilir. Sağlayıcıdaki iletileri önce taşı.
 
 ## Sınırlar
 
