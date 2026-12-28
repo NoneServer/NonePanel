@@ -11,7 +11,7 @@ If it says "FTP is not available right now" or "The FTP server is not installed"
 
 ## Connection details
 
-**Server**, **Port** (21), **Encryption** and **Passive ports** are shown on the page. In FileZilla: Encryption "Require explicit FTP over TLS", transfer mode "Passive". You may be asked to accept the certificate on first connection.
+**Server**, **Port** (21), **Encryption** and **Passive ports** are shown on the page. In FileZilla: Encryption "Require explicit FTP over TLS", transfer mode "Passive". The server shown is the account's **domain** (it must point to this server). If the domain has an SSL certificate (SSL page), the FTP connection uses that certificate too and there's no prompt. Without one you're asked to accept the certificate the first time ("Always trust this certificate"); to avoid the prompt, connect with the server name shown on the page.
 
 ## Adding an FTP account
 

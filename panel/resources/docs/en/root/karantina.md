@@ -7,6 +7,8 @@ summary: Where deleted accounts' files, database backups and removed folders are
 ---
 Files of deleted accounts, database backups taken before deletion, removed domain folders and files removed by the consistency check wait here. Only root can access them.
 
+Quarantined files are owned by root: they don't count toward the account's disk and file-count quota, and the customer can't see or delete them. When restored, ownership goes back to the account.
+
 Each item shows its type (**Files of a deleted account**, **Database backup**, **Removed domain folder**, **Removed file**), size, date and when it will be deleted.
 
 ## Retention

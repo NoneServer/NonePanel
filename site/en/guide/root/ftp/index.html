@@ -12,8 +12,8 @@
 <meta name="theme-color" content="#0E0D16">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=8e2aeeb9">
-<script src="/assets/theme.js?v=8e2aeeb9"></script>
+<link rel="stylesheet" href="/assets/site.css?v=606ccef6">
+<script src="/assets/theme.js?v=606ccef6"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -42,7 +42,7 @@
 <li><strong>FTPS only (recommended):</strong> the password and files always travel encrypted.</li>
 <li><strong>FTP + FTPS:</strong> for old programs that don't support encryption. With plain FTP the password and files cross the network unencrypted; someone on the same network can see them.</li>
 </ul>
-<p>The page shows the connection details: <strong>Server</strong>, <strong>Port</strong> (21), <strong>Encryption</strong>, <strong>Passive ports</strong>. In FileZilla: Encryption "Require explicit FTP over TLS", transfer mode "Passive". You may be asked to accept the certificate on first connection.</p>
+<p>The page shows the connection details: <strong>Server</strong>, <strong>Port</strong> (21), <strong>Encryption</strong>, <strong>Passive ports</strong>. In FileZilla: Encryption "Require explicit FTP over TLS", transfer mode "Passive". The server shown is the account's <strong>domain</strong> (it must point to this server). If the domain has an SSL certificate (SSL page), the FTP connection uses that certificate too and there's no prompt. Without one you're asked to accept the certificate the first time ("Always trust this certificate"); to avoid the prompt, connect with the server name shown on the page.</p>
 <h2 id="ftp-accounts">FTP accounts</h2>
 <ol>
 <li><strong>Select an account</strong>. The account's FTP accounts and limit (e.g. 1 / 2) are shown. The limit comes from the package (<a href="/en/guide/root/ozellikler/">Features</a>).</li>
@@ -71,6 +71,6 @@
     <p class="small">Open source under AGPL-3.0 · © NoneServer</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=8e2aeeb9" defer></script>
+<script src="/assets/site.js?v=606ccef6" defer></script>
 </body>
 </html>

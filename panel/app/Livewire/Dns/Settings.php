@@ -89,6 +89,7 @@ class Settings extends Component
                 'template' => array_values(array_map(fn ($t) => ['name' => trim($t['name']), 'type' => $t['type'], 'content' => trim($t['content']), 'ttl' => (int) $t['ttl']], $this->template)),
                 'saved' => true,
             ], timeout: 30);
+            \Illuminate\Support\Facades\Cache::forget('np.dash.ns');
             $this->dispatch('toast', type: 'ok', message: __('DNS ayarları kaydedildi. Yeni bölgeler bu ayarlarla oluşturulur.'));
         } catch (NoneCoreException $e) {
             $this->addError('save', $e->getMessage());

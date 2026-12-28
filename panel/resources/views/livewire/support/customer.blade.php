@@ -75,7 +75,7 @@
                 <button type="button" wire:key="tk-{{ $x->id }}" wire:click="open({{ $x->id }})" class="flex w-full flex-wrap items-center gap-3 border-b px-5 py-4 text-left last:border-b-0" style="border-color:var(--border)">
                     <span class="font-mono text-[12px] np-muted">{{ $x->number() }}</span>
                     <span class="min-w-0 flex-1 truncate text-[15px] font-semibold">{{ $x->subject }}</span>
-                    @if ($x->status === 'answered')<span class="h-2 w-2 rounded-full" style="background:var(--success)" title="{{ __('Yeni yanıt') }}"></span>@endif
+                    @if ($x->isUnreadByCustomer())<span class="h-2 w-2 rounded-full" style="background:var(--success)" title="{{ __('Yeni yanıt') }}"></span>@endif
                     <span class="np-badge {{ $badge($x->status) }}">{{ $label($x->status) }}</span>
                     <span class="w-full text-[12px] np-muted sm:w-auto">{{ $x->last_reply_at?->diffForHumans() }}</span>
                 </button>

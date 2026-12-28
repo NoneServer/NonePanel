@@ -40,6 +40,12 @@ class MailTemplates
             'customer_ticket_reply' => [__('Müşteri: destek talebine yanıt'), __('Yönetici bir destek talebini yanıtladığında talebi açan hesaba (iç notlarda gönderilmez).'), __('Hesabın e-posta adresi'),
                 ['alan_adi' => __('Hesabın alan adı'), 'talep_no' => __('Talep numarası (#00012)'), 'konu' => __('Talebin konusu'), 'mesaj' => __('Yanıtın metni')] + $common,
                 __('{talep_no} {konu} — yanıt var'), __("Merhaba,\n\n{talep_no} numaralı destek talebinize yanıt verildi:\n\n{mesaj}\n\nYanıtlamak için panelinizdeki Destek sayfasını kullanın."), __('Talebi aç')],
+            'customer_welcome' => [__('Müşteri: hesap bilgileri'), __('Hesap açılırken "Hesap bilgilerini bu adrese e-postayla gönder" işaretliyse ya da yönetici hesap özetinden "E-postayla gönder" dediğinde.'), __('Yöneticinin yazdığı adres'),
+                ['alan_adi' => __('Hesabın alan adı'), 'kullanici' => __('Hesabın kullanıcı adı'), 'parola' => __('Hesabın parolası (SFTP ve müşteri paneli)'), 'sftp_sunucu' => __('SFTP sunucusu'),
+                    'sftp_port' => __('SFTP portu'), 'panel_adresi' => __('Müşteri panelinin adresi'), 'paket' => __('Paket')] + $common,
+                __('{alan_adi}: barındırma hesabınız hazır'),
+                __("Merhaba,\n\n{alan_adi} için barındırma hesabınız açıldı ({paket}).\n\nMüşteri paneli: {panel_adresi}\nKullanıcı adı: {kullanici}\nParola: {parola}\n\nDosyalarınızı SFTP ile yükleyebilirsiniz: sunucu {sftp_sunucu}, port {sftp_port}, aynı kullanıcı adı ve parola. Dosyalar public_html klasörüne yüklenir.\n\nGüvenliğiniz için ilk girişten sonra parolanızı panelden değiştirin ve bu e-postayı silin."),
+                __('Panele git')],
             'test' => [__('Deneme e-postası'), __('SMTP ayarlarını sınamak için gönderilir.'), __('Giriş yapan yönetici'),
                 $common, __('[{sunucu}] NonePanel deneme e-postası'), __("Bu bir deneme e-postasıdır.\n\nNonePanel bildirimleri bu adrese gelecek."), ''],
         ];

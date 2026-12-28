@@ -1,0 +1,17 @@
+Installer language choice, a new installation screen, FTPS domain certificates, welcome emails and fixes.
+
+• Installation screen: questions first (components, nameservers, admin), then it runs to the end without asking; one line per step with timing
+• Installation summary: panel addresses, MySQL root, what's left to do in DNS (glue, nameservers, A record, reverse DNS) and first steps
+• SSH login screen: version, update notice, services, disk and memory
+• Guide: installing AlmaLinux 10 and partitioning by disk size
+• Download account details or email them to the customer; app admin details are shown once after installing
+• A support ticket's "new reply" marker clears once it's read
+• Language choice during installation (Türkçe / English)
+• Account details are emailed to the customer automatically when the account is created (optional)
+• FTPS domain certificates: customers connect with their own domain without a certificate prompt
+• Quarantined files no longer count toward the account's quota
+• Fix: WordPress installs (wp-cli.phar) and Drupal installs (Drush 15); Drupal falls back to a version that runs on the account's PHP
+• Fix: on a server with email installed and no accounts, the panel answered 502 after a reboot
+• Fix: installation slowed down while the hostname didn't resolve in DNS
+
+This release changes installation steps; the update re-runs the installer.

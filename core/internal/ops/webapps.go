@@ -300,6 +300,78 @@ func waPackagist(ctx context.Context, pkg string) (string, string, error) {
 	return "", "", errf("%s: kararlı sürüm bulunamadı", pkg)
 }
 
+// waPackagistFor paketin, verilen PHP sürümüyle kurulabilen en yeni kararlı sürümü ve en az PHP'si
+func waPackagistFor(ctx context.Context, pkg, php string) (string, string, error) {
+	b, err := waGet(ctx, "https://repo.packagist.org/p2/"+pkg+".json", 32<<20)
+	if err != nil {
+		return "", "", err
+	}
+	var r struct {
+		Packages map[string][]struct {
+			Version string            `json:"version"`
+			Require map[string]string `json:"require"`
+		} `json:"packages"`
+	}
+	if err := json.Unmarshal(b, &r); err != nil {
+		return "", "", err
+	}
+	req := ""
+	for _, v := range r.Packages[pkg] {
+		if c, ok := v.Require["php"]; ok {
+			req = c
+		}
+		if !reWAVer.MatchString(v.Version) || strings.ContainsAny(v.Version, "-") {
+			continue
+		}
+		min := ""
+		if m := rePHPMin.FindStringSubmatch(req); m != nil {
+			min = m[1]
+		}
+		if min == "" || !versionLess(php, min) {
+			return strings.TrimPrefix(v.Version, "v"), min, nil
+		}
+	}
+	return "", "", errf("%s: PHP %s ile kurulabilen kararlı sürüm yok", pkg, php)
+}
+
+var (
+	waCompatMu    sync.Mutex
+	waCompatCache = map[string]waRelease{}
+)
+
+// waCompat en yeni sürüm hesabın PHP'sinden daha yenisini istiyorsa (Drupal 12 → PHP 8.5 gibi) Composer ile
+// kurulan uygulamalarda o PHP'yle çalışan en yeni sürüme düşer; olmazsa en yeni sürümü olduğu gibi döner
+func waCompat(ctx context.Context, d waDef, rel waRelease, php string) waRelease {
+	if (d.Key != "drupal" && d.Key != "laravel") || rel.Version == "" || php == "" || !versionLess(php, waPHPMin(d, rel)) {
+		return rel
+	}
+	k := d.Key + "|" + php
+	waCompatMu.Lock()
+	c, ok := waCompatCache[k]
+	waCompatMu.Unlock()
+	if ok && time.Since(c.At) < 6*time.Hour {
+		if c.Version == "" {
+			return rel
+		}
+		return c
+	}
+	pkg := map[string]string{"drupal": "drupal/core", "laravel": "laravel/laravel"}[d.Key]
+	cctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	defer cancel()
+	v, min, err := waPackagistFor(cctx, pkg, php)
+	c = waRelease{At: time.Now()}
+	if err == nil && waVerLess(v, rel.Version) {
+		c.Version, c.PHPMin = v, min
+	}
+	waCompatMu.Lock()
+	waCompatCache[k] = c
+	waCompatMu.Unlock()
+	if c.Version == "" {
+		return rel
+	}
+	return c
+}
+
 func waResolve(ctx context.Context, key string) (waRelease, error) {
 	var r waRelease
 	var err error
@@ -837,6 +909,9 @@ REL="$(printf '%s' "$DIR" | sed "s|^$HOME/||")"
 export WP_CLI_CACHE_DIR="$HOME/tmp/.wp-cli-cache" WP_CLI_CONFIG_PATH=/dev/null
 export PATH="$(dirname "$PHP"):/usr/bin:/bin" MYSQL_PWD="$DBP"
 say() { if [ "$NPL" = en ]; then printf '== %s\n' "$2"; else printf '== %s\n' "$1"; fi; }
+# Drush'ın PHP giriş dosyası sürüme göre değişir (12: drush.php, 13–14: drush). Drush 15 "drush"u kaldırıp "dr"ye
+# geçti; kurulum bu yüzden ^13 || ^14 ister. vendor/bin vekili kabuk betiği olabilir, PHP dosyası doğrudan çağrılır
+drush_bin() { if [ -f vendor/drush/drush/drush.php ]; then echo vendor/drush/drush/drush.php; else echo vendor/drush/drush/drush; fi; }
 die() { if [ "$NPL" = en ]; then printf 'ERROR: %s\n' "$2"; else printf 'HATA: %s\n' "$1"; fi; exit 3; }
 PHPX="$PHP -d memory_limit=1024M -d max_execution_time=0 -d display_errors=stderr"
 WP="$PHPX $WPCLI --path=$DIR --no-color"
@@ -900,7 +975,8 @@ install_app() {
     L=en; C=us; FN=Site; LN=Admin
     if [ "$LOCALE" = tr ]; then L=tr; C=tr; LN=Yonetici; fi
     say "PrestaShop kuruluyor (birkaç dakika sürebilir)" "Installing PrestaShop (this can take a few minutes)"
-    $PHPX install/index_cli.php --domain="$HOSTP" --base_uri="$BASE" --db_server=localhost --db_name="$DBN" --db_user="$DBU" --db_password="$DBP" \
+    # PrestaShop'un kendi kurulumu zararsız PHP uyarıları basıyor (ör. "theme_name" on null); günlüğü kirletmesin
+    $PHPX -d "error_reporting=E_ALL & ~E_WARNING & ~E_NOTICE & ~E_DEPRECATED & ~E_USER_DEPRECATED" install/index_cli.php --domain="$HOSTP" --base_uri="$BASE" --db_server=localhost --db_name="$DBN" --db_user="$DBU" --db_password="$DBP" \
       --prefix=ps_ --email="$AMAIL" --password="$APASS" --firstname="$FN" --lastname="$LN" --name="$TITLE" --language="$L" --country="$C" \
       --ssl="$SSL" --newsletter=0 --send_email=0
     rm -rf install
@@ -925,14 +1001,14 @@ install_app() {
       $COMPOSER create-project "drupal/recommended-project:^$M" "$DIR"
       cd "$DIR"
       say "Drush kuruluyor" "Installing Drush"
-      if $COMPOSER require drush/drush; then break; fi
+      if $COMPOSER require "drush/drush:^13 || ^14"; then break; fi
       cd "$HOME"; rm -rf "$DIR"
       if [ "$M" != "$MAJ" ]; then die "uyumlu Drush bulunamadı" "no compatible Drush found"; fi
       say "Drupal $M için henüz uyumlu Drush yok; Drupal $((MAJ - 1)) kurulacak" "There's no compatible Drush for Drupal $M yet; installing Drupal $((MAJ - 1))"
     done
     DL=""; if [ "$LOCALE" = tr ]; then DL="--locale=tr"; fi
     say "Drupal kuruluyor" "Installing Drupal"
-    $PHPX vendor/drush/drush/drush.php site:install standard -y --db-url="mysql://$DBU:$DBP@localhost/$DBN" --account-name="$AUSER" --account-pass="$APASS" \
+    $PHPX "$(drush_bin)" site:install standard -y --db-url="mysql://$DBU:$DBP@localhost/$DBN" --account-name="$AUSER" --account-pass="$APASS" \
       --account-mail="$AMAIL" --site-mail="$AMAIL" --site-name="$TITLE" $DL
     chmod u+w web/sites/default web/sites/default/settings.php
     $PHPX -r '$h = preg_quote(getenv("HOSTP")); file_put_contents("web/sites/default/settings.php", "\n\$settings[\"trusted_host_patterns\"] = [\"^" . $h . "\$\", \"^www\\\\." . $h . "\$\"];\n", FILE_APPEND);'
@@ -1074,8 +1150,8 @@ update_app() {
     chmod u+w web/sites/default
     say "Drupal güncelleniyor (Composer)" "Updating Drupal (Composer)"
     $COMPOSER update "drupal/core-*" --with-all-dependencies
-    $PHPX vendor/drush/drush/drush.php updatedb -y
-    $PHPX vendor/drush/drush/drush.php cache:rebuild
+    $PHPX "$(drush_bin)" updatedb -y
+    $PHPX "$(drush_bin)" cache:rebuild
     chmod 0555 web/sites/default
     ;;
   nextcloud)
@@ -1211,6 +1287,7 @@ func waCatalog(ctx context.Context, raw json.RawMessage) (any, *Error) {
 	apps := []map[string]any{}
 	for _, d := range waDefs {
 		rel, _ := waLatest(ctx, d.Key, false)
+		rel = waCompat(ctx, d, rel, s.PHP)
 		min := waPHPMin(d, rel)
 		room := ""
 		if e := waRoom(ctx, s, d); e != nil {
@@ -1562,6 +1639,7 @@ func waInstall(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	if s.appFor(p.Host) != nil {
 		return nil, Errf("conflict", "%s bir Python uygulamasına bağlı; önce bağlantıyı kaldır", p.Host)
 	}
+	rel = waCompat(ctx, *d, rel, s.PHP)
 	min := waPHPMin(*d, rel)
 	if versionLess(s.PHP, min) {
 		return nil, Errf("php", "%s %s, en az PHP %s ister; hesabın PHP sürümü %s (PHP sayfasından değiştirebilirsin)", d.Title, rel.Version, min, s.PHP)
@@ -1723,6 +1801,7 @@ func waPrepare(user, id string, d *waDef, rel waRelease, kv [][2]string, action 
 		}
 	}
 	if d.Key == "wordpress" || d.Key == "woocommerce" {
+		_ = os.Chmod(wpcliDir, 0o755) // 0.1.1 klasörü 0700 açıyordu
 		if _, err := os.Stat(wpcliDir + "/wp-cli.phar"); err != nil {
 			logf("WP-CLI kuruluyor")
 			if err := wpcliInstall(ctx); err != nil {

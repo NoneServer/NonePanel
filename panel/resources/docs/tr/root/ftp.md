@@ -14,7 +14,7 @@ FTP sunucusu kurulu değilse [Bileşenler](servisler)'den **FTP sunucusu**'nu ku
 - **Yalnızca FTPS (önerilen):** parola ve dosyalar her zaman şifreli gider.
 - **FTP + FTPS:** şifrelemeyi desteklemeyen eski programlar için. Düz FTP'de parola ve dosyalar ağda şifrelenmeden gider; aynı ağdaki biri görebilir.
 
-Sayfada bağlantı bilgileri yazar: **Sunucu**, **Port** (21), **Şifreleme**, **Pasif portlar**. FileZilla'da: Şifreleme "Açık TLS üzerinden FTP gerektir", aktarım modu "Pasif". İlk bağlantıda sertifikayı onaylaman istenebilir.
+Sayfada bağlantı bilgileri yazar: **Sunucu**, **Port** (21), **Şifreleme**, **Pasif portlar**. FileZilla'da: Şifreleme "Açık TLS üzerinden FTP gerektir", aktarım modu "Pasif". Sunucu olarak hesabın **alan adı** yazar (alan adı bu sunucuyu göstermeli). Alan adının SSL sertifikası varsa (SSL sayfası) FTP bağlantısı da o sertifikayı kullanır ve uyarı çıkmaz. Sertifika yoksa ilk seferde onaylaman istenir ("Bu sertifikaya her zaman güven"); uyarı istemiyorsan sayfada yazan sunucu adıyla bağlan.
 
 ## FTP hesapları
 

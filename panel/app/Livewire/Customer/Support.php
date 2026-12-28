@@ -173,6 +173,11 @@ class Support extends Component
             ->when($this->filter === 'closed', fn ($x) => $x->where('status', 'closed'))
             ->orderByRaw("status = 'closed'")->orderByDesc('last_reply_at')->limit(100)->get();
         $t = $this->ticket();
+        if ($t && $t->isUnreadByCustomer()) {
+            // okundu: menüdeki sayaç söner (updated_at'e dokunulmaz)
+            SupportTicket::whereKey($t->id)->toBase()->update(['customer_seen_at' => now()]);
+            $t->customer_seen_at = now();
+        }
 
         return view('livewire.support.customer', [
             'list' => $list,

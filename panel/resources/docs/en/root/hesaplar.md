@@ -5,7 +5,7 @@ order: 20
 routes: accounts.index, accounts.create
 summary: Creating, editing, expiry, suspending, SFTP password, signing in to the customer panel and deleting accounts.
 ---
-Each hosting account is one customer's (or one site's) space. Every account runs **in its own cage**: a separate Linux user, its own PHP-FPM process, resource limits and restricted network access. Accounts can't see each other and can't affect the system.
+Each hosting account is one customer's (or one site's) space. Every account runs **isolated**: a separate Linux user, its own PHP-FPM process, resource limits and restricted network access. Accounts can't see each other and can't affect the system.
 
 ## Account list
 
@@ -41,15 +41,16 @@ Click the expiry date to open the **extend** dialog: pick a new date or use **+1
 7. **IP address:** **Main IP (shared)** or a free **dedicated** IP ([IP addresses](ip-adresleri)).
 8. **SFTP password:** generated automatically; show/hide and **Generate a new password** buttons. The panel doesn't store it; it is shown once after creation, so save it.
 9. **Term** (optional): **Expiry date**, **When it expires** (*Suspend* or *Warn only*) and **Grace period (days)**: days to wait after the end date before suspending. Notices are sent 15, 7, 3 and 1 day before the end.
-10. Press **Create account**. "Building the cage…" runs; when finished a summary with the password appears. **Another account** or **Go to accounts**.
+10. **Email the account details to this address** (under the email in step 4; shown when panel mail sending is configured, on by default): once the account is created, the domain, username, SFTP password and panel address are sent to the customer with the "Customer: account details" template ([Email templates](bildirimler)).
+11. Press **Create account**. "Creating the account…" runs; when finished a summary with the password appears. From the **Send the details to the customer** box in the summary you can **download them as .txt** or **email them** to any address. **Another account** or **Go to accounts**.
 
-The cage that is built:
+Account isolation:
 
 - **Files:** separate Linux user; other accounts can't see its directory.
 - **Processes:** its own PHP-FPM, read-only system, private `/tmp`.
 - **Resources:** CPU, RAM, process and disk quota.
 - **Network:** outbound only web and DNS; direct email (25) closed. Can be opened with package features ([Features](ozellikler)).
-- **Access:** caged SFTP only, no shell. The web terminal can be enabled through features.
+- **Access:** SFTP locked to its own folder only, no shell. The web terminal can be enabled through features.
 
 NonePanel's "site ready" page is placed in the new site's root folder; it is replaced once the customer uploads their own files. If the domain points to this server, its SSL certificate arrives within a few minutes via [AutoSSL](ssl).
 

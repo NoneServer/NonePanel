@@ -26,7 +26,7 @@ if grep -rIl --exclude-dir=node_modules -E '^(DB_PASSWORD|APP_KEY)=.+' "$D/panel
   echo "HATA: pakette gizli değer bulundu" >&2; exit 1
 fi
 mkdir -p "$OUT"
-tar -C "$STAGE" -czf "$OUT/$NAME.tar.gz" "$NAME"
+tar --owner=0 --group=0 --numeric-owner -C "$STAGE" -czf "$OUT/$NAME.tar.gz" "$NAME"
 (cd "$OUT" && sha256sum "$NAME.tar.gz" > "$NAME.tar.gz.sha256")
 # Yayın dosyaları (karar #126). GitHub Releases'e sürüm etiketiyle (v<sürüm>) yüklenir:
 #   nonepanel-<sürüm>.tar.gz  nonepanel.json  nonepanel.json.sig  nonepanel-install.sh

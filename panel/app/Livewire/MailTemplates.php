@@ -176,14 +176,19 @@ class MailTemplates extends Component
         $sample = [
             'admin_alert' => ['baslik' => __('alpha.test: disk kotasının %92\'si dolu'), 'mesaj' => __('942 MB / 1024 MB. Kota dolunca site yeni dosya yazamaz (yüklemeler, önbellek).'), 'seviye' => __('uyarı'), '_level' => 'warning', 'olay' => __('Hesap disk kotası doluyor')],
             'customer_expiring' => ['alan_adi' => __('ornek.com'), 'kalan' => __('7 gün sonra'), 'bitis_tarihi' => now()->addDays(7)->translatedFormat('j F Y')],
+            'login_new_device' => ['kullanici' => 'yonetici@ornek.com', 'cihaz' => 'Firefox · Windows', 'ip' => '203.0.113.7', 'zaman' => now()->translatedFormat('j F Y H:i')],
+            'customer_login_new_device' => ['alan_adi' => __('ornek.com'), 'cihaz' => 'Chrome · Android', 'ip' => '203.0.113.7', 'zaman' => now()->translatedFormat('j F Y H:i')],
+            'customer_ticket_reply' => ['alan_adi' => __('ornek.com'), 'talep_no' => '#00012', 'konu' => __('SSL sertifikası'), 'mesaj' => __('Sertifikanız yenilendi; sorun devam ederse yazın.')],
+            'customer_welcome' => ['alan_adi' => __('ornek.com'), 'kullanici' => 'ornek', 'parola' => 'Xq7v-2mLp-9tRa', 'sftp_sunucu' => 'srv.ornek.net', 'sftp_port' => '22',
+                'panel_adresi' => 'https://srv.ornek.net:4644', 'paket' => __('Başlangıç')],
             'test' => [],
-        ][$this->key];
+        ][$this->key] ?? [];
         $layout = array_merge(T::LAYOUT, $this->layout);
         if (! preg_match('/^#[0-9a-fA-F]{6}$/', (string) $layout['color'])) {
             $layout['color'] = T::LAYOUT['color'];
         }
 
-        return T::render($this->key, $sample, $this->key === 'admin_alert' ? route('dashboard') : null, [
+        return T::render($this->key, $sample, in_array($this->key, ['admin_alert', 'customer_welcome', 'customer_ticket_reply', 'login_new_device'], true) ? route('dashboard') : null, [
             'subject' => (string) $this->tpl['subject'], 'body' => (string) $this->tpl['body'], 'button' => (string) ($this->tpl['button'] ?? ''),
         ], $layout);
     }

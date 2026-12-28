@@ -34,6 +34,23 @@ class Panel
         });
     }
 
+    /** Müşterilere verilecek sunucu adı: panelin sertifikalı adı, yoksa APP_URL'deki ad (çoğu zaman IP) */
+    public static function publicHost(): string
+    {
+        return (string) (parse_url(self::publicRoot(), PHP_URL_HOST) ?: request()->getHost());
+    }
+
+    /** Müşteri panelinin müşteriye verilecek adresi (e-posta, hesap bilgileri) */
+    public static function userPublicUrl(string $path = '/'): string
+    {
+        $h = self::publicHost();
+        if (str_contains($h, ':')) {
+            $h = '['.trim($h, '[]').']';
+        }
+
+        return 'https://'.$h.':'.self::userPort().'/'.ltrim($path, '/');
+    }
+
     /** Panel içi bir adresi (ör. zamanlanmış görevin APP_URL ile ürettiği) herkese açık köke taşır */
     public static function publicUrl(?string $url): ?string
     {

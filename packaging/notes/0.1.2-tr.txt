@@ -1,0 +1,17 @@
+Kurulumda dil seçimi, yeni kurulum ekranı, FTPS alan adı sertifikası, hoş geldin e-postası ve düzeltmeler.
+
+• Kurulum ekranı: sorular başta (bileşenler, ad sunucuları, yönetici), sonra soru sormadan biter; her adım tek satır, süreyle
+• Kurulum sonu özeti: panel adresleri, MySQL root, DNS'te yapılacaklar (glue, ad sunucuları, A kaydı, ters DNS) ve ilk adımlar
+• SSH giriş ekranı: sürüm, güncelleme uyarısı, servisler, disk ve bellek
+• Kılavuz: AlmaLinux 10 kurulumu ve disk boyutuna göre bölümleme
+• Hesap bilgilerini indirme ya da müşteriye e-postayla gönderme; uygulama kurulunca yönetici bilgileri bir kez gösterilir
+• Destek talebinde "yeni yanıt" işareti okununca söner
+• Kurulumda dil seçimi (Türkçe / English)
+• Hesap açılınca bilgiler müşteriye kendiliğinden e-postayla gider (isteğe bağlı)
+• FTPS alan adı sertifikası: müşteri kendi alan adıyla uyarısız bağlanır
+• Karantinadaki dosyalar hesabın kotasına sayılmaz
+• Düzeltme: WordPress kurulumu (wp-cli.phar) ve Drupal kurulumu (Drush 15); Drupal, hesabın PHP'siyle uyumlu sürüme düşer
+• Düzeltme: e-posta kurulu, hesabı olmayan sunucuda yeniden başlatmadan sonra panel 502 veriyordu
+• Düzeltme: sunucu adı DNS'te çözülmüyorken kurulumun yavaşlaması
+
+Bu sürümün kurulum adımları değişti; güncelleme kurulum betiğini yeniden çalıştırır.

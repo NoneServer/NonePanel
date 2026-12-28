@@ -12,8 +12,8 @@
 <meta name="theme-color" content="#0E0D16">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=8e2aeeb9">
-<script src="/assets/theme.js?v=8e2aeeb9"></script>
+<link rel="stylesheet" href="/assets/site.css?v=606ccef6">
+<script src="/assets/theme.js?v=606ccef6"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -35,7 +35,7 @@
     <div class="crumb"><a href="/en/guide/">Guide</a> / <a href="/en/guide/root/">Root (admin) panel</a> / Accounts</div>
     <h1>Hosting accounts</h1>
     <p class="lead">Creating, editing, expiry, suspending, SFTP password, signing in to the customer panel and deleting accounts.</p>
-    <article class="md"><p>Each hosting account is one customer's (or one site's) space. Every account runs <strong>in its own cage</strong>: a separate Linux user, its own PHP-FPM process, resource limits and restricted network access. Accounts can't see each other and can't affect the system.</p>
+    <article class="md"><p>Each hosting account is one customer's (or one site's) space. Every account runs <strong>isolated</strong>: a separate Linux user, its own PHP-FPM process, resource limits and restricted network access. Accounts can't see each other and can't affect the system.</p>
 <h2 id="account-list">Account list</h2>
 <p>The top shows the total, active and suspended counts.</p>
 <ul>
@@ -89,15 +89,16 @@
 <li><strong>IP address:</strong> <strong>Main IP (shared)</strong> or a free <strong>dedicated</strong> IP (<a href="/en/guide/root/ip-adresleri/">IP addresses</a>).</li>
 <li><strong>SFTP password:</strong> generated automatically; show/hide and <strong>Generate a new password</strong> buttons. The panel doesn't store it; it is shown once after creation, so save it.</li>
 <li><strong>Term</strong> (optional): <strong>Expiry date</strong>, <strong>When it expires</strong> (<em>Suspend</em> or <em>Warn only</em>) and <strong>Grace period (days)</strong>: days to wait after the end date before suspending. Notices are sent 15, 7, 3 and 1 day before the end.</li>
-<li>Press <strong>Create account</strong>. "Building the cage…" runs; when finished a summary with the password appears. <strong>Another account</strong> or <strong>Go to accounts</strong>.</li>
+<li><strong>Email the account details to this address</strong> (under the email in step 4; shown when panel mail sending is configured, on by default): once the account is created, the domain, username, SFTP password and panel address are sent to the customer with the "Customer: account details" template (<a href="/en/guide/root/bildirimler/">Email templates</a>).</li>
+<li>Press <strong>Create account</strong>. "Creating the account…" runs; when finished a summary with the password appears. From the <strong>Send the details to the customer</strong> box in the summary you can <strong>download them as .txt</strong> or <strong>email them</strong> to any address. <strong>Another account</strong> or <strong>Go to accounts</strong>.</li>
 </ol>
-<p>The cage that is built:</p>
+<p>Account isolation:</p>
 <ul>
 <li><strong>Files:</strong> separate Linux user; other accounts can't see its directory.</li>
 <li><strong>Processes:</strong> its own PHP-FPM, read-only system, private <code>/tmp</code>.</li>
 <li><strong>Resources:</strong> CPU, RAM, process and disk quota.</li>
 <li><strong>Network:</strong> outbound only web and DNS; direct email (25) closed. Can be opened with package features (<a href="/en/guide/root/ozellikler/">Features</a>).</li>
-<li><strong>Access:</strong> caged SFTP only, no shell. The web terminal can be enabled through features.</li>
+<li><strong>Access:</strong> SFTP locked to its own folder only, no shell. The web terminal can be enabled through features.</li>
 </ul>
 <p>NonePanel's "site ready" page is placed in the new site's root folder; it is replaced once the customer uploads their own files. If the domain points to this server, its SSL certificate arrives within a few minutes via <a href="/en/guide/root/ssl/">AutoSSL</a>.</p>
 <h2 id="editing-an-account">Editing an account</h2>
@@ -131,6 +132,6 @@
     <p class="small">Open source under AGPL-3.0 · © NoneServer</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=8e2aeeb9" defer></script>
+<script src="/assets/site.js?v=606ccef6" defer></script>
 </body>
 </html>

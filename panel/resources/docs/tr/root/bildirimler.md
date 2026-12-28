@@ -50,7 +50,7 @@ Bildirimlerin e-postayla gelmesi için bir SMTP sunucusu gerekir. Bildirimler pr
 Bildirim e-postalarının konusu, metni ve görünümü. Tüm e-postalar aynı tasarımı kullanır.
 
 - **Şablon dili:** Türkçe ve İngilizce şablonlar ayrı düzenlenir. Her alıcı kendi diliyle e-posta alır.
-- **Şablonlar:** Yönetici bildirimi, Müşteri: süre doluyor, Yönetici: yeni cihazdan giriş, Müşteri: yeni cihazdan giriş, Müşteri: destek talebine yanıt, Deneme e-postası. Düzenlenmiş şablonlar **düzenlendi** etiketlidir. Her şablonda **Kime** gideceği yazar.
+- **Şablonlar:** Yönetici bildirimi, Müşteri: süre doluyor, Yönetici: yeni cihazdan giriş, Müşteri: yeni cihazdan giriş, Müşteri: destek talebine yanıt, Müşteri: hesap bilgileri (hoş geldin e-postası), Deneme e-postası. Düzenlenmiş şablonlar **düzenlendi** etiketlidir. Her şablonda **Kime** gideceği yazar.
 - **Konu** (tek satır), **Metin** (düz metin; boş satır yeni paragraf; HTML kullanılamaz, tasarım otomatik uygulanır), **Düğme yazısı** (boşsa düğme gösterilmez).
 - **Değişkenler:** tıklayınca imlecin olduğu yere eklenir, ör. `{alan_adi}`, `{kalan}`, `{bitis_tarihi}`, `{mesaj}`, `{sunucu}`, `{tarih}`. Şablonda olmayan bir değişken yazarsan kaydederken uyarı alırsın.
 - **Ortak görünüm** (tüm şablonlar): **Marka adı**, **Vurgu rengi** (#RRGGBB), **Alt bilgi** (`{sunucu}` ve `{tarih}` kullanılabilir), **Sunucu adını başlıkta göster**.

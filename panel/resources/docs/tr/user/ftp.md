@@ -11,7 +11,7 @@ FTP hesabı bir klasöre kapalıdır ve yalnızca o klasörü görür (ör. bir 
 
 ## Bağlantı bilgileri
 
-**Sunucu**, **Port** (21), **Şifreleme** ve **Pasif portlar** sayfada yazar. FileZilla'da: Şifreleme "Açık TLS üzerinden FTP gerektir", aktarım modu "Pasif". İlk bağlantıda sertifikayı onaylaman istenebilir.
+**Sunucu**, **Port** (21), **Şifreleme** ve **Pasif portlar** sayfada yazar. FileZilla'da: Şifreleme "Açık TLS üzerinden FTP gerektir", aktarım modu "Pasif". Sunucu olarak hesabın **alan adı** yazar (alan adı bu sunucuyu göstermeli). Alan adının SSL sertifikası varsa (SSL sayfası) FTP bağlantısı da o sertifikayı kullanır ve uyarı çıkmaz. Sertifika yoksa ilk seferde onaylaman istenir ("Bu sertifikaya her zaman güven"); uyarı istemiyorsan sayfada yazan sunucu adıyla bağlan.
 
 ## FTP hesabı eklemek
 

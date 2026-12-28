@@ -31,7 +31,10 @@ const (
 	mailRCConf   = "/etc/roundcubemail/config.inc.php"
 	mailFpmConf  = "/etc/opt/remi/php84/php-fpm.d/nonepanel-webmail.conf"
 	mailFpmSock  = "/run/nonepanel-fpm/webmail.sock"
-	mailSelector = "np"
+	// installer/steps/40-accounts.sh de aynı dosyayı yazar
+	fpmTmpfiles     = "/etc/tmpfiles.d/nonepanel-fpm.conf"
+	fpmTmpfilesLine = "d /run/nonepanel-fpm 0755 root root -\n"
+	mailSelector    = "np"
 )
 
 func mailInstalled() bool {
@@ -544,6 +547,9 @@ php_admin_flag[log_errors] = on
 php_admin_value[error_log] = /var/log/roundcubemail/php.log
 php_admin_value[disable_functions] = exec,passthru,shell_exec,system,proc_open,popen,pcntl_exec
 `
+	// /run her açılışta boşalır; klasör olmazsa webmail havuzu açılamaz ve panelin bütün PHP servisi (php84-php-fpm)
+	// başlamaz (hesabı olmayan sunucuda klasörü hesap birimleri de açmaz). tmpfiles.d her açılışta yeniden açar.
+	_ = os.WriteFile(fpmTmpfiles, []byte(fpmTmpfilesLine), 0o644)
 	_ = os.MkdirAll(filepath.Dir(mailFpmSock), 0o755)
 	return writeFileAtomic(mailFpmConf, []byte(fpm), 0o644)
 }

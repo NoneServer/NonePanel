@@ -54,6 +54,7 @@
                 </div>
             @endif
         </div>
+        <a href="https://noneserver.com" target="_blank" rel="noopener" class="np-side-credit -mt-2 px-2 text-center text-[11px] np-muted hover:underline" title="noneserver.com">NonePanel · @@noneserver</a>
     </aside>
 
     <main class="min-w-0 flex-1 px-4 pb-28 pt-4 sm:px-6 lg:px-10 lg:pb-28 lg:pt-6">

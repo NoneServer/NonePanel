@@ -41,7 +41,7 @@
             <div><div class="np-muted">{{ __('Port') }}</div><div class="font-mono font-semibold">21</div></div>
             <div><div class="np-muted">{{ __('Şifreleme') }}</div><div class="font-semibold">{{ $both ? __('FTPS önerilir (düz FTP de açık)') : __('Zorunlu: açık TLS (FTPS)') }}</div></div>
             <div><div class="np-muted">{{ __('Pasif portlar') }}</div><div class="font-mono font-semibold">{{ $status['passive'] ?? '' }}</div></div>
-            <p class="np-muted sm:col-span-4">{{ __('FileZilla\'da: Şifreleme "Açık TLS üzerinden FTP gerektir", aktarım modu "Pasif". İlk bağlantıda sertifikayı onaylaman istenebilir.') }}</p>
+            <p class="np-muted sm:col-span-4">{{ __('FileZilla\'da: Şifreleme "Açık TLS üzerinden FTP gerektir", aktarım modu "Pasif". Alan adının SSL sertifikası varsa FTP de onu kullanır, uyarı çıkmaz; yoksa ilk seferde sertifikayı onaylaman istenir ("Bu sertifikaya her zaman güven").') }}@if ($server && $server !== $host) {{ __('Uyarı istemiyorsan sunucu adıyla bağlan: :s', ['s' => $server]) }}@endif</p>
         </section>
 
         <section class="flex flex-col gap-2.5">

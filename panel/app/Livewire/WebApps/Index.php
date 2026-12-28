@@ -39,6 +39,9 @@ class Index extends Component
     public array $logLines = [];
     public bool $logRunning = false;
 
+    /** Az önce başlatılan kurulumun yönetici bilgileri; günlük penceresinde bir kez gösterilir, kapanınca silinir */
+    public ?array $fresh = null;
+
     /** Uygulama tanıtımları (çevrilir); sıra NoneCore kataloğundan gelir */
     public static function about(string $key): string
     {
@@ -224,6 +227,7 @@ class Index extends Component
             $r = $core->call('webapp.install', ['username' => $this->account, 'app' => $this->fApp, 'host' => $this->fHost,
                 'path' => trim(strtolower($this->fPath), ' /'), 'title' => trim($this->fTitle), 'admin_user' => trim($this->fUser),
                 'admin_pass' => $this->fPass, 'admin_mail' => trim($this->fMail), 'locale' => $this->fLocale], timeout: 120);
+            $this->fresh = ['id' => $r['id'], 'user' => trim($this->fUser), 'pass' => $this->fPass, 'mail' => trim($this->fMail)];
             $this->fPass = '';
             $this->catalog = null;
             $this->load($core);
@@ -251,6 +255,12 @@ class Index extends Component
             $this->modal = null;
             $this->dispatch('toast', type: 'error', message: $e->getMessage());
         }
+    }
+
+    public function closeLog(): void
+    {
+        $this->modal = null;
+        $this->fresh = null;
     }
 
     public function openLog(NoneCore $core, string $id): void

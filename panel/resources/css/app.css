@@ -117,6 +117,7 @@
     html[data-side="mini"] .np-side-brand { flex: none; justify-content: center; padding: 0; }
     html[data-side="mini"] .np-side-brand > div,
     html[data-side="mini"] .np-side-foot,
+    html[data-side="mini"] .np-side-credit,
     html[data-side="mini"] .np-side .np-sub,
     html[data-side="mini"] .np-side .np-nav a > span:not([data-np-badge]),
     html[data-side="mini"] .np-side .np-nav button > span,

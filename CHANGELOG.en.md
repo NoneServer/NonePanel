@@ -3,6 +3,38 @@
 Versions follow [semantic versioning](https://semver.org/). The panel shows new versions and these notes on the Updates page.
 Türkçe: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.1.2 — 2026-12-28
+
+**New**
+- New installation screen: questions come first (components to install, nameservers, panel admin), then the installation runs to the end without asking. Each step is one line with a spinner and the elapsed time; details go to the log, and the last lines are shown if something fails.
+- Choose components during installation: email, FTP and the web application firewall are ticked by default; ClamAV, PostgreSQL, Apache compatibility mode, extra Python versions, ImageMagick and WP-CLI are optional.
+- Nameservers during installation: the hostname's domain gets a zone; the hostname, ns1 and ns2 point to the server.
+- Installation summary (on screen and in /root/nonepanel-kurulum.txt): panel addresses, admin, components, how MySQL root is used, what's left to do in DNS (glue, nameservers, A record, reverse DNS) and first steps.
+- SSH login screen: signing in as root over SSH shows the version, update notice, panel addresses, services, disk, memory and number of accounts.
+- Installation guide: installing AlmaLinux 10 and a partitioning table by disk size; the DNS section was rewritten.
+- A noneserver.com link at the bottom of the menu.
+- After creating an account the details can be downloaded (.txt) or emailed to the customer (new template: "Customer: account details"). The server and panel address given to customers is the panel's certified name.
+- After an application is installed, its admin address, username and password are shown once in the log window.
+- If the latest Drupal or Laravel needs a newer PHP than the account's (Drupal 12 → PHP 8.5), the newest version that runs on that PHP is installed.
+- FTP details show the account's own domain as the server (the server name is listed as a second option without the certificate prompt).
+- In the customer panel the "new reply" marker of a support ticket clears once the reply is read (it no longer waits for the ticket to close).
+- Language choice during installation (Türkçe / English): the installer screen, summary and checks use the chosen language, and it becomes the panel's default language. `--lang=tr|en` picks it without asking.
+- New accounts get an "Email the account details to this address" option (on by default): the details go to the customer as soon as the account is created.
+- FTPS domain certificates (SNI): when a customer types their own domain in the FTP client, that domain's SSL certificate is served and there's no certificate prompt. Names without a certificate get the server's certificate.
+- Quarantined files no longer count toward the account's disk and file quota (they are owned by root and handed back on restore). Existing quarantine entries are converted automatically.
+
+**Fixes**
+- On a server with the Email component installed and no accounts yet, the panel answered 502 after a reboot (the webmail socket's folder wasn't created at boot).
+- If the hostname didn't resolve in DNS yet, the installer waited 15–20 seconds at every step; the server's name is now written to /etc/hosts.
+- The password prompt's screen codes ended up in the installation log.
+- Files in the installation package appeared to belong to another user instead of root.
+- WordPress and WooCommerce installs stopped with "Could not open input file: …/wp-cli.phar" (the WP-CLI folder was readable by root only).
+- Drupal installs stopped because Drush 15 changed its entry file.
+- The dashboard said "Not set" for nameservers even when they were set.
+- Harmless PHP warnings showed up in the PrestaShop install log.
+- Some email templates' previews didn't open.
+- Unclear wording on the new account screen ("Building the cage") was fixed.
+
 ## 0.1.1 — 2026-12-25
 
 **New**

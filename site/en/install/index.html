@@ -12,8 +12,8 @@
 <meta name="theme-color" content="#0E0D16">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=8e2aeeb9">
-<script src="/assets/theme.js?v=8e2aeeb9"></script>
+<link rel="stylesheet" href="/assets/site.css?v=606ccef6">
+<script src="/assets/theme.js?v=606ccef6"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -150,13 +150,134 @@
 <blockquote class="note">
 <p>Many cloud providers block outbound port <strong>25</strong>. If the server will send email, ask your provider to open it.</p>
 </blockquote>
-<h2 id="2-dns-before-installing">2. DNS before installing</h2>
+<h3 id="downloading-almalinux-10">Downloading AlmaLinux 10</h3>
+<p>If your provider offers a ready <strong>AlmaLinux 10</strong> image you can use it (just make sure <code>/home</code> is a separate partition). If you install the server yourself, download the official <strong>minimal</strong> ISO:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AlmaLinux 10 minimal (x86_64)</strong></td>
+<td><a href="https://repo.almalinux.org/almalinux/10/isos/x86_64/AlmaLinux-10-latest-x86_64-minimal.iso" target="_blank" rel="noopener">AlmaLinux-10-latest-x86_64-minimal.iso</a> — about 1.5 GB; the link always fetches the latest 10.x release</td>
+</tr>
+<tr>
+<td>Checksum file</td>
+<td><a href="https://repo.almalinux.org/almalinux/10/isos/x86_64/CHECKSUM" target="_blank" rel="noopener">CHECKSUM</a></td>
+</tr>
+<tr>
+<td>Other options and mirrors</td>
+<td><a href="https://almalinux.org/get-almalinux/" target="_blank" rel="noopener">almalinux.org/get-almalinux</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>NonePanel doesn't distribute ISOs; the links go to AlmaLinux's own servers.</p>
+<p><strong>Verify the download.</strong> The value must match the <code>AlmaLinux-10-latest-x86_64-minimal.iso</code> line in the <code>CHECKSUM</code> file:</p>
+<div class="code"><button class="cp" type="button" aria-label="copy"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><pre><code class="language-powershell"># Windows (PowerShell)
+Get-FileHash .\AlmaLinux-10-latest-x86_64-minimal.iso -Algorithm SHA256
+</code></pre></div>
+<div class="code"><button class="cp" type="button" aria-label="copy"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><pre><code class="language-bash"># Linux / macOS
+sha256sum AlmaLinux-10-latest-x86_64-minimal.iso
+</code></pre></div>
+<p><strong>Getting the ISO onto the server:</strong></p>
 <ul>
-<li>Create an <strong>A record</strong> for the hostname (e.g. <code>node1.example.com</code>) pointing to the server's IP. The panel certificate (Let's Encrypt) and email use it.</li>
-<li>If the server will send email, have your provider set the IP's <strong>reverse DNS (PTR)</strong> to the hostname.</li>
-<li>If domains will use this server as their nameserver, register <code>ns1.example.com</code> and <code>ns2.example.com</code> as <strong>glue (child nameserver) records</strong> at your registrar with the server's IPs. After installing, enter the same names in the panel (DNS → Nameserver settings).</li>
+<li><strong>Rented dedicated server:</strong> mount the ISO as "virtual media" in the provider's remote console (IPMI, iDRAC, iLO, KVM) and boot from it. Many providers will mount it for you; ask support.</li>
+<li><strong>Your own machine:</strong> write the ISO to a USB stick (on Windows with <a href="https://rufus.ie/" target="_blank" rel="noopener">Rufus</a> or <a href="https://etcher.balena.io/" target="_blank" rel="noopener">balenaEtcher</a>, "DD image" mode) and boot the server from USB.</li>
+<li><strong>Virtual machine (Hyper-V, VMware, Proxmox, VirtualBox):</strong> attach the ISO to the virtual drive. On Hyper-V use a Generation 2 machine with the Secure Boot template "Microsoft UEFI Certificate Authority".</li>
 </ul>
-<p>None of this blocks installation; it can be done later.</p>
+<blockquote class="note">
+<p><strong>CPU:</strong> the standard x86_64 build of AlmaLinux 10 needs an <strong>x86-64-v3</strong> CPU (Intel Haswell / Xeon E5 v3 and newer, AMD Zen and newer). On older CPUs the installer won't start. AlmaLinux has a separate <code>x86_64_v2</code> build for those, but NonePanel hasn't been tested on it.</p>
+</blockquote>
+<h3 id="installing-almalinux-10">Installing AlmaLinux 10</h3>
+<p>If you install AlmaLinux 10 from the ISO (minimal or DVD) on the server's console, in the installer:</p>
+<ol>
+<li><strong>Software Selection:</strong> <em>Minimal Install</em>. Don't add software; NonePanel installs what it needs.</li>
+<li><strong>Network &amp; Host Name:</strong> turn the network on and enter the full hostname (e.g. <code>srv.example.com</code>). The IP must be static.</li>
+<li><strong>Time &amp; Date:</strong> pick the time zone; keep network time on.</li>
+<li><strong>Root Password:</strong> set a strong password and tick <strong>Allow root SSH login with password</strong>. You need it to start the installation over SSH; you switch to key login from the panel later.</li>
+<li><strong>Installation Destination:</strong> select the disk → <strong>Custom</strong> → <strong>Done</strong>. Keep the <strong>LVM</strong> scheme; start with <strong>Click here to create them automatically</strong>, then adjust the sizes as in the table below. <code>/backup</code> isn't in the drop-down list: when adding it with <strong>+</strong>, type it into the mount point box. Every partition's file system should be <strong>xfs</strong>.</li>
+<li>KDUMP can be turned off. Leave SELinux alone.</li>
+</ol>
+<p><strong>Partitioning (by disk size):</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Disk</th>
+<th><code>/</code></th>
+<th><code>/backup</code></th>
+<th><code>/home</code></th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>80 GB</td>
+<td>25 GB</td>
+<td>—</td>
+<td>the rest</td>
+<td>Send backups off the server (Google Drive, OneDrive, another server)</td>
+</tr>
+<tr>
+<td>160 GB</td>
+<td>40 GB</td>
+<td>30 GB</td>
+<td>the rest (~85 GB)</td>
+<td></td>
+</tr>
+<tr>
+<td>320 GB</td>
+<td>40 GB</td>
+<td>60 GB</td>
+<td>the rest</td>
+<td></td>
+</tr>
+<tr>
+<td>500 GB</td>
+<td>60 GB</td>
+<td>100 GB</td>
+<td>the rest</td>
+<td></td>
+</tr>
+<tr>
+<td>1 TB or more</td>
+<td>60–80 GB</td>
+<td>20% of the disk</td>
+<td>the rest</td>
+<td></td>
+</tr>
+<tr>
+<td>Two disks</td>
+<td>on the first disk as above</td>
+<td>the whole second disk</td>
+<td></td>
+<td>Or make the two disks RAID1 and partition them as one</td>
+</tr>
+</tbody>
+</table></div>
+<p>In every case also: <code>/boot</code> 1 GB; <code>/boot/efi</code> 600 MB (UEFI; on BIOS a 1 MB <code>biosboot</code> instead, the installer suggests the right one); <code>swap</code> 4 GB.</p>
+<ul>
+<li><strong><code>/</code></strong>: the system, the panel, PHP versions, <strong>MariaDB databases</strong> (<code>/var/lib/mysql</code>) and logs. If you expect very large databases, make <code>/</code> bigger.</li>
+<li><strong><code>/home</code></strong>: the accounts' websites and mailboxes. Disk quotas apply here; it <strong>must be a separate XFS partition</strong>, otherwise the installer stops.</li>
+<li><strong><code>/backup</code></strong>: the default folder for the panel's on-server backups. As a separate partition, full backups can't fill <code>/</code> and stop MariaDB. Without it, backups are kept on <code>/</code>.</li>
+</ul>
+<h2 id="2-dns">2. DNS</h2>
+<p>If the hostname is <code>srv.example.com</code> there are two ways:</p>
+<p><strong>A) DNS on this server (recommended).</strong> The installer asks: "Should this server be a nameserver?" If you say yes, it creates the <code>example.com</code> zone; <code>srv.example.com</code>, <code>ns1.example.com</code> and <code>ns2.example.com</code> point to the server's IP. All you do is, once, at the domain's <strong>registrar</strong>:</p>
+<ol>
+<li><strong>Host / glue / child nameserver records:</strong> <code>ns1.example.com</code> → server IP, <code>ns2.example.com</code> → server IP (use a second IP for ns2 if you have one).</li>
+<li><strong>The domain's nameservers:</strong> <code>ns1.example.com</code> and <code>ns2.example.com</code>.</li>
+</ol>
+<p>The change can take 15 minutes to 48 hours to spread. <strong>DNS → zone → Check</strong> in the panel shows the state. You can do this before or after installing.</p>
+<p><strong>B) DNS elsewhere</strong> (registrar, Cloudflare…). Answer no and create an <strong>A record</strong> for <code>srv</code> pointing to the server's IP where the DNS is managed.</p>
+<p>Either way:</p>
+<ul>
+<li>The panel certificate (Let's Encrypt) can be issued once the hostname points to this server. Until then the panel opens at <code>https://SERVER_IP:4643</code>.</li>
+<li>If the server will send email, have your server provider set the IP's <strong>reverse DNS (PTR)</strong> to the hostname (<code>IP → srv.example.com</code>). Otherwise outgoing email may land in spam.</li>
+</ul>
+<p>None of this blocks installation. The summary at the end of the installation shows what's done and what's left.</p>
 <h2 id="3-install">3. Install</h2>
 <p>Connect to the server as <strong>root</strong> (SSH) and run:</p>
 <div class="code"><button class="cp" type="button" aria-label="copy"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><pre><code class="language-bash">cd /usr/local/src
@@ -174,7 +295,14 @@ sh install.sh
 <li>Downloads the latest release information and <strong>verifies its signature</strong>. Every NonePanel release is signed with a key the developer keeps offline; if the signature doesn't match or the package was modified (size, SHA-256), it stops without installing anything.</li>
 <li>Extracts the package to <code>/usr/local/src/nonepanel-&lt;version&gt;</code> and starts the installation.</li>
 </ol>
-<p>Installation takes 10–20 minutes depending on the connection. Steps are shown on screen and in <code>/var/log/nonepanel/install-&lt;time&gt;.log</code>:</p>
+<p><strong>Questions are asked first</strong>, then the installation runs to the end without any; you don't need to stay at the screen:</p>
+<ol start="0">
+<li><strong>Dil / Language:</strong> the language of the installer screen and the panel's default language, Turkish or English (change it later in the panel under <strong>Profile → Language</strong>; each user can also pick their own).</li>
+<li><strong>Components to install:</strong> a checklist. Email, FTP and the web application firewall (WAF) come ticked; toggle by number (e.g. <code>4</code> or <code>4 5</code>), <code>a</code> all, <code>n</code> (or <code>h</code>) none, Enter to continue. All of them can also be installed or removed later under <strong>Services → Components</strong>.</li>
+<li><strong>Nameservers:</strong> whether the hostname's domain should live on this server (see section 2).</li>
+<li><strong>Panel admin:</strong> name, email, password (at least 12 characters, letters and digits). The admin is created at the end.</li>
+</ol>
+<p>Installation takes 5–15 minutes depending on the connection (5–10 minutes more with the WAF, which is compiled on the server). Each step is one line on screen: number, name, a spinner and the elapsed time, then ✔. Details go to <code>/var/log/nonepanel/install-&lt;time&gt;.log</code>; if a step fails its last lines are shown and the installation stops. Fix the problem and run the same command again; completed steps are safe to repeat.</p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -216,19 +344,43 @@ sh install.sh
 <td>Scheduled jobs, SSL, phpMyAdmin, DNS (PowerDNS), backups</td>
 </tr>
 <tr>
+<td>68</td>
+<td>SSH login screen (below)</td>
+</tr>
+<tr>
+<td>75</td>
+<td>Nameservers and the hostname's DNS record (if chosen)</td>
+</tr>
+<tr>
+<td>80</td>
+<td>The chosen components. If one fails the installation continues; the summary shows it and it can be retried from the panel</td>
+</tr>
+<tr>
 <td>Verification</td>
-<td>About 40 checks; problems are shown as <code>[FAIL]</code></td>
+<td>About 40 checks; problems are marked with ✘</td>
 </tr>
 </tbody>
 </table></div>
+<h3 id="summary-at-the-end">Summary at the end</h3>
+<p>When it finishes the installer shows a summary and writes the same to <code>/root/nonepanel-kurulum.txt</code>:</p>
+<ul>
+<li>The admin panel (<code>https://IP:4643</code> and with the hostname) and customer panel (<code>:4644</code>) addresses</li>
+<li>The admin email, installed components, installation time</li>
+<li><strong>MySQL root:</strong> it has no password. Type <code>mysql</code> as root on the server; root reaches MariaDB only from inside the server, as the operating system's root user (unix_socket), never over the network. phpMyAdmin opens from the panel with one click.</li>
+<li><strong>The server's root password:</strong> the one you set when installing the operating system. NonePanel doesn't change, store or show it.</li>
+<li><strong>DNS — what's left to do:</strong> whether the glue and nameserver records are set at the registrar, whether the hostname points to this server, whether reverse DNS (PTR) is right. Whatever is missing comes with what to do.</li>
+<li>Next steps (two-factor authentication, DNS, panel certificate, SSH key)</li>
+</ul>
+<h3 id="ssh-login-screen">SSH login screen</h3>
+<p>When you sign in to the server as root over SSH, a short NonePanel summary appears: version (with a notice if a new one is out), panel addresses, service status, disk (<code>/</code>, <code>/home</code>, <code>/backup</code>), memory, load and the number of accounts. It only appears in interactive root sessions; not in customers' SFTP or in SSH with a command (<code>ssh server command</code>). To turn it off: <code>touch /root/.hushlogin</code>.</p>
 <h3 id="reboot-request">Reboot request</h3>
 <p>If the <code>/home</code> quota is enabled for the first time, the installer says <strong>"/home quota will be enabled after a reboot"</strong> and stops. Reboot and continue where it stopped:</p>
 <div class="code"><button class="cp" type="button" aria-label="copy"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><pre><code class="language-bash">reboot
 # after reconnecting:
-cd /usr/local/src/nonepanel-*/ &amp;&amp; ./installer/install.sh --from=20
+cd /usr/local/src/nonepanel-*/ &amp;&amp; ./installer/install.sh --from=20   # add --lang=en if you installed in English
 </code></pre></div>
 <h3 id="admin-account">Admin account</h3>
-<p>At the end the installer asks for the panel admin (name, email, password). If you skipped it or installed with <code>--yes</code>, create it later:</p>
+<p>The panel admin's details are asked at the start of the installation and the admin is created at the end. If the password turns up in leaked-password lists or is too weak, it's asked again at the end. If you installed with <code>--yes</code> or skipped it, create it later:</p>
 <div class="code"><button class="cp" type="button" aria-label="copy"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><pre><code class="language-bash">cd /opt/nonepanel/panel &amp;&amp; sudo -u nonepanel php84 artisan panel:admin-create
 </code></pre></div>
 <h3 id="options">Options</h3>
@@ -242,7 +394,23 @@ cd /usr/local/src/nonepanel-*/ &amp;&amp; ./installer/install.sh --from=20
 <tbody>
 <tr>
 <td><code>sh install.sh --yes</code></td>
-<td>No questions (skips creating the admin)</td>
+<td>No questions: the default components (email, FTP, WAF) are installed, nameservers are not set up, no admin is created</td>
+</tr>
+<tr>
+<td><code>sh install.sh --components=mail,ftp</code></td>
+<td>Choose components without asking: <code>mail</code>, <code>ftp</code>, <code>waf</code>, <code>clamav</code>, <code>postgresql</code>, <code>apache</code>, <code>python</code>, <code>imagemagick</code>, <code>wpcli</code>; <code>none</code> for none</td>
+</tr>
+<tr>
+<td><code>sh install.sh --ns=yes</code></td>
+<td>Set up the hostname's domain and ns1/ns2 on this server without asking (<code>--ns=no</code>: don't)</td>
+</tr>
+<tr>
+<td><code>sh install.sh --lang=en</code></td>
+<td>Choose the language without asking: <code>tr</code> or <code>en</code> (installer screen and the panel's default language; updates use the panel's language)</td>
+</tr>
+<tr>
+<td><code>sh install.sh --plain</code></td>
+<td>Show everything on screen instead of the compact progress view</td>
 </tr>
 <tr>
 <td><code>./installer/install.sh --from=40</code></td>
@@ -273,8 +441,8 @@ cd /usr/local/src/nonepanel-*/ &amp;&amp; ./installer/install.sh --from=20
 <li><strong>Security → Allow list:</strong> add your own static IP, if you have one. Automatic blocking bans IPs that try wrong passwords repeatedly for a while; addresses on the allow list are never blocked.</li>
 <li><strong>Security → SSH settings:</strong> if you sign in with a key, turn off root password login (changes are applied with a confirmed trial first, so you can't lock yourself out).</li>
 <li><strong>Notifications → Email settings:</strong> enter SMTP and send a test so notifications reach you.</li>
-<li><strong>DNS → Nameserver settings:</strong> enter ns1/ns2 if domains will use this server as nameserver.</li>
-<li><strong>Services → Components:</strong> install what you need — Email (Postfix, Dovecot, Rspamd, Roundcube webmail), FTP, PostgreSQL, ClamAV virus scanning, web application firewall (ModSecurity), Apache compatibility mode, extra Python versions, WP-CLI…</li>
+<li><strong>DNS → Nameserver settings:</strong> if you chose nameservers during installation, ns1/ns2 are ready; otherwise enter them here if domains will use this server as nameserver.</li>
+<li><strong>Services → Components:</strong> install what you need that you didn't choose during installation — Email (Postfix, Dovecot, Rspamd, Roundcube webmail), FTP, PostgreSQL, ClamAV virus scanning, web application firewall (ModSecurity), Apache compatibility mode, extra Python versions, WP-CLI…</li>
 <li><strong>Accounts → Packages:</strong> create the resource packages for your customers (disk, domains, mailboxes, CPU/RAM limits…).</li>
 <li><strong>Backup:</strong> turn on automatic backups and, if possible, add an off-server destination (External backup: Google Drive or OneDrive, encrypted).</li>
 <li>Create the first account (<strong>Accounts → New account</strong>). For accounts coming from another server (e.g. CWP), use <strong>Accounts → Migrate from old server</strong>.</li>
@@ -332,6 +500,7 @@ nonepanel update rollback &lt;point&gt;   # roll back
 <li><strong>"/home is not a separate partition":</strong> reinstall the OS with <code>/home</code> as a separate XFS partition. Quotas can't be added afterwards.</li>
 <li><strong>I can't reach the panel (timeout):</strong> your IP may have been blocked automatically (repeated wrong passwords). From the server console: <code>nft delete element inet nonepanel_guard block4 { YOUR_IP }</code>, or wait for the block to expire (60 minutes by default). For good: add your IP under <strong>Security → Allow list</strong>.</li>
 <li><strong>Let's Encrypt fails:</strong> the domain's A record must point to this server and port 80 must be reachable from outside.</li>
+<li><strong>The panel answers 502 after a reboot (0.1.1):</strong> with email installed and no accounts, the webmail folder wasn't created at boot. The fix is in the FAQ; fixed in 0.1.2.</li>
 <li><strong>Email isn't delivered outside:</strong> check whether your provider blocks port 25 and check the reverse DNS (PTR) record.</li>
 </ul>
 <h2 id="8-uninstalling">8. Uninstalling</h2>
@@ -339,7 +508,7 @@ nonepanel update rollback &lt;point&gt;   # roll back
 <h2 id="security">Security</h2>
 <p>If you find a security issue, please don't open a public issue; report it to the address in <a href="https://github.com/NoneServer/NonePanel/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a>.</p></article>
   </main>
-  <aside class="toc"><div class="side-h">On this page</div><a href="#1-requirements" class="l2">1. Requirements</a><a href="#ports" class="l3">Ports</a><a href="#2-dns-before-installing" class="l2">2. DNS before installing</a><a href="#3-install" class="l2">3. Install</a><a href="#reboot-request" class="l3">Reboot request</a><a href="#admin-account" class="l3">Admin account</a><a href="#options" class="l3">Options</a><a href="#4-first-login" class="l2">4. First login</a><a href="#5-first-settings" class="l2">5. First settings</a><a href="#6-updating" class="l2">6. Updating</a><a href="#7-troubleshooting" class="l2">7. Troubleshooting</a><a href="#8-uninstalling" class="l2">8. Uninstalling</a><a href="#security" class="l2">Security</a></aside>
+  <aside class="toc"><div class="side-h">On this page</div><a href="#1-requirements" class="l2">1. Requirements</a><a href="#ports" class="l3">Ports</a><a href="#downloading-almalinux-10" class="l3">Downloading AlmaLinux 10</a><a href="#installing-almalinux-10" class="l3">Installing AlmaLinux 10</a><a href="#2-dns" class="l2">2. DNS</a><a href="#3-install" class="l2">3. Install</a><a href="#summary-at-the-end" class="l3">Summary at the end</a><a href="#ssh-login-screen" class="l3">SSH login screen</a><a href="#reboot-request" class="l3">Reboot request</a><a href="#admin-account" class="l3">Admin account</a><a href="#options" class="l3">Options</a><a href="#4-first-login" class="l2">4. First login</a><a href="#5-first-settings" class="l2">5. First settings</a><a href="#6-updating" class="l2">6. Updating</a><a href="#7-troubleshooting" class="l2">7. Troubleshooting</a><a href="#8-uninstalling" class="l2">8. Uninstalling</a><a href="#security" class="l2">Security</a></aside>
 </div>
 <footer class="foot">
   <div class="wrap foot-in">
@@ -351,6 +520,6 @@ nonepanel update rollback &lt;point&gt;   # roll back
     <p class="small">Open source under AGPL-3.0 · © NoneServer</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=8e2aeeb9" defer></script>
+<script src="/assets/site.js?v=606ccef6" defer></script>
 </body>
 </html>

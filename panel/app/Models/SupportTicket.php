@@ -13,11 +13,11 @@ class SupportTicket extends Model
     public const PRIORITIES = ['low' => 'Düşük', 'normal' => 'Normal', 'high' => 'Yüksek'];
     public const STATUSES = ['open' => 'Yanıt bekliyor', 'answered' => 'Yanıtlandı', 'closed' => 'Kapalı'];
 
-    protected $fillable = ['account_id', 'subject', 'category', 'priority', 'status', 'domain', 'assigned_to', 'last_reply_at', 'last_reply_by', 'closed_at'];
+    protected $fillable = ['account_id', 'subject', 'category', 'priority', 'status', 'domain', 'assigned_to', 'last_reply_at', 'last_reply_by', 'customer_seen_at', 'closed_at'];
 
     protected function casts(): array
     {
-        return ['last_reply_at' => 'datetime', 'closed_at' => 'datetime'];
+        return ['last_reply_at' => 'datetime', 'customer_seen_at' => 'datetime', 'closed_at' => 'datetime'];
     }
 
     public function account(): BelongsTo
@@ -39,6 +39,17 @@ class SupportTicket extends Model
     public function publicMessages(): HasMany
     {
         return $this->messages()->where('internal', false);
+    }
+
+    /** Yönetici yanıtı müşteri tarafından henüz görülmedi */
+    public function scopeUnreadByCustomer($q)
+    {
+        return $q->where('status', 'answered')->where(fn ($w) => $w->whereNull('customer_seen_at')->orWhereColumn('customer_seen_at', '<', 'last_reply_at'));
+    }
+
+    public function isUnreadByCustomer(): bool
+    {
+        return $this->status === 'answered' && (! $this->customer_seen_at || ($this->last_reply_at && $this->customer_seen_at->lt($this->last_reply_at)));
     }
 
     public function number(): string

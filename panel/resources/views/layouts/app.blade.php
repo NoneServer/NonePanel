@@ -37,6 +37,7 @@
             <div class="mt-1.5 font-mono text-xs np-muted">{{ __('mTLS · TLS 1.3') }}</div>
             <a href="{{ route('appearance') }}#menu-sirasi" wire:navigate class="mt-2 inline-flex text-[12px] underline np-muted">{{ __('Menüyü sırala') }}</a>
         </div>
+        <a href="https://noneserver.com" target="_blank" rel="noopener" class="np-side-credit -mt-2 px-2 text-center text-[11px] np-muted hover:underline" title="noneserver.com">NonePanel · @@noneserver</a>
     </aside>
 
     <main class="min-w-0 flex-1 px-4 pb-32 pt-4 sm:px-6 lg:px-10 lg:pb-28 lg:pt-6">

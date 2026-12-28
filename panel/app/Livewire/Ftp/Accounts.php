@@ -24,6 +24,8 @@ class Accounts extends Component
     public array $status = [];
     public array $users = [];
     public string $host = '';
+
+    public string $server = '';
     public ?string $error = null;
 
     public ?string $modal = null; // add | password | dir | delete | mode
@@ -57,6 +59,7 @@ class Accounts extends Component
                 $r = $core->call('ftp.user.list', ['username' => $this->account], timeout: 30);
                 $this->users = $r['users'] ?? [];
                 $this->host = $r['host'] ?? '';
+                $this->server = $r['server'] ?? '';
                 $this->status['mode'] = $r['mode'] ?? ($this->status['mode'] ?? 'ftps');
                 $this->status['passive'] = $r['passive'] ?? '';
             }

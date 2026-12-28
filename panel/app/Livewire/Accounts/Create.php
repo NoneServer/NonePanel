@@ -46,6 +46,12 @@ class Create extends Component
     /** Oluşturulan hesap: bilgiler bir kez gösterilir */
     public ?array $created = null;
 
+    /** hesap bilgilerinin e-postayla gönderileceği adres (oluşturulduktan sonra) */
+    public string $sendTo = '';
+
+    /** hesap açılınca bilgiler e-posta adresine gönderilsin (e-posta ayarlıysa varsayılan açık) */
+    public bool $welcome = true;
+
     public function mount(NoneCore $core): void
     {
         $this->packageId = Package::shared()->where('is_default', true)->value('id') ?? Package::shared()->value('id');
@@ -246,11 +252,88 @@ class Create extends Component
             'username' => $res['username'],
             'domain' => $res['domain'],
             'password' => $this->password,
-            'host' => request()->getHost(),
+            'host' => \App\Support\Panel::publicHost(),
             'package' => $package->label(),
             'php' => $res['php'],
+            'email' => $this->email,
         ];
+        $this->sendTo = $this->email;
+        if ($this->welcome && $this->email !== '' && \App\Services\Alerts::mailConfigured()) {
+            if ($err = $this->mailInfo($this->email)) {
+                $this->addError('sendTo', $err);
+            } else {
+                $this->created['mailed'] = $this->email;
+            }
+        }
         $this->dispatch('toast', type: 'ok', message: __(':domain hazır.', ['domain' => $res['domain']]));
+    }
+
+    /** Hesap bilgilerinin düz metni (indirme ve e-posta için) */
+    private function infoText(): string
+    {
+        $c = $this->created;
+
+        return implode("\n", [
+            __(':d barındırma hesabı', ['d' => $c['domain']]),
+            str_repeat('=', 40),
+            __('Paket').': '.$c['package'].' · PHP '.$c['php'],
+            __('Müşteri paneli').': '.\App\Support\Panel::userPublicUrl(),
+            __('Kullanıcı').': '.$c['username'],
+            __('Parola').': '.$c['password'],
+            __('SFTP sunucusu').': '.$c['host'],
+            'Port: 22',
+            '',
+            __('Dosyaları public_html klasörüne yükle. İlk girişten sonra parolayı panelden değiştir ve bu dosyayı güvenli bir yerde sakla ya da sil.'),
+            '',
+            __('Oluşturulma').': '.now()->translatedFormat('j F Y H:i'),
+        ])."\n";
+    }
+
+    public function downloadInfo()
+    {
+        abort_unless($this->created, 404);
+        $text = $this->infoText();
+
+        return response()->streamDownload(function () use ($text) {
+            echo $text;
+        }, $this->created['username'].'-hesap-bilgileri.txt', ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    public function sendInfo(): void
+    {
+        abort_unless($this->created, 404);
+        $this->validate(['sendTo' => ['required', 'email:rfc', 'max:190']], [], ['sendTo' => __('e-posta')]);
+        if (! \App\Services\Alerts::mailConfigured()) {
+            $this->addError('sendTo', __('E-posta gönderimi ayarlı değil: Bildirimler → E-posta ayarları.'));
+
+            return;
+        }
+        if ($err = $this->mailInfo($this->sendTo)) {
+            $this->addError('sendTo', $err);
+
+            return;
+        }
+        $this->dispatch('toast', type: 'ok', message: __('Hesap bilgileri :to adresine gönderildi.', ['to' => $this->sendTo]));
+    }
+
+    /** Hesap bilgilerini e-postayla gönderir; hata olursa iletisini döner */
+    private function mailInfo(string $to): ?string
+    {
+        $c = $this->created;
+        try {
+            \App\Services\Alerts::applyMailConfig();
+            $r = \App\Support\Locale::using(\App\Support\Locale::default(), fn () => \App\Services\MailTemplates::render('customer_welcome', [
+                'alan_adi' => $c['domain'], 'kullanici' => $c['username'], 'parola' => $c['password'], 'sftp_sunucu' => $c['host'], 'sftp_port' => '22',
+                'panel_adresi' => \App\Support\Panel::userPublicUrl(), 'paket' => $c['package'],
+            ], \App\Support\Panel::userPublicUrl()));
+            \Illuminate\Support\Facades\Mail::to($to)->send(new \App\Mail\NpMail($r));
+
+            return null;
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('hesap bilgileri gönderilemedi: '.$e->getMessage());
+
+            return __('Gönderilemedi: :e', ['e' => \Illuminate\Support\Str::limit($e->getMessage(), 160)]);
+        }
     }
 
     public function computedExpiry(): ?string
@@ -268,7 +351,7 @@ class Create extends Component
         if (str_contains($this->ipChoices[$this->ip] ?? '', __('· özel'))) {
             unset($this->ipChoices[$this->ip]); // özel IP artık dolu
         }
-        $this->reset('domain', 'username', 'usernameEdited', 'email', 'created', 'ip');
+        $this->reset('domain', 'username', 'usernameEdited', 'email', 'created', 'ip', 'sendTo');
         if ($this->custom) {
             $this->packageId = Package::shared()->where('is_default', true)->value('id') ?? Package::shared()->value('id');
             $this->custom = false;
@@ -283,6 +366,7 @@ class Create extends Component
         return view('livewire.accounts.create', [
             'packages' => Package::shared()->orderBy('disk_mb')->get(),
             'selected' => $this->custom ? null : ($this->packageId ? Package::find($this->packageId) : null),
+            'mailReady' => \App\Services\Alerts::mailConfigured(),
         ]);
     }
 }

@@ -12,8 +12,8 @@
 <meta name="theme-color" content="#0E0D16">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=8e2aeeb9">
-<script src="/assets/theme.js?v=8e2aeeb9"></script>
+<link rel="stylesheet" href="/assets/site.css?v=606ccef6">
+<script src="/assets/theme.js?v=606ccef6"></script>
 </head>
 <body>
 <a class="skip" href="#main">İçeriğe geç</a>
@@ -35,7 +35,7 @@
     <div class="crumb"><a href="/kilavuz/">Kılavuz</a> / <a href="/kilavuz/root/">Root (yönetici) paneli</a> / Hesaplar</div>
     <h1>Barındırma hesapları</h1>
     <p class="lead">Hesap açma, düzenleme, süre, askıya alma, SFTP parolası, müşteri paneline giriş ve silme.</p>
-    <article class="md"><p>Her barındırma hesabı bir müşterinin (ya da bir sitenin) alanıdır. Her hesap <strong>kendi kafesinde</strong> çalışır: ayrı bir Linux kullanıcısı, kendi PHP-FPM süreci, kaynak sınırları ve kısıtlı ağ erişimi vardır. Hesaplar birbirini göremez ve sistemi etkileyemez.</p>
+    <article class="md"><p>Her barındırma hesabı bir müşterinin (ya da bir sitenin) alanıdır. Her hesap <strong>yalıtılmış</strong> çalışır: ayrı bir Linux kullanıcısı, kendi PHP-FPM süreci, kaynak sınırları ve kısıtlı ağ erişimi vardır. Hesaplar birbirini göremez ve sistemi etkileyemez.</p>
 <h2 id="hesap-listesi">Hesap listesi</h2>
 <p>Üstte toplam, etkin ve askıdaki hesap sayısı yazar.</p>
 <ul>
@@ -89,15 +89,16 @@
 <li><strong>IP adresi:</strong> <strong>Ana IP (paylaşımlı)</strong> ya da boştaki <strong>özel</strong> bir IP (<a href="/kilavuz/root/ip-adresleri/">IP adresleri</a>).</li>
 <li><strong>SFTP parolası:</strong> otomatik üretilir; göster/gizle ve <strong>Yeni parola üret</strong> düğmeleri var. Panel saklamaz, hesap oluşunca bir kez gösterilir; kaydet.</li>
 <li><strong>Kullanım süresi</strong> (isteğe bağlı): <strong>Bitiş tarihi</strong>, <strong>Süre dolunca</strong> (<em>Askıya al</em> ya da <em>Yalnızca uyar</em>) ve <strong>Tolerans (gün)</strong>: bitişten sonra askıya almadan önce beklenecek gün. Bitişe 15, 7, 3 ve 1 gün kala bildirim gelir.</li>
-<li><strong>Hesabı oluştur</strong>'a bas. "Kafes kuruluyor…" sürer; bitince parolayla birlikte özet çıkar. <strong>Bir hesap daha</strong> ya da <strong>Hesaplara git</strong>.</li>
+<li><strong>Hesap bilgilerini bu adrese e-postayla gönder</strong> (4. adımdaki e-postanın altında; panelin e-posta gönderimi ayarlıysa görünür, varsayılan açık): hesap açılınca alan adı, kullanıcı adı, SFTP parolası ve panel adresi müşteriye "Müşteri: hesap bilgileri" şablonuyla gider (<a href="/kilavuz/root/bildirimler/">E-posta şablonları</a>).</li>
+<li><strong>Hesabı oluştur</strong>'a bas. "Hesap oluşturuluyor…" sürer; bitince parolayla birlikte özet çıkar. Özetteki <strong>Bilgileri müşteriye ilet</strong> kutusundan bilgileri <strong>.txt olarak indirebilir</strong> ya da istediğin adrese <strong>e-postayla gönderebilirsin</strong>. <strong>Bir hesap daha</strong> ya da <strong>Hesaplara git</strong>.</li>
 </ol>
-<p>Hesap oluşunca kurulan kafes:</p>
+<p>Hesabın yalıtımı:</p>
 <ul>
 <li><strong>Dosya:</strong> ayrı Linux kullanıcısı; diğer hesaplar dizinini göremez.</li>
 <li><strong>Süreç:</strong> kendi PHP-FPM'i, sistem salt okunur, <code>/tmp</code> hesaba özel.</li>
 <li><strong>Kaynak:</strong> CPU, RAM, işlem ve disk kotası.</li>
 <li><strong>Ağ:</strong> dışarıya yalnızca web ve DNS; doğrudan e-posta (25) kapalı. Paket özellikleriyle açılabilir (<a href="/kilavuz/root/ozellikler/">Özellikler</a>).</li>
-<li><strong>Erişim:</strong> yalnızca kafesli SFTP, kabuk (shell) yok. Web terminali istenirse özellikten açılır.</li>
+<li><strong>Erişim:</strong> yalnızca kendi klasörüne kapalı SFTP, kabuk (shell) yok. Web terminali istenirse özellikten açılır.</li>
 </ul>
 <p>Yeni sitenin kök klasörüne NonePanel'in "site hazır" sayfası konur; müşteri kendi dosyalarını yükleyince yerini alır. Alan adı bu sunucuyu gösteriyorsa SSL sertifikası <a href="/kilavuz/root/ssl/">otomatik SSL</a> ile birkaç dakika içinde gelir.</p>
 <h2 id="hesabi-duzenlemek">Hesabı düzenlemek</h2>
@@ -131,6 +132,6 @@
     <p class="small">AGPL-3.0 lisanslı açık kaynak · © NoneServer</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=8e2aeeb9" defer></script>
+<script src="/assets/site.js?v=606ccef6" defer></script>
 </body>
 </html>

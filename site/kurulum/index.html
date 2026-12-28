@@ -12,8 +12,8 @@
 <meta name="theme-color" content="#0E0D16">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=8e2aeeb9">
-<script src="/assets/theme.js?v=8e2aeeb9"></script>
+<link rel="stylesheet" href="/assets/site.css?v=606ccef6">
+<script src="/assets/theme.js?v=606ccef6"></script>
 </head>
 <body>
 <a class="skip" href="#main">İçeriğe geç</a>
@@ -150,13 +150,134 @@
 <blockquote class="note">
 <p>Birçok bulut sağlayıcı dışarı giden <strong>25</strong> numaralı portu kapalı tutar. Sunucudan e-posta gönderecekseniz sağlayıcıdan açılmasını isteyin.</p>
 </blockquote>
-<h2 id="2-kurmadan-once-dns">2. Kurmadan önce DNS</h2>
+<h3 id="almalinux-10-u-indirmek">AlmaLinux 10'u indirmek</h3>
+<p>Sağlayıcın hazır <strong>AlmaLinux 10</strong> imajı veriyorsa onu seçebilirsin (yalnızca <code>/home</code>'un ayrı bölüm olduğundan emin ol). Sunucuyu kendin kuracaksan resmî <strong>minimal</strong> ISO'yu indir:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AlmaLinux 10 minimal (x86_64)</strong></td>
+<td><a href="https://repo.almalinux.org/almalinux/10/isos/x86_64/AlmaLinux-10-latest-x86_64-minimal.iso" target="_blank" rel="noopener">AlmaLinux-10-latest-x86_64-minimal.iso</a> — yaklaşık 1,5 GB; bağlantı her zaman en son 10.x sürümünü indirir</td>
+</tr>
+<tr>
+<td>Doğrulama dosyası</td>
+<td><a href="https://repo.almalinux.org/almalinux/10/isos/x86_64/CHECKSUM" target="_blank" rel="noopener">CHECKSUM</a></td>
+</tr>
+<tr>
+<td>Diğer seçenekler ve yansılar</td>
+<td><a href="https://almalinux.org/get-almalinux/" target="_blank" rel="noopener">almalinux.org/get-almalinux</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>NonePanel ISO dağıtmaz; bağlantılar AlmaLinux'un kendi sunucularına gider.</p>
+<p><strong>İndirdiğin dosyayı doğrula.</strong> Çıkan değer <code>CHECKSUM</code> dosyasındaki <code>AlmaLinux-10-latest-x86_64-minimal.iso</code> satırıyla aynı olmalı:</p>
+<div class="code"><button class="cp" type="button" aria-label="copy"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><pre><code class="language-powershell"># Windows (PowerShell)
+Get-FileHash .\AlmaLinux-10-latest-x86_64-minimal.iso -Algorithm SHA256
+</code></pre></div>
+<div class="code"><button class="cp" type="button" aria-label="copy"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><pre><code class="language-bash"># Linux / macOS
+sha256sum AlmaLinux-10-latest-x86_64-minimal.iso
+</code></pre></div>
+<p><strong>ISO'yu sunucuya ulaştırmak:</strong></p>
 <ul>
-<li><strong>Sunucu adı</strong> (ör. <code>node1.ornek.com</code>) için DNS'te sunucunun IP'sini gösteren bir <strong>A kaydı</strong> oluştur. Panel sertifikası (Let's Encrypt) ve e-posta bunu kullanır.</li>
-<li>E-posta gönderecekseniz sağlayıcının panelinden IP'nin <strong>ters DNS (PTR)</strong> kaydını sunucu adına ayarlat.</li>
-<li>Alan adlarının DNS'ini bu sunucuda tutacaksan <code>ns1.ornek.com</code> ve <code>ns2.ornek.com</code> adlarını alan adı firmasında <strong>glue (alt sunucu) kaydı</strong> olarak sunucunun IP'leriyle tanımla. Kurulumdan sonra panelde de aynı adları gir (DNS → Nameserver ayarları).</li>
+<li><strong>Kiralık fiziksel sunucu:</strong> sağlayıcının uzaktan konsolundan (IPMI, iDRAC, iLO, KVM) ISO'yu "sanal medya" olarak bağla ve sunucuyu ondan başlat. Birçok sağlayıcı ISO'yu senin yerine de takar; destekten iste.</li>
+<li><strong>Kendi makinen:</strong> ISO'yu USB belleğe yaz (Windows'ta <a href="https://rufus.ie/" target="_blank" rel="noopener">Rufus</a> ya da <a href="https://etcher.balena.io/" target="_blank" rel="noopener">balenaEtcher</a>, "DD görüntüsü" modu) ve sunucuyu USB'den başlat.</li>
+<li><strong>Sanal makine (Hyper-V, VMware, Proxmox, VirtualBox):</strong> ISO'yu sanal sürücüye bağla. Hyper-V'de 2. nesil makine seç; Güvenli Önyükleme şablonu "Microsoft UEFI Certificate Authority" olsun.</li>
 </ul>
-<p>Bunlar kurulumu engellemez; sonradan da yapılabilir.</p>
+<blockquote class="note">
+<p><strong>İşlemci:</strong> AlmaLinux 10'un standart x86_64 sürümü <strong>x86-64-v3</strong> işlemci ister (Intel Haswell / Xeon E5 v3 ve sonrası, AMD Zen ve sonrası). Daha eski işlemcilerde kurulum açılmaz. AlmaLinux'un bunlar için ayrı bir <code>x86_64_v2</code> sürümü var, ancak NonePanel o sürümde denenmedi.</p>
+</blockquote>
+<h3 id="almalinux-10-u-kurarken">AlmaLinux 10'u kurarken</h3>
+<p>AlmaLinux 10'u ISO'dan (minimal ya da DVD) sunucunun konsolundan kuruyorsan kurulum ekranında:</p>
+<ol>
+<li><strong>Software Selection:</strong> <em>Minimal Install</em>. Ek yazılım seçme; gerekeni NonePanel kurar.</li>
+<li><strong>Network &amp; Host Name:</strong> ağı aç ve sunucu adını tam ad olarak yaz (ör. <code>srv.ornek.com</code>). IP sabit olmalı.</li>
+<li><strong>Time &amp; Date:</strong> saat dilimini seç (ör. Europe/Istanbul); ağ saati açık kalsın.</li>
+<li><strong>Root Password:</strong> güçlü bir parola ver ve <strong>Allow root SSH login with password</strong> kutusunu işaretle. Kurulumu SSH'tan başlatmak için gerekir; sonra panelden anahtarla girişe geçersin.</li>
+<li><strong>Installation Destination:</strong> diski seç → <strong>Custom</strong> → <strong>Done</strong>. Şema <strong>LVM</strong> kalsın; <strong>Click here to create them automatically</strong> ile başla, sonra boyutları aşağıdaki tabloya göre düzelt. <code>/backup</code> açılır listede yoktur: <strong>+</strong> ile eklerken bağlama noktası kutusuna elle yaz. Bütün bölümlerin dosya sistemi <strong>xfs</strong> olsun.</li>
+<li>KDUMP kapatılabilir. SELinux'a dokunma.</li>
+</ol>
+<p><strong>Bölümleme (disk boyutuna göre):</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Disk</th>
+<th><code>/</code></th>
+<th><code>/backup</code></th>
+<th><code>/home</code></th>
+<th>Not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>80 GB</td>
+<td>25 GB</td>
+<td>—</td>
+<td>kalan</td>
+<td>Yedekleri sunucu dışına gönder (Google Drive, OneDrive, başka sunucu)</td>
+</tr>
+<tr>
+<td>160 GB</td>
+<td>40 GB</td>
+<td>30 GB</td>
+<td>kalan (~85 GB)</td>
+<td></td>
+</tr>
+<tr>
+<td>320 GB</td>
+<td>40 GB</td>
+<td>60 GB</td>
+<td>kalan</td>
+<td></td>
+</tr>
+<tr>
+<td>500 GB</td>
+<td>60 GB</td>
+<td>100 GB</td>
+<td>kalan</td>
+<td></td>
+</tr>
+<tr>
+<td>1 TB ve üstü</td>
+<td>60–80 GB</td>
+<td>diskin %20'si</td>
+<td>kalan</td>
+<td></td>
+</tr>
+<tr>
+<td>İki disk</td>
+<td>birinci diskte yukarıdaki gibi</td>
+<td>ikinci diskin tamamı</td>
+<td></td>
+<td>Ya da iki diski RAID1 yapıp tek disk gibi bölümle</td>
+</tr>
+</tbody>
+</table></div>
+<p>Her durumda ayrıca: <code>/boot</code> 1 GB; <code>/boot/efi</code> 600 MB (UEFI; BIOS'ta yerine <code>biosboot</code> 1 MB, kurulum ekranı gerekeni kendisi önerir); <code>swap</code> 4 GB.</p>
+<ul>
+<li><strong><code>/</code></strong>: sistem, panel, PHP sürümleri, <strong>MariaDB veritabanları</strong> (<code>/var/lib/mysql</code>) ve günlükler. Çok büyük veritabanları bekliyorsan <code>/</code>'ı büyüt.</li>
+<li><strong><code>/home</code></strong>: hesapların siteleri ve e-posta kutuları. Disk kotası burada uygulanır; <strong>ayrı XFS bölüm olmak zorunda</strong>, yoksa kurulum durur.</li>
+<li><strong><code>/backup</code></strong>: panelin sunucu içi yedeklerinin varsayılan klasörü. Ayrı bölüm olunca yedekler dolsa bile <code>/</code> dolmaz, MariaDB durmaz. Ayrı açmazsan yedekler <code>/</code> üzerinde durur.</li>
+</ul>
+<h2 id="2-dns">2. DNS</h2>
+<p>Sunucu adı <code>srv.ornek.com</code> ise iki yol var:</p>
+<p><strong>A) DNS bu sunucuda (önerilen).</strong> Kurulum sorar: "Bu sunucu ad sunucusu olsun mu?" Evet dersen <code>ornek.com</code> bölgesini açar; <code>srv.ornek.com</code>, <code>ns1.ornek.com</code> ve <code>ns2.ornek.com</code> sunucunun IP'sini gösterir. Senin yapacağın tek iş, alan adının <strong>kayıt firmasında</strong> (bir kez):</p>
+<ol>
+<li><strong>Ana bilgisayar / glue / alt sunucu kaydı:</strong> <code>ns1.ornek.com</code> → sunucu IP'si, <code>ns2.ornek.com</code> → sunucu IP'si (ikinci IP'n varsa ns2 için onu kullan).</li>
+<li><strong>Alan adının ad sunucuları:</strong> <code>ns1.ornek.com</code> ve <code>ns2.ornek.com</code>.</li>
+</ol>
+<p>Değişikliğin yayılması 15 dakika ile 48 saat sürebilir. Durumu panelde <strong>DNS → bölge → Denetle</strong> gösterir. Bunu kurulumdan önce de sonra da yapabilirsin.</p>
+<p><strong>B) DNS başka yerde</strong> (kayıt firması, Cloudflare…). Kurulumdaki soruya Hayır de ve DNS'in yönetildiği yerde <code>srv</code> için sunucunun IP'sini gösteren bir <strong>A kaydı</strong> aç.</p>
+<p>Her iki durumda:</p>
+<ul>
+<li>Panel sertifikası (Let's Encrypt) sunucu adı bu sunucuyu gösterince alınır. O zamana kadar panel <code>https://SUNUCU_IP:4643</code> ile açılır.</li>
+<li>E-posta gönderecekseniz sunucu firmasından IP'nin <strong>ters DNS (PTR)</strong> kaydını sunucu adına ayarlatın (<code>IP → srv.ornek.com</code>). Yoksa giden e-postalar spama düşebilir.</li>
+</ul>
+<p>Bunlar kurulumu engellemez. Kurulum sonundaki özet, ne kaldığını ve neyin tamam olduğunu yazar.</p>
 <h2 id="3-kurulum">3. Kurulum</h2>
 <p>Sunucuya <strong>root</strong> olarak bağlan (SSH) ve şunu çalıştır:</p>
 <div class="code"><button class="cp" type="button" aria-label="copy"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><pre><code class="language-bash">cd /usr/local/src
@@ -174,7 +295,14 @@ sh install.sh
 <li>Son sürümün bilgisini indirir ve <strong>imzasını doğrular</strong>. Her NonePanel sürümü geliştiricinin çevrimdışı tuttuğu anahtarla imzalanır; imza tutmazsa ya da paket değiştirilmişse (boyut, SHA-256) kurulum hiçbir şey yapmadan durur.</li>
 <li>Paketi <code>/usr/local/src/nonepanel-&lt;sürüm&gt;</code> altına açar ve kurulumu başlatır.</li>
 </ol>
-<p>Kurulum 10–20 dakika sürer (bağlantı hızına göre). Adımlar ekranda ve <code>/var/log/nonepanel/install-&lt;zaman&gt;.log</code> dosyasında görünür:</p>
+<p><strong>Sorular başta sorulur</strong>, sonra kurulum soru sormadan sonuna kadar gider; başında beklemen gerekmez:</p>
+<ol start="0">
+<li><strong>Dil / Language:</strong> kurulum ekranının ve panelin varsayılan dili, Türkçe ya da İngilizce (panelde sonradan <strong>Profil → Dil</strong>'den değişir; her kullanıcı kendi dilini de seçebilir).</li>
+<li><strong>Kurulacak bileşenler:</strong> işaretlenebilir liste. E-posta, FTP ve web güvenlik duvarı (WAF) işaretli gelir; numarayla işaretleyip kaldırırsın (ör. <code>4</code> ya da <code>4 5</code>), <code>a</code> hepsi, <code>h</code> (ya da <code>n</code>) hiçbiri, Enter devam. Hepsi sonradan da <strong>Servisler → Bileşenler</strong>'den kurulup kaldırılabilir.</li>
+<li><strong>Ad sunucuları:</strong> sunucu adının alan adı bu sunucuda olsun mu (bkz. 2. bölüm).</li>
+<li><strong>Panel yöneticisi:</strong> ad, e-posta, parola (en az 12 karakter, harf ve rakam). Yönetici kurulumun sonunda açılır.</li>
+</ol>
+<p>Kurulum 5–15 dakika sürer (bağlantı hızına göre; WAF seçildiyse 5–10 dakika daha, sunucuda derlenir). Ekranda her adım tek satırdır: numara, ad, dönen işaret ve geçen süre, bitince ✔. Ayrıntılar <code>/var/log/nonepanel/install-&lt;zaman&gt;.log</code> dosyasına yazılır; bir adım hata verirse son satırları ekrana gelir ve kurulum durur. Sorunu giderip aynı komutu yeniden çalıştırabilirsin, tamamlanmış adımlar yeniden yapılsa da zarar vermez.</p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -184,51 +312,43 @@ sh install.sh
 </thead>
 <tbody>
 <tr>
-<td>Ön kontrol</td>
-<td>Yukarıdaki gereksinimler</td>
-</tr>
-<tr>
-<td>NoneCore</td>
-<td>Sunucu ajanı (root olarak yalnızca izinli işlemleri yapan servis) ve <code>nonepanel</code> komutu</td>
-</tr>
-<tr>
-<td>10</td>
-<td><code>/home</code> disk kotası</td>
-</tr>
-<tr>
-<td>20</td>
-<td>Panel ile NoneCore arasındaki sertifikalar</td>
-</tr>
-<tr>
-<td>30</td>
-<td>Web sunucusu (nginx), PHP, MariaDB, panel, güvenlik duvarı</td>
-</tr>
-<tr>
-<td>35</td>
-<td>Panel kodu</td>
-</tr>
-<tr>
-<td>40</td>
-<td>Hesap altyapısı (kafes, kaynak sınırları, SFTP)</td>
-</tr>
-<tr>
-<td>45–65</td>
-<td>Zamanlanmış işler, SSL, phpMyAdmin, DNS (PowerDNS), yedekleme</td>
-</tr>
-<tr>
-<td>Doğrulama</td>
-<td>40'a yakın denetim; sorun varsa <code>[FAIL]</code> olarak yazar</td>
+<td></td>
+<td></td>
 </tr>
 </tbody>
 </table></div>
+<p>| Ön kontrol | Yukarıdaki gereksinimler |
+| NoneCore | Sunucu ajanı (root olarak yalnızca izinli işlemleri yapan servis) ve <code>nonepanel</code> komutu |
+| 10 | <code>/home</code> disk kotası |
+| 20 | Panel ile NoneCore arasındaki sertifikalar |
+| 30 | Web sunucusu (nginx), PHP, MariaDB, panel, güvenlik duvarı |
+| 35 | Panel kodu |
+| 40 | Hesap altyapısı (kafes, kaynak sınırları, SFTP) |
+| 45–65 | Zamanlanmış işler, SSL, phpMyAdmin, DNS (PowerDNS), yedekleme |
+| 68 | SSH giriş ekranı (aşağıda) |
+| 75 | Ad sunucuları ve sunucu adının DNS kaydı (seçildiyse) |
+| 80 | Seçilen bileşenler. Biri kurulamazsa kurulum durmaz; özette yazar, panelden yeniden denenir |
+| Doğrulama | 40'a yakın denetim; sorun varsa ✘ ile yazar |</p>
+<h3 id="kurulum-sonu-ozeti">Kurulum sonu özeti</h3>
+<p>Kurulum bitince bir özet gösterir ve aynısını <code>/root/nonepanel-kurulum.txt</code> dosyasına yazar:</p>
+<ul>
+<li>Yönetim paneli (<code>https://IP:4643</code> ve sunucu adıyla) ve müşteri paneli (<code>:4644</code>) adresleri</li>
+<li>Yönetici e-postası, kurulan bileşenler, kurulum süresi</li>
+<li><strong>MySQL root:</strong> parolası yoktur. Sunucuda root olarak <code>mysql</code> yazman yeterli; root MariaDB'ye yalnızca sunucunun içinden, işletim sisteminin root kullanıcısıyla girer (unix_socket), ağdan hiç erişilemez. phpMyAdmin panelden tek tıkla açılır.</li>
+<li><strong>Sunucunun root parolası:</strong> işletim sistemini kurarken verdiğin parola. NonePanel onu değiştirmez, kaydetmez, göstermez.</li>
+<li><strong>DNS — yapman gerekenler:</strong> kayıt firmasında glue ve ad sunucusu kayıtları yapılmış mı, sunucu adı bu sunucuyu gösteriyor mu, ters DNS (PTR) doğru mu. Eksik olan neyse ne yapacağın yazar.</li>
+<li>Sıradaki adımlar (iki adımlı doğrulama, DNS, panel sertifikası, SSH anahtarı)</li>
+</ul>
+<h3 id="ssh-giris-ekrani">SSH giriş ekranı</h3>
+<p>Sunucuya root olarak SSH ile girince NonePanel'in kısa özeti görünür: sürüm (yeni sürüm varsa uyarı), panel adresleri, servislerin durumu, disk (<code>/</code>, <code>/home</code>, <code>/backup</code>), bellek, yük ve hesap sayısı. Yalnızca etkileşimli root oturumunda çıkar; müşterilerin SFTP'sinde ve komutlu SSH'ta (<code>ssh sunucu komut</code>) görünmez. Kapatmak için: <code>touch /root/.hushlogin</code>.</p>
 <h3 id="yeniden-baslatma-istegi">Yeniden başlatma isteği</h3>
 <p><code>/home</code> kotası ilk kez açılıyorsa kurulum <strong>"/home kotası yeniden başlatmadan sonra açılacak"</strong> deyip durur. Sunucuyu yeniden başlat ve kaldığı yerden devam et:</p>
 <div class="code"><button class="cp" type="button" aria-label="copy"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><pre><code class="language-bash">reboot
 # yeniden bağlanınca:
-cd /usr/local/src/nonepanel-*/ &amp;&amp; ./installer/install.sh --from=20
+cd /usr/local/src/nonepanel-*/ &amp;&amp; ./installer/install.sh --from=20   # İngilizce kurduysan sonuna: --lang=en
 </code></pre></div>
 <h3 id="yonetici-hesabi">Yönetici hesabı</h3>
-<p>Kurulumun sonunda panel yöneticisi sorulur (ad, e-posta, parola). Atladıysan ya da <code>--yes</code> ile kurduysan sonradan oluştur:</p>
+<p>Panel yöneticisinin bilgileri kurulumun başında sorulur, yönetici sonunda açılır. Parola sızmış parola listelerinde çıkarsa ya da çok zayıfsa kurulumun sonunda yeniden sorulur. <code>--yes</code> ile kurduysan ya da atladıysan sonradan oluştur:</p>
 <div class="code"><button class="cp" type="button" aria-label="copy"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><pre><code class="language-bash">cd /opt/nonepanel/panel &amp;&amp; sudo -u nonepanel php84 artisan panel:admin-create
 </code></pre></div>
 <h3 id="secenekler">Seçenekler</h3>
@@ -242,7 +362,23 @@ cd /usr/local/src/nonepanel-*/ &amp;&amp; ./installer/install.sh --from=20
 <tbody>
 <tr>
 <td><code>sh install.sh --yes</code></td>
-<td>Soru sormaz (yönetici oluşturmayı atlar)</td>
+<td>Soru sormaz: varsayılan bileşenler (e-posta, FTP, WAF) kurulur, ad sunucuları kurulmaz, yönetici oluşturulmaz</td>
+</tr>
+<tr>
+<td><code>sh install.sh --components=mail,ftp</code></td>
+<td>Bileşenleri sormadan seç: <code>mail</code>, <code>ftp</code>, <code>waf</code>, <code>clamav</code>, <code>postgresql</code>, <code>apache</code>, <code>python</code>, <code>imagemagick</code>, <code>wpcli</code>; hiçbiri için <code>none</code></td>
+</tr>
+<tr>
+<td><code>sh install.sh --ns=yes</code></td>
+<td>Sunucu adının alan adını ve ns1/ns2'yi sormadan bu sunucuda kur (<code>--ns=no</code>: kurma)</td>
+</tr>
+<tr>
+<td><code>sh install.sh --lang=en</code></td>
+<td>Dili sormadan seç: <code>tr</code> ya da <code>en</code> (kurulum ekranı ve panelin varsayılan dili; güncellemede panelin dili kullanılır)</td>
+</tr>
+<tr>
+<td><code>sh install.sh --plain</code></td>
+<td>Sade ilerleme ekranı yerine her şeyi ekranda göster</td>
 </tr>
 <tr>
 <td><code>./installer/install.sh --from=40</code></td>
@@ -273,8 +409,8 @@ cd /usr/local/src/nonepanel-*/ &amp;&amp; ./installer/install.sh --from=20
 <li><strong>Güvenlik → Beyaz liste:</strong> kendi sabit IP'n varsa ekle. Otomatik engelleme art arda yanlış parola deneyen IP'leri süreli engeller; beyaz listedeki adresler hiç engellenmez.</li>
 <li><strong>Güvenlik → SSH ayarları:</strong> anahtarla giriyorsan root parola girişini kapat (değişiklik önce onaylı denemeyle uygulanır, kilitlenmezsin).</li>
 <li><strong>Bildirimler → E-posta ayarları:</strong> bildirimlerin sana ulaşması için SMTP'yi gir ve test et.</li>
-<li><strong>DNS → Nameserver ayarları:</strong> DNS'i bu sunucuda tutacaksan ns1/ns2 adlarını gir.</li>
-<li><strong>Servisler → Bileşenler:</strong> ihtiyacın olanları kur — E-posta (Postfix, Dovecot, Rspamd, Roundcube webmail), FTP, PostgreSQL, ClamAV virüs taraması, web uygulama güvenlik duvarı (ModSecurity), Apache uyumluluk modu, ek Python sürümleri, WP-CLI…</li>
+<li><strong>DNS → Nameserver ayarları:</strong> kurulumda ad sunucularını seçtiysen ns1/ns2 hazırdır; seçmediysen ve DNS'i bu sunucuda tutacaksan buradan gir.</li>
+<li><strong>Servisler → Bileşenler:</strong> kurulumda seçmediklerinden ihtiyacın olanları kur — E-posta (Postfix, Dovecot, Rspamd, Roundcube webmail), FTP, PostgreSQL, ClamAV virüs taraması, web uygulama güvenlik duvarı (ModSecurity), Apache uyumluluk modu, ek Python sürümleri, WP-CLI…</li>
 <li><strong>Hesaplar → Paketler:</strong> müşterilere vereceğin kaynak paketlerini (disk, alan adı, e-posta kutusu, CPU/RAM sınırları…) oluştur.</li>
 <li><strong>Yedekleme:</strong> otomatik yedeği aç; mümkünse sunucu dışında bir hedef ekle (Dış yedekleme: Google Drive ya da OneDrive, şifreli).</li>
 <li>İlk hesabı aç (<strong>Hesaplar → Yeni hesap</strong>). Başka bir sunucudan (ör. CWP) gelecek hesaplar için <strong>Hesaplar → Eski sunucudan taşı</strong>.</li>
@@ -332,6 +468,7 @@ nonepanel update rollback &lt;nokta&gt;   # geri dön
 <li><strong>"/home ayrı bir bölüm değil":</strong> işletim sistemini <code>/home</code> ayrı bir XFS bölümü olacak şekilde yeniden kur. Kota sonradan eklenemez.</li>
 <li><strong>Panele erişemiyorum (zaman aşımı):</strong> kendi IP'n otomatik engellenmiş olabilir (art arda yanlış parola). Sunucunun konsolundan: <code>nft delete element inet nonepanel_guard block4 { SENİN_IP }</code> ya da engelin süresinin dolmasını bekle (varsayılan 60 dakika). Kalıcı çözüm: IP'ni <strong>Güvenlik → Beyaz liste</strong>'ye ekle.</li>
 <li><strong>Let's Encrypt alınamıyor:</strong> alan adının A kaydı bu sunucuyu göstermeli ve 80 numaralı port dışarıdan açık olmalı.</li>
+<li><strong>Yeniden başlatmadan sonra panel 502 veriyor (0.1.1):</strong> e-posta kuruluyken ve hiç hesap yokken webmail klasörü açılışta oluşmuyordu. Çözüm sık sorulan sorularda; 0.1.2'de düzeldi.</li>
 <li><strong>E-posta dışarı gitmiyor:</strong> sağlayıcının 25 numaralı portu kapatıp kapatmadığını ve ters DNS (PTR) kaydını kontrol et.</li>
 </ul>
 <h2 id="8-kaldirma">8. Kaldırma</h2>
@@ -339,7 +476,7 @@ nonepanel update rollback &lt;nokta&gt;   # geri dön
 <h2 id="guvenlik">Güvenlik</h2>
 <p>Bir güvenlik açığı bulursan herkese açık issue açma; <a href="https://github.com/NoneServer/NonePanel/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a>'deki adrese bildir.</p></article>
   </main>
-  <aside class="toc"><div class="side-h">Bu sayfada</div><a href="#1-gereksinimler" class="l2">1. Gereksinimler</a><a href="#portlar" class="l3">Portlar</a><a href="#2-kurmadan-once-dns" class="l2">2. Kurmadan önce DNS</a><a href="#3-kurulum" class="l2">3. Kurulum</a><a href="#yeniden-baslatma-istegi" class="l3">Yeniden başlatma isteği</a><a href="#yonetici-hesabi" class="l3">Yönetici hesabı</a><a href="#secenekler" class="l3">Seçenekler</a><a href="#4-i-lk-giris" class="l2">4. İlk giriş</a><a href="#5-i-lk-ayarlar" class="l2">5. İlk ayarlar</a><a href="#6-guncelleme" class="l2">6. Güncelleme</a><a href="#7-sorun-giderme" class="l2">7. Sorun giderme</a><a href="#8-kaldirma" class="l2">8. Kaldırma</a><a href="#guvenlik" class="l2">Güvenlik</a></aside>
+  <aside class="toc"><div class="side-h">Bu sayfada</div><a href="#1-gereksinimler" class="l2">1. Gereksinimler</a><a href="#portlar" class="l3">Portlar</a><a href="#almalinux-10-u-indirmek" class="l3">AlmaLinux 10&#x27;u indirmek</a><a href="#almalinux-10-u-kurarken" class="l3">AlmaLinux 10&#x27;u kurarken</a><a href="#2-dns" class="l2">2. DNS</a><a href="#3-kurulum" class="l2">3. Kurulum</a><a href="#kurulum-sonu-ozeti" class="l3">Kurulum sonu özeti</a><a href="#ssh-giris-ekrani" class="l3">SSH giriş ekranı</a><a href="#yeniden-baslatma-istegi" class="l3">Yeniden başlatma isteği</a><a href="#yonetici-hesabi" class="l3">Yönetici hesabı</a><a href="#secenekler" class="l3">Seçenekler</a><a href="#4-i-lk-giris" class="l2">4. İlk giriş</a><a href="#5-i-lk-ayarlar" class="l2">5. İlk ayarlar</a><a href="#6-guncelleme" class="l2">6. Güncelleme</a><a href="#7-sorun-giderme" class="l2">7. Sorun giderme</a><a href="#8-kaldirma" class="l2">8. Kaldırma</a><a href="#guvenlik" class="l2">Güvenlik</a></aside>
 </div>
 <footer class="foot">
   <div class="wrap foot-in">
@@ -351,6 +488,6 @@ nonepanel update rollback &lt;nokta&gt;   # geri dön
     <p class="small">AGPL-3.0 lisanslı açık kaynak · © NoneServer</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=8e2aeeb9" defer></script>
+<script src="/assets/site.js?v=606ccef6" defer></script>
 </body>
 </html>

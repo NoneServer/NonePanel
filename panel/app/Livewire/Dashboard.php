@@ -303,8 +303,18 @@ class Dashboard extends Component
             'platform' => ($i['arch'] ?? '').' · '.($virt[$i['virtualization'] ?? ''] ?? ($i['virtualization'] ?? '')),
             'clientIp' => request()->ip(),
             'user' => auth()->user(),
-            'nameservers' => config('nonepanel.nameservers'),
+            'nameservers' => self::nameservers(),
         ]);
+    }
+
+    /** DNS ayarlarındaki ad sunucuları (kaydedilmemişse NoneCore'un varsayılanı: ns1/ns2.<sunucunun alan adı>); 10 dk önbellek */
+    public static function nameservers(): array
+    {
+        return \Illuminate\Support\Facades\Cache::remember('np.dash.ns', 600, fn () => rescue(function () {
+            $st = app(NoneCore::class)->call('dns.status', timeout: 10);
+
+            return empty($st['installed']) ? [] : array_values(array_filter(array_map(fn ($n) => (string) ($n['name'] ?? ''), $st['settings']['nameservers'] ?? [])));
+        }, [], false));
     }
 
     /** Genel bakış kartında hesap başına Apache süreçleri yer almaz (Servisler sayfasında listelenir) */

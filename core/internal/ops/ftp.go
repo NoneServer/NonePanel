@@ -101,6 +101,12 @@ func ftpWriteConf(c ftpCfg) error {
 		tls = "1"
 	}
 	lo, hi, _ := strings.Cut(ftpPassive, "-")
+	extCert := ""
+	if ftpCertdAvailable() {
+		if err := ftpWriteCertd(); err == nil {
+			extCert = "ExtCert                     " + ftpCertdSock + "\n"
+		}
+	}
 	conf := `# NonePanel tarafından üretildi (karar #99). Elle değişiklik panelden yapılan ilk ayar değişikliğinde kaybolur.
 ChrootEveryone              yes
 BrokenClientsCompatibility  no
@@ -136,7 +142,7 @@ CustomerProof               yes
 TLS                         ` + tls + `
 TLSCipherSuite              HIGH:!aNULL:!MD5:!RC4
 CertFile                    ` + ftpCert + `
-PIDFile                     /run/pure-ftpd.pid
+` + extCert + `PIDFile                     /run/pure-ftpd.pid
 `
 	if _, err := os.Stat(ftpConf + ".rpm-orig"); os.IsNotExist(err) {
 		if b, err := os.ReadFile(ftpConf); err == nil {
@@ -186,6 +192,9 @@ func ftpSetup(ctx context.Context) error {
 		raw, _ := json.Marshal(map[string]string{"port": port, "proto": "tcp", "note": "FTP (NonePanel)"})
 		_, _ = fwPortAdd(ctx, raw)
 	}
+	if ftpCertdAvailable() {
+		ftpStartCertd(ctx)
+	}
 	_, _ = execx.Run(ctx, time.Minute, "/usr/bin/systemctl", "enable", "--now", "pure-ftpd.service")
 	_, err := execx.Run(ctx, time.Minute, "/usr/bin/systemctl", "restart", "pure-ftpd.service")
 	return err
@@ -193,6 +202,7 @@ func ftpSetup(ctx context.Context) error {
 
 func ftpTeardown(ctx context.Context) error {
 	_, _ = execx.Run(ctx, time.Minute, "/usr/bin/systemctl", "disable", "--now", "pure-ftpd.service")
+	_, _ = execx.Run(ctx, time.Minute, "/usr/bin/systemctl", "disable", "--now", "nonepanel-ftp-certd.service")
 	for _, port := range []string{"21", ftpPassive} {
 		raw, _ := json.Marshal(map[string]string{"port": port, "proto": "tcp"})
 		_, _ = fwPortRemove(ctx, raw)
@@ -324,8 +334,9 @@ func ftpUserList(ctx context.Context, raw json.RawMessage) (any, *Error) {
 	if e != nil {
 		return nil, e
 	}
-	host, _ := os.Hostname()
-	return map[string]any{"users": ftpLoad(st.Username), "host": host, "mode": loadFtpCfg().Mode, "passive": ftpPassive, "max": ftpMaxPerAcc}, nil
+	// müşteri kendi alan adıyla bağlanır (CWP'deki gibi); sunucunun adı sertifika uyarısız ikinci seçenek
+	server, _ := os.Hostname()
+	return map[string]any{"users": ftpLoad(st.Username), "host": st.Domain, "server": server, "mode": loadFtpCfg().Mode, "passive": ftpPassive, "max": ftpMaxPerAcc}, nil
 }
 
 func ftpUserAdd(rctx context.Context, raw json.RawMessage) (any, *Error) {

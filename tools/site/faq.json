@@ -21,6 +21,8 @@
      "a": "Panel kurulumunda uygulama anahtarı Composer paketlerinden önce üretilmeye çalışılıyordu. 0.1.1'de sıra düzeltildi. Eski kurulumda en güncel kurulum betiğiyle panel adımından devam et:\n\n```bash\ncd /usr/local/src/nonepanel-*/ && ./installer/install.sh --from=35\n```\n\nAdımlar idempotenttir; aynı adımı birden çok kez çalıştırmak güvenlidir."},
     {"id": "default-403", "q": "Sunucunun IP adresini tarayıcıda açınca 403 Forbidden çıkıyor", "fixed": "0.1.1",
      "a": "NonePanel'in varsayılan sayfalarının durduğu klasör yanlış izinle (0700) oluşuyordu. Düzeltmek için:\n\n```bash\nchmod 0755 /usr/share/nonepanel\n```\n\n0.1.1'de klasör doğru izinle oluşuyor ve güncelleme mevcut sunucuları da düzeltiyor."},
+    {"id": "panel-502-reboot", "q": "Yeniden başlatmadan sonra panel \"502 — Panel şu an yanıt veremiyor\" diyor", "fixed": "0.1.2",
+     "a": "E-posta bileşeni kuruluyken ve sunucuda henüz hiç hesap yokken yeniden başlatılınca, webmail'in kullandığı `/run/nonepanel-fpm` klasörü oluşmuyor ve panelin PHP servisi (`php84-php-fpm`) başlayamıyordu. Siteler etkilenmez. Düzeltmek için:\n\n```bash\necho 'd /run/nonepanel-fpm 0755 root root -' > /etc/tmpfiles.d/nonepanel-fpm.conf\nsystemd-tmpfiles --create /etc/tmpfiles.d/nonepanel-fpm.conf\nrestorecon -R /run/nonepanel-fpm\nsystemctl restart php84-php-fpm\n```\n\nBu satır klasörü her açılışta yeniden oluşturur. 0.1.2'de kurulum ve güncelleme bunu kendisi yapar; panelin PHP servisi de başlamadan önce klasörü açar."},
     {"id": "resume-install", "q": "Kurulum yarıda kaldı; baştan mı kurmalıyım?", "fixed": "",
      "a": "Hayır. Kurulum adımları yeniden çalıştırılabilir. Hatanın çıktığı adımı günlükte (`/var/log/nonepanel/install-*.log`) görüp o adımdan devam edebilirsin:\n\n```bash\ncd /usr/local/src/nonepanel-*/ && ./installer/install.sh --from=<adım>\n```\n\nEn sonda `bash installer/verify.sh` kurulum denetimini çalıştırır; \"0 sorun\" görmelisin."},
     {"id": "verify-ssh-warning", "q": "Kurulum denetimi \"SSH root parola girişi açık\" uyarısı veriyor", "fixed": "",
@@ -60,7 +62,9 @@
     {"id": "ip-assign-ssl-error", "q": "Hesaba IP atadıktan sonra site \"SSL_ERROR_UNRECOGNIZED_NAME_ALERT\" veriyor", "fixed": "0.1.1",
      "a": "Özel IP atanınca site yalnızca yeni IP'den yayınlanır ve DNS kayıtları kendiliğinden güncellenir. Senin bilgisayarın ya da internet sağlayıcın eski IP'yi önbellekte tutuyorsa tarayıcı eski adrese gider. Kayıt süresi (genelde 1 saat) dolunca düzelir. Hemen denemek için:\n\n```bash\nipconfig /flushdns\n```\n\nkomutunu çalıştırıp tarayıcıyı yeniden başlat.\n\n0.1.1'den itibaren site, IP değişiminden sonra **2 saat boyunca eski IP'de de** açılır; önbellekteki eski adrese giden ziyaretçiler de siteyi görür."},
     {"id": "ssl-fails", "q": "Let's Encrypt sertifikası alınamıyor", "fixed": "",
-     "a": "Alan adı (ve www'si) bu sunucunun IP'sini göstermeli ve 80 portu dışarıdan açık olmalı. Kontrol: `dig +short ornek.com @8.8.8.8`. DNS yeni değiştiyse yayılmasını bekle. Aynı alan adı için kısa sürede çok deneme Let's Encrypt sınırına takılabilir; hata mesajı bunu söyler. 0.1.1'den itibaren **otomatik SSL** açıkken sertifika, alan adı bu sunucuyu gösterdiği anda kendiliğinden alınır; DNS yayılmadan Let's Encrypt'e gidilmediği için hız sınırı da harcanmaz."}
+     "a": "Alan adı (ve www'si) bu sunucunun IP'sini göstermeli ve 80 portu dışarıdan açık olmalı. Kontrol: `dig +short ornek.com @8.8.8.8`. DNS yeni değiştiyse yayılmasını bekle. Aynı alan adı için kısa sürede çok deneme Let's Encrypt sınırına takılabilir; hata mesajı bunu söyler. 0.1.1'den itibaren **otomatik SSL** açıkken sertifika, alan adı bu sunucuyu gösterdiği anda kendiliğinden alınır; DNS yayılmadan Let's Encrypt'e gidilmediği için hız sınırı da harcanmaz."},
+    {"id": "ftp-cert-prompt", "q": "FTP istemcisi (FileZilla) bağlanırken sertifika uyarısı veriyor", "fixed": "0.1.2",
+     "a": "0.1.2'den itibaren FTPS, bağlandığın alan adının SSL sertifikasını kullanır: alan adının sertifikası varsa uyarı çıkmaz. Sertifika yoksa (ya da sunucuyu IP ile yazdıysan) sunucunun kendi sertifikası gelir; ilk bağlantıda \"Bu sertifikaya her zaman güven\" de ya da sunucu adıyla bağlan."}
    ]},
    {"id": "uygulamalar", "icon": "code", "title": "Uygulama kurulumu", "items": [
     {"id": "install-disabled", "q": "Uygulamanın \"Kur\" düğmesi pasif", "fixed": "",
@@ -70,7 +74,13 @@
     {"id": "prestashop-8", "q": "Neden PrestaShop 9 değil de 8.2 kuruluyor?", "fixed": "",
      "a": "NonePanel yalnızca özeti (sha256) doğrulanabilen paketleri kurar. PrestaShop 9 yalnızca prestashop.com'dan, doğrulama özeti yayımlanmadan dağıtılıyor; GitHub'da özetli olarak yayımlanan ve bakımı süren son dal 8.2."},
     {"id": "no-one-click-update", "q": "OpenCart, PrestaShop ve Laravel neden tek tıkla güncellenmiyor?", "fixed": "",
-     "a": "Bu uygulamaların güvenilir bir komut satırı güncelleyicisi yok; yanlış bir güncelleme mağazayı bozabilir. NonePanel yeni sürümü bildirir; güncellemeyi uygulamanın kendi yönetim panelinden, önce yedek alarak yap."}
+     "a": "Bu uygulamaların güvenilir bir komut satırı güncelleyicisi yok; yanlış bir güncelleme mağazayı bozabilir. NonePanel yeni sürümü bildirir; güncellemeyi uygulamanın kendi yönetim panelinden, önce yedek alarak yap."},
+    {"id": "wp-cli-phar", "q": "WordPress kurulumu \"Could not open input file: …/wp-cli.phar\" hatasıyla duruyor", "fixed": "0.1.2",
+     "a": "WP-CLI bileşeninin klasörü yalnızca root'a açık oluşuyordu, hesap kullanıcısı dosyayı okuyamıyordu. 0.1.2'de düzeldi. Eski sürümde düzeltmek için:\n\n```bash\nchmod 755 /usr/local/share/wp-cli\n```\n\nSonra kurulumu yeniden başlat."},
+    {"id": "drupal-php", "q": "Drupal kurulumu PHP sürümü ya da Drush hatasıyla duruyor", "fixed": "0.1.2",
+     "a": "Drupal'ın en yeni sürümü hesabın PHP'sinden yenisini istiyorsa (Drupal 12 → PHP 8.5) artık o PHP'yle çalışan en yeni sürüm (Drupal 11) kurulur; Drush da uyumlu sürüme sabitlendi. Eski sürümde hesabın PHP'sini yükseltmek ya da NonePanel'i güncellemek yeterli."},
+    {"id": "quota-quarantine", "q": "Uygulamayı kaldırdım ama hesabın disk ya da dosya kotası hâlâ dolu görünüyor", "fixed": "0.1.2",
+     "a": "Kaldırılan uygulamalar ve silinen dosyalar bir süre karantinada tutulur. 0.1.2'den önce karantinadaki dosyalar hesabın kotasına sayılıyordu; artık sayılmaz (dosyalar root'a geçer, geri yüklenince hesaba döner). Eski sürümde **Güvenlik → Karantina**'dan o hesabın kayıtlarını silerek yer açabilirsin."}
    ]},
    {"id": "guncelleme", "icon": "refresh", "title": "Güncellemeler", "items": [
     {"id": "panel-update", "q": "NonePanel güncellemesi nasıl gelir?", "fixed": "",
@@ -102,6 +112,8 @@
      "a": "The panel step tried to create the application key before the Composer packages were installed. 0.1.1 fixes the order. On an older install, continue from the panel step with the latest installer:\n\n```bash\ncd /usr/local/src/nonepanel-*/ && ./installer/install.sh --from=35\n```\n\nSteps are idempotent; running one again is safe."},
     {"id": "default-403", "q": "Opening the server's IP address in a browser shows 403 Forbidden", "fixed": "0.1.1",
      "a": "The folder holding NonePanel's default pages was created with the wrong permissions (0700). To fix it:\n\n```bash\nchmod 0755 /usr/share/nonepanel\n```\n\n0.1.1 creates it correctly, and the update fixes existing servers too."},
+    {"id": "panel-502-reboot", "q": "After a reboot the panel says \"502 — The panel is not responding\"", "fixed": "0.1.2",
+     "a": "With the Email component installed and no accounts on the server yet, the `/run/nonepanel-fpm` folder used by webmail wasn't created at boot, so the panel's PHP service (`php84-php-fpm`) couldn't start. Websites are not affected. To fix it:\n\n```bash\necho 'd /run/nonepanel-fpm 0755 root root -' > /etc/tmpfiles.d/nonepanel-fpm.conf\nsystemd-tmpfiles --create /etc/tmpfiles.d/nonepanel-fpm.conf\nrestorecon -R /run/nonepanel-fpm\nsystemctl restart php84-php-fpm\n```\n\nThis line recreates the folder at every boot. From 0.1.2 installation and updates do it themselves, and the panel's PHP service also creates the folder before it starts."},
     {"id": "resume-install", "q": "The installation stopped halfway; do I have to start over?", "fixed": "",
      "a": "No. Installation steps can be re-run. Find the failing step in the log (`/var/log/nonepanel/install-*.log`) and continue from it:\n\n```bash\ncd /usr/local/src/nonepanel-*/ && ./installer/install.sh --from=<step>\n```\n\nAt the end, `bash installer/verify.sh` runs the install check; you should see \"0 problems\"."},
     {"id": "verify-ssh-warning", "q": "The install check warns that SSH root password login is enabled", "fixed": "",
@@ -141,7 +153,9 @@
     {"id": "ip-assign-ssl-error", "q": "After assigning an IP to an account, the site shows \"SSL_ERROR_UNRECOGNIZED_NAME_ALERT\"", "fixed": "0.1.1",
      "a": "With a dedicated IP the site is served only on the new IP and the DNS records are updated automatically. If your computer or ISP still caches the old IP, the browser goes to the old address. It fixes itself when the record's TTL (usually 1 hour) expires. To try now, run:\n\n```bash\nipconfig /flushdns\n```\n\nand restart the browser.\n\nFrom 0.1.1 the site **keeps answering on the old IP for 2 hours** after the change, so visitors whose cache still has the old address see the site too."},
     {"id": "ssl-fails", "q": "A Let's Encrypt certificate can't be issued", "fixed": "",
-     "a": "The domain (and its www) must point to this server's IP and port 80 must be reachable from outside. Check with `dig +short example.com @8.8.8.8`. If DNS just changed, wait for it to spread. Many attempts for the same domain in a short time can hit Let's Encrypt's rate limits; the error message says so. From 0.1.1, with **AutoSSL** on, the certificate is issued automatically as soon as the domain points to this server; Let's Encrypt isn't contacted before DNS propagates, so no rate limit is wasted."}
+     "a": "The domain (and its www) must point to this server's IP and port 80 must be reachable from outside. Check with `dig +short example.com @8.8.8.8`. If DNS just changed, wait for it to spread. Many attempts for the same domain in a short time can hit Let's Encrypt's rate limits; the error message says so. From 0.1.1, with **AutoSSL** on, the certificate is issued automatically as soon as the domain points to this server; Let's Encrypt isn't contacted before DNS propagates, so no rate limit is wasted."},
+    {"id": "ftp-cert-prompt", "q": "The FTP client (FileZilla) shows a certificate warning when connecting", "fixed": "0.1.2",
+     "a": "Since 0.1.2 FTPS uses the SSL certificate of the domain you connect to: if the domain has a certificate there's no warning. Without one (or when you connect by IP) the server's own certificate is used; choose \"Always trust this certificate\" the first time, or connect with the server name."}
    ]},
    {"id": "apps", "icon": "code", "title": "App installer", "items": [
     {"id": "install-disabled", "q": "An application's \"Install\" button is disabled", "fixed": "",
@@ -151,7 +165,13 @@
     {"id": "prestashop-8", "q": "Why is PrestaShop 8.2 installed instead of 9?", "fixed": "",
      "a": "NonePanel only installs packages whose checksum (sha256) can be verified. PrestaShop 9 is distributed only from prestashop.com without a published checksum; the latest maintained branch published on GitHub with checksums is 8.2."},
     {"id": "no-one-click-update", "q": "Why don't OpenCart, PrestaShop and Laravel update with one click?", "fixed": "",
-     "a": "These applications have no reliable command-line updater, and a bad update can break a store. NonePanel tells you about the new version; update from the application's own admin panel after taking a backup."}
+     "a": "These applications have no reliable command-line updater, and a bad update can break a store. NonePanel tells you about the new version; update from the application's own admin panel after taking a backup."},
+    {"id": "wp-cli-phar", "q": "WordPress installation stops with \"Could not open input file: …/wp-cli.phar\"", "fixed": "0.1.2",
+     "a": "The WP-CLI component's folder was created readable by root only, so the account user couldn't read the file. Fixed in 0.1.2. On an older version:\n\n```bash\nchmod 755 /usr/local/share/wp-cli\n```\n\nThen start the installation again."},
+    {"id": "drupal-php", "q": "Drupal installation stops with a PHP version or Drush error", "fixed": "0.1.2",
+     "a": "If the newest Drupal needs a newer PHP than the account has (Drupal 12 → PHP 8.5), the newest version that runs on that PHP (Drupal 11) is now installed, and Drush is pinned to a compatible version. On an older version, raise the account's PHP or update NonePanel."},
+    {"id": "quota-quarantine", "q": "I removed an app but the account's disk or file quota still looks full", "fixed": "0.1.2",
+     "a": "Removed apps and deleted files are kept in quarantine for a while. Before 0.1.2 quarantined files counted toward the account's quota; now they don't (they are owned by root and handed back to the account on restore). On an older version, free the space by deleting that account's entries under **Security → Quarantine**."}
    ]},
    {"id": "updates", "icon": "refresh", "title": "Updates", "items": [
     {"id": "panel-update", "q": "How do NonePanel updates arrive?", "fixed": "",

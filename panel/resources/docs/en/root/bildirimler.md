@@ -50,7 +50,7 @@ An SMTP server is needed to receive notifications by email. Notifications go to 
 Subject, text and look of notification emails. All emails share one design.
 
 - **Template language:** Turkish and English templates are edited separately. Each recipient gets email in their own language.
-- **Templates:** Admin notification, Customer: expiring, Admin: login from a new device, Customer: login from a new device, Customer: reply to support ticket, Test email. Edited templates are labelled **edited**. Each template shows **To** whom it goes.
+- **Templates:** Admin notification, Customer: expiring, Admin: login from a new device, Customer: login from a new device, Customer: reply to support ticket, Customer: account details (welcome email), Test email. Edited templates are labelled **edited**. Each template shows **To** whom it goes.
 - **Subject** (one line), **Text** (plain text; a blank line starts a new paragraph; HTML can't be used, the design is applied automatically), **Button text** (if empty no button is shown).
 - **Variables:** click to insert at the cursor, e.g. `{alan_adi}`, `{kalan}`, `{bitis_tarihi}`, `{mesaj}`, `{sunucu}`, `{tarih}`. If you type a variable the template doesn't have, you get a warning when saving.
 - **Shared appearance** (all templates): **Brand name**, **Accent color** (#RRGGBB), **Footer** (`{sunucu}` and `{tarih}` can be used), **Show the server name in the header**.

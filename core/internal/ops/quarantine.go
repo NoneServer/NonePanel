@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -220,6 +221,11 @@ func StartHousekeeping(ctx context.Context) {
 				return
 			case <-t.C:
 			}
+			acctMu.Lock()
+			if n := qDisownAll(); n > 0 {
+				log.Printf("karantina: %d öğenin sahipliği root'a çevrildi (hesap kotasından düşmesin)", n)
+			}
+			acctMu.Unlock()
 			if retentionDays() > 0 {
 				acctMu.Lock()
 				d, f := purge(ctx, nil, true)
@@ -244,5 +250,44 @@ func moveDirToQuarantine(path, name string) (string, error) {
 	if err := os.Rename(path, dst); err != nil {
 		return "", err
 	}
+	qDisown(dst)
 	return dst, nil
+}
+
+// qDisown karantinadaki öğenin sahipliğini root'a çevirir: dosyalar hesabın disk ve dosya sayısı kotasından düşmez
+// (müşteri karantinayı temizleyemez), uid ileride başka hesaba verilirse eski dosyalara erişilemez. Geri
+// yüklemede (restoreQDir) sahiplik yeniden hesaba verilir.
+func qDisown(path string) {
+	_ = filepath.WalkDir(path, func(p string, d fs.DirEntry, err error) error {
+		if err == nil {
+			_ = os.Lchown(p, 0, 0)
+		}
+		return nil
+	})
+}
+
+// qDisownAll eski sürümlerin hesaba ait bıraktığı karantina öğelerini root'a çevirir (yalnızca kökü root olmayanlar)
+func qDisownAll() int {
+	n := 0
+	var walk func(dir string, depth int)
+	walk = func(dir string, depth int) {
+		entries, _ := os.ReadDir(dir)
+		for _, e := range entries {
+			p := filepath.Join(dir, e.Name())
+			if depth == 0 && e.IsDir() && (e.Name() == "domains" || e.Name() == "files") {
+				walk(p, 1)
+				continue
+			}
+			fi, err := os.Lstat(p)
+			if err != nil {
+				continue
+			}
+			if st, ok := fi.Sys().(*syscall.Stat_t); ok && (st.Uid != 0 || st.Gid != 0) {
+				qDisown(p)
+				n++
+			}
+		}
+	}
+	walk(quarantineDir, 0)
+	return n
 }

@@ -1021,3 +1021,4 @@
 1020	invalid MX record: %s (priority and server name, e.g. 10 mx.example.com)
 1021	provider must be google, microsoft, other or none
 1022	external provider
+1023	%s: no stable version installable with PHP %s

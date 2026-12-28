@@ -9,7 +9,7 @@ log() { printf '[accounts] %s\n' "$*"; }
 log "paketler (acl)"
 dnf -y -q install acl nftables policycoreutils-python-utils >/dev/null
 
-log "grup: nonepanel-users (kafesli SFTP)"
+log "grup: nonepanel-users (yalıtılmış SFTP)"
 getent group nonepanel-users >/dev/null || groupadd -r nonepanel-users
 # SFTP erişimi kapatılan hesaplar (Hesap özellikleri → SFTP)
 getent group nonepanel-nosftp >/dev/null || groupadd -r nonepanel-nosftp
@@ -27,6 +27,19 @@ setsebool -P httpd_enable_homedirs on
 # denetimi hesap bazlı nftables kurallarıdır (karar #47); SELinux burada port ayrımı yapmaz.
 setsebool -P httpd_can_network_connect on
 semanage fcontext -l -C | grep -q '^/run/nonepanel-fpm' || semanage fcontext -a -t httpd_var_run_t '/run/nonepanel-fpm(/.*)?'
+# /run her açılışta boşalır: hesap birimleri kendi alt klasörlerini açar ama üst klasör hesap yokken de
+# olmalı (webmail havuzu soketi burada; yoksa panelin PHP servisi açılışta başlamaz → 502)
+echo 'd /run/nonepanel-fpm 0755 root root -' > /etc/tmpfiles.d/nonepanel-fpm.conf
+systemd-tmpfiles --create /etc/tmpfiles.d/nonepanel-fpm.conf
+restorecon -R /run/nonepanel-fpm 2>/dev/null || true
+# ikinci güvence: panelin PHP servisi başlamadan klasörü kendisi açar (tmpfiles satırı silinse de panel düşmesin)
+install -d -m 0755 /etc/systemd/system/php84-php-fpm.service.d
+cat > /etc/systemd/system/php84-php-fpm.service.d/nonepanel-rundir.conf <<'U'
+[Service]
+ExecStartPre=/usr/bin/install -d -m 0755 /run/nonepanel-fpm
+ExecStartPre=-/usr/sbin/restorecon /run/nonepanel-fpm
+U
+systemctl daemon-reload
 
 log "systemd: hesap PHP-FPM şablonu"
 cat > /etc/systemd/system/nonepanel-accounts.target <<'U'
@@ -138,7 +151,7 @@ include /etc/nginx/nonepanel/vhosts/*.conf;
 N
 nginx -t -q && systemctl reload nginx
 
-log "sshd: kafesli SFTP"
+log "sshd: yalıtılmış SFTP"
 cat > /etc/ssh/sshd_config.d/60-nonepanel.conf <<'S'
 # NonePanel: barındırma hesapları yalnızca kafesli SFTP (katman 5). Shell, tünel, yönlendirme yok.
 # SFTP erişimi kapatılan hesaplar tamamen reddedilir.

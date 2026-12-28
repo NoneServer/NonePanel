@@ -18,7 +18,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io/fs"
 	"log"
 	"net/netip"
 	"os"
@@ -1146,12 +1145,7 @@ func accountDelete(rctx context.Context, raw json.RawMessage) (any, *Error) {
 				note(errf("karantinaya taşınamadı: %w", err))
 				moved = ""
 			} else {
-				_ = filepath.WalkDir(moved, func(path string, d fs.DirEntry, err error) error {
-					if err == nil {
-						_ = os.Lchown(path, 0, 0)
-					}
-					return nil
-				})
+				qDisown(moved)
 				_ = run(ctx, "/usr/bin/setfacl", "-b", moved)
 			}
 		}

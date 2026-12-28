@@ -14,7 +14,7 @@ If the FTP server isn't installed, install **FTP server** from [Components](serv
 - **FTPS only (recommended):** the password and files always travel encrypted.
 - **FTP + FTPS:** for old programs that don't support encryption. With plain FTP the password and files cross the network unencrypted; someone on the same network can see them.
 
-The page shows the connection details: **Server**, **Port** (21), **Encryption**, **Passive ports**. In FileZilla: Encryption "Require explicit FTP over TLS", transfer mode "Passive". You may be asked to accept the certificate on first connection.
+The page shows the connection details: **Server**, **Port** (21), **Encryption**, **Passive ports**. In FileZilla: Encryption "Require explicit FTP over TLS", transfer mode "Passive". The server shown is the account's **domain** (it must point to this server). If the domain has an SSL certificate (SSL page), the FTP connection uses that certificate too and there's no prompt. Without one you're asked to accept the certificate the first time ("Always trust this certificate"); to avoid the prompt, connect with the server name shown on the page.
 
 ## FTP accounts
 

@@ -3,6 +3,38 @@
 Sürümler [anlamsal sürümleme](https://semver.org/lang/tr/) ile numaralanır. Panel, yeni sürümü ve bu notları
 Güncellemeler sayfasında gösterir.
 
+## 0.1.2 — 2026-12-28
+
+**Yeni**
+- Kurulum ekranı yenilendi: sorular başta sorulur (kurulacak bileşenler, ad sunucuları, panel yöneticisi), sonra kurulum soru sormadan biter. Her adım tek satır, dönen işaret ve süreyle; ayrıntılar günlüğe, hata olursa son satırlar ekrana.
+- Kurulumda bileşen seçimi: e-posta, FTP ve web güvenlik duvarı varsayılan olarak işaretli; ClamAV, PostgreSQL, Apache uyumluluk modu, ek Python sürümleri, ImageMagick, WP-CLI isteğe bağlı.
+- Kurulumda ad sunucuları: sunucu adının alan adı bölgesi açılır; sunucu adı, ns1 ve ns2 sunucuyu gösterir.
+- Kurulum sonu özeti (ekranda ve /root/nonepanel-kurulum.txt): panel adresleri, yönetici, bileşenler, MySQL root'un nasıl kullanıldığı, DNS'te yapılacaklar (glue, ad sunucuları, A kaydı, ters DNS) ve ilk adımlar.
+- SSH giriş ekranı: root ile SSH'tan girince sürüm, güncelleme uyarısı, panel adresleri, servisler, disk, bellek ve hesap sayısı.
+- Kurulum kılavuzu: AlmaLinux 10 kurulumu ve disk boyutuna göre bölümleme tablosu; DNS bölümü yeniden yazıldı.
+- Menünün altında noneserver.com bağlantısı.
+- Hesap açılınca bilgiler indirilebilir (.txt) ya da müşteriye e-postayla gönderilebilir (yeni şablon: "Müşteri: hesap bilgileri"). Müşteriye verilen sunucu ve panel adresi, panelin sertifikalı adıdır.
+- Uygulama kurulunca yönetim paneli adresi, yönetici adı ve parolası günlük penceresinde bir kez gösterilir.
+- Drupal ve Laravel'in en yeni sürümü hesabın PHP'sinden yenisini istiyorsa (Drupal 12 → PHP 8.5) o PHP'yle çalışan en yeni sürüm kurulur.
+- FTP bilgilerinde sunucu olarak hesabın kendi alan adı gösterilir (sunucunun adı, sertifika uyarısız ikinci seçenek olarak yazar).
+- Müşteri panelinde destek talebinin "yeni yanıt" işareti, yanıt okununca söner (talebin kapanması beklenmez).
+- Kurulumda dil seçimi (Türkçe / English): kurulum ekranı, özet ve doğrulama seçilen dilde; panelin varsayılan dili de bu olur. `--lang=tr|en` ile sormadan seçilir.
+- Yeni hesapta "Hesap bilgilerini bu adrese e-postayla gönder" seçeneği (varsayılan açık): hesap açılınca bilgiler müşteriye kendiliğinden gider.
+- FTPS alan adı sertifikası (SNI): müşteri FTP istemcisinde kendi alan adını yazınca o alan adının SSL sertifikası sunulur, sertifika uyarısı çıkmaz. Sertifikası olmayan adlarda sunucunun sertifikası kullanılır.
+- Karantinadaki dosyalar artık hesabın disk ve dosya kotasına sayılmaz (root'a geçer; geri yüklenince hesaba döner). Eski karantina kayıtları da kendiliğinden geçirilir.
+
+**Düzeltmeler**
+- E-posta bileşeni kurulu ve henüz hesap yokken yeniden başlatılan sunucuda panel 502 veriyordu (webmail soketinin klasörü açılışta oluşmuyordu).
+- Sunucu adı DNS'te henüz çözülmüyorsa kurulum her adımda 15–20 saniye bekliyordu; sunucunun adı /etc/hosts'a yazılır.
+- Kurulum günlüğüne parola ekranının kodları karışıyordu.
+- Kurulum paketindeki dosyalar root yerine başka bir kullanıcıya ait görünüyordu.
+- WordPress ve WooCommerce kurulumu "Could not open input file: …/wp-cli.phar" hatasıyla duruyordu (WP-CLI klasörü yalnızca root'a açıktı).
+- Drupal kurulumu Drush 15'in değişen giriş dosyası yüzünden duruyordu.
+- Genel bakışta ad sunucuları ayarlı olsa da "Ayarlanmadı" yazıyordu.
+- PrestaShop kurulum günlüğünde zararsız PHP uyarıları görünüyordu.
+- E-posta şablonlarında bazı şablonların önizlemesi açılmıyordu.
+- Yeni hesap ekranında "Kafes kuruluyor" gibi anlaşılmayan ifadeler düzeltildi.
+
 ## 0.1.1 — 2026-12-25
 
 **Yeni**

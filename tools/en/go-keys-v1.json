@@ -1021,5 +1021,6 @@
  "en az bir MX kaydı gir (ör. 10 mx.saglayici.com)",
  "geçersiz MX kaydı: %s (öncelik ve sunucu adı, ör. 10 mx.ornek.com)",
  "sağlayıcı google, microsoft, other ya da none olmalı",
- "dış sağlayıcı"
+ "dış sağlayıcı",
+ "%s: PHP %s ile kurulabilen kararlı sürüm yok"
 ]

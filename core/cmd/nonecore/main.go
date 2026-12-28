@@ -96,6 +96,7 @@ func serve(args []string) {
 		log.Printf("UYARI: hesap ağ kuralları yüklenemedi: %v", err)
 	}
 	ops.StartRenewer(ctx)
+	ops.StartFTPSNI(ctx) // FTPS alan adı sertifikası
 	ops.StartAutoSSL(ctx)
 	ops.StartIPGrace(ctx)
 	ops.StartMetrics(ctx) // izleme geçmişi (#123)

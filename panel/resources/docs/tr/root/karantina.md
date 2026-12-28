@@ -7,6 +7,8 @@ summary: Silinen hesapların dosyaları, veritabanı yedekleri ve kaldırılan k
 ---
 Silinen hesapların dosyaları, silinmeden önce alınan veritabanı yedekleri, kaldırılan alan adı klasörleri ve tutarlılık denetiminin kaldırdığı dosyalar burada bekler. Yalnızca root erişebilir.
 
+Karantinadaki dosyaların sahibi root'tur: hesabın disk ve dosya sayısı kotasından düşmez, müşteri bunları göremez ve silemez. Geri yüklenince sahiplik yeniden hesaba geçer.
+
 Her öğede tür (**Silinen hesabın dosyaları**, **Veritabanı yedeği**, **Kaldırılan alan adı klasörü**, **Kaldırılan dosya**), boyut, tarih ve ne zaman silineceği yazar.
 
 ## Saklama süresi

@@ -5,7 +5,7 @@ order: 20
 routes: accounts.index, accounts.create
 summary: Hesap açma, düzenleme, süre, askıya alma, SFTP parolası, müşteri paneline giriş ve silme.
 ---
-Her barındırma hesabı bir müşterinin (ya da bir sitenin) alanıdır. Her hesap **kendi kafesinde** çalışır: ayrı bir Linux kullanıcısı, kendi PHP-FPM süreci, kaynak sınırları ve kısıtlı ağ erişimi vardır. Hesaplar birbirini göremez ve sistemi etkileyemez.
+Her barındırma hesabı bir müşterinin (ya da bir sitenin) alanıdır. Her hesap **yalıtılmış** çalışır: ayrı bir Linux kullanıcısı, kendi PHP-FPM süreci, kaynak sınırları ve kısıtlı ağ erişimi vardır. Hesaplar birbirini göremez ve sistemi etkileyemez.
 
 ## Hesap listesi
 
@@ -41,15 +41,16 @@ Bitiş tarihine tıklarsan **süreyi uzatma** penceresi açılır: yeni tarih se
 7. **IP adresi:** **Ana IP (paylaşımlı)** ya da boştaki **özel** bir IP ([IP adresleri](ip-adresleri)).
 8. **SFTP parolası:** otomatik üretilir; göster/gizle ve **Yeni parola üret** düğmeleri var. Panel saklamaz, hesap oluşunca bir kez gösterilir; kaydet.
 9. **Kullanım süresi** (isteğe bağlı): **Bitiş tarihi**, **Süre dolunca** (*Askıya al* ya da *Yalnızca uyar*) ve **Tolerans (gün)**: bitişten sonra askıya almadan önce beklenecek gün. Bitişe 15, 7, 3 ve 1 gün kala bildirim gelir.
-10. **Hesabı oluştur**'a bas. "Kafes kuruluyor…" sürer; bitince parolayla birlikte özet çıkar. **Bir hesap daha** ya da **Hesaplara git**.
+10. **Hesap bilgilerini bu adrese e-postayla gönder** (4. adımdaki e-postanın altında; panelin e-posta gönderimi ayarlıysa görünür, varsayılan açık): hesap açılınca alan adı, kullanıcı adı, SFTP parolası ve panel adresi müşteriye "Müşteri: hesap bilgileri" şablonuyla gider ([E-posta şablonları](bildirimler)).
+11. **Hesabı oluştur**'a bas. "Hesap oluşturuluyor…" sürer; bitince parolayla birlikte özet çıkar. Özetteki **Bilgileri müşteriye ilet** kutusundan bilgileri **.txt olarak indirebilir** ya da istediğin adrese **e-postayla gönderebilirsin**. **Bir hesap daha** ya da **Hesaplara git**.
 
-Hesap oluşunca kurulan kafes:
+Hesabın yalıtımı:
 
 - **Dosya:** ayrı Linux kullanıcısı; diğer hesaplar dizinini göremez.
 - **Süreç:** kendi PHP-FPM'i, sistem salt okunur, `/tmp` hesaba özel.
 - **Kaynak:** CPU, RAM, işlem ve disk kotası.
 - **Ağ:** dışarıya yalnızca web ve DNS; doğrudan e-posta (25) kapalı. Paket özellikleriyle açılabilir ([Özellikler](ozellikler)).
-- **Erişim:** yalnızca kafesli SFTP, kabuk (shell) yok. Web terminali istenirse özellikten açılır.
+- **Erişim:** yalnızca kendi klasörüne kapalı SFTP, kabuk (shell) yok. Web terminali istenirse özellikten açılır.
 
 Yeni sitenin kök klasörüne NonePanel'in "site hazır" sayfası konur; müşteri kendi dosyalarını yükleyince yerini alır. Alan adı bu sunucuyu gösteriyorsa SSL sertifikası [otomatik SSL](ssl) ile birkaç dakika içinde gelir.
 

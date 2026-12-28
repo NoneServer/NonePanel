@@ -18,10 +18,25 @@
                 <x-copy-field label="Port" value="22" />
                 <x-copy-field label="Kullanıcı" :value="$created['username']" />
                 <x-copy-field label="Parola" :value="$created['password']" />
-                <x-copy-field label="Müşteri paneli" :value="\App\Support\Panel::userUrl()" />
+                <x-copy-field label="Müşteri paneli" :value="\App\Support\Panel::userPublicUrl()" />
             </div>
             <div class="mt-4 rounded-xl p-3.5 text-[13px]" style="background:var(--info-soft);color:var(--text)">
                 {!! \App\Support\Locale::html('Dosyaları :dir klasörüne yükle. Alan adı bu sunucuyu gösterdiğinde (DNS kaydı ya da nameserver) SSL sertifikası otomatik alınır; durumunu Alan adları → SSL sayfasında görebilirsin.', ['dir' => '<span class="font-mono">public_html</span>']) !!}
+            </div>
+            <div class="mt-4 rounded-xl border p-3.5" style="border-color:var(--border)">
+                <div class="text-[13px] font-semibold">{{ __('Bilgileri müşteriye ilet') }}</div>
+                @if (! empty($created['mailed']))<p class="mt-1 text-[12px] font-semibold" style="color:var(--success)">{{ __('Hesap bilgileri :to adresine gönderildi.', ['to' => $created['mailed']]) }}</p>@endif
+                <p class="mt-0.5 text-[12px] np-muted">{{ __('Parola bu ekrandan çıkınca bir daha gösterilmez. İndir ya da e-postayla gönder; e-posta Bildirimler → E-posta şablonları\'ndaki "Müşteri: hesap bilgileri" şablonuyla gider.') }}</p>
+                <form wire:submit="sendInfo" class="mt-3 flex flex-wrap items-start gap-2">
+                    <div class="min-w-[220px] flex-1">
+                        <input type="email" wire:model="sendTo" class="np-input w-full" placeholder="{{ __('musteri@ornek.com') }}" aria-label="{{ __('Gönderilecek e-posta') }}">
+                        @error('sendTo')<p class="mt-1 text-[12px]" style="color:var(--danger)">{{ $message }}</p>@enderror
+                    </div>
+                    <button type="submit" class="np-btn inline-flex items-center gap-2" wire:loading.attr="disabled" wire:target="sendInfo">
+                        <x-icon name="mail" :size="16" /><span wire:loading.remove wire:target="sendInfo">{{ __('E-postayla gönder') }}</span><span wire:loading wire:target="sendInfo">{{ __('Gönderiliyor…') }}</span>
+                    </button>
+                    <button type="button" wire:click="downloadInfo" class="np-btn inline-flex items-center gap-2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19h14"/></svg>{{ __('İndir (.txt)') }}</button>
+                </form>
             </div>
             <div class="mt-6 flex flex-wrap justify-end gap-2.5">
                 <button type="button" wire:click="another" class="np-btn">{{ __('Bir hesap daha') }}</button>
@@ -51,6 +66,11 @@
                     <label for="email" class="text-[13px] font-semibold">{{ __('E-posta') }} <span class="font-normal np-muted">{{ __('(isteğe bağlı)') }}</span></label>
                     <input id="email" type="email" wire:model.blur="email" class="np-input" placeholder="{{ __('musteri@ornek.com') }}" autocomplete="off">
                     @error('email')<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@else<p class="text-[12px] np-muted">{{ __('Bildirimler için (kota dolması, SSL yenileme).') }}</p>@enderror
+                    @if ($mailReady)
+                        <label class="mt-1 flex items-center gap-2 text-[13px]"><input type="checkbox" wire:model="welcome" class="h-4 w-4"> {{ __('Hesap bilgilerini bu adrese e-postayla gönder') }}</label>
+                    @else
+                        <p class="text-[12px] np-muted">{{ __('Hesap bilgilerini e-postayla göndermek için önce Bildirimler → E-posta ayarlarını yap.') }}</p>
+                    @endif
                 </div>
             </div>
 
@@ -158,7 +178,7 @@
             <div class="flex justify-end border-t pt-5" style="border-color:var(--border)">
                 <button type="submit" wire:loading.attr="disabled" class="np-btn np-btn-primary inline-flex h-[50px] items-center gap-2 px-6 text-base" @disabled(! $phpVersions)>
                     <span wire:loading.remove wire:target="save" class="inline-flex items-center gap-2"><x-icon name="plus" :size="18" />{{ __('Hesabı oluştur') }}</span>
-                    <span wire:loading wire:target="save">{{ __('Kafes kuruluyor…') }}</span>
+                    <span wire:loading wire:target="save">{{ __('Hesap oluşturuluyor…') }}</span>
                 </button>
             </div>
         </section>
@@ -177,14 +197,14 @@
             </section>
             @endif
             <section class="np-card">
-                <h2 class="flex items-center gap-2 text-lg font-bold"><span style="color:var(--success)"><x-icon name="shield" :size="20" /></span>{{ __('Kurulacak kafes') }}</h2>
+                <h2 class="flex items-center gap-2 text-lg font-bold"><span style="color:var(--success)"><x-icon name="shield" :size="20" /></span>{{ __('Hesabın yalıtımı') }}</h2>
                 <ul class="mt-3 flex flex-col gap-2.5 text-[13px]">
                     @foreach ([
                         [__('Dosya'), __('Ayrı Linux kullanıcısı; diğer hesaplar dizinini göremez')],
                         [__('Süreç'), __('Kendi PHP-FPM\'i, sistem salt okunur, /tmp hesaba özel')],
                         [__('Kaynak'), __('CPU, RAM, işlem ve disk kotası')],
                         [__('Ağ'), __('Dışarıya yalnızca web ve DNS; doğrudan e-posta (25) kapalı')],
-                        [__('Erişim'), __('Yalnızca kafesli SFTP, shell yok')],
+                        [__('Erişim'), __('Yalnızca kendi klasörüne kapalı SFTP; kabuk yok')],
                     ] as [$k, $v])
                         <li class="flex gap-2.5"><span class="mt-0.5 flex-none" style="color:var(--success)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span><strong>{{ $k }}:</strong> <span class="np-muted">{{ $v }}</span></span></li>
                     @endforeach

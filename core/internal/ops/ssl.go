@@ -506,7 +506,11 @@ func installCert(ctx context.Context, s *AccountState, domain, typ string, chain
 		return err
 	}
 	s.UpdatedAt = time.Now().UTC()
-	return saveState(*s)
+	if err := saveState(*s); err != nil {
+		return err
+	}
+	ftpSyncSNI()
+	return nil
 }
 
 func parseLeaf(chainPEM []byte) (*x509.Certificate, error) {
@@ -794,6 +798,7 @@ func sslRemove(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	} else {
 		_ = os.RemoveAll(dir)
 	}
+	ftpSyncSNI()
 	return map[string]any{"username": s.Username, "removed": true}, nil
 }
 

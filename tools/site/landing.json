@@ -46,7 +46,7 @@
    [
     "users",
     "Hesaplar ve paketler",
-    "Disk, RAM, CPU, işlem ve dosya sayısı sınırları; paketler ya da hesaba özel sınırlar; paket başına özellikler ve izinli PHP sürümleri; kullanım süresi ve otomatik askıya alma."
+    "Disk, RAM, CPU, işlem ve dosya sayısı sınırları; paketler ya da hesaba özel sınırlar; paket başına özellikler ve izinli PHP sürümleri; kullanım süresi ve otomatik askıya alma; hesap açılınca bilgiler müşteriye e-postayla gider."
    ],
    [
     "globe",
@@ -81,7 +81,7 @@
    [
     "terminal",
     "Dosyalar ve terminal",
-    "Dosya yöneticisi, web terminali, zamanlanmış görevler ve şifreli FTP. Hepsi hesabın kendi kafesinde çalışır."
+    "Dosya yöneticisi, web terminali, zamanlanmış görevler ve şifreli FTP (müşteri kendi alan adıyla, o alan adının sertifikasıyla bağlanır). Hepsi hesabın kendi kafesinde çalışır."
    ],
    [
     "activity",
@@ -157,7 +157,7 @@
   "lang_h": "Türkçe ve İngilizce",
   "lang_p": "Arayüz, bildirimler ve kılavuz iki dilde. Her kullanıcı kendi dilini seçer; paket adları gibi müşteriye görünen alanlar da iki dilli.",
   "start_h": "Tek komutla kurulum",
-  "start_p": "Kurulum betiği önce sunucunu denetler, eksik bir şey varsa ne yapman gerektiğini yazıp hiçbir şeyi değiştirmeden durur. Sürüm paketinin imzası tutmazsa kurulum başlamaz.",
+  "start_p": "Kurulum betiği önce sunucunu denetler, eksik bir şey varsa ne yapman gerektiğini yazıp hiçbir şeyi değiştirmeden durur. Kurulum ekranı Türkçe ya da İngilizce. Sürüm paketinin imzası tutmazsa kurulum başlamaz.",
   "start_btn": "Kurulum rehberi",
   "req": [
    [
@@ -256,7 +256,7 @@
    [
     "users",
     "Accounts and packages",
-    "Disk, RAM, CPU, process and file-count limits; packages or account-specific limits; per-package features and allowed PHP versions; billing periods and automatic suspension."
+    "Disk, RAM, CPU, process and file-count limits; packages or account-specific limits; per-package features and allowed PHP versions; billing periods and automatic suspension; account details are emailed to the customer on creation."
    ],
    [
     "globe",
@@ -291,7 +291,7 @@
    [
     "terminal",
     "Files and terminal",
-    "File manager, web terminal, cron jobs and encrypted FTP. All of them run inside the account's own cage."
+    "File manager, web terminal, cron jobs and encrypted FTP (customers connect with their own domain and its certificate). All of them run inside the account's own cage."
    ],
    [
     "activity",
@@ -367,7 +367,7 @@
   "lang_h": "English and Turkish",
   "lang_p": "The interface, notifications and guide come in both languages. Each user picks their own; customer-facing fields like package names can be bilingual too.",
   "start_h": "One-command install",
-  "start_p": "The installer checks your server first; if something is missing it tells you what to do and stops without changing anything. If the release signature does not match, nothing is installed.",
+  "start_p": "The installer checks your server first; if something is missing it tells you what to do and stops without changing anything. The installer speaks Turkish or English. If the release signature does not match, nothing is installed.",
   "start_btn": "Install guide",
   "req": [
    [

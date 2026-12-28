@@ -176,13 +176,24 @@
         </div>
     @elseif ($modal === 'log')
         @php $la = $this->app($target); @endphp
-        <div class="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-start sm:pt-[6vh]" style="background:var(--scrim)" x-data x-on:keydown.escape.window="$wire.set('modal', null)" wire:key="m-l" @if ($logRunning) wire:poll.2s="refreshLog" @endif>
+        <div class="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-start sm:pt-[6vh]" style="background:var(--scrim)" x-data x-on:keydown.escape.window="$wire.closeLog()" wire:key="m-l" @if ($logRunning) wire:poll.2s="refreshLog" @endif>
             <div role="dialog" aria-modal="true" aria-labelledby="wl-title" class="np-rise flex w-full max-w-[860px] flex-col rounded-3xl border p-7" style="{{ $mstyle }}" x-trap.noscroll="true">
                 <div class="flex flex-wrap items-center gap-3">
                     <h2 id="wl-title" class="min-w-0 flex-1 text-xl font-bold">{{ __(':t · günlük', ['t' => $la['title'] ?? $target]) }}</h2>
                     <button type="button" wire:click="refreshLog" class="np-btn !px-2.5 !py-1.5" aria-label="{{ \App\Support\Locale::c('Yenile', 'liste') }}"><x-icon name="refresh" :size="15" /></button>
                 </div>
                 @if ($logRunning)<x-progress class="mt-4" :label="($la['action'] ?? '') === 'update' ? __('Güncelleniyor…') : __('Kuruluyor…')" />@endif
+                @if ($fresh && ($fresh['id'] ?? '') === $target && ($fresh['user'] ?? '') !== '' && ($la['admin'] ?? ''))
+                    <div class="mt-4 rounded-2xl border p-4" style="border-color:var(--border);background:var(--surface-2)">
+                        <div class="text-[13px] font-semibold">{{ __('Yönetici girişi') }}</div>
+                        <p class="mt-0.5 text-[12px] np-muted">{!! \App\Support\Locale::html('Parola :now gösteriliyor; kaydet. Unutursan uygulamanın kendi "parolamı unuttum" bağlantısını kullan.', ['now' => '<strong>'.e(__('yalnızca şimdi')).'</strong>']) !!}</p>
+                        <div class="mt-3 grid gap-3 sm:grid-cols-3">
+                            @if ($la['admin_url'] ?? '')<x-copy-field label="Yönetim paneli" :value="$la['admin_url']" />@endif
+                            @if (($la['app'] ?? '') === 'prestashop')<x-copy-field label="E-posta (giriş adı)" :value="$fresh['mail']" />@else<x-copy-field label="Kullanıcı" :value="$fresh['user']" />@endif
+                            <x-copy-field label="Parola" :value="$fresh['pass']" />
+                        </div>
+                    </div>
+                @endif
                 <pre x-data x-np-scroll-end class="mt-4 max-h-[60vh] min-h-[200px] overflow-auto whitespace-pre-wrap break-all rounded-2xl p-4 font-mono text-[12px] leading-[1.6]" style="background:var(--surface-2)">{{ count($logLines) ? implode("\n", $logLines) : __('Kayıt yok.') }}</pre>
                 @if (! $logRunning && $la && $la['status'] === 'ready' && $la['admin_url'])
                     <div class="mt-4 flex flex-wrap items-center gap-2 text-sm">
@@ -191,7 +202,7 @@
                         <a href="{{ $la['admin_url'] }}" target="_blank" rel="noopener" class="np-btn np-btn-primary !py-1.5 text-[13px]">{{ __('Yönetim paneli') }}<x-icon name="external" :size="14" /></a>
                     </div>
                 @endif
-                <div class="mt-5 flex justify-end"><button type="button" wire:click="$set('modal', null)" class="np-btn">{{ __('Kapat') }}</button></div>
+                <div class="mt-5 flex justify-end"><button type="button" wire:click="closeLog" class="np-btn">{{ __('Kapat') }}</button></div>
             </div>
         </div>
     @elseif (in_array($modal, ['remove', 'update'], true))

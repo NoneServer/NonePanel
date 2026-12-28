@@ -295,6 +295,10 @@ func wpcliInstall(ctx context.Context) error {
 	if err := os.MkdirAll(wpcliDir, 0o755); err != nil {
 		return err
 	}
+	// NoneCore 0077 umask'la çalışır: klasör 0700 kalırsa hesaplar (kafeste kendi kullanıcısıyla) phar'ı okuyamaz
+	if err := os.Chmod(wpcliDir, 0o755); err != nil {
+		return err
+	}
 	if err := writeFileAtomic(wpcliDir+"/wp-cli.phar", phar, 0o644); err != nil {
 		return err
 	}

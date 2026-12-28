@@ -631,7 +631,9 @@ func mailBoxDelete(ctx context.Context, raw json.RawMessage) (any, *Error) {
 	if fi, err := os.Lstat(dir); err == nil && fi.IsDir() {
 		q := filepath.Join(quarantineDir, fmt.Sprintf("%s-mail-%s-%s", st.Username, strings.ReplaceAll(addr, "@", "_at_"), time.Now().Format("20060102-150405")))
 		if err := os.MkdirAll(quarantineDir, 0o700); err == nil {
-			_ = os.Rename(dir, q)
+			if os.Rename(dir, q) == nil {
+				qDisown(q)
+			}
 		}
 	}
 	return map[string]any{"address": addr, "deleted": true}, nil
