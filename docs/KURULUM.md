@@ -3,7 +3,7 @@
 Bu belge NonePanel'i boş bir sunucuya kurmayı, ilk ayarları ve sorun gidermeyi anlatır.
 English: [INSTALL.md](INSTALL.md)
 
-> NonePanel şu an **0.x (geliştirme) sürümünde**. Müşteri barındırmadan önce bir deneme sunucusunda kur ve dene.
+> NonePanel düzenli güncellenen, açık kaynak bir projedir. Güncellemeler panelden tek tıkla ve imza doğrulamasıyla gelir; her güncellemeden önce geri dönüş noktası alınır. Bir sorun bulursan [GitHub](https://github.com/NoneServer/NonePanel/issues)'da bildirebilirsin.
 
 ## 1. Gereksinimler
 
@@ -154,14 +154,13 @@ Kurulum 5–15 dakika sürer (bağlantı hızına göre; WAF seçildiyse 5–10 
 
 | Adım | Ne yapar |
 |---|---|
-
 | Ön kontrol | Yukarıdaki gereksinimler |
 | NoneCore | Sunucu ajanı (root olarak yalnızca izinli işlemleri yapan servis) ve `nonepanel` komutu |
 | 10 | `/home` disk kotası |
 | 20 | Panel ile NoneCore arasındaki sertifikalar |
 | 30 | Web sunucusu (nginx), PHP, MariaDB, panel, güvenlik duvarı |
 | 35 | Panel kodu |
-| 40 | Hesap altyapısı (kafes, kaynak sınırları, SFTP) |
+| 40 | Hesap altyapısı (yalıtım, kaynak sınırları, SFTP) |
 | 45–65 | Zamanlanmış işler, SSL, phpMyAdmin, DNS (PowerDNS), yedekleme |
 | 68 | SSH giriş ekranı (aşağıda) |
 | 75 | Ad sunucuları ve sunucu adının DNS kaydı (seçildiyse) |

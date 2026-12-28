@@ -2012,6 +2012,10 @@ func waRemove(rctx context.Context, raw json.RawMessage) (any, *Error) {
 		_ = run(ctx, "/usr/sbin/restorecon", "-RF", filepath.Join(home, wa.Dir))
 	}
 	_ = os.RemoveAll(filepath.Join(home, ".app-backups", wa.ID))
+	// alan adının kökü boş kaldıysa "site hazır" sayfası geri konur (boş klasör 403 verirdi)
+	if wa.Path == "" {
+		waRestoreWelcome(ctx, s, wa.Host)
+	}
 	// 3. veritabanı (yedeği karantinaya alınır)
 	if !p.KeepDB && wa.DB != "" {
 		if dump, err := dumpDB(ctx, wa.DB); err != nil {
@@ -2024,6 +2028,26 @@ func waRemove(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	}
 	_ = os.Remove(waSecretPath(s.Username, wa.ID))
 	return map[string]any{"removed": wa.ID, "notes": notes}, nil
+}
+
+// waRestoreWelcome alan adının web kökü tamamen boşsa varsayılan karşılama sayfasını yazar
+func waRestoreWelcome(ctx context.Context, s AccountState, host string) {
+	for _, st := range s.sites() {
+		if st.Host != host {
+			continue
+		}
+		ents, err := os.ReadDir(st.Root)
+		if err != nil || len(ents) > 0 {
+			return
+		}
+		idx := filepath.Join(st.Root, "index.html")
+		if os.WriteFile(idx, []byte(welcomeFor(host)), 0o644) == nil {
+			_ = os.Chmod(idx, 0o644) // NoneCore'un umask'ı dar
+			_ = os.Chown(idx, s.UID, s.GID)
+			_ = run(ctx, "/usr/sbin/restorecon", "-F", idx)
+		}
+		return
+	}
 }
 
 func waLog(rctx context.Context, raw json.RawMessage) (any, *Error) {

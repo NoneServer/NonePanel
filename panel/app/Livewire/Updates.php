@@ -95,9 +95,20 @@ class Updates extends Component
 
     public function refresh(NoneCore $core): void
     {
-        @set_time_limit(200);
+        @set_time_limit(330);
         $this->load($core, true);
-        $this->dispatch('toast', type: 'ok', message: ($this->info['total'] ?? 0) ? __(':total güncelleme bekliyor.', ['total' => $this->info['total']]) : __('Sistem güncel.'));
+        // NonePanel sürümü de birlikte denetlenir (ayrı düğmeyi bulmak gerekmesin)
+        try {
+            $this->np = $core->call('panel.update.check', timeout: 120);
+            $this->npError = null;
+        } catch (NoneCoreException $e) {
+            $this->npError = $e->getMessage();
+        }
+        $msg = ($this->info['total'] ?? 0) ? __(':total güncelleme bekliyor.', ['total' => $this->info['total']]) : __('Sistem güncel.');
+        if (! empty($this->np['available'])) {
+            $msg .= ' '.__('NonePanel :v kurulabilir.', ['v' => $this->np['latest']['version'] ?? '']);
+        }
+        $this->dispatch('toast', type: 'ok', message: $msg);
     }
 
     /** iş sürerken 5 sn'de bir */

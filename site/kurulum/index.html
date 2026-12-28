@@ -34,7 +34,7 @@
     <h1>NonePanel kurulumu</h1>
     <article class="md"><p>Bu belge NonePanel'i boş bir sunucuya kurmayı, ilk ayarları ve sorun gidermeyi anlatır.</p>
 <blockquote class="note">
-<p>NonePanel şu an <strong>0.x (geliştirme) sürümünde</strong>. Müşteri barındırmadan önce bir deneme sunucusunda kur ve dene.</p>
+<p>NonePanel düzenli güncellenen, açık kaynak bir projedir. Güncellemeler panelden tek tıkla ve imza doğrulamasıyla gelir; her güncellemeden önce geri dönüş noktası alınır. Bir sorun bulursan <a href="https://github.com/NoneServer/NonePanel/issues" target="_blank" rel="noopener">GitHub</a>'da bildirebilirsin.</p>
 </blockquote>
 <h2 id="1-gereksinimler">1. Gereksinimler</h2>
 <div class="tbl"><table>
@@ -312,23 +312,55 @@ sh install.sh
 </thead>
 <tbody>
 <tr>
-<td></td>
-<td></td>
+<td>Ön kontrol</td>
+<td>Yukarıdaki gereksinimler</td>
+</tr>
+<tr>
+<td>NoneCore</td>
+<td>Sunucu ajanı (root olarak yalnızca izinli işlemleri yapan servis) ve <code>nonepanel</code> komutu</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>/home</code> disk kotası</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Panel ile NoneCore arasındaki sertifikalar</td>
+</tr>
+<tr>
+<td>30</td>
+<td>Web sunucusu (nginx), PHP, MariaDB, panel, güvenlik duvarı</td>
+</tr>
+<tr>
+<td>35</td>
+<td>Panel kodu</td>
+</tr>
+<tr>
+<td>40</td>
+<td>Hesap altyapısı (yalıtım, kaynak sınırları, SFTP)</td>
+</tr>
+<tr>
+<td>45–65</td>
+<td>Zamanlanmış işler, SSL, phpMyAdmin, DNS (PowerDNS), yedekleme</td>
+</tr>
+<tr>
+<td>68</td>
+<td>SSH giriş ekranı (aşağıda)</td>
+</tr>
+<tr>
+<td>75</td>
+<td>Ad sunucuları ve sunucu adının DNS kaydı (seçildiyse)</td>
+</tr>
+<tr>
+<td>80</td>
+<td>Seçilen bileşenler. Biri kurulamazsa kurulum durmaz; özette yazar, panelden yeniden denenir</td>
+</tr>
+<tr>
+<td>Doğrulama</td>
+<td>40'a yakın denetim; sorun varsa ✘ ile yazar</td>
 </tr>
 </tbody>
 </table></div>
-<p>| Ön kontrol | Yukarıdaki gereksinimler |
-| NoneCore | Sunucu ajanı (root olarak yalnızca izinli işlemleri yapan servis) ve <code>nonepanel</code> komutu |
-| 10 | <code>/home</code> disk kotası |
-| 20 | Panel ile NoneCore arasındaki sertifikalar |
-| 30 | Web sunucusu (nginx), PHP, MariaDB, panel, güvenlik duvarı |
-| 35 | Panel kodu |
-| 40 | Hesap altyapısı (kafes, kaynak sınırları, SFTP) |
-| 45–65 | Zamanlanmış işler, SSL, phpMyAdmin, DNS (PowerDNS), yedekleme |
-| 68 | SSH giriş ekranı (aşağıda) |
-| 75 | Ad sunucuları ve sunucu adının DNS kaydı (seçildiyse) |
-| 80 | Seçilen bileşenler. Biri kurulamazsa kurulum durmaz; özette yazar, panelden yeniden denenir |
-| Doğrulama | 40'a yakın denetim; sorun varsa ✘ ile yazar |</p>
 <h3 id="kurulum-sonu-ozeti">Kurulum sonu özeti</h3>
 <p>Kurulum bitince bir özet gösterir ve aynısını <code>/root/nonepanel-kurulum.txt</code> dosyasına yazar:</p>
 <ul>

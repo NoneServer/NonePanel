@@ -3,7 +3,7 @@
 This guide covers installing NonePanel on an empty server, the first settings and troubleshooting.
 Türkçe: [KURULUM.md](KURULUM.md)
 
-> NonePanel is currently **0.x (development)**. Install and try it on a test server before hosting customers.
+> NonePanel is an actively maintained open-source project. Updates arrive from the panel in one click with signature verification, and a rollback point is taken before every update. If you find a problem, report it on [GitHub](https://github.com/NoneServer/NonePanel/issues).
 
 ## 1. Requirements
 
