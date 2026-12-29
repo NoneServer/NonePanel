@@ -304,10 +304,51 @@ class Dashboard extends Component
             'clientIp' => request()->ip(),
             'user' => auth()->user(),
             'nameservers' => self::nameservers(),
+            'hostDns' => self::hostDns(),
+            'orbit' => [
+                'ok' => $this->error === null,
+                't' => $this->tick,
+                'cpu' => round((float) ($u['cpu_percent'] ?? 0)),
+                'rx' => round((float) ($this->net['rx_mbps'] ?? 0), 2),
+                'tx' => round((float) ($this->net['tx_mbps'] ?? 0), 2),
+                'svc' => $installed->map(fn ($s) => [
+                    'u' => $s['unit'], 'n' => __($s['title']), 'g' => $s['group'],
+                    's' => $s['state'] === 'active' ? 'on' : ($problem($s) ? 'off' : 'idle'),
+                    'm' => (int) ($s['memory_mb'] ?? 0),
+                    'd' => $s['state'] === 'active' ? self::duration((int) ($s['since_sec'] ?? 0)) : '',
+                ])->values()->all(),
+            ],
         ]);
     }
 
     /** DNS ayarlarındaki ad sunucuları (kaydedilmemişse NoneCore'un varsayılanı: ns1/ns2.<sunucunun alan adı>); 10 dk önbellek */
+    /** Sunucu adının DNS durumu (herkese açık çözücüyle; 10 dk önbellek) */
+    public static function hostDns(bool $fresh = false): array
+    {
+        if ($fresh) {
+            \Illuminate\Support\Facades\Cache::forget('np.dash.hostdns');
+        }
+
+        return \Illuminate\Support\Facades\Cache::remember('np.dash.hostdns', 600, fn () => rescue(fn () => app(NoneCore::class)->call('system.hostname.dns', timeout: 30), [], false));
+    }
+
+    public function fixHostDns(NoneCore $core): void
+    {
+        try {
+            $core->call('system.hostname.dns.fix', timeout: 60);
+            self::hostDns(true);
+            $this->toast('ok', __('Sunucu adının DNS kaydı eklendi. İnternette görünmesi birkaç dakika sürebilir.'));
+        } catch (\App\Services\NoneCoreException $e) {
+            $this->toast('error', $e->getMessage());
+        }
+    }
+
+    public function recheckHostDns(): void
+    {
+        $d = self::hostDns(true);
+        $this->toast(! empty($d['ok']) ? 'ok' : 'error', ! empty($d['ok']) ? __('Sunucu adı artık bu sunucuyu gösteriyor.') : __('Sunucu adı hâlâ bu sunucuyu göstermiyor.'));
+    }
+
     public static function nameservers(): array
     {
         return \Illuminate\Support\Facades\Cache::remember('np.dash.ns', 600, fn () => rescue(function () {

@@ -12,8 +12,8 @@
 <meta name="theme-color" content="#0E0D16">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=606ccef6">
-<script src="/assets/theme.js?v=606ccef6"></script>
+<link rel="stylesheet" href="/assets/site.css?v=de3ef2db">
+<script src="/assets/theme.js?v=de3ef2db"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -38,13 +38,22 @@
     <article class="md"><p>Google Drive and OneDrive require an "app registration" before a server can write files on a user's behalf. You do it once; after that you and your customers connect your own Google or Microsoft account with a code. Registration is free and takes about 10 minutes. Each card's state: <strong>Not set up</strong>, <strong>Ready</strong> or <strong>Invalid</strong>. <strong>Show guide</strong> opens the steps.</p>
 <h2 id="google-drive">Google Drive</h2>
 <ol>
-<li>Go to <a href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a> with your Google account. Create a <strong>New project</strong> from the project picker at the top (name: <code>NonePanel</code>).</li>
-<li>In the left menu <strong>APIs &amp; Services → Library</strong>; search for <strong>Google Drive API</strong> and <strong>Enable</strong>.</li>
-<li><strong>Google Auth Platform</strong> (formerly "OAuth consent screen") → <strong>Get started</strong>. App name <code>NonePanel Backup</code>, your own address as support email; audience <strong>External</strong>; contact email; accept the terms → <strong>Create</strong>.</li>
-<li><strong>Data Access</strong> → <strong>Add scopes</strong> → choose <code>.../auth/drive.file</code> from the list → <strong>Update</strong> → <strong>Save</strong>. This scope only allows files NonePanel creates itself; it doesn't need a Google review.</li>
-<li><strong>Audience</strong> → <strong>Publish app</strong> → <strong>Confirm</strong>. The status must be <strong>In production</strong>. Important: if it stays in "Testing", the connection breaks every 7 days.</li>
-<li><strong>Clients</strong> → <strong>Create client</strong>. Application type: <strong>TVs and Limited Input devices</strong>. Name: <code>NonePanel</code> → <strong>Create</strong>.</li>
-<li>Paste the <strong>Client ID</strong> and <strong>Client secret</strong> from the dialog into the panel → <strong>Save</strong>. The connection is tested automatically on save; <strong>Test</strong> tries again.</li>
+<li>Open <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">console.cloud.google.com</a>. In the project picker at the top choose <strong>New project</strong> → name <code>NonePanel</code> → <strong>Create</strong>. In every following step make sure this project is selected at the top.</li>
+<li>Open the <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a> page and press <strong>Enable</strong>.</li>
+<li><a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener">Google Auth Platform</a> → <strong>Get started</strong>. App name <code>NonePanel Yedekleme</code>, user support email your own address → Next. Audience: <strong>External</strong> → Next. Contact information: your email → Next. Accept the terms → <strong>Create</strong>.</li>
+<li><strong>Branding:</strong> the <a href="https://console.cloud.google.com/auth/branding" target="_blank" rel="noopener">Branding</a> page shows the name and support email; leave the logo, home page and privacy policy fields empty for now. Google shows the app name and logo on the consent screen only after <strong>brand verification</strong>; until then it's normal that no name appears there, and backups still work.</li>
+<li><strong>Data Access:</strong> <a href="https://console.cloud.google.com/auth/scopes" target="_blank" rel="noopener">Data Access</a> → <strong>Add or remove scopes</strong> → pick <code>.../auth/drive.file</code> → <strong>Update</strong> → <strong>Save</strong>. This scope only allows the files NonePanel itself creates and needs no Google review.</li>
+<li><strong>Audience:</strong> <a href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noopener">Audience</a> → <strong>Publish app</strong> → <strong>Confirm</strong>. The status must be <strong>In production</strong>. Important: if it stays in "Testing" the connection drops every 7 days.</li>
+<li><strong>Clients:</strong> <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">Clients</a> → <strong>Create client</strong>. Application type: <strong>TVs and Limited Input devices</strong>. Name: <code>NonePanel</code> → <strong>Create</strong>.</li>
+<li>Paste the <strong>Client ID</strong> and <strong>Client secret</strong> shown in the dialog into the panel → <strong>Save</strong>. The connection is tested automatically on save; <strong>Test</strong> tries again.</li>
+</ol>
+<h3 id="brand-verification-optional">Brand verification (optional)</h3>
+<p>To show your own name and logo on the consent screen:</p>
+<ol>
+<li>Have a public home page on your own domain and a privacy policy page on the same domain; the home page must link to the privacy page.</li>
+<li>Verify the domain in <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Google Search Console</a> (with the backup project's Google account).</li>
+<li>On the Branding page upload a logo; enter the <strong>App home page</strong> and <strong>Privacy policy</strong> links; add the domain under <strong>Authorized domains</strong> → <strong>Save</strong>.</li>
+<li>When Google finishes its checks, <strong>Publish branding</strong> appears on the Branding page; press it and your name and logo show on the consent screen. If issues are found you'll see them with <strong>View issues</strong> on the same page. The review can take a few days; backups keep working meanwhile.</li>
 </ol>
 <h2 id="onedrive-microsoft">OneDrive (Microsoft)</h2>
 <ol>
@@ -59,7 +68,7 @@
     <p class="src"><a href="https://github.com/NoneServer/NonePanel/blob/main/panel/resources/docs/en/root/uygulama-kayitlari.md" target="_blank" rel="noopener"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg>View this page on GitHub</a></p>
     <nav class="pn"><a class="prev" href="/en/guide/root/dis-hedefler/"><small>Previous</small>Remote backup (Google Drive / OneDrive)</a><a class="next" href="/en/guide/root/guvenlik-duvari/"><small>Next</small>Firewall, block list and allow list</a></nav>
   </main>
-  <aside class="toc"><div class="side-h">On this page</div><a href="#google-drive" class="l2">Google Drive</a><a href="#onedrive-microsoft" class="l2">OneDrive (Microsoft)</a><a href="#security" class="l2">Security</a></aside>
+  <aside class="toc"><div class="side-h">On this page</div><a href="#google-drive" class="l2">Google Drive</a><a href="#brand-verification-optional" class="l3">Brand verification (optional)</a><a href="#onedrive-microsoft" class="l2">OneDrive (Microsoft)</a><a href="#security" class="l2">Security</a></aside>
 </div>
 <footer class="foot">
   <div class="wrap foot-in">
@@ -71,6 +80,6 @@
     <p class="small">Open source under AGPL-3.0 · © NoneServer</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=606ccef6" defer></script>
+<script src="/assets/site.js?v=de3ef2db" defer></script>
 </body>
 </html>

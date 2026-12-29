@@ -1,0 +1,8 @@
+A live server card, a hostname DNS warning and fixes.
+
+• "Server is live" on the overview: services orbit the server; color is state, size is memory, speed is CPU load, moving dots are network traffic
+• A warning when the hostname doesn't point to this server in DNS, with one-click A record
+• New DNS zones get the hostname's record automatically
+• "Check now" on Updates also checks for a new NonePanel version
+• Google Drive setup guide rewritten (branding and brand verification)
+• Fix: removing an app from a domain's root left the site answering 403

@@ -1022,5 +1022,6 @@
  "geçersiz MX kaydı: %s (öncelik ve sunucu adı, ör. 10 mx.ornek.com)",
  "sağlayıcı google, microsoft, other ya da none olmalı",
  "dış sağlayıcı",
- "%s: PHP %s ile kurulabilen kararlı sürüm yok"
+ "%s: PHP %s ile kurulabilen kararlı sürüm yok",
+ "%s için bu sunucuda bir DNS bölgesi yok; kaydı alan adının DNS'inin yönetildiği yerde aç"
 ]

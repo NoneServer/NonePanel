@@ -369,6 +369,115 @@ document.addEventListener('alpine:init', () => {
         close() { this.pinned = false; this.open = false; },
     }));
 
+    // Genel bakış: servis yörüngesi (gerçek veri; data-state her yenilemede güncellenir)
+    // iç halka web+PHP, orta veritabanı/DNS/FTP/e-posta, dış sistem; dönüş = CPU, paket = ağ, boyut = bellek, dalga = başarılı yenileme
+    Alpine.data('npOrbit', () => ({
+        init() {
+            const NS = 'http://www.w3.org/2000/svg', cx = 220, cy = 145, R = [58, 94, 128], SP = [1, 0.66, 0.42], PH = [0, 0.5, 1.2];
+            const svg = this.$refs.svg, tipEl = this.$refs.tip, el0 = this.$el;
+            const mk = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+            const gR = mk('g', {}, svg), gS = mk('g', {}, svg), gP = mk('g', {}, svg), gN = mk('g', {}, svg), gC = mk('g', {}, svg);
+            R.forEach((r) => { const c = mk('circle', { cx, cy, r, fill: 'none', 'stroke-dasharray': '2 5', 'stroke-width': 1 }, gR); c.style.stroke = 'var(--border)'; });
+            const wave = mk('circle', { cx, cy, r: 22, fill: 'none', 'stroke-width': 2 }, gC);
+            const core = mk('circle', { cx, cy, r: 22, 'stroke-width': 1.5 }, gC);
+            const t1 = mk('text', { x: cx, y: cy - 1, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 600 }, gC);
+            const t2 = mk('text', { x: cx, y: cy + 12, 'text-anchor': 'middle', 'font-size': 10 }, gC);
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const orbitOf = (g) => (g === 'web' || g === 'php' ? 0 : g === 'sys' ? 2 : 1);
+            const color = (st, ok) => (!ok ? 'var(--text-muted)' : st === 'on' ? 'var(--success)' : st === 'off' ? 'var(--accent)' : 'var(--text-muted)');
+            let S = { ok: true, cpu: 0, rx: 0, tx: 0, svc: [], t: -1 }, nodes = [], packets = [], ang = [0, 0, 0], last = performance.now(), acc = 0, waveAt = -1e9, sig = '';
+            const lbl = { off: el0.dataset.lOff || 'stopped', idle: el0.dataset.lIdle || 'disabled' };
+            const showTip = (n) => {
+                const w = svg.getBoundingClientRect(), k = w.width / 440, s = n.s;
+                tipEl.textContent = '';
+                const a = document.createElement('div'); a.className = 'font-semibold'; a.textContent = s.n; tipEl.appendChild(a);
+                const b = document.createElement('div'); b.className = 'font-mono np-muted';
+                b.textContent = s.u + ' · ' + (s.s === 'on' ? s.m + ' MB · ' + s.d : lbl[s.s]); tipEl.appendChild(b);
+                tipEl.classList.remove('hidden');
+                tipEl.style.left = Math.max(0, Math.min(n.x * k + 12, w.width - tipEl.offsetWidth)) + 'px';
+                tipEl.style.top = Math.max(0, n.y * k - 48) + 'px';
+            };
+            const hideTip = () => tipEl.classList.add('hidden');
+            const build = () => {
+                gS.textContent = ''; gN.textContent = ''; nodes = [];
+                const per = [0, 0, 0], idx = [0, 0, 0];
+                S.svc.forEach((s) => per[orbitOf(s.g)]++);
+                S.svc.forEach((s) => {
+                    const o = orbitOf(s.g), k = idx[o]++;
+                    const sp = mk('line', { 'stroke-width': 1 }, gS);
+                    const c = mk('circle', { r: 4, tabindex: 0 }, gN);
+                    c.style.cursor = 'pointer'; c.setAttribute('aria-label', s.n);
+                    const n = { o, base: (k / per[o]) * Math.PI * 2 + PH[o], c, sp, x: cx, y: cy, s };
+                    c.addEventListener('mouseenter', () => showTip(n)); c.addEventListener('focus', () => showTip(n));
+                    c.addEventListener('mouseleave', hideTip); c.addEventListener('blur', hideTip);
+                    nodes.push(n);
+                });
+            };
+            const read = () => {
+                let d; try { d = JSON.parse(el0.dataset.state || '{}'); } catch (e) { return; }
+                const ns = (d.svc || []).map((s) => s.u).join(',');
+                const prevT = S.t;
+                S = { ok: !!d.ok, cpu: +d.cpu || 0, rx: +d.rx || 0, tx: +d.tx || 0, svc: d.svc || [], t: d.t };
+                if (ns !== sig) { sig = ns; build(); } else nodes.forEach((n, i) => { n.s = S.svc[i]; });
+                if (S.ok && S.t !== prevT) waveAt = performance.now();
+                t2.textContent = S.ok ? '%' + Math.round(S.cpu) : '—';
+                if (reduce) frame(performance.now());
+            };
+            const spawn = () => {
+                const live = nodes.filter((n) => n.s.s === 'on'); if (!live.length) return;
+                const n = live[Math.floor(Math.random() * live.length)];
+                const tot = S.rx + S.tx, inb = tot > 0 ? Math.random() < S.rx / tot : Math.random() < 0.5;
+                const p = mk('circle', { r: 2.2 }, gP); p.style.fill = inb ? 'var(--chart-disk)' : 'var(--chart-out)';
+                packets.push({ p, n, t: 0, inb });
+            };
+            const frame = (now) => {
+                const dt = Math.min(0.05, (now - last) / 1000); last = now;
+                const spin = S.ok && !reduce ? 0.05 + (Math.min(100, S.cpu) / 100) * 0.8 : 0;
+                for (let o = 0; o < 3; o++) ang[o] += dt * spin * SP[o];
+                const hot = S.cpu >= 85 ? 'var(--accent)' : S.cpu >= 60 ? 'var(--warning)' : 'var(--success)';
+                const cc = S.ok ? hot : 'var(--text-muted)';
+                nodes.forEach((n) => {
+                    const a = n.base + ang[n.o];
+                    n.x = cx + Math.cos(a) * R[n.o]; n.y = cy + Math.sin(a) * R[n.o] * 0.8;
+                    const base = 3.5 + Math.sqrt(Math.max(1, n.s.m)) * 0.5, off = S.ok && n.s.s === 'off';
+                    const r = off && !reduce ? base * (1 + 0.35 * Math.abs(Math.sin(now / 260))) : base;
+                    n.c.setAttribute('cx', n.x.toFixed(1)); n.c.setAttribute('cy', n.y.toFixed(1)); n.c.setAttribute('r', Math.min(14, r).toFixed(1));
+                    n.c.style.fill = color(n.s.s, S.ok); n.c.style.opacity = n.s.s === 'idle' ? 0.55 : 1;
+                    n.sp.setAttribute('x1', cx); n.sp.setAttribute('y1', cy); n.sp.setAttribute('x2', n.x.toFixed(1)); n.sp.setAttribute('y2', n.y.toFixed(1));
+                    n.sp.style.stroke = off ? 'var(--accent)' : 'var(--border)'; n.sp.style.opacity = off ? 0.7 : 1;
+                });
+                if (S.ok && !reduce) {
+                    acc += dt * Math.min(14, 0.5 + Math.log2(1 + S.rx + S.tx) * 2.2);
+                    while (acc > 1) { acc--; spawn(); }
+                }
+                packets = packets.filter((q) => {
+                    q.t += dt * 1.5; const f = q.inb ? q.t : 1 - q.t;
+                    q.p.setAttribute('cx', (q.n.x + (cx - q.n.x) * f).toFixed(1)); q.p.setAttribute('cy', (q.n.y + (cy - q.n.y) * f).toFixed(1));
+                    if (q.t >= 1 || !S.ok) { q.p.remove(); return false; } return true;
+                });
+                const w = (now - waveAt) / 1400;
+                wave.style.stroke = cc; wave.setAttribute('r', (22 + Math.min(1, w) * 44).toFixed(1));
+                wave.style.opacity = !S.ok || reduce || w > 1 ? 0 : (1 - w).toFixed(2);
+                core.style.stroke = cc; core.style.fill = 'var(--surface)';
+                t1.style.fill = 'var(--text)'; t2.style.fill = 'var(--text-muted)';
+                if (!reduce && !document.hidden) this._raf = requestAnimationFrame(frame);
+                else this._raf = null;
+            };
+            t1.textContent = (el0.dataset.host || 'NonePanel');
+            this._o = new MutationObserver(read);
+            this._o.observe(el0, { attributes: true, attributeFilter: ['data-state'] });
+            this._vis = () => { if (!document.hidden && !this._raf && !reduce) { last = performance.now(); this._raf = requestAnimationFrame(frame); } };
+            document.addEventListener('visibilitychange', this._vis);
+            read();
+            if (!reduce) this._raf = requestAnimationFrame(frame);
+        },
+        destroy() {
+            if (this._raf) cancelAnimationFrame(this._raf);
+            if (this._o) this._o.disconnect();
+            document.removeEventListener('visibilitychange', this._vis);
+        },
+    }));
+
     Alpine.data('npClock', () => ({
         now: '',
         init() {

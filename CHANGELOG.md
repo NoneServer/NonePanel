@@ -3,6 +3,19 @@
 Sürümler [anlamsal sürümleme](https://semver.org/lang/tr/) ile numaralanır. Panel, yeni sürümü ve bu notları
 Güncellemeler sayfasında gösterir.
 
+## 0.1.3 — 2026-12-28
+
+**Yeni**
+- Genel bakışta "Sunucu canlı" kartı: sunucunun çevresinde her servis bir nokta olarak döner. Nokta rengi servisin durumunu, boyutu belleğini gösterir; dönüş hızı işlemci yüküne, akan noktalar ağ trafiğine bağlıdır; NoneCore yanıt vermezse hareket durur. Servisler kartı yarım genişliğe indi.
+- Sunucu adı DNS'te bu sunucuyu göstermiyorsa genel bakışta uyarı çıkar; bölge bu sunucudaysa **Kaydı ekle** ile A kaydı tek tıkla eklenir. Denetim herkese açık DNS sunucularıyla yapılır.
+- Yeni açılan DNS bölgelerinde, sunucunun adı o bölgenin altındaysa sunucu adının A kaydı kendiliğinden eklenir.
+- Güncellemeler sayfasındaki **Şimdi denetle**, NonePanel'in yeni sürümünü de denetler.
+- Google Drive uygulama kaydı rehberi yeniden yazıldı: her adımda ilgili Google sayfasına doğrudan bağlantı, Markalama adımı ve isteğe bağlı marka doğrulaması (izin ekranında kendi adın ve logon).
+
+**Düzeltmeler**
+- Alan adının köküne kurulu bir uygulama kaldırılınca boş kalan klasör 403 veriyordu; artık "site hazır" sayfası geri konur.
+- Kurulum kılavuzundaki adım tablosu düz metin görünüyordu.
+
 ## 0.1.2 — 2026-12-28
 
 **Yeni**

@@ -12,8 +12,8 @@
 <meta name="theme-color" content="#0E0D16">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=606ccef6">
-<script src="/assets/theme.js?v=606ccef6"></script>
+<link rel="stylesheet" href="/assets/site.css?v=de3ef2db">
+<script src="/assets/theme.js?v=de3ef2db"></script>
 </head>
 <body>
 <a class="skip" href="#main">İçeriğe geç</a>
@@ -38,13 +38,22 @@
     <article class="md"><p>Google Drive ve OneDrive, bir sunucunun kullanıcı adına dosya yazabilmesi için bir "uygulama kaydı" ister. Bunu bir kez sen yaparsın; sonra sen ve müşterilerin kendi Google ya da Microsoft hesabını bir kodla bağlar. Kayıt ücretsizdir ve yaklaşık 10 dakika sürer. Her kartın durumu: <strong>Yapılmadı</strong>, <strong>Hazır</strong> ya da <strong>Hatalı</strong>. <strong>Rehberi göster</strong> adımları açar.</p>
 <h2 id="google-drive">Google Drive</h2>
 <ol>
-<li><a href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a> adresine Google hesabınla gir. Üstteki proje seçiciden <strong>Yeni proje</strong> oluştur (ad: <code>NonePanel</code>).</li>
-<li>Sol menüden <strong>API'ler ve Hizmetler → Kitaplık</strong>; <strong>Google Drive API</strong> ara ve <strong>Etkinleştir</strong>.</li>
-<li><strong>Google Auth Platform</strong> (eski adı "OAuth izin ekranı") → <strong>Başlayın</strong>. Uygulama adı <code>NonePanel Yedekleme</code>, destek e-postası olarak kendi adresin; kitle <strong>Harici (External)</strong>; iletişim e-postası; koşulları kabul et → <strong>Oluştur</strong>.</li>
-<li><strong>Veri erişimi (Data Access)</strong> → <strong>Kapsam ekle</strong> → listeden <code>.../auth/drive.file</code> seç → <strong>Güncelle</strong> → <strong>Kaydet</strong>. Bu kapsam yalnızca NonePanel'in kendi oluşturduğu dosyalara izin verir; Google incelemesi gerektirmez.</li>
-<li><strong>Kitle (Audience)</strong> → <strong>Uygulamayı yayınla</strong> → <strong>Onayla</strong>. Durum <strong>Üretimde (In production)</strong> olmalı. Önemli: "Test" durumunda kalırsa bağlantı 7 günde bir kopar.</li>
-<li><strong>İstemciler (Clients)</strong> → <strong>İstemci oluştur</strong>. Uygulama türü: <strong>TV'ler ve Sınırlı Giriş cihazları</strong>. Ad: <code>NonePanel</code> → <strong>Oluştur</strong>.</li>
+<li><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">console.cloud.google.com</a> adresini aç. Üstteki proje seçiciden <strong>Yeni proje</strong> → ad <code>NonePanel</code> → <strong>Oluştur</strong>. Sonraki her adımda üstte bu projenin seçili olduğundan emin ol.</li>
+<li><a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a> sayfasını aç ve <strong>Etkinleştir</strong>'e bas.</li>
+<li><a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener">Google Auth Platform</a> → <strong>Başlayın</strong>. Uygulama adı <code>NonePanel Yedekleme</code>, kullanıcı destek e-postası kendi adresin → İleri. Kitle: <strong>Harici (External)</strong> → İleri. İletişim bilgileri: e-postan → İleri. Koşulları kabul et → <strong>Oluştur</strong>.</li>
+<li><strong>Markalama (Branding):</strong> <a href="https://console.cloud.google.com/auth/branding" target="_blank" rel="noopener">Markalama</a> sayfasında ad ve destek e-postası görünür; logo, ana sayfa ve gizlilik bağlantısı alanlarını şimdilik boş bırak. Google, uygulama adını ve logoyu izin ekranında ancak <strong>marka doğrulamasından</strong> sonra gösterir; o zamana kadar izin ekranında ad görünmemesi normaldir, yedekleme yine çalışır.</li>
+<li><strong>Veri erişimi (Data Access):</strong> <a href="https://console.cloud.google.com/auth/scopes" target="_blank" rel="noopener">Veri erişimi</a> → <strong>Kapsam ekle veya kaldır</strong> → listeden <code>.../auth/drive.file</code> seç → <strong>Güncelle</strong> → <strong>Kaydet</strong>. Bu kapsam yalnızca NonePanel'in kendi oluşturduğu dosyalara izin verir; Google incelemesi gerektirmez.</li>
+<li><strong>Kitle (Audience):</strong> <a href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noopener">Kitle</a> → <strong>Uygulamayı yayınla</strong> → <strong>Onayla</strong>. Durum <strong>Üretimde (In production)</strong> olmalı. Önemli: "Test" durumunda kalırsa bağlantı 7 günde bir kopar.</li>
+<li><strong>İstemciler (Clients):</strong> <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">İstemciler</a> → <strong>İstemci oluştur</strong>. Uygulama türü: <strong>TV'ler ve Sınırlı Giriş cihazları</strong>. Ad: <code>NonePanel</code> → <strong>Oluştur</strong>.</li>
 <li>Açılan penceredeki <strong>İstemci kimliği (Client ID)</strong> ve <strong>İstemci gizli anahtarı (Client secret)</strong> değerlerini panele yapıştır → <strong>Kaydet</strong>. Kaydedince bağlantı otomatik denenir; <strong>Dene</strong> ile tekrar denenebilir.</li>
+</ol>
+<h3 id="marka-dogrulamasi-istege-bagli">Marka doğrulaması (isteğe bağlı)</h3>
+<p>İzin ekranında kendi adın ve logon görünsün istersen:</p>
+<ol>
+<li>Kendi alan adında herkese açık bir ana sayfa ve aynı alan adında bir gizlilik politikası sayfası olsun; ana sayfa gizlilik sayfasına bağlantı vermeli.</li>
+<li>Alan adını <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Google Search Console</a>'da doğrula (yedekleme projesinin Google hesabıyla).</li>
+<li>Markalama sayfasında logo yükle; <strong>Uygulama ana sayfası</strong> ve <strong>Gizlilik politikası</strong> bağlantılarını yaz; <strong>Yetkili alan adlarına</strong> alan adını ekle → <strong>Kaydet</strong>.</li>
+<li>Google denetimi tamamlayınca Markalama sayfasında <strong>Markayı yayınla</strong> çıkar; basınca adın ve logon izin ekranında görünür. Sorun bulunursa aynı sayfada <strong>Sorunları göster</strong> ile görürsün. İnceleme birkaç gün sürebilir; bu sürede yedekleme çalışmaya devam eder.</li>
 </ol>
 <h2 id="onedrive-microsoft">OneDrive (Microsoft)</h2>
 <ol>
@@ -59,7 +68,7 @@
     <p class="src"><a href="https://github.com/NoneServer/NonePanel/blob/main/panel/resources/docs/tr/root/uygulama-kayitlari.md" target="_blank" rel="noopener"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg>Bu sayfayı GitHub'da gör</a></p>
     <nav class="pn"><a class="prev" href="/kilavuz/root/dis-hedefler/"><small>Önceki</small>Dış yedekleme (Google Drive / OneDrive)</a><a class="next" href="/kilavuz/root/guvenlik-duvari/"><small>Sonraki</small>Güvenlik duvarı, kara liste ve beyaz liste</a></nav>
   </main>
-  <aside class="toc"><div class="side-h">Bu sayfada</div><a href="#google-drive" class="l2">Google Drive</a><a href="#onedrive-microsoft" class="l2">OneDrive (Microsoft)</a><a href="#guvenlik" class="l2">Güvenlik</a></aside>
+  <aside class="toc"><div class="side-h">Bu sayfada</div><a href="#google-drive" class="l2">Google Drive</a><a href="#marka-dogrulamasi-istege-bagli" class="l3">Marka doğrulaması (isteğe bağlı)</a><a href="#onedrive-microsoft" class="l2">OneDrive (Microsoft)</a><a href="#guvenlik" class="l2">Güvenlik</a></aside>
 </div>
 <footer class="foot">
   <div class="wrap foot-in">
@@ -71,6 +80,6 @@
     <p class="small">AGPL-3.0 lisanslı açık kaynak · © NoneServer</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=606ccef6" defer></script>
+<script src="/assets/site.js?v=de3ef2db" defer></script>
 </body>
 </html>

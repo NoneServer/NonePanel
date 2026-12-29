@@ -33,7 +33,7 @@ By default releases come from NonePanel's site and GitHub; set `{"sources": ["ht
 
 ### Status
 
-- **Last check** and **Check now** (repositories are read; may take a few minutes on slow connections).
+- **Last check** and **Check now** (repositories are read; may take a few minutes on slow connections). **Check now** also checks for a new NonePanel version.
 - **Pending** update count, **Security update** count.
 - **Reboot:** **Required →** (opens the [Power](sunucu-ayarlari) page) or **Not required**. If there is a kernel update, a restart is needed after installing.
 

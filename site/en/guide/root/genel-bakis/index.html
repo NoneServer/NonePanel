@@ -12,8 +12,8 @@
 <meta name="theme-color" content="#0E0D16">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=606ccef6">
-<script src="/assets/theme.js?v=606ccef6"></script>
+<link rel="stylesheet" href="/assets/site.css?v=de3ef2db">
+<script src="/assets/theme.js?v=de3ef2db"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,6 +40,7 @@
 <p>If something is wrong, a colored strip appears at the top; click it to go to the relevant page:</p>
 <ul>
 <li><strong>PHP x is not on the server, but n accounts use it:</strong> a PHP version was removed or broken, and sites using it cannot run PHP. Click to reinstall it or move the accounts to another version (<a href="/en/guide/root/php/">PHP</a>).</li>
+<li><strong>The hostname doesn't point to this server in DNS:</strong> the hostname (e.g. <code>srv.example.com</code>) doesn't resolve to this server's IP on the internet; the panel won't open with the hostname, no SSL can be issued for it, and mail may land in spam. The check uses public DNS servers. If the domain's zone is on this server, <strong>Add the record</strong> adds the A record in one click; otherwise it says where to create it and with which IP. <strong>Check again</strong> refreshes the result right away. Zones created from now on get the hostname's record automatically.</li>
 <li><strong>n items on the server don't match the records:</strong> a file, permission or service was changed outside the panel (e.g. by hand over SSH). Details and <strong>Repair</strong> in <a href="/en/guide/root/tutarlilik/">Consistency check</a>.</li>
 </ul>
 <h2 id="running-jobs">Running jobs</h2>
@@ -68,6 +69,15 @@
 <li>Services marked <strong>Locked</strong> (the ones the panel itself runs on) cannot be stopped, only restarted.</li>
 <li>Detailed service management: <a href="/en/guide/root/servisler/">Services and components</a>.</li>
 </ul>
+<h2 id="server-is-live">Server is live</h2>
+<p>The card next to the services shows the server's state live. The server sits in the middle and each installed service orbits it as a dot: web and PHP on the inner ring, database, DNS, FTP and email in the middle, system services outside.</p>
+<ul>
+<li><strong>Dot color:</strong> green running, red (blinking) stopped, gray deliberately disabled. <strong>Dot size</strong> shows the memory the service uses.</li>
+<li><strong>Rotation speed</strong> grows with CPU load; the center ring turns yellow above 60% and red above 85%.</li>
+<li><strong>Small moving dots</strong> are network traffic (incoming and outgoing in different colors); more traffic, more dots.</li>
+<li><strong>The wave from the center</strong> appears each time NoneCore answers, every 5 seconds. Without an answer the motion stops, everything turns gray and the title becomes <strong>Server not responding</strong>.</li>
+<li>Hover a dot to see the service's name, memory and how long it has been running. Uptime, CPU and network values are below.</li>
+</ul>
 <h2 id="mariadb">MariaDB</h2>
 <p>Database server status: number of databases and connections, queries per second, InnoDB buffer pool usage, slow queries since start. If slow queries grow quickly, look at the sites' queries (<a href="/en/guide/root/mysql-sunucu/">MySQL server</a>).</p>
 <h2 id="network">Network</h2>
@@ -81,7 +91,7 @@
     <p class="src"><a href="https://github.com/NoneServer/NonePanel/blob/main/panel/resources/docs/en/root/genel-bakis.md" target="_blank" rel="noopener"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg>View this page on GitHub</a></p>
     <nav class="pn"><a class="prev" href="/en/guide/root/baslangic/"><small>Previous</small>First login and basic use</a><a class="next" href="/en/guide/root/profil/"><small>Next</small>Profile, password and two-factor authentication</a></nav>
   </main>
-  <aside class="toc"><div class="side-h">On this page</div><a href="#alerts-at-the-top" class="l2">Alerts at the top</a><a href="#running-jobs" class="l2">Running jobs</a><a href="#server-health-and-pulse" class="l2">Server health and pulse</a><a href="#server-and-system-information" class="l2">Server and system information</a><a href="#updates" class="l2">Updates</a><a href="#services" class="l2">Services</a><a href="#mariadb" class="l2">MariaDB</a><a href="#network" class="l2">Network</a><a href="#recent-actions" class="l2">Recent actions</a></aside>
+  <aside class="toc"><div class="side-h">On this page</div><a href="#alerts-at-the-top" class="l2">Alerts at the top</a><a href="#running-jobs" class="l2">Running jobs</a><a href="#server-health-and-pulse" class="l2">Server health and pulse</a><a href="#server-and-system-information" class="l2">Server and system information</a><a href="#updates" class="l2">Updates</a><a href="#services" class="l2">Services</a><a href="#server-is-live" class="l2">Server is live</a><a href="#mariadb" class="l2">MariaDB</a><a href="#network" class="l2">Network</a><a href="#recent-actions" class="l2">Recent actions</a></aside>
 </div>
 <footer class="foot">
   <div class="wrap foot-in">
@@ -93,6 +103,6 @@
     <p class="small">Open source under AGPL-3.0 · © NoneServer</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=606ccef6" defer></script>
+<script src="/assets/site.js?v=de3ef2db" defer></script>
 </body>
 </html>

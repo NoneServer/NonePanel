@@ -12,6 +12,7 @@ The Overview opens when you sign in. It shows the current state of the server on
 If something is wrong, a colored strip appears at the top; click it to go to the relevant page:
 
 - **PHP x is not on the server, but n accounts use it:** a PHP version was removed or broken, and sites using it cannot run PHP. Click to reinstall it or move the accounts to another version ([PHP](php)).
+- **The hostname doesn't point to this server in DNS:** the hostname (e.g. `srv.example.com`) doesn't resolve to this server's IP on the internet; the panel won't open with the hostname, no SSL can be issued for it, and mail may land in spam. The check uses public DNS servers. If the domain's zone is on this server, **Add the record** adds the A record in one click; otherwise it says where to create it and with which IP. **Check again** refreshes the result right away. Zones created from now on get the hostname's record automatically.
 - **n items on the server don't match the records:** a file, permission or service was changed outside the panel (e.g. by hand over SSH). Details and **Repair** in [Consistency check](tutarlilik).
 
 ## Running jobs
@@ -45,6 +46,16 @@ Services are grouped (web, PHP, database, DNS, FTP, security…). Each service's
 - When the web server (nginx), PHP-FPM or NoneCore is restarted, the action runs in the background; a status strip appears under the service and the result is reported once the service is back up.
 - Services marked **Locked** (the ones the panel itself runs on) cannot be stopped, only restarted.
 - Detailed service management: [Services and components](servisler).
+
+## Server is live
+
+The card next to the services shows the server's state live. The server sits in the middle and each installed service orbits it as a dot: web and PHP on the inner ring, database, DNS, FTP and email in the middle, system services outside.
+
+- **Dot color:** green running, red (blinking) stopped, gray deliberately disabled. **Dot size** shows the memory the service uses.
+- **Rotation speed** grows with CPU load; the center ring turns yellow above 60% and red above 85%.
+- **Small moving dots** are network traffic (incoming and outgoing in different colors); more traffic, more dots.
+- **The wave from the center** appears each time NoneCore answers, every 5 seconds. Without an answer the motion stops, everything turns gray and the title becomes **Server not responding**.
+- Hover a dot to see the service's name, memory and how long it has been running. Uptime, CPU and network values are below.
 
 ## MariaDB
 

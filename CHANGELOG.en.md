@@ -3,6 +3,19 @@
 Versions follow [semantic versioning](https://semver.org/). The panel shows new versions and these notes on the Updates page.
 Türkçe: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.1.3 — 2026-12-28
+
+**New**
+- "Server is live" card on the overview: every service orbits the server as a dot. Dot color shows the service's state and size its memory; rotation speed follows CPU load and moving dots follow network traffic; the motion stops if NoneCore doesn't answer. The Services card is now half width.
+- If the hostname doesn't point to this server in DNS, the overview shows a warning; when the zone is on this server, **Add the record** adds the A record in one click. The check uses public DNS servers.
+- Newly created DNS zones get the hostname's A record automatically when the server's name is under that zone.
+- **Check now** on the Updates page also checks for a new NonePanel version.
+- The Google Drive app registration guide was rewritten: direct links to each Google page, a Branding step and optional brand verification (your own name and logo on the consent screen).
+
+**Fixes**
+- Removing an app installed at a domain's root left an empty folder that answered 403; the "site ready" page is now put back.
+- The steps table in the installation guide showed as plain text.
+
 ## 0.1.2 — 2026-12-28
 
 **New**

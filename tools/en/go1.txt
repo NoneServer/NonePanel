@@ -1022,3 +1022,4 @@
 1021	provider must be google, microsoft, other or none
 1022	external provider
 1023	%s: no stable version installable with PHP %s
+1024	there is no DNS zone for %s on this server; create the record where the domain's DNS is managed

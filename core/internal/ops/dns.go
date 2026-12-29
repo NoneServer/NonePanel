@@ -633,6 +633,19 @@ func zoneRRSets(zone, ip string, s DNSSettings) ([]pdnsRRSet, error) {
 		idx[k] = len(sets)
 		sets = append(sets, pdnsRRSet{Name: name, Type: typ, TTL: s.DefaultTTL, Records: []pdnsRecord{{Content: n.IP}}})
 	}
+	// sunucunun adı bu bölgenin altındaysa (ör. srv.<bölge>) A kaydı da eklenir; yoksa sunucu adı çözülmez
+	if h, _ := os.Hostname(); h != "" && !isReverseZone(zone) {
+		h = strings.ToLower(strings.TrimSuffix(h, "."))
+		if ip4 := primaryIP(); strings.HasSuffix(h, "."+zone) && ip4 != "" && !strings.Contains(ip4, ":") {
+			name := h + "."
+			if _, ok := idx[name+"|A"]; !ok {
+				if _, cn := idx[name+"|CNAME"]; !cn {
+					idx[name+"|A"] = len(sets)
+					sets = append(sets, pdnsRRSet{Name: name, Type: "A", TTL: s.DefaultTTL, Records: []pdnsRecord{{Content: ip4}}})
+				}
+			}
+		}
+	}
 	return sets, nil
 }
 

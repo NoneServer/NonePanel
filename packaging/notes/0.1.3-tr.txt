@@ -1,0 +1,8 @@
+Canlı sunucu kartı, sunucu adı DNS uyarısı ve düzeltmeler.
+
+• Genel bakışta "Sunucu canlı": servisler sunucunun çevresinde döner; renk durum, boyut bellek, hız işlemci yükü, akan noktalar ağ trafiği
+• Sunucu adı DNS'te bu sunucuyu göstermiyorsa uyarı ve tek tıkla A kaydı ekleme
+• Yeni DNS bölgelerinde sunucu adının kaydı kendiliğinden eklenir
+• Güncellemelerdeki "Şimdi denetle" NonePanel sürümünü de denetler
+• Google Drive kurulum rehberi yenilendi (markalama ve marka doğrulaması)
+• Düzeltme: kökteki uygulama kaldırılınca site 403 veriyordu

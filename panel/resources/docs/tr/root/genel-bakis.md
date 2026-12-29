@@ -12,6 +12,7 @@ Genel bakış, panele girince açılan sayfadır. Sunucunun o anki durumunu tek 
 Bir sorun varsa sayfanın en üstünde renkli bir şerit çıkar; tıklayınca ilgili sayfaya gidersin:
 
 - **PHP x sunucuda yok, ama n hesap kullanıyor:** bir PHP sürümü kaldırılmış ya da bozulmuş, o sürümü kullanan sitelerde PHP çalışmıyor. Tıklayıp sürümü yeniden kur ya da hesapları başka sürüme taşı ([PHP](php)).
+- **Sunucu adı DNS'te bu sunucuyu göstermiyor:** sunucu adı (ör. `srv.ornek.com`) internette bu sunucunun IP'sine çözülmüyor; panel sunucu adıyla açılmaz, sunucu adına SSL alınamaz, e-postalar spama düşebilir. Denetim herkese açık DNS sunucularıyla yapılır. Alan adının bölgesi bu sunucudaysa **Kaydı ekle** A kaydını tek tıkla ekler; değilse kaydın nereye, hangi IP ile açılacağı yazar. **Yeniden denetle** sonucu hemen yeniler. Bundan sonra açılan bölgelerde sunucu adının kaydı kendiliğinden eklenir.
 - **Sunucuda kayıtlarla uyuşmayan n durum var:** panel dışında (ör. SSH'tan elle) değiştirilmiş dosya, izin ya da servis bulundu. Ayrıntı ve **Onar** için [Tutarlılık denetimi](tutarlilik).
 
 ## Süren işler
@@ -45,6 +46,16 @@ Servisler gruplar halinde (web, PHP, veritabanı, DNS, FTP, güvenlik…) listel
 - Web sunucusu (nginx), PHP-FPM ve NoneCore yeniden başlatıldığında işlem arka planda yürür; servisin altında bir durum şeridi belirir ve servis yeniden ayağa kalkınca sonuç bildirilir.
 - **Kilitli** işaretli servisler (panelin kendisinin üzerinden çalıştığı servisler) durdurulamaz, yalnızca yeniden başlatılabilir.
 - Ayrıntılı servis yönetimi: [Servisler ve bileşenler](servisler).
+
+## Sunucu canlı
+
+Servislerin yanındaki kart sunucunun o anki durumunu canlı gösterir. Ortada sunucu, çevresinde her kurulu servis bir nokta olarak döner: iç halkada web ve PHP, ortada veritabanı, DNS, FTP ve e-posta, dışta sistem servisleri.
+
+- **Nokta rengi:** yeşil çalışıyor, kırmızı (yanıp söner) durdu, gri bilerek kapatılmış. **Nokta boyutu** servisin kullandığı belleği gösterir.
+- **Dönüş hızı** işlemci yüküyle artar; ortadaki halka yük %60'ı geçince sarı, %85'i geçince kırmızı olur.
+- **Akan küçük noktalar** ağ trafiğidir (gelen ve giden ayrı renkte); trafik arttıkça çoğalır.
+- **Ortadan yayılan dalga** NoneCore her 5 saniyede bir yanıt verdikçe çıkar. Yanıt gelmezse hareket durur, her şey griye döner ve başlık **Sunucu yanıt vermiyor** olur.
+- Bir noktanın üzerine gelince servisin adı, belleği ve ne kadar süredir çalıştığı görünür. Altta çalışma süresi, işlemci ve ağ değerleri yazar.
 
 ## MariaDB
 

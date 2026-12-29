@@ -33,7 +33,7 @@ Yayın adresleri varsayılan olarak NonePanel'in sitesi ve GitHub'dır; `/etc/no
 
 ### Durum
 
-- **Son denetim** ve **Şimdi denetle** (depolar okunur; yavaş bağlantıda birkaç dakika sürebilir).
+- **Son denetim** ve **Şimdi denetle** (depolar okunur; yavaş bağlantıda birkaç dakika sürebilir). **Şimdi denetle** NonePanel'in yeni sürümünü de birlikte denetler.
 - **Bekleyen** güncelleme sayısı, **Güvenlik güncellemesi** sayısı.
 - **Yeniden başlatma:** **Gerekiyor →** (tıklayınca [Güç](sunucu-ayarlari) sayfası açılır) ya da **Gerekmiyor**. Çekirdek güncellemesi varsa kurulunca yeniden başlatma gerekir.
 

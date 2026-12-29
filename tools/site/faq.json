@@ -43,8 +43,8 @@
      "a": "Kayıt firması sorguları sunucuya gönderiyor ama sunucuda o alan adının DNS bölgesi yok. **DNS → DNS bölgeleri**'den bölgeyi oluştur ya da alan adını bir hesaba ekle; bölge kendiliğinden açılır. Kontrol:\n\n```bash\ndig +short ornek.com @SUNUCU_IP\ndig +short ornek.com @8.8.8.8\n```\n\nİlki IP'yi döndürüyorsa sunucu hazırdır; ikincisi için önbelleklerin yenilenmesini bekle."},
     {"id": "ns-glue", "q": "Kendi nameserver'larımı (ns1/ns2.ornek.com) nasıl kullanırım?", "fixed": "0.1.1",
      "a": "1. Kayıt firmasında `ns1.ornek.com` ve `ns2.ornek.com` için alt alan adı kaydı (glue) oluşturup IP olarak sunucunun IP'sini gir.\n2. Alan adının nameserver'larını bu iki ada çevir.\n3. NonePanel'de **DNS → Nameserver ayarları**'na bu adları yaz.\n\n0.1.1'den itibaren bölgenin içindeki nameserver adları için A kayıtları kendiliğinden eklenir."},
-    {"id": "hostname-before-zone", "q": "Panel sunucu adıyla açılmıyor, IP ile açılıyor", "fixed": "",
-     "a": "Sunucu adı (ör. `none.ornek.com`) DNS'te bu sunucuyu göstermiyor. Alan adının DNS'i bu sunucudaysa önce bölgeyi oluştur ve sunucu adı için A kaydı ekle; DNS başka yerdeyse orada A kaydı aç."}
+    {"id": "hostname-before-zone", "q": "Panel sunucu adıyla açılmıyor, IP ile açılıyor", "fixed": "0.1.3",
+     "a": "Sunucu adı (ör. `srv.ornek.com`) DNS'te bu sunucuyu göstermiyor. 0.1.3'ten itibaren genel bakışta bunun için bir uyarı çıkar: alan adının bölgesi bu sunucudaysa **Kaydı ekle** ile A kaydı tek tıkla eklenir; DNS başka yerdeyse uyarı orada açman gereken kaydı yazar. Yeni açılan bölgelerde sunucu adının kaydı kendiliğinden eklenir. Eski sürümde: **DNS → bölge** içine sunucu adı için A kaydı ekle (ör. `srv` → sunucunun IP'si)."}
    ]},
    {"id": "e-posta", "icon": "mail", "title": "E-posta", "items": [
     {"id": "ptr-450", "q": "Gönderilen posta \"450 4.7.25 Client host rejected: cannot find your hostname\" ile geri dönüyor", "fixed": "",
@@ -80,7 +80,9 @@
     {"id": "drupal-php", "q": "Drupal kurulumu PHP sürümü ya da Drush hatasıyla duruyor", "fixed": "0.1.2",
      "a": "Drupal'ın en yeni sürümü hesabın PHP'sinden yenisini istiyorsa (Drupal 12 → PHP 8.5) artık o PHP'yle çalışan en yeni sürüm (Drupal 11) kurulur; Drush da uyumlu sürüme sabitlendi. Eski sürümde hesabın PHP'sini yükseltmek ya da NonePanel'i güncellemek yeterli."},
     {"id": "quota-quarantine", "q": "Uygulamayı kaldırdım ama hesabın disk ya da dosya kotası hâlâ dolu görünüyor", "fixed": "0.1.2",
-     "a": "Kaldırılan uygulamalar ve silinen dosyalar bir süre karantinada tutulur. 0.1.2'den önce karantinadaki dosyalar hesabın kotasına sayılıyordu; artık sayılmaz (dosyalar root'a geçer, geri yüklenince hesaba döner). Eski sürümde **Güvenlik → Karantina**'dan o hesabın kayıtlarını silerek yer açabilirsin."}
+     "a": "Kaldırılan uygulamalar ve silinen dosyalar bir süre karantinada tutulur. 0.1.2'den önce karantinadaki dosyalar hesabın kotasına sayılıyordu; artık sayılmaz (dosyalar root'a geçer, geri yüklenince hesaba döner). Eski sürümde **Güvenlik → Karantina**'dan o hesabın kayıtlarını silerek yer açabilirsin."},
+    {"id": "empty-root-403", "q": "Uygulamayı kaldırınca site 403 hatası veriyor", "fixed": "0.1.3",
+     "a": "Uygulama alan adının köküne kuruluysa kaldırınca klasör tamamen boş kalır; gösterilecek bir sayfa olmadığı ve klasör listesi güvenlik için kapalı olduğu için sunucu 403 verir. 0.1.3'ten itibaren klasör boş kalınca hesabın ilk açıldığındaki \"site hazır\" sayfası geri konur. Eski sürümde Dosya yöneticisiyle klasöre kendi `index.html` dosyanı yükle ya da yeni bir uygulama kur."}
    ]},
    {"id": "guncelleme", "icon": "refresh", "title": "Güncellemeler", "items": [
     {"id": "panel-update", "q": "NonePanel güncellemesi nasıl gelir?", "fixed": "",
@@ -134,8 +136,8 @@
      "a": "The registrar sends queries to the server, but the server has no DNS zone for the domain. Create the zone under **DNS → DNS zones**, or add the domain to an account and the zone is created for you. To check:\n\n```bash\ndig +short example.com @SERVER_IP\ndig +short example.com @8.8.8.8\n```\n\nIf the first returns the IP the server is ready; for the second, wait for caches to refresh."},
     {"id": "ns-glue", "q": "How do I use my own nameservers (ns1/ns2.example.com)?", "fixed": "0.1.1",
      "a": "1. At the registrar, create host (glue) records for `ns1.example.com` and `ns2.example.com` with the server's IP.\n2. Switch the domain's nameservers to these two names.\n3. Enter the names under **DNS → Nameserver settings** in NonePanel.\n\nFrom 0.1.1, A records for nameserver names inside the zone are added automatically."},
-    {"id": "hostname-before-zone", "q": "The panel opens with the IP but not with the server name", "fixed": "",
-     "a": "The server name (e.g. `none.example.com`) doesn't point to this server in DNS. If the domain's DNS is on this server, create the zone first and add an A record for the server name; if DNS is elsewhere, add the A record there."}
+    {"id": "hostname-before-zone", "q": "The panel opens with the IP but not with the server name", "fixed": "0.1.3",
+     "a": "The server name (e.g. `srv.example.com`) doesn't point to this server in DNS. Since 0.1.3 the overview shows a warning for this: if the domain's zone is on this server, **Add the record** adds the A record in one click; if DNS is elsewhere, the warning tells you which record to create there. Newly created zones get the hostname's record automatically. On older versions: add an A record for the server name in **DNS → zone** (e.g. `srv` → the server's IP)."}
    ]},
    {"id": "email", "icon": "mail", "title": "Email", "items": [
     {"id": "ptr-450", "q": "Sent mail bounces with \"450 4.7.25 Client host rejected: cannot find your hostname\"", "fixed": "",
@@ -171,7 +173,9 @@
     {"id": "drupal-php", "q": "Drupal installation stops with a PHP version or Drush error", "fixed": "0.1.2",
      "a": "If the newest Drupal needs a newer PHP than the account has (Drupal 12 → PHP 8.5), the newest version that runs on that PHP (Drupal 11) is now installed, and Drush is pinned to a compatible version. On an older version, raise the account's PHP or update NonePanel."},
     {"id": "quota-quarantine", "q": "I removed an app but the account's disk or file quota still looks full", "fixed": "0.1.2",
-     "a": "Removed apps and deleted files are kept in quarantine for a while. Before 0.1.2 quarantined files counted toward the account's quota; now they don't (they are owned by root and handed back to the account on restore). On an older version, free the space by deleting that account's entries under **Security → Quarantine**."}
+     "a": "Removed apps and deleted files are kept in quarantine for a while. Before 0.1.2 quarantined files counted toward the account's quota; now they don't (they are owned by root and handed back to the account on restore). On an older version, free the space by deleting that account's entries under **Security → Quarantine**."},
+    {"id": "empty-root-403", "q": "The site shows 403 after removing an app", "fixed": "0.1.3",
+     "a": "If the app was installed at the domain's root, removing it leaves the folder completely empty; with nothing to show and directory listing off for security, the server answers 403. Since 0.1.3 the \"site ready\" page from when the account was created is put back when the folder ends up empty. On older versions upload your own `index.html` with the File manager or install another app."}
    ]},
    {"id": "updates", "icon": "refresh", "title": "Updates", "items": [
     {"id": "panel-update", "q": "How do NonePanel updates arrive?", "fixed": "",

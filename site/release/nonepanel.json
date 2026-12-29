@@ -1,14 +1,14 @@
 {
   "product": "nonepanel",
-  "version": "0.1.2",
-  "date": "2026-12-28T01:09:39Z",
-  "url": "https://github.com/NoneServer/NonePanel/releases/download/v0.1.2/nonepanel-0.1.2.tar.gz",
-  "file": "nonepanel-0.1.2.tar.gz",
-  "sha256": "da2f7164a5994a75e70dc54ad53d53512ea31154bf83f85128a346971cef589e",
-  "size": 11097438,
+  "version": "0.1.3",
+  "date": "2026-12-29T07:36:43Z",
+  "url": "https://github.com/NoneServer/NonePanel/releases/download/v0.1.3/nonepanel-0.1.3.tar.gz",
+  "file": "nonepanel-0.1.3.tar.gz",
+  "sha256": "2778bc5797c78b01f76dce2a5100b27a435e548e75add0c0591c2313b1d50359",
+  "size": 11116608,
   "security": false,
   "notes": {
-    "en": "Installer language choice, a new installation screen, FTPS domain certificates, welcome emails and fixes.\n\n• Installation screen: questions first (components, nameservers, admin), then it runs to the end without asking; one line per step with timing\n• Installation summary: panel addresses, MySQL root, what's left to do in DNS (glue, nameservers, A record, reverse DNS) and first steps\n• SSH login screen: version, update notice, services, disk and memory\n• Guide: installing AlmaLinux 10 and partitioning by disk size\n• Download account details or email them to the customer; app admin details are shown once after installing\n• A support ticket's \"new reply\" marker clears once it's read\n• Language choice during installation (Türkçe / English)\n• Account details are emailed to the customer automatically when the account is created (optional)\n• FTPS domain certificates: customers connect with their own domain without a certificate prompt\n• Quarantined files no longer count toward the account's quota\n• Fix: WordPress installs (wp-cli.phar) and Drupal installs (Drush 15); Drupal falls back to a version that runs on the account's PHP\n• Fix: on a server with email installed and no accounts, the panel answered 502 after a reboot\n• Fix: installation slowed down while the hostname didn't resolve in DNS\n\nThis release changes installation steps; the update re-runs the installer.",
-    "tr": "Kurulumda dil seçimi, yeni kurulum ekranı, FTPS alan adı sertifikası, hoş geldin e-postası ve düzeltmeler.\n\n• Kurulum ekranı: sorular başta (bileşenler, ad sunucuları, yönetici), sonra soru sormadan biter; her adım tek satır, süreyle\n• Kurulum sonu özeti: panel adresleri, MySQL root, DNS'te yapılacaklar (glue, ad sunucuları, A kaydı, ters DNS) ve ilk adımlar\n• SSH giriş ekranı: sürüm, güncelleme uyarısı, servisler, disk ve bellek\n• Kılavuz: AlmaLinux 10 kurulumu ve disk boyutuna göre bölümleme\n• Hesap bilgilerini indirme ya da müşteriye e-postayla gönderme; uygulama kurulunca yönetici bilgileri bir kez gösterilir\n• Destek talebinde \"yeni yanıt\" işareti okununca söner\n• Kurulumda dil seçimi (Türkçe / English)\n• Hesap açılınca bilgiler müşteriye kendiliğinden e-postayla gider (isteğe bağlı)\n• FTPS alan adı sertifikası: müşteri kendi alan adıyla uyarısız bağlanır\n• Karantinadaki dosyalar hesabın kotasına sayılmaz\n• Düzeltme: WordPress kurulumu (wp-cli.phar) ve Drupal kurulumu (Drush 15); Drupal, hesabın PHP'siyle uyumlu sürüme düşer\n• Düzeltme: e-posta kurulu, hesabı olmayan sunucuda yeniden başlatmadan sonra panel 502 veriyordu\n• Düzeltme: sunucu adı DNS'te çözülmüyorken kurulumun yavaşlaması\n\nBu sürümün kurulum adımları değişti; güncelleme kurulum betiğini yeniden çalıştırır."
+    "en": "A live server card, a hostname DNS warning and fixes.\n\n• \"Server is live\" on the overview: services orbit the server; color is state, size is memory, speed is CPU load, moving dots are network traffic\n• A warning when the hostname doesn't point to this server in DNS, with one-click A record\n• New DNS zones get the hostname's record automatically\n• \"Check now\" on Updates also checks for a new NonePanel version\n• Google Drive setup guide rewritten (branding and brand verification)\n• Fix: removing an app from a domain's root left the site answering 403",
+    "tr": "Canlı sunucu kartı, sunucu adı DNS uyarısı ve düzeltmeler.\n\n• Genel bakışta \"Sunucu canlı\": servisler sunucunun çevresinde döner; renk durum, boyut bellek, hız işlemci yükü, akan noktalar ağ trafiği\n• Sunucu adı DNS'te bu sunucuyu göstermiyorsa uyarı ve tek tıkla A kaydı ekleme\n• Yeni DNS bölgelerinde sunucu adının kaydı kendiliğinden eklenir\n• Güncellemelerdeki \"Şimdi denetle\" NonePanel sürümünü de denetler\n• Google Drive kurulum rehberi yenilendi (markalama ve marka doğrulaması)\n• Düzeltme: kökteki uygulama kaldırılınca site 403 veriyordu"
   }
 }

@@ -71,6 +71,34 @@
             <div><div class="font-bold">{{ __('PHP :v sunucuda yok, ama :n hesap kullanıyor', ['v' => $pv, 'n' => $cnt]) }}</div><div class="text-sm np-muted">{{ __('Bu sitelerde PHP çalışmıyor. Yeniden kurmak ya da hesapları başka sürüme taşımak için tıkla.') }}</div></div>
         </a>
     @endforeach
+    @if (! empty($hostDns) && empty($hostDns['ok']) && empty($hostDns['reserved']))
+        <div class="np-card flex flex-wrap items-center gap-3" role="alert" style="border-color:var(--warning)" wire:key="host-dns">
+            <span style="color:var(--warning)"><x-icon name="globe" :size="22" /></span>
+            <div class="min-w-0 flex-[1_1_320px]">
+                <div class="font-bold">{{ __('Sunucu adı :h DNS\'te bu sunucuyu göstermiyor', ['h' => $hostDns['hostname']]) }}</div>
+                <div class="text-sm np-muted">
+                    @if (! empty($hostDns['resolves_to']))
+                        {{ __('Şu an şu adresi gösteriyor: :a. Panel sunucu adıyla açılmaz, sunucu adına SSL alınamaz ve gönderilen e-postalar spama düşebilir.', ['a' => implode(', ', $hostDns['resolves_to'])]) }}
+                    @else
+                        {{ __('Bu ad için bir kayıt bulunamadı. Panel sunucu adıyla açılmaz, sunucu adına SSL alınamaz ve gönderilen e-postalar spama düşebilir.') }}
+                    @endif
+                    @if (! empty($hostDns['fixable']))
+                        {{ __(':z bölgesi bu sunucuda; kaydı tek tıkla ekleyebilirsin (:h → :ip).', ['z' => $hostDns['zone'], 'h' => $hostDns['hostname'], 'ip' => $hostDns['ip']]) }}
+                    @elseif (! empty($hostDns['zone']))
+                        {{ __('Kayıt bu sunucudaki :z bölgesinde var; alan adının ad sunucuları bu sunucuyu göstermiyor olabilir ya da değişikliğin yayılması bekleniyor.', ['z' => $hostDns['zone']]) }}
+                    @else
+                        {{ __('Alan adının DNS\'i nerede yönetiliyorsa orada A kaydı aç: :h → :ip', ['h' => $hostDns['hostname'], 'ip' => $hostDns['ip']]) }}
+                    @endif
+                </div>
+            </div>
+            <div class="flex flex-none gap-2">
+                <button type="button" wire:click="recheckHostDns" class="np-btn" wire:loading.attr="disabled" wire:target="recheckHostDns">{{ __('Yeniden denetle') }}</button>
+                @if (! empty($hostDns['fixable']))
+                    <button type="button" wire:click="fixHostDns" class="np-btn np-btn-primary" wire:loading.attr="disabled" wire:target="fixHostDns">{{ __('Kaydı ekle') }}</button>
+                @endif
+            </div>
+        </div>
+    @endif
     @php $rc = \App\Models\Setting::get('reconcile.last'); @endphp
     @if ($rc && $rc['total'] > 0)
         <a href="{{ route('server.reconcile') }}" wire:navigate class="np-card flex items-center gap-3" role="alert" style="border-color:{{ $rc['critical'] ? 'var(--accent)' : 'var(--warning)' }}">
@@ -167,8 +195,9 @@
         </article>
     </section>
 
-    {{-- Servisler --}}
-    <section class="np-card" aria-labelledby="svc-title">
+    {{-- Servisler + sunucu canlılığı --}}
+    <div class="grid gap-4 lg:grid-cols-2">
+    <section class="np-card min-w-0" aria-labelledby="svc-title">
         <div class="mb-3.5 flex flex-wrap items-baseline justify-between gap-2"><h2 id="svc-title" class="text-lg font-bold">{{ __('Servisler') }}</h2><span class="text-[13px] np-muted">{{ __(':a çalışıyor · :b durduruldu', ['a' => $running, 'b' => $stopped]) }}</span></div>
         <div role="tablist" aria-label="{{ __('Servis grupları') }}" class="mb-2 flex flex-wrap gap-2">
             @foreach ($groups as $g)
@@ -180,7 +209,7 @@
                 </button>
             @endforeach
         </div>
-        <div role="tabpanel" class="grid gap-x-7" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr))">
+        <div role="tabpanel" class="flex flex-col">
             @forelse ($tabServices as $s)
                 @php [$pc, $pt] = $pill($s['state']); $active = $s['state'] === 'active'; @endphp
                 <div class="flex items-center gap-3 border-b py-2.5" style="border-color:var(--border)" wire:key="svc-{{ $s['unit'] }}">
@@ -200,12 +229,45 @@
                     @endif
                 </div>
             @empty
-                <p class="col-span-full py-4 text-sm np-muted">
+                <p class="py-4 text-sm np-muted">
                     {{ __('Bu gruptaki servis henüz kurulu değil.') }}
                 </p>
             @endforelse
         </div>
     </section>
+
+    @php $oOff = collect($orbit['svc'])->where('s', 'off')->count(); $oOn = collect($orbit['svc'])->where('s', 'on')->count(); @endphp
+    <section class="np-card flex min-w-0 flex-col gap-3" aria-labelledby="orb-title" x-data="npOrbit" data-state='@json($orbit)'
+        data-host="{{ \Illuminate\Support\Str::before($info['hostname'] ?? 'NonePanel', '.') }}" data-l-off="{{ __('durdu') }}" data-l-idle="{{ __('kapalı (devre dışı)') }}" wire:key="orbit">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="orb-title" class="text-lg font-bold">{{ $error ? __('Sunucu yanıt vermiyor') : __('Sunucu canlı') }}</h2>
+            @if ($error)
+                <span class="np-badge np-badge-accent">{{ __('yanıt yok') }}</span>
+            @elseif ($oOff)
+                <span class="np-badge np-badge-accent">{{ __(':a/:b servis · :c durdu', ['a' => $oOn, 'b' => count($orbit['svc']), 'c' => $oOff]) }}</span>
+            @else
+                <span class="np-badge np-badge-ok">{{ __(':a/:b servis çalışıyor', ['a' => $oOn, 'b' => count($orbit['svc'])]) }}</span>
+            @endif
+        </div>
+        <div wire:ignore class="relative">
+            <svg x-ref="svg" viewBox="0 0 440 290" class="block h-auto w-full" role="img" aria-label="{{ __('Servis yörüngesi: ortada sunucu, çevresinde servisler. Dönüş hızı işlemci yükünü, akan noktalar ağ trafiğini, nokta boyutu servisin belleğini gösterir.') }}"></svg>
+            <div x-ref="tip" class="pointer-events-none absolute hidden whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs" style="background:var(--surface);border-color:var(--border)"></div>
+        </div>
+        <div class="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs np-muted">
+            <span><span style="color:var(--success)">●</span> {{ __('çalışıyor') }}</span>
+            <span><span style="color:var(--accent)">●</span> {{ __('durdu') }}</span>
+            <span><span style="color:var(--text-muted)">●</span> {{ __('kapalı') }}</span>
+            <span><span style="color:var(--chart-disk)">•</span> {{ __('gelen') }} <span style="color:var(--chart-out)">•</span> {{ __('giden') }}</span>
+            <span>{{ __('nokta boyutu = bellek') }}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div class="np-tile"><div class="text-xs np-muted">{{ __('Çalışma') }}</div><div class="text-sm font-bold">{{ $uptime }}</div></div>
+            <div class="np-tile"><div class="text-xs np-muted">{{ __('İşlemci') }}</div><div class="font-mono text-sm font-bold">%{{ $orbit['cpu'] }}</div></div>
+            <div class="np-tile"><div class="text-xs np-muted">{{ __('Gelen') }}</div><div class="font-mono text-sm font-bold">{{ $D::n($orbit['rx']) }} Mbit/s</div></div>
+            <div class="np-tile"><div class="text-xs np-muted">{{ __('Giden') }}</div><div class="font-mono text-sm font-bold">{{ $D::n($orbit['tx']) }} Mbit/s</div></div>
+        </div>
+    </section>
+    </div>
 
     {{-- MySQL + Ağ --}}
     <section class="flex flex-wrap gap-4">
