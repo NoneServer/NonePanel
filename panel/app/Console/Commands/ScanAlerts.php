@@ -209,15 +209,19 @@ class ScanAlerts extends Command
     /** İsteğe bağlı: müşteriye "süreniz doluyor" e-postası */
     private function mailCustomer(Account $a, int $days, string $date): void
     {
-        if (! Setting::get('notify.customer_expiry', false) || ! $a->email || ! Alerts::mailConfigured()) {
+        // faturalama açıksa ve paket satıştaysa hatırlatma her zaman gider (müşteri panelinden ödeyip süreyi uzatır)
+        $billing = \App\Services\Billing::enabled() && $a->package?->for_sale && \App\Services\Billing::price($a->package, $a->billing_cycle === 'yearly' ? 'yearly' : 'monthly') !== null;
+        if ((! Setting::get('notify.customer_expiry', false) && ! $billing) || ! $a->email || ! Alerts::mailConfigured()) {
             return;
         }
         try {
             Alerts::applyMailConfig();
             // müşteri e-postası panelin varsayılan dilinde (hesaplarda dil seçimi Faz 2'de müşteri paneliyle)
-            $r = \App\Support\Locale::using(\App\Support\Locale::default(), fn () => \App\Services\MailTemplates::render('customer_expiring', [
+            $pay = $billing ? \App\Support\Panel::userPublicUrl('/odemeler') : null;
+            $r = \App\Support\Locale::using($a->locale ?: \App\Support\Locale::default(), fn () => \App\Services\MailTemplates::render('customer_expiring', [
                 'alan_adi' => $a->domain, 'kalan' => $days === 0 ? __('bugün') : __(':days gün sonra', ['days' => $days]), 'bitis_tarihi' => $a->expires_at->translatedFormat('j F Y'),
-            ]));
+                'odeme_baglantisi' => $pay ?? '',
+            ], $pay));
             Mail::to($a->email)->send(new \App\Mail\NpMail($r));
         } catch (\Throwable $e) {
             Log::error("müşteri bildirimi gönderilemedi ({$a->email}): ".$e->getMessage());

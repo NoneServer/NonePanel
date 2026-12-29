@@ -458,7 +458,11 @@ document.addEventListener('alpine:init', () => {
             R.forEach((r) => { const c = mk('circle', { cx, cy, r, fill: 'none', 'stroke-dasharray': '2 5', 'stroke-width': 1 }, gR); c.style.stroke = 'var(--border)'; });
             const wave = mk('circle', { cx, cy, r: 22, fill: 'none', 'stroke-width': 2 }, gC);
             const core = mk('circle', { cx, cy, r: 22, 'stroke-width': 1.5 }, gC);
-            const t1 = mk('text', { x: cx, y: cy - 1, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 600 }, gC);
+            // ortada sunucu ikonu (0.1.7); sunucu adı ikonun ipucunda
+            const ic = mk('g', { transform: 'translate(' + (cx - 7) + ' ' + (cy - 15) + ') scale(0.58)', fill: 'none', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, gC);
+            mk('rect', { x: 3, y: 3, width: 18, height: 7, rx: 2 }, ic); mk('rect', { x: 3, y: 14, width: 18, height: 7, rx: 2 }, ic);
+            mk('path', { d: 'M7 6.5h.01M7 17.5h.01M11 6.5h6M11 17.5h6' }, ic);
+            const t1 = mk('title', {}, ic);
             const t2 = mk('text', { x: cx, y: cy + 12, 'text-anchor': 'middle', 'font-size': 10 }, gC);
             const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             const orbitOf = (g) => (g === 'web' || g === 'php' ? 0 : g === 'sys' ? 2 : 1);
@@ -537,7 +541,7 @@ document.addEventListener('alpine:init', () => {
                 wave.style.stroke = cc; wave.setAttribute('r', (22 + Math.min(1, w) * 44).toFixed(1));
                 wave.style.opacity = !S.ok || reduce || w > 1 ? 0 : (1 - w).toFixed(2);
                 core.style.stroke = cc; core.style.fill = 'var(--surface)';
-                t1.style.fill = 'var(--text)'; t2.style.fill = 'var(--text-muted)';
+                ic.style.stroke = 'var(--text)'; t2.style.fill = 'var(--text-muted)';
                 if (!reduce && !document.hidden) this._raf = requestAnimationFrame(frame);
                 else this._raf = null;
             };

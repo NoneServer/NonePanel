@@ -25,7 +25,7 @@
             </p>
         </div>
         <div class="flex items-center gap-2">
-            <x-dash.toolbar :titles="['health' => __('Sunucu sağlığı'), 'jobs' => __('Süren işler'), 'rings' => __('Kaynaklar'), 'services' => __('Servisler'), 'orbit' => __('Sunucu canlı'), 'server' => __('Sunucu'), 'watchdog' => __('Bekçi'), 'security' => __('Güvenlik'), 'maintenance' => __('Bakım ve yedek'), 'procs' => __('En çok kaynak kullananlar'), 'disks' => __('Diskler'), 'mysql' => __('MariaDB'), 'network' => __('Ağ'), 'audit' => __('Son işlemler')]" />
+            <x-dash.toolbar :titles="['health' => __('Sunucu sağlığı'), 'jobs' => __('Süren işler'), 'rings' => __('Kaynaklar'), 'services' => __('Servisler'), 'orbit' => __('Sunucu canlı'), 'server' => __('Sunucu'), 'watchdog' => __('Bekçi'), 'security' => __('Güvenlik'), 'maintenance' => __('Bakım ve yedek'), 'procs' => __('En çok kaynak kullananlar'), 'disks' => __('Diskler'), 'mysql' => __('MariaDB'), 'audit' => __('Son işlemler')]" />
             <span class="np-badge np-badge-ok font-mono"><span class="np-beat h-[7px] w-[7px] rounded-full bg-current"></span>{{ __('canlı · 5 sn') }}</span>
         </div>
     </section>
@@ -57,7 +57,7 @@
         $titles = ['health' => __('Sunucu sağlığı'), 'jobs' => __('Süren işler'), 'rings' => __('Kaynaklar'), 'services' => __('Servisler'),
             'orbit' => __('Sunucu canlı'), 'server' => __('Sunucu'), 'watchdog' => __('Bekçi'),
             'security' => __('Güvenlik'), 'maintenance' => __('Bakım ve yedek'), 'procs' => __('En çok kaynak kullananlar'), 'disks' => __('Diskler'),
-            'mysql' => __('MariaDB'), 'network' => __('Ağ'), 'audit' => __('Son işlemler')];
+            'mysql' => __('MariaDB'), 'audit' => __('Son işlemler')];
         $X = $extra;
         $lvl = ['critical' => ['var(--accent)', 'var(--accent-text)', 'var(--accent-soft)'], 'warning' => ['var(--warning)', 'var(--warning)', 'var(--warning-soft, color-mix(in srgb, var(--warning) 14%, transparent))'], 'info' => ['var(--info)', 'var(--info)', 'var(--info-soft)']];
         $scoreLabel = $score >= 95 ? __('Mükemmel') : ($score >= 80 ? __('İyi') : ($score >= 60 ? __('Dikkat') : __('Kritik')));
@@ -253,6 +253,23 @@
                 <dt class="np-muted">{{ __('Saat dilimi') }}</dt><dd class="text-right">{{ $info['timezone'] }}</dd>
                 </dl>
             </div>
+            @if ($net)
+                <div class="flex flex-col gap-3 border-t pt-3.5" style="border-color:var(--border)">
+                    <div class="flex flex-wrap items-center gap-2"><h3 class="text-[14px] font-bold">{{ __('Ağ') }}</h3><div class="ml-auto hidden min-w-0 truncate font-mono text-xs np-muted sm:block">{{ $net['iface'] ?? '' }}@if ($net['speed_mbps'] ?? 0) · {{ $net['speed_mbps'] >= 1000 ? ($net['speed_mbps'] / 1000).' Gbit/s' : $net['speed_mbps'].' Mbit/s' }}@endif @foreach ($net['addresses'] ?? [] as $a) · {{ $a['address'] }}@endforeach</div></div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="np-tile"><div class="text-xs np-muted">{{ __('Gelen') }}</div><div class="font-mono text-xl font-bold">{{ $D::n($net['rx_mbps']) }} <span class="text-xs np-muted">{{ __('Mbit/s') }}</span></div><svg viewBox="0 0 120 26" width="100%" height="26" preserveAspectRatio="none" aria-hidden="true">@if ($rxSpark)<polyline points="{{ $rxSpark }}" fill="none" stroke="var(--success)" stroke-width="2" stroke-linejoin="round"/>@endif</svg></div>
+                    <div class="np-tile"><div class="text-xs np-muted">{{ __('Giden') }}</div><div class="font-mono text-xl font-bold">{{ $D::n($net['tx_mbps']) }} <span class="text-xs np-muted">{{ __('Mbit/s') }}</span></div><svg viewBox="0 0 120 26" width="100%" height="26" preserveAspectRatio="none" aria-hidden="true">@if ($txSpark)<polyline points="{{ $txSpark }}" fill="none" stroke="var(--info)" stroke-width="2" stroke-linejoin="round"/>@endif</svg></div>
+                </div>
+                <div><div class="mb-2 text-[13px] np-muted">{{ __('Dinlenen portlar') }}</div>
+                    <div class="flex flex-wrap gap-1.5 font-mono text-xs">
+                        @foreach ($net['listening'] as $p)
+                            <span class="rounded-lg px-2 py-1" style="background:{{ $p['local_only'] ? 'var(--neutral-soft)' : 'var(--surface-2)' }};color:{{ $p['local_only'] ? 'var(--text-muted)' : 'var(--text)' }}" title="{{ $p['local_only'] ? __('Yalnızca sunucu içinden erişilebilir') : __('Dışarıdan erişilebilir (firewall izin veriyorsa)') }}">{{ $p['port'] }}{{ $p['local_only'] ? ' '.__('yerel') : '' }}</span>
+                        @endforeach
+                    </div></div>
+                <div class="flex justify-between text-[13px]"><span class="np-muted">{{ __('Firewall') }}</span><span>@if ($net['firewall']['active'])firewalld · {{ $net['firewall']['zone'] }} · {{ __(':n izin', ['n' => count($net['firewall']['services']) + count($net['firewall']['ports'])]) }} @else<span style="color:var(--accent-text)">{{ __('kapalı') }}</span>@endif</span></div>
+                <div class="flex justify-between text-[13px]"><span class="np-muted">{{ __('Toplam trafik (açılıştan beri)') }}</span><span class="font-mono">↓ {{ $D::n($net['rx_total_gb'], 2) }} GB · ↑ {{ $D::n($net['tx_total_gb'], 2) }} GB</span></div>
+                </div>
+            @endif
             <div class="mt-auto flex flex-col gap-3 rounded-2xl p-3.5" style="background:var(--surface-2)">
                 <div class="flex flex-wrap items-center gap-2"><h3 class="text-[14px] font-bold">{{ __('Güncellemeler') }}</h3>
                 @if ($updates['running'] ?? false)<span class="np-badge np-badge-warn"><span class="np-beat h-[7px] w-[7px] rounded-full bg-current"></span>{{ __('Güncelleniyor') }}</span>
@@ -385,25 +402,8 @@
             @endif
         </x-dash.card>
 
-        <x-dash.card id="network" :title="$titles['network']" span="lg:col-span-6">
-            <x-slot:meta><div class="hidden truncate font-mono text-xs np-muted sm:block">{{ $net['iface'] ?? '' }}@if ($net['speed_mbps'] ?? 0) · {{ $net['speed_mbps'] >= 1000 ? ($net['speed_mbps'] / 1000).' Gbit/s' : $net['speed_mbps'].' Mbit/s' }}@endif @foreach ($net['addresses'] ?? [] as $a) · {{ $a['address'] }}@endforeach</div></x-slot:meta>
-            @if ($net)
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div class="np-tile"><div class="text-xs np-muted">{{ __('Gelen') }}</div><div class="font-mono text-xl font-bold">{{ $D::n($net['rx_mbps']) }} <span class="text-xs np-muted">{{ __('Mbit/s') }}</span></div><svg viewBox="0 0 120 26" width="100%" height="26" preserveAspectRatio="none" aria-hidden="true">@if ($rxSpark)<polyline points="{{ $rxSpark }}" fill="none" stroke="var(--success)" stroke-width="2" stroke-linejoin="round"/>@endif</svg></div>
-                    <div class="np-tile"><div class="text-xs np-muted">{{ __('Giden') }}</div><div class="font-mono text-xl font-bold">{{ $D::n($net['tx_mbps']) }} <span class="text-xs np-muted">{{ __('Mbit/s') }}</span></div><svg viewBox="0 0 120 26" width="100%" height="26" preserveAspectRatio="none" aria-hidden="true">@if ($txSpark)<polyline points="{{ $txSpark }}" fill="none" stroke="var(--info)" stroke-width="2" stroke-linejoin="round"/>@endif</svg></div>
-                </div>
-                <div><div class="mb-2 text-[13px] np-muted">{{ __('Dinlenen portlar') }}</div>
-                    <div class="flex flex-wrap gap-1.5 font-mono text-xs">
-                        @foreach ($net['listening'] as $p)
-                            <span class="rounded-lg px-2 py-1" style="background:{{ $p['local_only'] ? 'var(--neutral-soft)' : 'var(--surface-2)' }};color:{{ $p['local_only'] ? 'var(--text-muted)' : 'var(--text)' }}" title="{{ $p['local_only'] ? __('Yalnızca sunucu içinden erişilebilir') : __('Dışarıdan erişilebilir (firewall izin veriyorsa)') }}">{{ $p['port'] }}{{ $p['local_only'] ? ' '.__('yerel') : '' }}</span>
-                        @endforeach
-                    </div></div>
-                <div class="flex justify-between text-[13px]"><span class="np-muted">{{ __('Firewall') }}</span><span>@if ($net['firewall']['active'])firewalld · {{ $net['firewall']['zone'] }} · {{ __(':n izin', ['n' => count($net['firewall']['services']) + count($net['firewall']['ports'])]) }} @else<span style="color:var(--accent-text)">{{ __('kapalı') }}</span>@endif</span></div>
-                <div class="flex justify-between text-[13px]"><span class="np-muted">{{ __('Toplam trafik (açılıştan beri)') }}</span><span class="font-mono">↓ {{ $D::n($net['rx_total_gb'], 2) }} GB · ↑ {{ $D::n($net['tx_total_gb'], 2) }} GB</span></div>
-            @endif
-        </x-dash.card>
 
-        <x-dash.card id="audit" :title="$titles['audit']">
+        <x-dash.card id="audit" :title="$titles['audit']" span="lg:col-span-6">
         @if ($audit)
         <div class="overflow-x-auto">
             <table class="w-full min-w-[440px] border-collapse text-[13px]">

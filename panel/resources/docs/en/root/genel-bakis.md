@@ -3,7 +3,7 @@ title: Overview (home page)
 section: Getting started
 order: 11
 routes: dashboard
-summary: Health score and attention list, drag-and-drop cards, watchdog, services, updates, security, backup, disks, network and recent actions.
+summary: Health score and attention list, drag-and-drop cards, services, server (network and updates), watchdog, security, backup, disks and recent actions.
 ---
 The Overview opens when you sign in. It shows the current state of the server on one screen and refreshes itself every few seconds (**live · 5 s**).
 
@@ -33,36 +33,28 @@ The list gathers everything you need to look at in one place, most important fir
 
 Use an item's clock icon to hide it for **24 hours** or **7 days** (snooze). It comes back on its own when the time is up and doesn't count toward the score meanwhile. Snoozing only changes your view; notifications are still sent.
 
-## At a glance
-
-Counts of accounts, domains, mailboxes and databases (click to open the page), the number of processes on the server and messages waiting in the mail queue.
-
 ## Running jobs
 
-Background jobs (system update, malware scan, component or PHP install, backup, restore…) appear here with a progress bar. **Details** opens the related page. An empty list means nothing is running.
+While a background job runs (system update, malware scan, component or PHP install, backup, restore…), a card with a progress bar appears under the health card; it goes away by itself when the job ends. **Details** opens the related page.
+
+The counts of accounts, domains, mailboxes, databases, processes and the mail queue are at the top right of the health card; click a number to open its page.
 
 ## Resources and pulse
 
 - **CPU, memory, disk:** usage percentages. The disk row shows whether quotas are on.
 - **Load average (1 · 5 · 15 min):** judged against the number of cores and shown as **Good** or **Busy**. If load stays above the core count, the server can't keep up.
 
-## Server and system information
+## Server
 
-Hostname, main IP, shared IP, nameservers, **your IP**, your last login (from the same IP or not), distribution, kernel, platform (physical server / virtual machine), CPU, uptime and time zone. If a field says "Not set", complete it on its settings page.
+Server information, network and updates are in one card:
 
-## Updates
-
-- **Check now:** looks for pending system packages.
-- If updates are pending, the count and how many are security updates are shown. If there is a kernel update, a **Reboot will be required** note appears.
-- **Security only:** installs only security updates (recommended, do it regularly).
-- **Update all:** updates all packages.
-- Both ask for confirmation and a two-factor code and run in the background; you are notified when done. If it fails you are asked to check with `journalctl` on the server.
-
-Package list and update history: [System updates](guncellemeler).
+- **Server information:** hostname, main IP, shared IP, nameservers, **your IP**, your last login (from the same IP or not), distribution, kernel, platform (physical server / virtual machine), CPU, uptime and time zone. The server's clock is shown in the title. If a field says "Not set", complete it on its settings page.
+- **Network:** interface, speed and IP; current **in / out** traffic (Mbit/s); **listening ports** (hover to see "reachable only from inside the server" or "reachable from outside (if the firewall allows)"; local ones are tagged **local**); the **Firewall** row shows whether the firewall is on and how many allow rules it has ([Firewall](guvenlik-duvari)), and the total traffic since boot is at the bottom.
+- **Updates:** pending package count, how many are security updates, a **reboot** tag if there is a kernel update, and the first few packages. **Check now** looks for pending packages. **Security only** installs only security updates (recommended, do it regularly); **Update all** updates every package. Both ask for confirmation and a two-factor code and run in the background; you are notified when done. Package list and history: [System updates](guncellemeler).
 
 ## Services
 
-Services are one list without tabs: anything with a problem comes first under **Attention**, then the groups (web, PHP, database, FTP, DNS, mail, system). A long list scrolls inside the card, which is as tall as the **Server is live** card beside it. Each service's state: **running**, **starting**, **stopping**, **error**, **stopped**.
+The card spans the full page width and shows services in four tabs: **System**, **Web and PHP**, **Database**, **Email**. Each tab shows how many services it has, and a tab with a failing service is marked. The tab you choose is remembered. The title shows how many services are running and how many are stopped. Each service's state: **running**, **starting**, **stopping**, **error**, **stopped**.
 
 - **Restart / Stop / Start** ask for confirmation; the dialog says what stopping that service affects (e.g. "sites will not respond for a moment").
 - When the web server (nginx), PHP-FPM or NoneCore is restarted, the action runs in the background; a status strip appears under the service and the result is reported once the service is back up.
@@ -71,7 +63,7 @@ Services are one list without tabs: anything with a problem comes first under **
 
 ## Server is live
 
-The card next to the services shows the server's state live. The server sits in the middle and each installed service orbits it as a dot: web and PHP on the inner ring, database, DNS, FTP and email in the middle, system services outside.
+The card shows the server's state live. A server icon sits in the middle (hover for the server name) and each installed service orbits it as a dot: web and PHP on the inner ring, database, DNS, FTP and email in the middle, system services outside.
 
 - **Dot color:** green running, red (blinking) stopped, gray deliberately disabled. **Dot size** shows the memory the service uses.
 - **Rotation speed** grows with CPU load; the center ring turns yellow above 60% and red above 85%.
@@ -106,12 +98,6 @@ When the last backup ran and how it ended, whether the scheduled backup is on (a
 
 Database server status: number of databases and connections, queries per second, InnoDB buffer pool usage, slow queries since start. If slow queries grow quickly, look at the sites' queries ([MySQL server](mysql-sunucu)).
 
-## Network
-
-- **In / out** current traffic (Mbit/s) and total traffic since boot.
-- **Listening ports:** every service listening on the server, either "reachable only from inside the server" (local) or "reachable from outside (if the firewall allows)".
-- The **Firewall** row shows whether the firewall is on and how many allow rules there are ([Firewall](guvenlik-duvari)).
-
 ## Recent actions
 
-The latest actions from the panel, the assistant, the API or the command line: time, action, channel and result (**success**, **rejected**). Everything: [Audit log](audit).
+Next to the MariaDB card. The latest actions from the panel, the assistant, the API or the command line: time, action, channel and result (**success**, **rejected**). Everything: [Audit log](audit).

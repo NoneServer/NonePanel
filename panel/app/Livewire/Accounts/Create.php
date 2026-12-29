@@ -323,7 +323,7 @@ class Create extends Component
         try {
             \App\Services\Alerts::applyMailConfig();
             $r = \App\Support\Locale::using(\App\Support\Locale::default(), fn () => \App\Services\MailTemplates::render('customer_welcome', [
-                'alan_adi' => $c['domain'], 'kullanici' => $c['username'], 'parola' => $c['password'], 'sftp_sunucu' => $c['host'], 'sftp_port' => '22',
+                'alan_adi' => $c['domain'], 'kullanici' => $c['username'], 'parola' => $c['password'], 'sftp_sunucu' => $c['host'], 'sftp_port' => (string) \App\Support\Panel::sftpPort(),
                 'panel_adresi' => \App\Support\Panel::userPublicUrl(), 'paket' => $c['package'],
             ], \App\Support\Panel::userPublicUrl()));
             \Illuminate\Support\Facades\Mail::to($to)->send(new \App\Mail\NpMail($r));

@@ -50,6 +50,36 @@ class AccountsApi
         ] + ($core ? ['usage' => array_intersect_key($core, array_flip(['disk_mb', 'disk_used_mb', 'memory_mb', 'tasks', 'ip', 'domains']))] : []);
     }
 
+    /**
+     * Toplu işlem koruması (0.1.7): anahtar başına saatte en fazla N hesap açma/askıya alma/silme.
+     * Faturalama sistemi ele geçirilse bile tüm hesaplar bir anda değiştirilemez; aşılınca yöneticiye kritik bildirim.
+     */
+    private function bulkGuard(Request $r): ?\Illuminate\Http\JsonResponse
+    {
+        $limit = (int) Setting::get('api.bulk_limit', 20);
+        $t = $r->attributes->get('np_api');
+        if ($limit <= 0 || ! $t) {
+            return null;
+        }
+        $key = 'np-api-bulk:'.$t->id;
+        if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($key, $limit)) {
+            \App\Services\Alerts::raise('api_bulk_limit', 'api-bulk:'.$t->id.':'.now()->format('YmdH'),
+                \App\Services\Alerts::tr('":name" API anahtarı toplu işlem sınırını aştı', ['name' => $t->name]),
+                \App\Services\Alerts::tr('Bu anahtarla bir saatte :n hesap açma, askıya alma ya da silme isteği geldi; yenileri bir saat reddedilecek. Beklemediğin bir şeyse anahtarı hemen iptal et.', ['n' => $limit]),
+                route('api.keys'));
+
+            return $this->fail('bulk_limited', __('Toplu işlem sınırı aşıldı (saatte :n hesap işlemi). Yönetici bilgilendirildi.', ['n' => $limit]), 429);
+        }
+        \Illuminate\Support\Facades\RateLimiter::hit($key, 3600);
+
+        return null;
+    }
+
+    private static function connection(Account $a): array
+    {
+        return \App\Services\Provisioner::connection($a);
+    }
+
     private function find(string $u): ?Account
     {
         return preg_match('/^[a-z][a-z0-9]{1,31}$/', $u) ? Account::with('package')->where('username', $u)->first() : null;
@@ -80,110 +110,29 @@ class AccountsApi
         } catch (NoneCoreException) {
         }
 
-        return $this->ok($this->view($a, $row));
+        return $this->ok($this->view($a, $row) + ['connection' => self::connection($a)]);
     }
 
     public function store(Request $r, NoneCore $core)
     {
-        $in = $r->all();
-        $in['domain'] = rtrim(strtolower(trim(preg_replace('#^(https?://)?(www\.)?#i', '', (string) ($in['domain'] ?? '')))), '/.');
-        $v = Validator::make($in, [
-            'domain' => ['required', 'max:253', 'regex:/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+(xn--[a-z0-9-]{1,59}|[a-z]{2,63})$/', 'unique:accounts,domain'],
-            'username' => ['nullable', 'regex:/^[a-z][a-z0-9]{2,15}$/', 'not_in:'.implode(',', Create::RESERVED), 'unique:accounts,username'],
-            'package' => ['required'],
-            'php' => ['nullable', 'regex:/^\d\.\d$/'],
-            'email' => ['nullable', 'email:rfc', 'max:190'],
-            'password' => \App\Support\PasswordPolicy::rules('customer', [(string) $r->input('username'), (string) $r->input('domain'), (string) $r->input('email')], false),
-            'notify' => ['nullable', 'in:none,activation,password'],
-            'expires_at' => ['nullable', 'date_format:Y-m-d', 'after:today'],
-            'billing_cycle' => ['nullable', 'in:none,monthly,yearly,custom'],
-        ]);
-        $cycle = $in['billing_cycle'] ?? (! empty($in['expires_at']) ? 'custom' : 'none');
-        $expires = $in['expires_at'] ?? match ($cycle) { 'monthly' => now()->addMonthNoOverflow()->toDateString(), 'yearly' => now()->addYearNoOverflow()->toDateString(), default => null };
-        if ($cycle === 'custom' && ! $expires) {
-            return $this->fail('invalid_params', __('billing_cycle custom için expires_at gerekli.'));
-        }
-        $notify = $in['notify'] ?? 'none';
-        if ($notify !== 'none' && empty($in['email'])) {
-            return $this->fail('invalid_params', __('notify için email gerekli.'), 422, ['email' => [__('notify için email gerekli.')]]);
-        }
-        if ($v->fails()) {
-            return $this->fail('invalid_params', $v->errors()->first(), 422, $v->errors()->toArray());
-        }
-        $pkg = Package::shared()->where(fn ($q) => $q->where('id', $in['package'])->orWhere('name', $in['package']))->first();
-        if (! $pkg) {
-            return $this->fail('invalid_params', __('Paket bulunamadı.'), 422, ['package' => [__('Paket bulunamadı.')]]);
-        }
-        $username = $in['username'] ?? Create::suggestUsername($in['domain']);
-        if ($username === '' || posix_getpwnam($username)) {
-            return $this->fail('invalid_params', __('Alan adından kullanıcı adı üretilemedi; username gönder.'), 422);
+        if ($deny = $this->bulkGuard($r)) {
+            return $deny;
         }
         try {
-            $installed = collect($core->call('php.list')['versions'] ?? [])->where('usable', true)->pluck('version')->all();
+            $p = \App\Services\Provisioner::create($r->all(), $core);
+        } catch (\App\Services\ProvisionException $e) {
+            return $this->fail($e->errorCode, $e->getMessage(), 422, $e->fields);
         } catch (NoneCoreException $e) {
             return $this->core($e);
         }
-        $allowed = $pkg->allowedPhp($installed);
-        $php = $in['php'] ?? (in_array(Setting::get('php.default'), $allowed, true) ? Setting::get('php.default') : ($allowed[0] ?? null));
-        if (! $php || ! in_array($php, $allowed, true)) {
-            return $this->fail('invalid_params', __('Bu paket için PHP :v kullanılamaz.', ['v' => $php ?? '?']), 422);
-        }
-        $password = $in['password'] ?? Index::newPassword();
-        try {
-            $res = $core->call('account.create', ['username' => $username, 'domain' => $in['domain'], 'php' => $php,
-                'password' => $password, 'limits' => $pkg->limits()], timeout: 180);
-        } catch (NoneCoreException $e) {
-            return $this->core($e);
-        }
-        $a = Account::create(['username' => $res['username'], 'domain' => $res['domain'], 'package_id' => $pkg->id, 'email' => $in['email'] ?? null,
-            'php' => $res['php'], 'uid' => $res['uid'], 'status' => $res['status'], 'billing_cycle' => $cycle, 'starts_at' => now()->toDateString(),
-            'expires_at' => $expires]);
-        $a->forceFill(['panel_password' => Hash::make($password)])->save();
-        $warn = [];
-        try {
-            Features::apply($core, $a->fresh('package'));
-        } catch (NoneCoreException $e) {
-            $warn[] = $e->getMessage();
-        }
-
-        // hesap bilgilerini müşteriye bildir: "activation" (önerilen) parola yerine tek kullanımlık parola belirleme bağlantısı yollar
-        $notified = null;
-        if ($notify === 'activation') {
-            $err = \App\Services\Activation::mail($a->fresh('package'), $in['email']);
-            $err ? $warn[] = $err : $notified = 'activation';
-        } elseif ($notify === 'password') {
-            $err = self::mailWelcome($a->fresh('package'), $in['email'], $password);
-            $err ? $warn[] = $err : $notified = 'password';
-        }
-        $out = $this->view($a->fresh('package')) + ['customer_panel' => Panel::userUrl('/giris'), 'notified' => $notified, 'warnings' => $warn];
+        $a = $p['account'];
+        $out = $this->view($a) + ['customer_panel' => Panel::userPublicUrl('/giris'), 'connection' => self::connection($a), 'notified' => $p['notified'], 'warnings' => $p['warnings']];
         // parola yalnızca çağıran gönderdiyse ya da etkinleştirme e-postası gitmediyse döner (otomasyonda gereksiz yere saklanmasın)
-        if ($notified !== 'activation') {
-            $out['password'] = $password;
+        if ($p['notified'] !== 'activation') {
+            $out['password'] = $p['password'];
         }
 
         return $this->ok($out, 201);
-    }
-
-    /** hesap bilgilerini (parolayla) hoş geldin şablonuyla gönderir; hata olursa iletisini döner */
-    private static function mailWelcome(Account $a, string $to, string $password): ?string
-    {
-        try {
-            if (! \App\Services\Alerts::mailConfigured()) {
-                return __('Panelde SMTP ayarlanmamış.');
-            }
-            \App\Services\Alerts::applyMailConfig();
-            $r = \App\Support\Locale::using(\App\Support\Locale::default(), fn () => \App\Services\MailTemplates::render('customer_welcome', [
-                'alan_adi' => $a->domain, 'kullanici' => $a->username, 'parola' => $password, 'sftp_sunucu' => Panel::publicHost(), 'sftp_port' => '22',
-                'panel_adresi' => Panel::userPublicUrl(), 'paket' => $a->package?->label() ?? '',
-            ], Panel::userPublicUrl()));
-            \Illuminate\Support\Facades\Mail::to($to)->send(new \App\Mail\NpMail($r));
-
-            return null;
-        } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::error('hesap bilgileri gönderilemedi: '.$e->getMessage());
-
-            return __('Gönderilemedi: :e', ['e' => Str::limit($e->getMessage(), 160)]);
-        }
     }
 
     /**
@@ -242,6 +191,9 @@ class AccountsApi
 
     public function suspend(Request $r, NoneCore $core, string $username)
     {
+        if ($deny = $this->bulkGuard($r)) {
+            return $deny;
+        }
         $a = $this->find($username);
         if (! $a) {
             return $this->fail('not_found', __('Hesap bulunamadı.'), 404);
@@ -268,7 +220,7 @@ class AccountsApi
         } catch (NoneCoreException $e) {
             return $this->core($e);
         }
-        $a->update(['status' => 'active', 'suspend_reason' => null, 'expired_suspended' => false]);
+        $a->update(['status' => 'active', 'suspend_reason' => null, 'expired_suspended' => false, 'delete_at' => null, 'delete_by' => null]);
 
         return $this->ok($this->view($a->fresh('package')));
     }
@@ -324,6 +276,33 @@ class AccountsApi
         if ($r->input('confirm') !== $a->username) {
             return $this->fail('invalid_params', __('Silmek için "confirm" alanına kullanıcı adını aynen gönder.'), 422);
         }
+        if ($a->delete_at) {
+            return $this->ok(['username' => $a->username, 'deleted' => false, 'scheduled' => true, 'delete_at' => $a->delete_at->toIso8601String()], 202);
+        }
+        if ($deny = $this->bulkGuard($r)) {
+            return $deny;
+        }
+        // gecikmeli silme (0.1.7): hesap askıya alınır, bekleme süresi dolunca silinir; yönetici bu sürede geri alabilir
+        $days = max(0, min(90, (int) Setting::get('api.delete_delay_days', 7)));
+        if ($days > 0) {
+            $at = now()->addDays($days);
+            $by = 'API: '.($r->attributes->get('np_api')?->name ?? '?');
+            $reason = __('Silinmek üzere (:d)', ['d' => $at->format('d.m.Y')]);
+            try {
+                if ($a->status !== 'suspended') {
+                    $core->call('account.suspend', ['username' => $a->username, 'reason' => $reason], timeout: 120);
+                }
+            } catch (NoneCoreException $e) {
+                return $this->core($e);
+            }
+            $a->update(['status' => 'suspended', 'suspend_reason' => $reason, 'delete_at' => $at, 'delete_by' => mb_substr($by, 0, 120)]);
+            \App\Services\Alerts::raise('account_delete_scheduled', 'delete-scheduled:'.$a->username.':'.$at->toDateString(),
+                \App\Services\Alerts::tr(':domain API ile silinmek üzere işaretlendi', ['domain' => $a->domain]),
+                \App\Services\Alerts::tr('İsteyen: :by. Hesap askıya alındı ve :date tarihinde silinecek. İstemiyorsan Hesaplar sayfasından etkinleştir; silme iptal olur.', ['by' => $by, 'date' => \App\Services\Alerts::date($at)]),
+                route('accounts.index'));
+
+            return $this->ok(['username' => $a->username, 'deleted' => false, 'scheduled' => true, 'delete_at' => $at->toIso8601String()], 202);
+        }
         try {
             $res = $core->call('account.delete', ['username' => $a->username, 'confirm' => $a->username], timeout: 180);
         } catch (NoneCoreException $e) {
@@ -353,7 +332,8 @@ class AccountsApi
 
     public function packages()
     {
-        return $this->ok(Package::shared()->orderBy('id')->get()->map(fn ($p) => ['id' => $p->id, 'name' => $p->name, 'label' => $p->label(), 'limits' => $p->limits()])->values());
+        return $this->ok(Package::shared()->orderBy('id')->get()->map(fn ($p) => ['id' => $p->id, 'name' => $p->name, 'name_en' => $p->name_en ?: null, 'label' => $p->label(),
+            'description' => $p->description ?: null, 'description_en' => $p->description_en ?: null, 'limits' => $p->limits()])->values());
     }
 
     public function server(NoneCore $core)

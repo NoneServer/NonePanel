@@ -18,6 +18,7 @@ $paths = [
     'plus' => '<path d="M12 5v14M5 12h14"/>',
     'x' => '<path d="M6 6l12 12M18 6 6 18"/>',
     'search' => '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    'card' => '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>',
     'key' => '<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7M17 6l2 2M15 8l2 2"/>',
     'pause' => '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
     'play' => '<path d="M7 5v14l11-7z"/>',

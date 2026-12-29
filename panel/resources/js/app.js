@@ -130,3 +130,6 @@ document.addEventListener('livewire:navigated', () => requestAnimationFrame(() =
     const nav = document.querySelector('nav[data-np-doc-nav]'), cur = nav && nav.querySelector('a[aria-current="page"]');
     if (nav && cur && nav.scrollHeight > nav.clientHeight) nav.scrollTop = cur.offsetTop - nav.clientHeight / 2;
 }, 60)));
+
+// makbuz sayfası (0.1.7): "Yazdır / PDF kaydet" (CSP: satır içi betik yok)
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-np-print]')) window.print(); });

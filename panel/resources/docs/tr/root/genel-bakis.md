@@ -3,7 +3,7 @@ title: Genel bakış (ana sayfa)
 section: Başlangıç
 order: 11
 routes: dashboard
-summary: Sağlık puanı ve dikkat gerektirenler, sürükle-bırak kartlar, Bekçi, servisler, güncellemeler, güvenlik, yedek, diskler, ağ ve son işlemler.
+summary: Sağlık puanı ve dikkat gerektirenler, sürükle-bırak kartlar, servisler, sunucu (ağ ve güncellemeler), Bekçi, güvenlik, yedek, diskler ve son işlemler.
 ---
 Genel bakış, panele girince açılan sayfadır. Sunucunun o anki durumunu tek ekranda gösterir ve birkaç saniyede bir kendiliğinden yenilenir (**canlı · 5 sn**).
 
@@ -33,36 +33,28 @@ Liste, ilgilenmen gereken her şeyi önem sırasıyla tek yerde toplar ve her ma
 
 Her maddenin saat simgesiyle onu **24 saat** ya da **7 gün** gizleyebilirsin (erteleme). Ertelenen madde süre dolunca kendiliğinden geri gelir; bu sürede puana da sayılmaz. Erteleme yalnızca senin görünümünü etkiler, bildirimler yine gider.
 
-## Hızlı bakış
-
-Hesap, alan adı, posta kutusu ve veritabanı sayıları (tıklayınca ilgili sayfa), sunucudaki süreç sayısı ve posta kuyruğunda bekleyen ileti sayısı.
-
 ## Süren işler
 
-Arka planda çalışan işler (sistem güncellemesi, virüs taraması, bileşen ya da PHP kurulumu, yedekleme, geri yükleme…) burada ilerleme çubuğuyla görünür. **Ayrıntı** ilgili sayfayı açar. Liste boşsa arka planda iş yoktur.
+Arka planda bir iş çalışırken (sistem güncellemesi, virüs taraması, bileşen ya da PHP kurulumu, yedekleme, geri yükleme…) sağlık kartının altında ilerleme çubuğuyla bir kart belirir; iş bitince kart kendiliğinden kalkar. **Ayrıntı** ilgili sayfayı açar.
+
+Hesap, alan adı, posta kutusu, veritabanı, süreç ve posta kuyruğu sayıları sağlık kartının sağ üstündedir; sayıya tıklayınca ilgili sayfa açılır.
 
 ## Kaynaklar ve nabız
 
 - **İşlemci, bellek, disk:** kullanım yüzdeleri. Disk satırında kota açık mı, görünür.
 - **Yük ortalaması (1 · 5 · 15 dk):** çekirdek sayısına göre değerlendirilir; **İyi** ya da **Yoğun** olarak yazılır. Yük sürekli çekirdek sayısının üstündeyse sunucu yetişemiyor demektir.
 
-## Sunucu bilgisi ve sistem bilgisi
+## Sunucu
 
-Hostname, ana IP, paylaşılan IP, nameserver'lar, **senin IP'n**, son girişin (aynı IP'den mi), dağıtım, kernel, platform (fiziksel sunucu / sanal makine), işlemci, çalışma süresi ve saat dilimi. "Ayarlanmadı" yazan bir alan varsa ilgili ayar sayfasından tamamla.
+Sunucu bilgisi, ağ ve güncellemeler tek karttadır:
 
-## Güncellemeler
-
-- **Şimdi kontrol et:** bekleyen sistem paketlerini sorgular.
-- Bekleyen güncelleme varsa sayı ve kaçının güvenlik güncellemesi olduğu yazılır. Kernel güncellemesi varsa **Yeniden başlatma gerekecek** uyarısı çıkar.
-- **Yalnızca güvenlik:** yalnızca güvenlik güncellemelerini kurar (önerilen, düzenli yap).
-- **Tümünü güncelle:** bütün paketleri günceller.
-- İkisi de onay ve iki adımlı doğrulama kodu ister, arka planda sürer; bittiğinde bildirim gelir. Hata olursa sunucuda `journalctl` ile kontrol etmen istenir.
-
-Paket listesi ve güncelleme geçmişi: [Sistem güncellemeleri](guncellemeler).
+- **Sunucu bilgisi:** hostname, ana IP, paylaşılan IP, nameserver'lar, **senin IP'n**, son girişin (aynı IP'den mi), dağıtım, kernel, platform (fiziksel sunucu / sanal makine), işlemci, çalışma süresi ve saat dilimi. Başlıkta sunucunun saati yazar. "Ayarlanmadı" yazan bir alan varsa ilgili ayar sayfasından tamamla.
+- **Ağ:** arayüz, hız ve IP; **gelen / giden** anlık trafik (Mbit/s); **dinlenen portlar** (üzerine gelince "yalnızca sunucu içinden erişilebilir" ya da "dışarıdan erişilebilir (firewall izin veriyorsa)" yazar; yerel olanlarda **yerel** etiketi vardır); **Firewall** satırı güvenlik duvarının açık olup olmadığını ve izin kuralı sayısını ([Güvenlik duvarı](guvenlik-duvari)), en altta açılıştan beri toplam trafik.
+- **Güncellemeler:** bekleyen paket sayısı, kaçının güvenlik güncellemesi olduğu, kernel güncellemesi varsa **yeniden başlatma** etiketi ve ilk birkaç paket. **Şimdi kontrol et** bekleyen paketleri sorgular. **Yalnızca güvenlik** yalnızca güvenlik güncellemelerini kurar (önerilen, düzenli yap); **Tümünü güncelle** bütün paketleri günceller. İkisi de onay ve iki adımlı doğrulama kodu ister, arka planda sürer; bittiğinde bildirim gelir. Paket listesi ve geçmiş: [Sistem güncellemeleri](guncellemeler).
 
 ## Servisler
 
-Servisler sekmesiz, tek bir liste halindedir: sorunlu olanlar en üstte **Dikkat** başlığı altında, sonra gruplar (web, PHP, veritabanı, FTP, DNS, e-posta, sistem). Liste uzunsa kart içinde kayar; kart yanındaki **Sunucu canlı** kartıyla aynı yüksekliktedir. Her servisin durumu: **çalışıyor**, **başlıyor**, **duruyor**, **hata**, **durduruldu**.
+Kart sayfanın tam genişliğindedir ve servisleri dört sekmede gösterir: **Sistem**, **Web ve PHP**, **Veritabanı**, **E-posta**. Sekme adının yanında o gruptaki servis sayısı yazar; sorunlu servisi olan sekme işaretlenir. Seçtiğin sekme hatırlanır. Başlıkta kaç servisin çalıştığı ve kaçının durdurulduğu yazar. Her servisin durumu: **çalışıyor**, **başlıyor**, **duruyor**, **hata**, **durduruldu**.
 
 - **Yeniden başlat / Durdur / Başlat** düğmeleri onay ister; pencerede o servisin durmasının etkisi yazar (ör. "siteler kısa süreliğine yanıt vermez").
 - Web sunucusu (nginx), PHP-FPM ve NoneCore yeniden başlatıldığında işlem arka planda yürür; servisin altında bir durum şeridi belirir ve servis yeniden ayağa kalkınca sonuç bildirilir.
@@ -71,7 +63,7 @@ Servisler sekmesiz, tek bir liste halindedir: sorunlu olanlar en üstte **Dikkat
 
 ## Sunucu canlı
 
-Servislerin yanındaki kart sunucunun o anki durumunu canlı gösterir. Ortada sunucu, çevresinde her kurulu servis bir nokta olarak döner: iç halkada web ve PHP, ortada veritabanı, DNS, FTP ve e-posta, dışta sistem servisleri.
+Kart sunucunun o anki durumunu canlı gösterir. Ortada sunucu simgesi (üzerine gelince sunucu adı), çevresinde her kurulu servis bir nokta olarak döner: iç halkada web ve PHP, ortada veritabanı, DNS, FTP ve e-posta, dışta sistem servisleri.
 
 - **Nokta rengi:** yeşil çalışıyor, kırmızı (yanıp söner) durdu, gri bilerek kapatılmış. **Nokta boyutu** servisin kullandığı belleği gösterir.
 - **Dönüş hızı** işlemci yüküyle artar; ortadaki halka yük %60'ı geçince sarı, %85'i geçince kırmızı olur.
@@ -106,12 +98,6 @@ Son yedeğin zamanı ve sonucu, zamanlanmış yedeğin açık olup olmadığı (
 
 Veritabanı sunucusunun durumu: veritabanı ve bağlantı sayısı, saniyedeki sorgu, InnoDB tampon havuzu doluluğu, başlangıçtan beri yavaş sorgu sayısı. Yavaş sorgu sayısı hızla artıyorsa sitelerin sorgularını incele ([MySQL sunucusu](mysql-sunucu)).
 
-## Ağ
-
-- **Gelen / giden** anlık trafik (Mbit/s) ve açılıştan beri toplam trafik.
-- **Dinlenen portlar:** sunucuda dinleyen her servis. "Yalnızca sunucu içinden erişilebilir" (yerel) ya da "Dışarıdan erişilebilir (firewall izin veriyorsa)".
-- **Firewall** satırı güvenlik duvarının açık olup olmadığını ve kaç izin kuralı olduğunu gösterir ([Güvenlik duvarı](guvenlik-duvari)).
-
 ## Son işlemler
 
-Panelden, asistandan, API'den ya da komut satırından yapılan son işlemler: zaman, işlem, kanal ve sonuç (**başarılı**, **reddedildi**). Tamamı için [Audit kayıtları](audit).
+MariaDB kartının yanındadır. Panelden, asistandan, API'den ya da komut satırından yapılan son işlemler: zaman, işlem, kanal ve sonuç (**başarılı**, **reddedildi**). Tamamı için [Audit kayıtları](audit).

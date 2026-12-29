@@ -45,7 +45,7 @@ class AuthController extends Controller
         }
         RateLimiter::clear($key);
         $a = $acc ?? Account::where('username', $username)->firstOrFail();
-        if ($a->status !== 'active') {
+        if ($a->status !== 'active' && ! $a->canPayWhileSuspended()) {
             return back()->withErrors(['login' => __('Hesap askıda. Ayrıntı için hizmet sağlayıcınla görüş.')]);
         }
         // iki aşamalı doğrulama (karar #95): parola doğruysa oturum açılmaz, kod sorulur
@@ -80,7 +80,7 @@ class AuthController extends Controller
         }
         $a = Account::find($p['id'] ?? 0);
 
-        return $a && $a->hasTwoFactor() && $a->status === 'active' ? $a : null;
+        return $a && $a->hasTwoFactor() && ($a->status === 'active' || $a->canPayWhileSuspended()) ? $a : null;
     }
 
     public function twoFactor(Request $request)

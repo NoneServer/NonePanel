@@ -23,6 +23,11 @@ class CustomerAuth
         }
         $a = $g->user();
         $imp = \App\Support\Panel::isCustomerPool() ? (bool) (\App\Services\Broker::me()['impersonator'] ?? false) : $request->session()->has('np_impersonator');
+        // süresi dolduğu için askıda: yalnızca Ödemeler sayfası (0.1.7)
+        if ($a->status !== 'active' && ! $imp && $a->canPayWhileSuspended()) {
+            return in_array($request->route()?->getName(), ['u.payments', 'u.logout'], true) || $request->hasHeader('X-Livewire')
+                ? $next($request) : redirect()->route('u.payments');
+        }
         if ($a->status !== 'active' && ! $imp) {
             if (\App\Support\Panel::isCustomerPool()) {
                 rescue(fn () => \App\Services\Broker::call('auth.logout', [], 10), null, false);

@@ -54,7 +54,7 @@ class Activation
             $url = self::issue($a);
             $r = \App\Support\Locale::using($a->locale ?: \App\Support\Locale::default(), fn () => MailTemplates::render('customer_activation', [
                 'alan_adi' => $a->domain, 'kullanici' => $a->username, 'baglanti' => $url, 'sure' => (string) self::HOURS,
-                'sftp_sunucu' => \App\Support\Panel::publicHost(), 'sftp_port' => '22', 'panel_adresi' => \App\Support\Panel::userPublicUrl(), 'paket' => $a->package?->label() ?? '',
+                'sftp_sunucu' => \App\Support\Panel::publicHost(), 'sftp_port' => (string) \App\Support\Panel::sftpPort(), 'panel_adresi' => \App\Support\Panel::userPublicUrl(), 'paket' => $a->package?->label() ?? '',
             ], $url));
             \Illuminate\Support\Facades\Mail::to($to)->send(new \App\Mail\NpMail($r));
 

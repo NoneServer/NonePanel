@@ -9,11 +9,11 @@ class Package extends Model
 {
     public const LIMITS = ['disk_mb', 'inodes', 'cpu_percent', 'memory_mb', 'tasks', 'io_weight', 'fpm_children'];
 
-    protected $fillable = ['name', 'name_en', 'description', 'description_en', 'disk_mb', 'inodes', 'cpu_percent', 'memory_mb', 'tasks', 'io_weight', 'fpm_children', 'php_versions', 'features', 'is_default', 'custom_for'];
+    protected $fillable = ['name', 'name_en', 'description', 'description_en', 'disk_mb', 'inodes', 'cpu_percent', 'memory_mb', 'tasks', 'io_weight', 'fpm_children', 'php_versions', 'features', 'is_default', 'custom_for', 'for_sale', 'price_monthly', 'price_yearly'];
 
     protected function casts(): array
     {
-        return ['is_default' => 'boolean', 'php_versions' => 'array', 'features' => 'array'];
+        return ['is_default' => 'boolean', 'php_versions' => 'array', 'features' => 'array', 'for_sale' => 'boolean', 'price_monthly' => 'integer', 'price_yearly' => 'integer'];
     }
 
     public function accounts(): HasMany

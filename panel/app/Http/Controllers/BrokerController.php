@@ -38,7 +38,7 @@ class BrokerController
     /** Müşteri sürecine verilen hesap alanları (parola özeti, 2FA sırları, yapay zekâ anahtarı yok) */
     public const ACCOUNT_FIELDS = ['id', 'username', 'domain', 'locale', 'package_id', 'email', 'php', 'uid', 'status', 'billing_cycle',
         'starts_at', 'expires_at', 'on_expire', 'grace_days', 'expired_suspended', 'features', 'suspend_reason', 'created_at', 'updated_at',
-        'last_login_at', 'last_login_ip', 'two_factor_confirmed_at'];
+        'last_login_at', 'last_login_ip', 'two_factor_confirmed_at', 'delete_at'];
 
     private object $token;
 
@@ -69,7 +69,9 @@ class BrokerController
         Auth::guard('customer')->setUser($this->account);
         app()->singleton(NoneCore::class, fn () => new CustomerCore);
         app()->singleton(CustomerCore::class, fn ($app) => $app->make(NoneCore::class));
-        if ($this->account->status !== 'active' && ! $t->impersonator_id && ! in_array($action, ['me', 'auth.logout'], true)) {
+        // süresi dolduğu için askıdaki hesap ödeme yapıp açılabilsin (0.1.7)
+        $payOk = in_array($action, ['billing.list', 'billing.renew'], true) && $this->account->expired_suspended && ! $this->account->delete_at;
+        if ($this->account->status !== 'active' && ! $t->impersonator_id && ! $payOk && ! in_array($action, ['me', 'auth.logout'], true)) {
             return $this->err('suspended', __('Hesap askıda. Ayrıntı için hizmet sağlayıcınla görüş.'), status: 403);
         }
         $in = (array) $r->json()->all();
@@ -105,6 +107,60 @@ class BrokerController
     private function imp(): bool
     {
         return (bool) $this->token->impersonator_id;
+    }
+
+    // ------------------------------------------------------------------ faturalama (0.1.7)
+
+    /** Hesabın siparişleri ve süre uzatma seçenekleri (tutarlar sunucuda hesaplanır) */
+    private function aBillingList(array $in): array
+    {
+        $a = $this->account->loadMissing('package');
+        $on = \App\Services\Billing::enabled();
+        $opts = [];
+        if ($on && $a->package?->for_sale) {
+            foreach (['monthly', 'yearly'] as $per) {
+                if (($price = \App\Services\Billing::price($a->package, $per)) !== null) {
+                    $opts[$per] = \App\Services\Billing::quote($price);
+                }
+            }
+        }
+        $orders = \App\Models\Order::where('account_id', $a->id)->latest('id')->limit(30)->get()->map(fn ($o) => [
+            'number' => $o->number, 'kind' => $o->kind, 'period' => $o->period, 'package' => $o->package_name, 'total' => $o->total, 'net' => $o->net, 'vat' => $o->vat,
+            'currency' => $o->currency, 'status' => $o->status, 'method' => $o->method, 'created_at' => $o->created_at?->toIso8601String(), 'paid_at' => $o->paid_at?->toIso8601String(),
+            'url' => \App\Services\Billing::orderUrl($o), 'receipt' => in_array($o->status, ['paid', 'completed'], true) ? \App\Support\Panel::userPublicUrl('/satin-al/siparis/'.$o->token.'/makbuz') : null,
+        ])->all();
+
+        return ['enabled' => $on && $opts && \App\Services\Billing::methods(), 'options' => $opts, 'orders' => $orders, 'package' => $a->package?->label(),
+            'expires_at' => $a->expires_at?->toDateString(), 'vat_rate' => \App\Services\Billing::settings()['vat_rate'], 'currency' => \App\Services\Billing::settings()['currency']];
+    }
+
+    /** Süre uzatma siparişi → sipariş (ödeme) sayfası adresi */
+    private function aBillingRenew(array $in): array
+    {
+        $per = ($in['period'] ?? '') === 'yearly' ? 'yearly' : 'monthly';
+        $a = $this->account->loadMissing('package');
+        if (! \App\Services\Billing::enabled() || ! $a->package || ! \App\Services\Billing::methods()) {
+            throw new \InvalidArgumentException(__('Çevrimiçi ödeme şu anda kullanılamıyor.'));
+        }
+        $key = 'np-renew:'.$a->id;
+        if (RateLimiter::tooManyAttempts($key, 10)) {
+            throw new \InvalidArgumentException(__('Çok fazla deneme; biraz sonra yeniden dene.'));
+        }
+        RateLimiter::hit($key, 600);
+        // açık bir yenileme siparişi varsa onu kullan
+        $o = \App\Models\Order::where('account_id', $a->id)->where('kind', 'renew')->where('period', $per)->where('status', 'pending')->where('created_at', '>', now()->subDay())->latest('id')->first();
+        if (! $o) {
+            $last = \App\Models\Order::where('account_id', $a->id)->whereNotNull('paid_at')->latest('id')->value('customer');
+            $c = is_array($last) ? $last : (json_decode((string) $last, true) ?: []);
+            $c = array_merge(['name' => $a->domain, 'email' => (string) $a->email, 'phone' => '', 'address' => '', 'city' => '', 'country' => 'Türkiye'], $c, ['email' => $a->email ?: ($c['email'] ?? '')]);
+            if (($c['email'] ?? '') === '') {
+                throw new \InvalidArgumentException(__('Hesapta e-posta adresi yok; hizmet sağlayıcınla görüş.'));
+            }
+            $o = \App\Services\Billing::createOrder('renew', $a->package, $per, $c, $a->domain, $a, (string) request()->ip(), 'panel');
+            \App\Services\BillingMail::orderCreated($o);
+        }
+
+        return ['url' => \App\Services\Billing::orderUrl($o)];
     }
 
     // ------------------------------------------------------------------ hesap ve NoneCore

@@ -34,6 +34,15 @@ Each package shows its name, description, limits and how many accounts use it. T
 
 After saving, the number of accounts it was applied to is shown; any accounts it couldn't be applied to are listed.
 
+## Sales (billing)
+
+In the **Sales (billing)** part of the package form you decide whether the package is sold on the [order page](faturalama) and at what price:
+
+- **For sale on the order page:** if ticked, the package appears on the public order page and under **Payments** in the customer panel.
+- **Monthly price** / **Yearly price:** like `249.90`. A period left empty is not sold; a package for sale needs at least one.
+- Whether prices include VAT is chosen in Billing settings; the form shows which one applies.
+- The package description (TR/EN) is shown under the package on the order page and returned by `GET /packages` in the API.
+
 ## Account-specific limits
 
 If **Custom** is chosen instead of a package when creating an account, that account's limits appear in this section as their own card (**Custom limits (account name)**). They don't appear in selection lists (new account, migration, restore, API); use **Edit** to change the limits and the [Account features](ozellikler) page for its features. They're removed automatically when the account is deleted.

@@ -42,7 +42,8 @@ class Panel
 
     /** Ön kapının işlediği müşteri rotaları (müşteri havuzunda bunlar 404) */
     public const FRONT_ROUTES = ['u.login', 'u.login.post', 'u.login.2fa', 'u.login.2fa.post', 'u.impersonate', 'u.activate',
-        'u.activate.post', 'u.brand.logo', 'u.support.file', 'u.locale.set'];
+        'u.activate.post', 'u.brand.logo', 'u.support.file', 'u.locale.set',
+        'u.shop', 'u.shop.form', 'u.shop.store', 'u.shop.order', 'u.shop.pay', 'u.shop.receipt', 'u.shop.terms', 'u.pay.iyzico', 'u.pay.stripe', 'u.pay.stripe.hook', 'u.pay.paytr'];
 
     /**
      * E-postalardaki bağlantılar için panelin herkese açık kökü: panelin Let's Encrypt sertifikası varsa onun adı
@@ -65,6 +66,29 @@ class Panel
 
             return 'https://'.$name.':'.$port;
         });
+    }
+
+    /** Müşterilerin SFTP ile bağlanacağı port: SSH'nin ilk portu (10 dk önbellek; SSH ayarı değişince silinir) */
+    public static function sftpPort(): int
+    {
+        // salt okunur sorgu; ön kapıda app(NoneCore) kısıtlı olduğu için tam istemci (müşteri sürecinde önbellekteki değer ya da 22)
+        if (self::isCustomerPool()) {
+            return (int) (\Illuminate\Support\Facades\Cache::get('np.sftp_port') ?: 22);
+        }
+
+        return (int) \Illuminate\Support\Facades\Cache::remember('np.sftp_port', 600, fn () => rescue(
+            fn () => (int) (((new \App\Services\NoneCore)->call('ssh.status', timeout: 10)['ports'] ?? [22])[0] ?? 22), 22, false));
+    }
+
+    /** E-posta bileşeni kurulu mu (10 dk önbellek) */
+    public static function mailInstalled(): bool
+    {
+        if (self::isCustomerPool()) {
+            return (bool) \Illuminate\Support\Facades\Cache::get('np.mail_installed');
+        }
+
+        return (bool) \Illuminate\Support\Facades\Cache::remember('np.mail_installed', 600, fn () => rescue(
+            fn () => ! empty((new \App\Services\NoneCore)->call('mail.status', timeout: 10)['installed']), false, false));
     }
 
     /** Müşterilere verilecek sunucu adı: panelin sertifikalı adı, yoksa APP_URL'deki ad (çoğu zaman IP) */

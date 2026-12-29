@@ -30,7 +30,12 @@ class Packages extends Component
     public bool $applyExisting = true;
 
     private const BLANK = ['name' => '', 'name_en' => '', 'description' => '', 'description_en' => '', 'disk_mb' => 2048, 'inodes' => 150000, 'cpu_percent' => 100,
-        'memory_mb' => 512, 'tasks' => 128, 'io_weight' => 100, 'fpm_children' => 10, 'is_default' => false];
+        'memory_mb' => 512, 'tasks' => 128, 'io_weight' => 100, 'fpm_children' => 10, 'is_default' => false, 'for_sale' => false];
+
+    /** satış fiyatları (0.1.7): formda metin ("249,90"), veritabanında kuruş */
+    public string $priceMonthly = '';
+
+    public string $priceYearly = '';
 
     public function mount(NoneCore $core): void
     {
@@ -48,6 +53,7 @@ class Packages extends Component
         $this->phpPick = [];
         $this->resetErrorBag();
         $this->form = self::BLANK;
+        $this->priceMonthly = $this->priceYearly = '';
         $this->editing = 0;
     }
 
@@ -56,6 +62,9 @@ class Packages extends Component
         $this->resetErrorBag();
         $p = Package::findOrFail($id);
         $this->form = $p->only(array_keys(self::BLANK));
+        $fmt = fn ($v) => $v === null ? '' : number_format($v / 100, 2, ',', '');
+        $this->priceMonthly = $fmt($p->price_monthly);
+        $this->priceYearly = $fmt($p->price_yearly);
         $this->phpAll = empty($p->php_versions);
         $this->phpPick = $p->php_versions ?? [];
         $this->applyExisting = true;
@@ -83,6 +92,7 @@ class Packages extends Component
             'form.io_weight' => ['required', 'integer', 'between:1,10000'],
             'form.fpm_children' => ['required', 'integer', 'between:1,500'],
             'form.is_default' => ['boolean'],
+            'form.for_sale' => ['boolean'],
         ];
     }
 
@@ -100,6 +110,20 @@ class Packages extends Component
         }
         foreach (['name_en', 'description_en'] as $k) {
             $data[$k] = trim((string) ($data[$k] ?? '')) ?: null;
+        }
+        foreach (['priceMonthly' => 'price_monthly', 'priceYearly' => 'price_yearly'] as $prop => $col) {
+            $v = \App\Services\Billing::parseMoney($this->{$prop});
+            if (trim($this->{$prop}) !== '' && $v === null) {
+                $this->addError($prop, __('Fiyatı 249,90 biçiminde yaz.'));
+
+                return;
+            }
+            $data[$col] = $v;
+        }
+        if (! empty($data['for_sale']) && $data['price_monthly'] === null && $data['price_yearly'] === null) {
+            $this->addError('priceMonthly', __('Satıştaki paket için en az bir fiyat gir.'));
+
+            return;
         }
         $pick = array_values(array_intersect($this->phpPick, $this->phpInstalled));
         if (! $this->phpAll && ! $pick) {

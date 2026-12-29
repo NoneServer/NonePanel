@@ -76,7 +76,7 @@
    [
     "cloud",
     "Yedekleme",
-    "Günlük yerel yedek ve şifreli Google Drive / OneDrive yedeği. Müşteri kendi yedeğini dosya ya da veritabanı düzeyinde geri yükleyebilir."
+    "Günlük yerel yedek ve Google Drive / OneDrive yedeği (şifreli ya da NonePanel olmadan açılabilen şifresiz arşiv). Müşteri kendi yedeğini dosya ya da veritabanı düzeyinde geri yükleyebilir."
    ],
    [
     "terminal",
@@ -90,8 +90,8 @@
    ],
    [
     "key",
-    "API ve MCP",
-    "Hesap, alan adı, SSL, DNS, veritabanı, e-posta ve yedek için REST API; tekrar güvenliği (Idempotency-Key), anahtar başına IP ve istek sınırı; HMAC imzalı webhook'lar; ödeme sonrası otomatik hesap ve parola belirleme bağlantısı. Claude Desktop, Cursor gibi istemciler için MCP sunucusu."
+    "Faturalama, API ve MCP",
+    "Yerleşik faturalama: sipariş sayfası; iyzico, PayTR, Stripe ya da havale; KDV ayrı gösterilir; ödeme onaylanınca hesap kendiliğinden açılır, müşteri süresini kendi panelinden uzatır. Hesap, alan adı, SSL, DNS, veritabanı, e-posta, yedek ve sipariş için REST API; tekrar güvenliği, anahtar başına IP, istek ve saatlik toplu işlem sınırı, API ile silmede bekleme süresi; HMAC imzalı webhook'lar. Claude Desktop, Cursor gibi istemciler için MCP sunucusu."
    ],
    [
     "spark",
@@ -286,7 +286,7 @@
    [
     "cloud",
     "Backups",
-    "Daily local backups and encrypted Google Drive / OneDrive backups. Customers can restore their own files or databases."
+    "Daily local backups and Google Drive / OneDrive backups (encrypted, or plain archives that open without NonePanel). Customers can restore their own files or databases."
    ],
    [
     "terminal",
@@ -300,8 +300,8 @@
    ],
    [
     "key",
-    "API and MCP",
-    "REST API for accounts, domains, SSL, DNS, databases, mail and backups; safe retries (Idempotency-Key), per-key IP and rate limits; HMAC-signed webhooks; automatic accounts after payment with a set-password link. An MCP server for clients like Claude Desktop and Cursor."
+    "Billing, API and MCP",
+    "Built-in billing: an order page; iyzico, PayTR, Stripe or bank transfer; VAT shown separately; the account is created once payment is confirmed, and customers renew from their own panel. REST API for accounts, domains, SSL, DNS, databases, mail, backups and orders; safe retries, per-key IP, rate and hourly bulk limits, a waiting period for API deletions; HMAC-signed webhooks. An MCP server for clients like Claude Desktop and Cursor."
    ],
    [
     "spark",

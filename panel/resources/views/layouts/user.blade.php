@@ -8,9 +8,14 @@
 @php
     $npMe = auth('customer')->user();
     // paket özelliği kapalı modüller menüde görünmez (sayfaları da açılmaz)
-    $npOn = fn ($i) => ! isset($i['feature']) || \App\Services\Features::effective($npMe, $i['feature']);
+    $npOn = fn ($i) => (! isset($i['feature']) || \App\Services\Features::effective($npMe, $i['feature'])) && (empty($i['billing']) || \App\Services\Billing::enabled());
     $npMenu = array_values(array_map(fn ($i) => isset($i['children']) ? ['children' => array_values(array_filter($i['children'], fn ($c) => ! is_array($c) || $npOn($c)))] + $i : $i, array_filter(\App\Services\MenuOrder::customer($npMe?->id), $npOn)));
     $npImp = session('np_impersonator');
+    // süresi dolduğu için askıda (0.1.7): yalnızca Ödemeler; aracı diğer işlemleri zaten reddeder
+    $npPayOnly = $npMe && $npMe->status !== 'active' && ! $npImp;
+    if ($npPayOnly) {
+        $npMenu = array_values(array_filter($npMenu, fn ($i) => ($i['key'] ?? '') === 'payments'));
+    }
 @endphp
 @if ($npImp)
     <div class="sticky top-0 z-40 flex flex-wrap items-center justify-center gap-2 px-4 py-2 text-center text-[13px] font-semibold" style="background:var(--warning-soft);color:var(--text);border-bottom:2px solid var(--warning)">
@@ -116,7 +121,7 @@
 <style>[x-cloak]{display:none!important}</style>
 @if (auth('customer')->check() && \App\Services\Features::effective(auth('customer')->user(), 'ai_assistant'))
     @persist('ai-drawer')
-        <livewire:customer.assistant-drawer />
+        @unless ($npPayOnly)<livewire:customer.assistant-drawer />@endunless
     @endpersist
 @endif
 @livewireScripts

@@ -23,6 +23,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '127.0.0.1');
         $middleware->web(prepend: [\App\Http\Middleware\PanelGate::class, \App\Http\Middleware\TrustedPanelHost::class], append: [\App\Http\Middleware\SetLocale::class]);
         $middleware->encryptCookies(except: ['np_locale']);
+        // ödeme sağlayıcılarının dönüşleri (0.1.7): CSRF yerine sağlayıcı imzası / sunucudan doğrulama
+        $middleware->validateCsrfTokens(except: ['_np/odeme/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

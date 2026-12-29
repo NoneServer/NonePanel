@@ -82,6 +82,17 @@
                             <div class="flex flex-col gap-2"><label for="pf-desc-en" class="text-[13px] font-semibold">{{ __('Açıklama (English)') }}</label><input id="pf-desc-en" wire:model="form.description_en" class="np-input" maxlength="200" lang="en" placeholder="{{ __('ör. Single site, low traffic') }}"></div>
                         </div>
                     </details>
+                    @php $bs = \App\Services\Billing::settings(); @endphp
+                    <details class="sm:col-span-2 rounded-xl px-4 py-3" style="background:var(--surface-2)" @if (($form['for_sale'] ?? false) || $errors->has('priceMonthly') || $errors->has('priceYearly')) open @endif>
+                        <summary class="cursor-pointer text-[13px] font-semibold">{{ __('Satış (faturalama)') }}</summary>
+                        <p class="mt-1.5 text-[12px] np-muted">{{ $bs['price_mode'] === 'incl' ? __('Fiyatlar KDV dahil girilir (Faturalama ayarları).') : __('Fiyatlar KDV hariç girilir; KDV ödeme sırasında ayrıca eklenir (Faturalama ayarları).') }} {{ __('Para birimi: :c', ['c' => $bs['currency']]) }}</p>
+                        <label class="mt-3 flex items-center gap-2.5 text-[13px] font-semibold"><input type="checkbox" wire:model="form.for_sale"> {{ __('Sipariş sayfasında satışta') }}</label>
+                        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                            <div class="flex flex-col gap-2"><label for="pf-pm" class="text-[13px] font-semibold">{{ __('Aylık fiyat') }}</label><input id="pf-pm" wire:model="priceMonthly" inputmode="decimal" class="np-input font-mono" placeholder="99,90">@error('priceMonthly')<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@enderror</div>
+                            <div class="flex flex-col gap-2"><label for="pf-py" class="text-[13px] font-semibold">{{ __('Yıllık fiyat') }}</label><input id="pf-py" wire:model="priceYearly" inputmode="decimal" class="np-input font-mono" placeholder="999,00">@error('priceYearly')<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@enderror</div>
+                        </div>
+                        <p class="mt-2 text-[12px] np-muted">{{ __('Boş bırakılan dönem satılmaz.') }}</p>
+                    </details>
                     @endunless
                     @foreach (\App\Support\LimitHelp::FIELDS as $f => [$label, $hint])
                         <div class="flex flex-col gap-2">

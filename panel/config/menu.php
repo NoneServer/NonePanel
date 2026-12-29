@@ -14,6 +14,10 @@ return [
         ['label' => 'Hesap özellikleri', 'route' => 'accounts.features'],
         ['label' => 'Eski sunucudan taşı', 'route' => 'accounts.migrate'],
     ]],
+    ['key' => 'billing', 'label' => 'Faturalama', 'icon' => 'card', 'children' => [
+        ['label' => 'Siparişler', 'route' => 'billing.orders'],
+        ['label' => 'Faturalama ayarları', 'route' => 'billing.settings'],
+    ]],
     ['key' => 'mail', 'label' => 'E-posta', 'icon' => 'mail', 'route' => 'mail.index'],
     ['key' => 'domains', 'label' => 'Alan adları', 'icon' => 'globe', 'children' => [
         ['label' => 'Alan adları', 'route' => 'domains.index'],

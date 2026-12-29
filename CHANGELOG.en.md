@@ -3,6 +3,35 @@
 Versions follow [semantic versioning](https://semver.org/). The panel shows new versions and these notes on the Updates page.
 Türkçe: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.1.7 — 2026-12-29
+
+**New: built-in billing**
+- **Sell packages without a separate billing system.** Turned on under Billing → Billing settings. A public **order page** (`https://server:4644/satin-al`): the customer picks a package and period, enters billing details, accepts the agreements and pays; once the payment is verified the account is created and a link to set the password is emailed. The page is in Turkish and English.
+- **Payment methods:** iyzico, PayTR, Stripe and bank transfer. Card details never reach the server; payment is taken on the provider's page and the result is verified with a signed request to the provider (amount and currency are checked too). Secret keys are stored encrypted; changing a method or key requires two-factor verification.
+- **VAT:** the rate is configurable; prices are entered **excluding VAT** (recommended, "price + VAT") or **including VAT**. The payment screen, receipt and emails always show subtotal, VAT and total on separate lines.
+- **Sales in packages:** monthly and yearly prices and a "for sale on the order page" option; the package description is shown on the order page.
+- **Orders page:** filter and search, details, **Mark as paid** for bank transfers (two-factor), **Retry**, **Cancel**, and sending a **payment link** for an account. Unpaid orders are cancelled after 3 days.
+- **Payments in the customer panel:** customers extend their term by 1 month / 1 year and see past payments and receipts. Reminder emails before the end date include an **Extend term** link. A customer suspended because the term ended can log in and pay from the Payments page only; once payment completes, the account opens again by itself.
+- **Payment receipt** (print / PDF) and two new email templates: **Customer: order received**, **Customer: payment received**. The admin is notified of every payment; a paid order that can't be completed raises a critical notification.
+- **Orders via the API:** `GET/POST /orders`, `POST /orders/{no}/paid` (`orders:read`, `orders:write` permissions). Take orders on your own site and leave payment to NonePanel or to your own payment system.
+
+**New: API**
+- `GET /packages` returns the package description (TR/EN).
+- Account creation and account detail responses include `connection`: customer panel URL, SFTP host and port, nameservers and, if email is installed, webmail and IMAP/POP3/SMTP servers. Your billing system can show customers their connection details directly.
+
+**Security**
+- **Delayed deletion via the API:** `DELETE /accounts/…` no longer deletes at once; it suspends the account, shows it as "will be deleted on …" in the Accounts list and notifies you. Default 7 days; activating it in that time cancels the deletion.
+- **Per-key hourly bulk limit** (default 20 account creations / suspensions / deletions per hour). When exceeded, requests are refused with `429 bulk_limited` for an hour and you get a critical notification. Loosening these protections requires two-factor verification.
+- **Billing preset:** the recommended permissions for a billing system in one click (no delete permission, IP restriction required).
+
+**Changes**
+- On the overview, the **Network** card moved into the **Server** card; **Recent actions** sits next to MariaDB. The centre of the "Server is live" card now shows a server icon.
+- Billing and Payments pages added to the guide; the API, Packages, Accounts and Overview pages updated.
+
+**Fixes**
+- The welcome email and API response showed SFTP port 22 even on servers with a changed SSH port; they now show the real port.
+- A user's rate limits on different pages shared one counter (e.g. uploading many files could briefly block opening phpMyAdmin); each limit now has its own counter.
+
 ## 0.1.6 — 2026-12-29
 
 **Changes**

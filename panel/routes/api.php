@@ -14,7 +14,7 @@ if (\App\Support\Panel::isBroker() || \App\Support\Panel::isCustomerPool()) {
 
 // Git webhook'u (karar #111) her iki portta: müşterinin deposu müşteri portunu çağırır (yönetici portu kısıtlanabilir).
 // Adresteki gizli anahtar NoneCore'da sabit zamanlı doğrulanır; dakikada en fazla 30 istek.
-Route::post('/hook/git/{user}/{name}/{key}', \App\Http\Controllers\GitHookController::class)->middleware('throttle:30,1')->name('hook.git');
+Route::post('/hook/git/{user}/{name}/{key}', \App\Http\Controllers\GitHookController::class)->middleware('throttle:30,1,hook.git')->name('hook.git');
 
 if (\App\Support\Panel::isUser()) {
     return;
@@ -37,6 +37,10 @@ Route::prefix('v1')->group(function () {
     Route::post('/accounts/{username}/login', [AccountsApi::class, 'login'])->middleware($m('accounts:login'));
     Route::post('/accounts/{username}/activation', [AccountsApi::class, 'activation'])->middleware($m('accounts:write'));
     Route::post('/accounts/{username}/renew', [AccountsApi::class, 'renew'])->middleware($m('accounts:write'));
+    Route::get('/orders', [\App\Http\Controllers\Api\OrdersApi::class, 'index'])->middleware($m('orders:read'));
+    Route::get('/orders/{number}', [\App\Http\Controllers\Api\OrdersApi::class, 'show'])->where('number', '[A-Z0-9-]{6,24}')->middleware($m('orders:read'));
+    Route::post('/orders', [\App\Http\Controllers\Api\OrdersApi::class, 'store'])->middleware($m('orders:write'));
+    Route::post('/orders/{number}/paid', [\App\Http\Controllers\Api\OrdersApi::class, 'paid'])->where('number', '[A-Z0-9-]{6,24}')->middleware($m('orders:write'));
     Route::get('/packages', [AccountsApi::class, 'packages'])->middleware($m('packages:read'));
     Route::get('/server', [AccountsApi::class, 'server'])->middleware($m('server:read'));
 

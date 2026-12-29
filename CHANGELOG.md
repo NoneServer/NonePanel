@@ -3,6 +3,35 @@
 Sürümler [anlamsal sürümleme](https://semver.org/lang/tr/) ile numaralanır. Panel, yeni sürümü ve bu notları
 Güncellemeler sayfasında gösterir.
 
+## 0.1.7 — 2026-12-29
+
+**Yeni: yerleşik faturalama**
+- **Paket satışı, ayrı bir faturalama sistemi kurmadan.** Faturalama → Faturalama ayarları'ndan açılır. Herkese açık **sipariş sayfası** (`https://sunucu:4644/satin-al`): müşteri paketini ve dönemini seçer, fatura bilgilerini girer, sözleşmeleri onaylar ve öder; ödeme doğrulanınca hesabı kendiliğinden açılır ve parolasını belirleme bağlantısı e-postasına gider. Sayfa Türkçe ve İngilizce.
+- **Ödeme yöntemleri:** iyzico, PayTR, Stripe ve havale / EFT. Kart bilgisi sunucuya hiç gelmez; ödeme kuruluşunun sayfasında alınır ve sonuç kuruluşa imzalı istekle sorularak doğrulanır (tutar ve para birimi de karşılaştırılır). Gizli anahtarlar şifreli saklanır; yöntem ya da anahtar değişikliği iki adımlı doğrulama ister.
+- **KDV:** oran ayarlanır; fiyatlar **KDV hariç** (önerilen, "fiyat + KDV") ya da **KDV dahil** girilir. Ödeme ekranında, makbuzda ve e-postalarda ara toplam, KDV ve toplam her zaman ayrı satırlarda.
+- **Paketlerde satış:** aylık ve yıllık fiyat, "sipariş sayfasında satışta" seçeneği; paket açıklaması sipariş sayfasında görünür.
+- **Siparişler sayfası:** süzme ve arama, ayrıntı, havale için **Ödendi olarak işaretle** (iki adımlı doğrulama), **Yeniden dene**, **İptal** ve bir hesaba **ödeme bağlantısı** gönderme. Ödenmeyen siparişler 3 gün sonra iptal olur.
+- **Müşteri panelinde Ödemeler:** müşteri süresini 1 ay / 1 yıl uzatır, geçmiş ödemelerini ve makbuzlarını görür. Bitişten önceki hatırlatma e-postalarında **Süreyi uzat** bağlantısı. Süresi dolduğu için askıya alınan müşteri panele girip yalnızca Ödemeler sayfasından ödeme yapabilir; ödeme tamamlanınca hesap kendiliğinden açılır.
+- **Ödeme makbuzu** (yazdır / PDF) ve iki yeni e-posta şablonu: **Müşteri: sipariş alındı**, **Müşteri: ödeme alındı**. Her ödemede yöneticiye bildirim; ödenip tamamlanamayan siparişte kritik bildirim.
+- **API ile siparişler:** `GET/POST /orders`, `POST /orders/{no}/paid` (`orders:read`, `orders:write` yetkileri). Kendi sitende sipariş alıp ödemeyi NonePanel'e ya da kendi ödeme sistemine bırakabilirsin.
+
+**Yeni: API**
+- `GET /packages` paket açıklamasını (TR/EN) döner.
+- Hesap açma ve hesap ayrıntısı yanıtında `connection`: müşteri paneli adresi, SFTP sunucusu ve portu, nameserver'lar, e-posta kuruluysa webmail ve IMAP/POP3/SMTP sunucuları. Faturalama sistemin müşteriye bağlantı bilgilerini doğrudan gösterebilir.
+
+**Güvenlik**
+- **API ile silmede bekleme:** `DELETE /accounts/…` hesabı hemen silmez; askıya alır, Hesaplar listesinde "… tarihinde silinecek" olarak gösterir ve bildirim gönderir. Varsayılan 7 gün; bu sürede etkinleştirmek silmeyi iptal eder.
+- **Anahtar başına saatlik toplu işlem sınırı** (varsayılan saatte 20 hesap açma / askıya alma / silme). Aşılınca istekler bir saat `429 bulk_limited` ile reddedilir ve kritik bildirim gelir. Bu korumaları gevşetmek iki adımlı doğrulama ister.
+- **Faturalama şablonu:** faturalama sistemi için önerilen yetkiler tek tıkla (silme yetkisi yok, IP kısıtı zorunlu).
+
+**Değişiklikler**
+- Genel bakışta **Ağ** kartı **Sunucu** kartının içine taşındı; **Son işlemler** MariaDB kartının yanında. "Sunucu canlı" kartının ortasında artık sunucu simgesi var.
+- Kılavuza Faturalama ve Ödemeler sayfaları eklendi; API, Paketler, Hesaplar ve Genel bakış sayfaları güncellendi.
+
+**Düzeltmeler**
+- Hesap açılış e-postasında ve API yanıtında SFTP portu, SSH portu değiştirilmiş sunucularda da 22 yazıyordu; artık gerçek port yazar.
+- Aynı kullanıcının farklı sayfalardaki istek sınırları tek sayaçta toplanıyordu (ör. çok dosya yüklemek phpMyAdmin açmayı geçici olarak engelleyebiliyordu); artık her sınır kendi sayacını kullanır.
+
 ## 0.1.6 — 2026-12-29
 
 **Değişiklikler**

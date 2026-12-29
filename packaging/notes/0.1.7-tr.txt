@@ -1,0 +1,8 @@
+Büyük güncelleme: yerleşik faturalama.
+
+• Sipariş sayfası: paket seç, öde, hesap kendiliğinden açılsın
+• iyzico, PayTR, Stripe ve havale / EFT; KDV ayrı gösterilir
+• Müşteri panelinde Ödemeler: süre uzatma ve makbuzlar
+• API: siparişler, paket açıklaması, hesap bağlantı bilgileri
+• Güvenlik: API ile silmede 7 gün bekleme, saatlik toplu işlem sınırı
+• Genel bakışta Ağ, Sunucu kartının içinde

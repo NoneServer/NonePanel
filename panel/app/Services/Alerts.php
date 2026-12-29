@@ -21,6 +21,10 @@ class Alerts
     public const EVENTS = [
         'account_expiring' => ['Hesap süresi doluyor', 'warning', true],
         'account_expired' => ['Hesap süresi doldu', 'critical', true],
+        'account_delete_scheduled' => ['Hesap API ile silinmek üzere işaretlendi', 'warning', true], // 0.1.7
+        'api_bulk_limit' => ['API toplu işlem sınırı aşıldı', 'critical', true],
+        'order_paid' => ['Yeni ödeme (faturalama)', 'info', true],
+        'order_failed' => ['Ödenen sipariş tamamlanamadı', 'critical', true],
         'account_disk' => ['Hesap disk kotası doluyor', 'warning', false],
         'server_disk' => ['Sunucu diski doluyor', 'critical', true],
         'service_failed' => ['Servis çalışmıyor', 'critical', true],

@@ -15,6 +15,8 @@ class ApiToken extends Model
         'accounts:delete' => ['Hesap silme', 'Hesabı ve dosyalarını siler (dosyalar karantinaya alınır).'],
         'accounts:login' => ['Müşteri paneline giriş bağlantısı', 'Tek kullanımlık, 60 saniyelik müşteri paneli giriş adresi üretir (faturalama sistemindeki "panele git" düğmesi için).'],
         'packages:read' => ['Paketleri görüntüleme', 'Paket listesi.'],
+        'orders:read' => ['Siparişleri görüntüleme', 'Faturalama siparişleri ve durumları.'],
+        'orders:write' => ['Sipariş oluşturma', 'Yeni hesap ya da süre uzatma siparişi oluşturur ve ödeme bağlantısını döner; kendi ödeme sisteminden gelen ödemeyi "ödendi" olarak bildirir.'],
         'server:read' => ['Sunucu durumu', 'Sürüm, yük, bellek ve disk özeti.'],
         'domains:read' => ['Alan adlarını görüntüleme', 'Hesabın ek ve alt alan adları.'],
         'domains:write' => ['Alan adı ekleme ve kaldırma', 'Hesaba ek alan adı / alt alan adı ekleme ve kaldırma.'],

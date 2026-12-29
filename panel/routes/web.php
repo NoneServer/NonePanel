@@ -39,13 +39,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/bildirimler/sablonlar', \App\Livewire\MailTemplates::class)->name('notifications.templates');
         Route::get('/hesaplar', Accounts\Index::class)->name('accounts.index');
         Route::get('/hesaplar/yeni', Accounts\Create::class)->name('accounts.create');
-        Route::post('/hesaplar/{username}/musteri-paneli', \App\Http\Controllers\CustomerPanelController::class)->where('username', '[a-z][a-z0-9]{0,15}')->middleware('throttle:20,1')->name('accounts.customer-panel');
+        Route::post('/hesaplar/{username}/musteri-paneli', \App\Http\Controllers\CustomerPanelController::class)->where('username', '[a-z][a-z0-9]{0,15}')->middleware('throttle:20,1,accounts.customer-panel')->name('accounts.customer-panel');
         Route::get('/hesaplar/paketler', Accounts\Packages::class)->name('accounts.packages');
         Route::get('/hesaplar/ozellikler', Accounts\Features::class)->name('accounts.features');
         Route::get('/hesaplar/tasima', Accounts\Migrate::class)->name('accounts.migrate');
         Route::get('/izleme', \App\Livewire\Monitoring::class)->name('monitoring.index');
         Route::get('/e-posta', \App\Livewire\Mail\Index::class)->name('mail.index');
-        Route::get('/e-posta/webmail', [\App\Http\Controllers\WebmailController::class, 'root'])->middleware('throttle:30,1')->name('mail.webmail');
+        Route::get('/e-posta/webmail', [\App\Http\Controllers\WebmailController::class, 'root'])->middleware('throttle:30,1,mail.webmail')->name('mail.webmail');
         Route::get('/e-posta/ayar-dosyasi', [\App\Http\Controllers\WebmailController::class, 'profileRoot'])->name('mail.profile');
         Route::get('/php/surumler', Php\Versions::class)->name('php.versions');
         Route::get('/php/eklentiler', Php\Extensions::class)->name('php.extensions');
@@ -82,8 +82,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/dosya-yoneticisi', \App\Livewire\Files\Manager::class)->name('files.index');
         Route::get('/terminal', \App\Livewire\Terminal\Console::class)->name('terminal.index');
         Route::get('/api-anahtarlari', \App\Livewire\Api\Keys::class)->name('api.keys');
+        Route::get('/faturalama/siparisler', \App\Livewire\Billing\Orders::class)->name('billing.orders');
+        Route::get('/faturalama/ayarlar', \App\Livewire\Billing\Settings::class)->name('billing.settings');
         Route::get('/gorunum', \App\Livewire\Appearance::class)->name('appearance');
-        Route::post('/dosya-yoneticisi/yukle', [\App\Http\Controllers\FileTransferController::class, 'upload'])->middleware('throttle:900,1')->name('files.upload');
+        Route::post('/dosya-yoneticisi/yukle', [\App\Http\Controllers\FileTransferController::class, 'upload'])->middleware('throttle:900,1,files.upload')->name('files.upload');
         Route::get('/dosya-yoneticisi/indir/{token}', [\App\Http\Controllers\FileTransferController::class, 'download'])->where('token', '[a-f0-9]{32}')->name('files.download');
         Route::get('/guvenlik/guvenlik-duvari', Security\Firewall::class)->name('security.firewall');
         Route::get('/guvenlik/kara-liste', Security\Lists::class)->defaults('kind', 'block')->name('security.block');
@@ -107,7 +109,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/dns/ikincil', Dns\Secondary::class)->name('dns.secondary');
         Route::get('/dns/ters', Dns\Ptr::class)->name('dns.ptr');
         Route::get('/dns/cloudflare', Dns\Cloudflare::class)->name('dns.cloudflare');
-        Route::post('/veritabanlari/phpmyadmin/ac', [\App\Http\Controllers\PhpMyAdminController::class, 'open'])->middleware('throttle:20,1')->name('mysql.phpmyadmin.open');
+        Route::post('/veritabanlari/phpmyadmin/ac', [\App\Http\Controllers\PhpMyAdminController::class, 'open'])->middleware('throttle:20,1,mysql.phpmyadmin.open')->name('mysql.phpmyadmin.open');
         Route::get('/sunucu/guc', Server\Power::class)->name('server.power');
         Route::get('/sunucu/araclar', Server\Tools::class)->name('server.tools');
         Route::get('/sunucu/saat', Server\Time::class)->name('server.time');
@@ -130,5 +132,5 @@ Route::post('/dil', function (Illuminate\Http\Request $r) {
     }
 
     return back()->withCookie(cookie()->forever('np_locale', $l, null, null, true, true, false, 'lax'));
-})->middleware('throttle:30,1')->name('locale.set');
+})->middleware('throttle:30,1,locale.set')->name('locale.set');
 

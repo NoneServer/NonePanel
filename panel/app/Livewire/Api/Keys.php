@@ -19,9 +19,18 @@ class Keys extends Component
     public string $ips = '';
     public string $expires = '';
     public string $otp = '';
+
+    public string $safeOtp = '';
     public ?string $plain = null;
     public ?int $revoking = null;
     public string $rate = '';
+
+    // faturalama anahtar şablonu ve güvenlik ayarları (0.1.7)
+    public bool $billingPreset = false;
+
+    public int $deleteDelay = 7;
+
+    public int $bulkLimit = 20;
 
     // webhook'lar (0.1.4)
     public bool $hookOpen = false;
@@ -32,10 +41,43 @@ class Keys extends Component
     public ?int $hDeleting = null;
     public ?int $hViewing = null;
 
+    public function mount(): void
+    {
+        $this->deleteDelay = (int) \App\Models\Setting::get('api.delete_delay_days', 7);
+        $this->bulkLimit = (int) \App\Models\Setting::get('api.bulk_limit', 20);
+    }
+
+    /** API'den silme bekleme süresi ve saatlik toplu işlem sınırı */
+    public function saveSafety(): void
+    {
+        $this->validate(['deleteDelay' => ['required', 'integer', 'between:0,90'], 'bulkLimit' => ['required', 'integer', 'between:0,1000']], [],
+            ['deleteDelay' => __('bekleme süresi'), 'bulkLimit' => __('saatlik sınır')]);
+        // korumayı gevşetmek (bekleme kısalıyor / sınır kalkıyor ya da artıyor) iki adımlı doğrulama ister
+        $oldDelay = (int) \App\Models\Setting::get('api.delete_delay_days', 7);
+        $oldLimit = (int) \App\Models\Setting::get('api.bulk_limit', 20);
+        $looser = (int) $this->deleteDelay < $oldDelay || ((int) $this->bulkLimit === 0 && $oldLimit !== 0) || ($oldLimit !== 0 && (int) $this->bulkLimit > $oldLimit);
+        if ($looser && ! $this->verifyOtp($this->safeOtp, 'safeOtp')) {
+            return;
+        }
+        $this->safeOtp = '';
+        \App\Models\Setting::put('api.delete_delay_days', $this->deleteDelay);
+        \App\Models\Setting::put('api.bulk_limit', $this->bulkLimit);
+        \Illuminate\Support\Facades\Log::info('API güvenlik ayarları değişti', ['delete_delay_days' => $this->deleteDelay, 'bulk_limit' => $this->bulkLimit, 'by' => auth()->user()->email]);
+        $this->dispatch('toast', type: 'ok', message: __('Kaydedildi.'));
+    }
+
+    /** Faturalama sistemi için önerilen yetkiler: silme yok, IP zorunlu */
+    public function useBillingPreset(): void
+    {
+        $this->billingPreset = true;
+        $this->name = $this->name !== '' ? $this->name : __('Faturalama');
+        $this->abilities = ['accounts:read', 'accounts:write', 'accounts:login', 'packages:read'];
+    }
+
     public function open(): void
     {
         $this->resetErrorBag();
-        $this->reset('name', 'ips', 'expires', 'otp', 'plain', 'rate');
+        $this->reset('name', 'ips', 'expires', 'otp', 'plain', 'rate', 'billingPreset');
         $this->abilities = ['accounts:read'];
         $this->creating = true;
     }
@@ -58,6 +100,11 @@ class Keys extends Component
 
                 return;
             }
+        }
+        if ($this->billingPreset && $ips->isEmpty()) {
+            $this->addError('ips', __('Faturalama anahtarı yalnızca faturalama sisteminin sunucusundan kullanılmalı: IP adresini yaz.'));
+
+            return;
         }
         if (! $this->verifyOtp($this->otp)) {
             return;

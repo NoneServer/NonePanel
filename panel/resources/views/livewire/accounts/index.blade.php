@@ -50,6 +50,7 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <a href="http://{{ $r['domain'] }}" target="_blank" rel="noopener noreferrer" class="truncate text-[15px] font-bold hover:underline">{{ $r['domain'] }}</a>
                             @if ($r['php_missing'])<a href="{{ route('php.versions') }}" wire:navigate class="np-badge np-badge-accent" title="{{ __('Bu hesabın PHP sürümü sunucuda yok; site PHP çalıştıramaz') }}">{{ __('PHP :v kurulu değil', ['v' => $r['php']]) }}</a>
+                            @elseif ($susp && $r['delete_at'])<span class="np-badge np-badge-accent" title="{{ $r['delete_by'] }}">{{ __(':d tarihinde silinecek', ['d' => \Illuminate\Support\Carbon::parse($r['delete_at'])->timezone(config('app.timezone'))->translatedFormat('j F')]) }}</span>
                             @elseif ($susp)<span class="np-badge np-badge-warn">{{ __('askıda') }}</span>
                             @elseif ($r['fpm'] !== 'active')<span class="np-badge np-badge-accent" title="PHP-FPM: {{ $r['fpm'] }}">{{ __('PHP durdu') }}</span>
                             @else<span class="np-badge np-badge-ok">{{ __('etkin') }}</span>@endif
@@ -115,7 +116,7 @@
             $u = $pending['username'];
             [$mt, $mb2, $mc, $tone] = match ($pending['kind']) {
                 'suspend' => [__(':u askıya alınsın mı?', ['u' => $u]), __('Site "askıda" sayfası gösterir, PHP durur, SFTP girişi ve dış bağlantılar kapanır. Dosyalar ve veritabanları silinmez; istediğin zaman etkinleştirebilirsin.'), __('Askıya al'), 'warning'],
-                'unsuspend' => [__(':u etkinleştirilsin mi?', ['u' => $u]), __('Site, PHP, SFTP ve dış bağlantılar yeniden açılır.'), __('Etkinleştir'), 'success'],
+                'unsuspend' => [__(':u etkinleştirilsin mi?', ['u' => $u]), (collect($this->rows)->firstWhere('username', $u)['delete_at'] ?? null) ? __('Hesap silinmek üzere işaretli; etkinleştirince silme iptal olur. Site, PHP, SFTP ve dış bağlantılar yeniden açılır.') : __('Site, PHP, SFTP ve dış bağlantılar yeniden açılır.'), __('Etkinleştir'), 'success'],
                 'password' => [__(':u için yeni SFTP parolası', ['u' => $u]), __('Yeni bir parola üretilecek ve eskisi hemen geçersiz olacak. Yeni parola yalnızca bir kez gösterilir; panel parolayı saklamaz.'), __('Parolayı yenile'), 'info'],
                 'extend' => [__(':u süresini uzat', ['u' => $u]), __('Yeni bitiş tarihini seç ya da hızlı düğmelerle dönem ekle. Süre yüzünden askıdaysa hesap kendiliğinden açılır.'), __('Kaydet'), 'success'],
                 'edit' => [__(':u düzenle', ['u' => $u]), __('Paket değişirse yeni disk, RAM, CPU ve işlem sınırları hemen uygulanır. PHP sürümü değişirse sitenin PHP\'si birkaç saniye içinde yeniden başlar.'), __('Kaydet'), 'info'],

@@ -103,6 +103,8 @@ class Index extends Component
                 'expires' => $rec->expires_at?->toDateString(),
                 'days_left' => $rec->daysLeft(),
                 'expired_suspended' => $rec->expired_suspended,
+                'delete_at' => $rec->delete_at?->toIso8601String(),
+                'delete_by' => $rec->delete_by,
             ];
         }
     }
@@ -166,6 +168,8 @@ class Index extends Component
 
                 case 'unsuspend':
                     $core->call('account.unsuspend', ['username' => $u], timeout: 120);
+                    // silinmek üzere işaretliyse silme iptal olur (0.1.7)
+                    Account::where('username', $u)->update(['status' => 'active', 'suspend_reason' => null, 'delete_at' => null, 'delete_by' => null]);
                     $this->toast('ok', __(':u yeniden etkin.', ['u' => $u]));
                     break;
 

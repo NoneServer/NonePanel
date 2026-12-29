@@ -5,7 +5,7 @@ order: 103
 routes: api.keys
 summary: Faturalama sistemleri ve betikler için REST API ve imzalı webhook'lar; yapay zekâ istemcileri için MCP bağlantısı.
 ---
-Faturalama sistemin (ör. WHMCS) ya da kendi betiklerin hesap açıp askıya alabilsin diye API anahtarı oluşturursun. Aynı anahtarlar Claude, Cursor gibi yapay zekâ istemcilerinin **MCP** ile bağlanması için de kullanılır.
+Faturalama sistemin (ör. WHMCS) ya da kendi betiklerin hesap açıp askıya alabilsin diye API anahtarı oluşturursun. Ayrı bir faturalama sistemi kurmak istemezsen panelin kendi [Faturalama](faturalama) bölümünü kullanabilirsin. Aynı anahtarlar Claude, Cursor gibi yapay zekâ istemcilerinin **MCP** ile bağlanması için de kullanılır.
 
 ## Anahtar oluşturmak
 
@@ -19,7 +19,8 @@ Faturalama sistemin (ör. WHMCS) ya da kendi betiklerin hesap açıp askıya ala
 | accounts:write | Hesap açma, askıya alma/açma, parola, paket değişikliği. |
 | accounts:delete | Hesabı ve dosyalarını siler (dosyalar karantinaya alınır). |
 | accounts:login | Tek kullanımlık, 60 saniyelik müşteri paneli giriş adresi (faturalama sistemindeki "panele git" düğmesi için). |
-| packages:read | Paket listesi. |
+| packages:read | Paket listesi (ad, açıklama, sınırlar). |
+| orders:read / orders:write | [Faturalama](faturalama) siparişlerini görme / sipariş oluşturma ve kendi ödeme sisteminden gelen ödemeyi "ödendi" olarak bildirme. |
 | server:read | Sürüm, yük, bellek ve disk özeti. |
 | domains:read / domains:write | Hesabın alan adlarını görme / ek ve alt alan adı ekleme, kaldırma. |
 | ssl:read / ssl:write | Sertifikaları görme / Let's Encrypt sertifikası alma. |
@@ -32,6 +33,7 @@ Faturalama sistemin (ör. WHMCS) ya da kendi betiklerin hesap açıp askıya ala
 | mcp:write | MCP istemcisi servis yeniden başlatma, SSL alma, IP engelleme gibi değişiklikleri de yapabilir (silme yok). mcp:read ile birlikte verilmeli. |
 
 4. **İzinli IP adresleri** (isteğe bağlı ama önerilir; tek IP ya da `198.51.100.0/24` gibi ağ), **Bitiş tarihi** (isteğe bağlı) ve **Dakikada en fazla istek** (boşsa 120).
+   Faturalama sistemi için **Faturalama şablonu** düğmesi önerilen yetkileri tek tıkla seçer (hesap açma, askıya alma, süre uzatma, panele giriş bağlantısı, paket listesi; **silme yok**) ve IP adresini zorunlu yapar.
 5. Doğrulama kodu → **Oluştur**. Anahtar **bir kez** gösterilir; kopyalayıp kullanacağın sisteme kaydet. Kaybedersen iptal edip yenisini oluştur.
 
 Listede her anahtarın son kullanımı, IP kısıtı, bitişi ve durumu (**iptal edildi**, **süresi doldu**) görünür. **İptal et**: bu anahtarı kullanan sistemler hemen erişimini kaybeder; geri alınamaz.
@@ -43,22 +45,22 @@ Sayfadaki **API belgeleri** bölümünde adres ve uç noktalar yazar.
 - Adres: `https://sunucu:4643/api/v1/…`
 - Kimlik: `Authorization: Bearer <anahtar>` başlığı. İstek ve yanıt JSON. Anahtar başına dakikada 120 istek (anahtarda değiştirilebilir); aşılınca `429` ve `Retry-After` başlığı döner.
 - **Tekrar güvenliği (Idempotency-Key):** değişiklik yapan isteklere (POST, PUT, DELETE) `Idempotency-Key: <benzersiz-değer>` başlığı ekle (8–100 karakter). Bağlantı koptuğunda aynı anahtarla yeniden gönderirsen işlem ikinci kez yapılmaz; ilk yanıt aynen döner ve `Idempotent-Replayed: true` başlığı eklenir. Aynı anahtar başka bir gövdeyle gelirse `422 idempotency_mismatch`, ilk istek hâlâ sürüyorsa `409 idempotency_in_progress`. Anahtarlar 24 saat saklanır (yanıtlar şifreli).
-- Yanıt: `{"ok": true, "data": …}` ya da `{"ok": false, "error": {"code": …, "message": …}}`. Hata kodları: `unauthorized` (401), `forbidden` / `ip_not_allowed` (403), `not_found` (404), `conflict` (409), `invalid_params` (422), `rate_limited` (429).
+- Yanıt: `{"ok": true, "data": …}` ya da `{"ok": false, "error": {"code": …, "message": …}}`. Hata kodları: `unauthorized` (401), `forbidden` / `ip_not_allowed` (403), `not_found` (404), `conflict` (409), `invalid_params` (422), `rate_limited` / `bulk_limited` (429).
 
 | Yöntem ve yol | Yetki | Açıklama |
 |---|---|---|
 | GET /accounts | accounts:read | Hesap listesi (`?status=active\|suspended`, `?domain=`). |
-| GET /accounts/{kullanıcı} | accounts:read | Hesap ayrıntısı ve kullanım. |
-| POST /accounts | accounts:write | Hesap aç: `domain`, `package` (ad ya da kimlik), isteğe bağlı `username`, `php`, `email`, `password`, `billing_cycle` (`none` \| `monthly` \| `yearly` \| `custom`), `expires_at` (YYYY-AA-GG), `notify` (`none` \| `activation` \| `password`). Parola gönderilmezse üretilir ve yanıtta döner (`notify=activation` ile e-posta gittiyse dönmez). |
+| GET /accounts/{kullanıcı} | accounts:read | Hesap ayrıntısı, kullanım ve `connection`: müşteri paneli adresi, SFTP (sunucu, port, kullanıcı, dizin), nameserver'lar ve e-posta kuruluysa webmail ile IMAP/POP3/SMTP sunucuları ve portları. |
+| POST /accounts | accounts:write | Hesap aç: `domain`, `package` (ad ya da kimlik), isteğe bağlı `username`, `php`, `email`, `password`, `billing_cycle` (`none` \| `monthly` \| `yearly` \| `custom`), `expires_at` (YYYY-AA-GG), `notify` (`none` \| `activation` \| `password`). Parola gönderilmezse üretilir ve yanıtta döner (`notify=activation` ile e-posta gittiyse dönmez). Yanıtta `connection` ve `customer_panel` de döner; müşteriye bağlantı bilgilerini göstermek için kullan. |
 | POST /accounts/{kullanıcı}/renew | accounts:write | Süreyi uzat: `period` (`monthly` \| `yearly`; boşsa hesabın dönemi) ya da `expires_at`. Bugünden ya da mevcut bitişten (hangisi ileriyse) uzatır; süresi dolduğu için askıya alınmış hesabı askıdan çıkarır. |
 | POST /accounts/{kullanıcı}/activation | accounts:write | Yeni parola belirleme bağlantısı gönder (`email`; boşsa hesaptaki adres). Öncekini geçersiz kılar. |
 | POST /accounts/{kullanıcı}/suspend | accounts:write | Askıya al (`reason`). |
 | POST /accounts/{kullanıcı}/unsuspend | accounts:write | Askıdan çıkar. |
 | POST /accounts/{kullanıcı}/password | accounts:write | Yeni SFTP/panel parolası. |
 | POST /accounts/{kullanıcı}/package | accounts:write | Paket değiştir (`package`). |
-| DELETE /accounts/{kullanıcı} | accounts:delete | Hesabı sil (`confirm` = kullanıcı adı). |
+| DELETE /accounts/{kullanıcı} | accounts:delete | Hesabı sil (`confirm` = kullanıcı adı). Bekleme süresi açıksa (varsayılan 7 gün) hesap hemen silinmez: askıya alınır, yanıt `202` ve `delete_at` döner; bu sürede `unsuspend` silmeyi iptal eder. |
 | POST /accounts/{kullanıcı}/login | accounts:login | Müşteri paneline 60 sn geçerli tek kullanımlık giriş adresi. |
-| GET /packages | packages:read | Paket listesi. |
+| GET /packages | packages:read | Paket listesi: ad, açıklama (`description`, `description_en`) ve sınırlar. |
 | GET /server | server:read | Sunucu özeti. |
 | GET /accounts/{kullanıcı}/domains | domains:read | Hesabın alan adları. |
 | POST /accounts/{kullanıcı}/domains | domains:write | Alan adı ekle: `name`, `kind` (`addon` \| `sub`), `www`, `docroot`. |
@@ -77,6 +79,10 @@ Sayfadaki **API belgeleri** bölümünde adres ve uç noktalar yazar.
 | GET /backups | backup:read | Yedekleme ayarları özeti, işler ve alınmış yedekler. |
 | POST /backups/run | backup:write | Yedeği hemen başlat (`accounts`: isteğe bağlı kullanıcı adı listesi). |
 | GET /jobs | jobs:read | Arka planda süren işler. |
+| GET /orders | orders:read | Siparişler (`?status=pending\|paid\|completed\|failed\|cancelled`, `?limit=`). |
+| GET /orders/{no} | orders:read | Sipariş ayrıntısı. |
+| POST /orders | orders:write | Sipariş oluştur: `kind` (`new` \| `renew`), yeni hesapta `package` ve `domain`, yenilemede `account`; `period` (`monthly` \| `yearly`), `customer` (`name`, `email`, `phone`…), `notify`. Tutar paketin fiyatından hesaplanır (gönderilen tutar yok sayılır). Yanıtta `payment_url` (müşteriyi göndereceğin ödeme sayfası) döner. |
+| POST /orders/{no}/paid | orders:write | Ödemeyi kendi sisteminde aldıysan bildir (`reference`): yeni hesap açılır ya da süre uzar. Aynı sipariş ikinci kez bildirilirse `409`. |
 
 Sayfada bir "hesap aç" örneği (curl) de vardır.
 
@@ -91,6 +97,14 @@ Kendi sitende ya da faturalama sisteminde ödeme onaylanınca hesabı NonePanel'
 5. Yenilemelerde `POST /accounts/{kullanıcı}/renew` çağır (yine sipariş numarasıyla `Idempotency-Key`).
 
 Panelde SMTP ayarlı değilse e-posta gönderilemez; yanıttaki `warnings` bunu yazar ve parola yanıtta döner.
+
+## Güvenlik önlemleri
+
+Bir anahtar ya da onu kullanan faturalama sistemi ele geçirilirse verilecek zararı sınırlar. Sayfadaki **Güvenlik önlemleri** kartından ayarlanır (korumayı gevşetirken — bekleme süresini kısaltırken ya da sınırı artırırken — doğrulama kodu ister) ve bütün anahtarlara uygulanır:
+
+- **API ile silinen hesap kaç gün sonra silinsin** (varsayılan 7, en fazla 90): `DELETE /accounts/…` hesabı hemen silmez, askıya alır ve [Hesaplar](hesaplar) listesinde **… tarihinde silinecek** etiketiyle gösterir; sana bildirim gelir. Bu sürede hesabı etkinleştirirsen silme iptal olur. **0** hemen siler (önerilmez).
+- **Anahtar başına saatte en fazla hesap işlemi** (varsayılan 20): hesap açma, askıya alma ve silme sayılır. Aşılırsa o anahtarın bu istekleri bir saat `429 bulk_limited` ile reddedilir ve sana **kritik** bildirim gelir. Beklemediğin bir şeyse anahtarı hemen iptal et. **0** sınırsız.
+- Faturalama sistemine **silme yetkisi verme** ve anahtara **IP kısıtı** koy (Faturalama şablonu bunu kendiliğinden yapar).
 
 ## Webhook'lar
 

@@ -72,6 +72,10 @@ Yeni sitenin kök klasörüne NonePanel'in "site hazır" sayfası konur; müşte
 
 Süresi dolan hesaplar, "Süre dolunca: Askıya al" seçiliyse tolerans bitince otomatik askıya alınır.
 
+Süresi dolup askıya alınan hesabın müşterisi, [Faturalama](faturalama) açıksa ve paketi satıştaysa panele girebilir ama yalnızca **Ödemeler** sayfasını görür; ödeme yapınca süre uzar ve hesap kendiliğinden açılır.
+
+**API ile silinen hesaplar** hemen silinmez: askıya alınır ve listede **… tarihinde silinecek** etiketiyle görünür (bekleme süresi [API anahtarları](api-mcp) → Güvenlik önlemleri'nde, varsayılan 7 gün). Bu sürede **Etkinleştir** dersen silme iptal olur. Süre dolunca hesap saatlik denetimde silinir.
+
 ## Hesabı silmek
 
 **Sil**: site kapanır, kullanıcı ve tüm ayarları silinir. Onay için **kullanıcı adını aynen yazman** ve doğrulama kodu girmen gerekir.

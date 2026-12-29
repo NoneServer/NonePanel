@@ -126,6 +126,7 @@ server_tokens off;
 # Panel CSP'si (karar #108): panel sayfalarında satır içi betik ve eval yok.
 # phpMyAdmin kendi satır içi betiklerini kullanır; yalnızca /phpmyadmin/ altında gevşek kalır.
 map $uri $np_panel_csp {
+    ~^/satin-al/siparis/[A-Za-z0-9]+/ode/paytr "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.bunny.net; font-src 'self' https://fonts.bunny.net data:; img-src 'self' data: https:; connect-src 'self'; frame-src https://www.paytr.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
     ~^/phpmyadmin/ "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.bunny.net; font-src 'self' https://fonts.bunny.net data:; img-src 'self' data: blob: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
     default        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.bunny.net; font-src 'self' https://fonts.bunny.net data:; img-src 'self' data: blob: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
 }
@@ -191,6 +192,9 @@ location ^~ /_np/parola/ { include /etc/nginx/nonepanel/front-fcgi.conf; }
 location ^~ /_np/marka/ { include /etc/nginx/nonepanel/front-fcgi.conf; }
 location ^~ /destek/ek/ { include /etc/nginx/nonepanel/front-fcgi.conf; }
 location ^~ /api/hook/git/ { include /etc/nginx/nonepanel/front-fcgi.conf; }
+# faturalama (0.1.7): sipariş sayfası ve ödeme dönüşleri
+location ^~ /satin-al { include /etc/nginx/nonepanel/front-fcgi.conf; }
+location ^~ /_np/odeme/ { include /etc/nginx/nonepanel/front-fcgi.conf; }
 NGX
 cat > /etc/nginx/nonepanel/front-fcgi.conf <<NGX
 include fastcgi_params;

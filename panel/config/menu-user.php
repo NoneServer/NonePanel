@@ -27,6 +27,7 @@ return [
     ['key' => 'backups', 'label' => 'Yedekler', 'icon' => 'box', 'route' => 'u.backups', 'also' => ['u.backups.*']],
     ['key' => 'mail', 'label' => 'E-posta', 'icon' => 'mail', 'route' => 'u.mail', 'feature' => 'mail'],
     ['key' => 'malware', 'label' => 'Virüs taraması', 'icon' => 'shield', 'route' => 'u.malware', 'feature' => 'malware_scan'],
+    ['key' => 'payments', 'label' => 'Ödemeler', 'icon' => 'card', 'route' => 'u.payments', 'billing' => true],
     ['key' => 'password', 'label' => 'Parola ve güvenlik', 'icon' => 'key', 'route' => 'u.password'],
     ['key' => 'help', 'label' => 'Yardım', 'icon' => 'info', 'route' => 'u.help'],
 ];

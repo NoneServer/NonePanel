@@ -5,7 +5,7 @@ order: 103
 routes: api.keys
 summary: REST API and signed webhooks for billing systems and scripts; MCP connection for AI clients.
 ---
-You create API keys so your billing system (e.g. WHMCS) or your own scripts can create and suspend accounts. The same keys are used by AI clients such as Claude or Cursor to connect over **MCP**.
+You create API keys so your billing system (e.g. WHMCS) or your own scripts can create and suspend accounts. If you'd rather not run a separate billing system, you can use the panel's own [Billing](faturalama) section. The same keys are used by AI clients such as Claude or Cursor to connect over **MCP**.
 
 ## Creating a key
 
@@ -19,7 +19,8 @@ You create API keys so your billing system (e.g. WHMCS) or your own scripts can 
 | accounts:write | Create accounts, suspend/unsuspend, password, package change. |
 | accounts:delete | Deletes the account and its files (files go to quarantine). |
 | accounts:login | One-time, 60-second customer panel login URL (for the "go to panel" button in a billing system). |
-| packages:read | Package list. |
+| packages:read | Package list (name, description, limits). |
+| orders:read / orders:write | View [Billing](faturalama) orders / create orders and report a payment taken by your own payment system as "paid". |
 | server:read | Version, load, memory and disk summary. |
 | domains:read / domains:write | View an account's domains / add and remove addon and subdomains. |
 | ssl:read / ssl:write | View certificates / get Let's Encrypt certificates. |
@@ -32,6 +33,7 @@ You create API keys so your billing system (e.g. WHMCS) or your own scripts can 
 | mcp:write | The MCP client can also make changes such as restarting services, getting SSL, blocking IPs (no deletes). Must be given together with mcp:read. |
 
 4. **Allowed IP addresses** (optional but recommended; a single IP or a network like `198.51.100.0/24`), **Expiry date** (optional) and **Max requests per minute** (120 if empty).
+   For a billing system, the **Billing preset** button selects the recommended permissions in one click (create, suspend, extend, panel login link, package list; **no delete**) and makes the IP address required.
 5. Verification code → **Create**. The key is shown **once**; copy it into the system that will use it. If you lose it, revoke it and create a new one.
 
 The list shows each key's last use, IP restriction, expiry and state (**revoked**, **expired**). **Cancel**: systems using this key lose access immediately; it can't be undone.
@@ -43,22 +45,22 @@ The **API documentation** section on the page lists the address and endpoints.
 - Address: `https://server:4643/api/v1/…`
 - Authentication: the `Authorization: Bearer <key>` header. Requests and responses are JSON. 120 requests per minute per key (can be changed per key); when exceeded you get `429` with a `Retry-After` header.
 - **Safe retries (Idempotency-Key):** add an `Idempotency-Key: <unique-value>` header (8–100 characters) to requests that change something (POST, PUT, DELETE). If the connection drops and you resend with the same key, the action is not done twice; the first response comes back unchanged with an `Idempotent-Replayed: true` header. The same key with a different body gives `422 idempotency_mismatch`; while the first request is still running you get `409 idempotency_in_progress`. Keys are kept for 24 hours (responses encrypted).
-- Response: `{"ok": true, "data": …}` or `{"ok": false, "error": {"code": …, "message": …}}`. Error codes: `unauthorized` (401), `forbidden` / `ip_not_allowed` (403), `not_found` (404), `conflict` (409), `invalid_params` (422), `rate_limited` (429).
+- Response: `{"ok": true, "data": …}` or `{"ok": false, "error": {"code": …, "message": …}}`. Error codes: `unauthorized` (401), `forbidden` / `ip_not_allowed` (403), `not_found` (404), `conflict` (409), `invalid_params` (422), `rate_limited` / `bulk_limited` (429).
 
 | Method and path | Ability | Description |
 |---|---|---|
 | GET /accounts | accounts:read | Account list (`?status=active\|suspended`, `?domain=`). |
-| GET /accounts/{username} | accounts:read | Account details and usage. |
+| GET /accounts/{username} | accounts:read | Account details, usage and `connection`: customer panel URL, SFTP (host, port, username, directory), nameservers and, if email is installed, webmail plus IMAP/POP3/SMTP servers and ports. |
 | POST /accounts/{user}/renew | accounts:write | Extend the term: `period` (`monthly` \| `yearly`; the account's cycle if empty) or `expires_at`. Extends from today or the current expiry (whichever is later); an account suspended because it expired is unsuspended. |
 | POST /accounts/{user}/activation | accounts:write | Send a new set-password link (`email`; the account's address if empty). Invalidates the previous one. |
-| POST /accounts | accounts:write | Create an account: `domain`, `package` (name or ID), optional `username`, `php`, `email`, `password`, `billing_cycle` (`none` \| `monthly` \| `yearly` \| `custom`), `expires_at` (YYYY-MM-DD), `notify` (`none` \| `activation` \| `password`). If no password is sent one is generated and returned (not returned when the `notify=activation` email was sent). |
+| POST /accounts | accounts:write | Create an account: `domain`, `package` (name or ID), optional `username`, `php`, `email`, `password`, `billing_cycle` (`none` \| `monthly` \| `yearly` \| `custom`), `expires_at` (YYYY-MM-DD), `notify` (`none` \| `activation` \| `password`). If no password is sent one is generated and returned (not returned when the `notify=activation` email was sent). The response also includes `connection` and `customer_panel`; use them to show the customer their connection details. |
 | POST /accounts/{username}/suspend | accounts:write | Suspend (`reason`). |
 | POST /accounts/{username}/unsuspend | accounts:write | Unsuspend. |
 | POST /accounts/{username}/password | accounts:write | New SFTP/panel password. |
 | POST /accounts/{username}/package | accounts:write | Change package (`package`). |
-| DELETE /accounts/{username} | accounts:delete | Delete the account (`confirm` = username). |
+| DELETE /accounts/{username} | accounts:delete | Delete the account (`confirm` = username). If a waiting period is set (7 days by default) the account is not deleted at once: it is suspended and the response is `202` with `delete_at`; `unsuspend` during that time cancels the deletion. |
 | POST /accounts/{username}/login | accounts:login | One-time customer panel login URL valid for 60 s. |
-| GET /packages | packages:read | Package list. |
+| GET /packages | packages:read | Package list: name, description (`description`, `description_en`) and limits. |
 | GET /server | server:read | Server summary. |
 | GET /accounts/{user}/domains | domains:read | The account's domains. |
 | POST /accounts/{user}/domains | domains:write | Add a domain: `name`, `kind` (`addon` \| `sub`), `www`, `docroot`. |
@@ -77,6 +79,10 @@ The **API documentation** section on the page lists the address and endpoints.
 | GET /backups | backup:read | Backup settings summary, jobs and taken backups. |
 | POST /backups/run | backup:write | Start a backup now (`accounts`: optional list of usernames). |
 | GET /jobs | jobs:read | Background jobs. |
+| GET /orders | orders:read | Orders (`?status=pending\|paid\|completed\|failed\|cancelled`, `?limit=`). |
+| GET /orders/{no} | orders:read | Order details. |
+| POST /orders | orders:write | Create an order: `kind` (`new` \| `renew`), `package` and `domain` for a new account, `account` for a renewal; `period` (`monthly` \| `yearly`), `customer` (`name`, `email`, `phone`…), `notify`. The amount comes from the package price (any amount sent is ignored). The response includes `payment_url`, the payment page to send the customer to. |
+| POST /orders/{no}/paid | orders:write | Report a payment you took in your own system (`reference`): the account is created or its term extended. Reporting the same order again returns `409`. |
 
 The page also has a "create account" example (curl).
 
@@ -91,6 +97,14 @@ The recommended way to create the account in NonePanel automatically when a paym
 5. For renewals call `POST /accounts/{user}/renew` (again with the order number as `Idempotency-Key`).
 
 If SMTP isn't set up in the panel, no email can be sent; `warnings` in the response says so and the password is returned in the response.
+
+## Safety measures
+
+These limit the damage if a key, or the billing system that uses it, is compromised. Set them in the **Safety measures** card on the page (a two-factor code is required when loosening them — shortening the wait or raising the limit); they apply to all keys:
+
+- **Days before an account deleted via the API is removed** (default 7, at most 90): `DELETE /accounts/…` does not delete the account at once; it suspends it, shows it in the [Accounts](hesaplar) list with a **Will be deleted on …** tag and notifies you. Activating the account during that time cancels the deletion. **0** deletes at once (not recommended).
+- **Maximum account operations per key per hour** (default 20): creating, suspending and deleting accounts count. If exceeded, those requests from that key are refused with `429 bulk_limited` for an hour and you get a **critical** notification. If you didn't expect it, revoke the key at once. **0** = unlimited.
+- Don't give a billing system **delete permission**, and put an **IP restriction** on its key (the Billing preset does both).
 
 ## Webhooks
 

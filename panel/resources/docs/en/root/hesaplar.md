@@ -72,6 +72,10 @@ In the **Edit** dialog:
 
 Expired accounts are suspended automatically once the grace period ends if "When it expires: Suspend" is selected.
 
+If [Billing](faturalama) is on and the package is for sale, the customer of an account suspended because its term ended can still log in, but sees only the **Payments** page; paying extends the term and the account opens again by itself.
+
+**Accounts deleted through the API** are not removed at once: they are suspended and shown in the list with a **Will be deleted on …** tag (the waiting period is under [API keys](api-mcp) → Safety measures, 7 days by default). **Activate** during that time cancels the deletion. When the time is up, the account is deleted by the hourly check.
+
 ## Deleting an account
 
 **Delete**: the site goes offline, the user and all its settings are removed. To confirm you must **type the username exactly** and enter a verification code.

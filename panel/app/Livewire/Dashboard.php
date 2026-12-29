@@ -141,7 +141,7 @@ class Dashboard extends Component
 
     /** 0.1.6: quick → health, system ve updates → server birleşti; eski düzen kayıtlarındaki bu kimlikler süzülür */
     public const WIDGETS = ['health', 'jobs', 'rings', 'services', 'orbit', 'server', 'watchdog',
-        'security', 'maintenance', 'procs', 'disks', 'mysql', 'network', 'audit'];
+        'security', 'maintenance', 'procs', 'disks', 'mysql', 'audit'];
 
     /** kullanıcının kart düzeni: sıra, gizlenenler, küçültülenler */
     public static function layoutFor(int $uid, array $ids): array
@@ -520,7 +520,7 @@ class Dashboard extends Component
     public static function nameservers(): array
     {
         return \Illuminate\Support\Facades\Cache::remember('np.dash.ns', 600, fn () => rescue(function () {
-            $st = app(NoneCore::class)->call('dns.status', timeout: 10);
+            $st = (\App\Support\Panel::isCustomerPool() ? app(NoneCore::class) : new NoneCore)->call('dns.status', timeout: 10); // ön kapıda da tam istemci (salt okunur)
 
             return empty($st['installed']) ? [] : array_values(array_filter(array_map(fn ($n) => (string) ($n['name'] ?? ''), $st['settings']['nameservers'] ?? [])));
         }, [], false));

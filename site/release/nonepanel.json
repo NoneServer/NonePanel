@@ -1,14 +1,14 @@
 {
   "product": "nonepanel",
-  "version": "0.1.6",
-  "date": "2026-12-29T15:31:39Z",
-  "url": "https://github.com/NoneServer/NonePanel/releases/download/v0.1.6/nonepanel-0.1.6.tar.gz",
-  "file": "nonepanel-0.1.6.tar.gz",
-  "sha256": "c029cf23758817827db974bc61b85412892b2c3bbe92ab9c7dadaed8eab6abb5",
-  "size": 11397673,
+  "version": "0.1.7",
+  "date": "2026-12-29T17:40:36Z",
+  "url": "https://github.com/NoneServer/NonePanel/releases/download/v0.1.7/nonepanel-0.1.7.tar.gz",
+  "file": "nonepanel-0.1.7.tar.gz",
+  "sha256": "4497e09382ebb7ee89a7bb650de551ddaf7df99174ed42dc4f8c8a136feb5167",
+  "size": 11452543,
   "security": false,
   "notes": {
-    "en": "A simpler overview: fewer cards, the same information.\n\n• Server health and quick look in one band; items that need attention open below it\n• The running jobs card only appears while a job is running\n• Services at full width, three per row; tab order System, Web and PHP, Database, Email\n• Server information, system information and updates in one Server card\n• Saved card layouts are kept",
-    "tr": "Sadeleşen genel bakış: daha az kart, aynı bilgi.\n\n• Sunucu sağlığı ve hızlı bakış tek bantta; sorun olunca maddeler altında açılır\n• Süren işler kartı yalnızca bir iş çalışırken görünür\n• Servisler tam genişlikte, satır başına üç; sekme sırası Sistem, Web ve PHP, Veritabanı, E-posta\n• Sunucu bilgisi, sistem bilgisi ve güncellemeler tek Sunucu kartında\n• Kayıtlı kart düzenleri korunur"
+    "en": "Major update: built-in billing.\n\n• Order page: pick a package, pay, the account is created automatically\n• iyzico, PayTR, Stripe and bank transfer; VAT shown separately\n• Payments in the customer panel: renewals and receipts\n• API: orders, package descriptions, account connection details\n• Security: 7-day wait for API deletions, hourly bulk limit\n• Network now lives inside the Server card on the overview",
+    "tr": "Büyük güncelleme: yerleşik faturalama.\n\n• Sipariş sayfası: paket seç, öde, hesap kendiliğinden açılsın\n• iyzico, PayTR, Stripe ve havale / EFT; KDV ayrı gösterilir\n• Müşteri panelinde Ödemeler: süre uzatma ve makbuzlar\n• API: siparişler, paket açıklaması, hesap bağlantı bilgileri\n• Güvenlik: API ile silmede 7 gün bekleme, saatlik toplu işlem sınırı\n• Genel bakışta Ağ, Sunucu kartının içinde"
   }
 }

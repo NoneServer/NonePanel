@@ -34,6 +34,15 @@ Her paketin adı, açıklaması, sınırları ve kaç hesabın kullandığı gö
 
 Kaydettikten sonra kaç hesaba uygulandığı yazılır; uygulanamayan hesap olursa adları listelenir.
 
+## Satış (faturalama)
+
+Paket formundaki **Satış (faturalama)** bölümünde paketin [sipariş sayfasında](faturalama) satılıp satılmayacağını ve fiyatlarını belirlersin:
+
+- **Sipariş sayfasında satışta:** işaretliyse paket herkese açık sipariş sayfasında ve müşteri panelindeki **Ödemeler**'de görünür.
+- **Aylık fiyat** / **Yıllık fiyat:** `249,90` biçiminde. Boş bıraktığın dönem satılmaz; satıştaki paket için en az biri gerekir.
+- Fiyatın KDV dahil mi hariç mi girildiği Faturalama ayarlarında seçilir; formun altında hangisi olduğu yazar.
+- Paket açıklaması (TR/EN) sipariş sayfasında paketin altında görünür ve API'deki `GET /packages` yanıtında döner.
+
 ## Hesaba özel sınırlar
 
 Hesap açarken paket yerine **Özel** seçilirse o hesabın sınırları bu bölümde, ayrı bir kart olarak görünür (**Özel sınırlar (hesap adı)**). Seçim listelerinde (yeni hesap, taşıma, geri yükleme, API) çıkmaz; **Düzenle** ile sınırları değiştirebilir, [Hesap özellikleri](ozellikler) sayfasından özelliklerini ayarlayabilirsin. Hesap silinince kendiliğinden kaldırılır.

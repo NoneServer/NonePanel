@@ -96,6 +96,7 @@ class Ssh extends Component
         }
         try {
             $core->call('ssh.set', ['port' => $this->port, 'root_login' => $this->rootLogin, 'password_auth' => $this->passwordAuth], timeout: 120);
+            \Illuminate\Support\Facades\Cache::forget('np.sftp_port');
             $this->confirmModal = false;
             $this->dispatch('toast', type: 'ok', message: __('Yeni SSH ayarları uygulandı. Yeni bir bağlantıyla dene ve 3 dakika içinde onayla.'));
         } catch (NoneCoreException $e) {
@@ -108,6 +109,7 @@ class Ssh extends Component
     {
         try {
             $core->call('ssh.confirm', timeout: 120);
+            \Illuminate\Support\Facades\Cache::forget('np.sftp_port');
             $this->dispatch('toast', type: 'ok', message: __('SSH ayarları kalıcı hale getirildi.'));
         } catch (NoneCoreException $e) {
             $this->dispatch('toast', type: 'error', message: $e->getMessage());

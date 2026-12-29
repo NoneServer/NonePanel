@@ -47,13 +47,19 @@ class Account extends Model implements AuthenticatableContract
     }
 
     protected $fillable = ['username', 'domain', 'package_id', 'email', 'php', 'uid', 'status', 'suspend_reason', 'created_by',
-        'billing_cycle', 'starts_at', 'expires_at', 'on_expire', 'grace_days', 'expired_suspended', 'features'];
+        'billing_cycle', 'starts_at', 'expires_at', 'on_expire', 'grace_days', 'expired_suspended', 'features', 'delete_at', 'delete_by'];
+
+    /** Süresi dolduğu için askıya alınmış ama ödeyip açılabilir (0.1.7): müşteri yalnızca Ödemeler sayfasına girebilir */
+    public function canPayWhileSuspended(): bool
+    {
+        return $this->status === 'suspended' && $this->expired_suspended && ! $this->delete_at && \App\Services\Billing::enabled();
+    }
 
     public const CYCLES = ['none' => 'Süresiz', 'monthly' => 'Aylık', 'yearly' => 'Yıllık', 'custom' => 'Özel tarih'];
 
     protected function casts(): array
     {
-        return ['two_factor_confirmed_at' => 'datetime', 'starts_at' => 'date', 'expires_at' => 'date', 'expired_suspended' => 'boolean', 'grace_days' => 'integer', 'features' => 'array'];
+        return ['two_factor_confirmed_at' => 'datetime', 'starts_at' => 'date', 'expires_at' => 'date', 'expired_suspended' => 'boolean', 'grace_days' => 'integer', 'features' => 'array', 'delete_at' => 'datetime'];
     }
 
     /** Müşteri 2FA açık mı (karar #95). Müşteri sürecinde sır görünmez; onay zamanı yeterli (karar #158) */

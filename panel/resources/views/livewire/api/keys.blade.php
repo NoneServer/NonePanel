@@ -4,10 +4,10 @@
     $fmt = fn ($t) => $t ? $t->timezone(config('app.timezone'))->translatedFormat('j M Y H:i') : '—';
     $copy = '$copy($el.dataset.v)'; // CSP uyumlu yardımcı (#108)
     $abil = \App\Models\ApiToken::ABILITIES;
-    $respNote = __('Yanıt: {"ok": true, "data": …} ya da {"ok": false, "error": {"code": …, "message": …}}. Hata kodları: unauthorized (401), forbidden / ip_not_allowed (403), not_found (404), conflict (409), invalid_params (422), rate_limited (429).');
+    $respNote = __('Yanıt: {"ok": true, "data": …} ya da {"ok": false, "error": {"code": …, "message": …}}. Hata kodları: unauthorized (401), forbidden / ip_not_allowed (403), not_found (404), conflict (409), invalid_params (422), rate_limited / bulk_limited (429).');
     $endpoints = [
         ['GET', '/accounts', 'accounts:read', __('Hesap listesi (?status=active|suspended, ?domain=)')],
-        ['GET', '/accounts/{kullanıcı}', 'accounts:read', __('Hesap ayrıntısı ve kullanım')],
+        ['GET', '/accounts/{kullanıcı}', 'accounts:read', __('Hesap ayrıntısı, kullanım ve bağlantı bilgileri (müşteri paneli, SFTP, e-posta sunucuları, nameserver)')],
         ['POST', '/accounts', 'accounts:write', __('Hesap aç: domain, package (ad ya da kimlik), isteğe bağlı username, php, email, password, billing_cycle (none | monthly | yearly | custom), expires_at, notify (none | activation | password). notify=activation müşteriye parola yerine tek kullanımlık parola belirleme bağlantısı yollar (önerilen).')],
         ['POST', '/accounts/{kullanıcı}/renew', 'accounts:write', __('Süreyi uzat: period (monthly | yearly) ya da expires_at. Süresi dolduğu için askıya alınmış hesap askıdan çıkar.')],
         ['POST', '/accounts/{kullanıcı}/activation', 'accounts:write', __('Yeni parola belirleme bağlantısı gönder (email; boşsa hesaptaki adres). Öncekini geçersiz kılar.')],
@@ -15,9 +15,9 @@
         ['POST', '/accounts/{kullanıcı}/unsuspend', 'accounts:write', __('Askıdan çıkar')],
         ['POST', '/accounts/{kullanıcı}/password', 'accounts:write', __('Yeni SFTP/panel parolası (password gönderilmezse üretilir)')],
         ['POST', '/accounts/{kullanıcı}/package', 'accounts:write', __('Paket değiştir (package)')],
-        ['DELETE', '/accounts/{kullanıcı}', 'accounts:delete', __('Hesabı sil (confirm = kullanıcı adı)')],
+        ['DELETE', '/accounts/{kullanıcı}', 'accounts:delete', __('Hesabı sil (confirm = kullanıcı adı). Güvenlik önlemlerindeki bekleme süresi kadar askıda bekler, sonra silinir; yanıt 202 ve delete_at döner.')],
         ['POST', '/accounts/{kullanıcı}/login', 'accounts:login', __('Müşteri paneline 60 sn geçerli tek kullanımlık giriş adresi')],
-        ['GET', '/packages', 'packages:read', __('Paket listesi')],
+        ['GET', '/packages', 'packages:read', __('Paket listesi: ad, açıklama (TR/EN) ve sınırlar')],
         ['GET', '/server', 'server:read', __('Sunucu özeti')],
         ['GET', '/accounts/{kullanıcı}/domains', 'domains:read', __('Hesabın ek ve alt alan adları')],
         ['POST', '/accounts/{kullanıcı}/domains', 'domains:write', __('Alan adı ekle: name, kind (addon | sub), www, docroot')],
@@ -74,6 +74,25 @@
                 <h2 class="text-lg font-bold">{{ __('Henüz API anahtarı yok') }}</h2>
             </div>
         @endforelse
+    </section>
+
+    {{-- Faturalama sistemi ele geçirilirse diye (0.1.7) --}}
+    <section class="np-card flex flex-col gap-4 !p-6" aria-labelledby="safe-title">
+        <div><h2 id="safe-title" class="text-lg font-bold">{{ __('Güvenlik önlemleri') }}</h2>
+            <p class="mt-1 text-[13px] np-muted">{{ __('Bir anahtar ya da onu kullanan faturalama sistemi ele geçirilirse hasarı sınırlar.') }}</p></div>
+        <form wire:submit="saveSafety" class="grid gap-4 sm:grid-cols-2">
+            <div class="flex flex-col gap-1.5"><label for="s-dd" class="text-[12px] font-semibold np-muted">{{ __('API ile silinen hesap kaç gün sonra silinsin') }}</label>
+                <input id="s-dd" type="number" min="0" max="90" wire:model="deleteDelay" class="np-input font-mono">
+                <p class="text-[12px] np-muted">{{ __('Bu sürede hesap askıda bekler; Hesaplar sayfasından etkinleştirirsen silme iptal olur. 0 = hemen sil (önerilmez).') }}</p>{!! $err('deleteDelay') !!}</div>
+            <div class="flex flex-col gap-1.5"><label for="s-bl" class="text-[12px] font-semibold np-muted">{{ __('Anahtar başına saatte en fazla hesap işlemi') }}</label>
+                <input id="s-bl" type="number" min="0" max="1000" wire:model="bulkLimit" class="np-input font-mono">
+                <p class="text-[12px] np-muted">{{ __('Hesap açma, askıya alma ve silme sayılır. Aşılırsa istekler bir saat reddedilir ve sana kritik bildirim gelir. 0 = sınırsız.') }}</p>{!! $err('bulkLimit') !!}</div>
+            <div class="flex flex-wrap items-end gap-3 sm:col-span-2">
+                <div class="flex flex-col gap-1.5"><label for="s-otp" class="text-[12px] font-semibold np-muted">{{ __('İki adımlı doğrulama kodu (korumayı gevşetiyorsan)') }}</label>
+                    <input id="s-otp" wire:model="safeOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" class="np-input w-[180px] font-mono tracking-[4px]">{!! $err('safeOtp') !!}</div>
+                <button type="submit" class="np-btn np-btn-primary">{{ __('Kaydet') }}</button>
+            </div>
+        </form>
     </section>
 
     <section class="flex flex-col gap-3" aria-labelledby="wh-title">
@@ -187,6 +206,10 @@ $ok = isset($sig['t'], $sig['v1']) && abs(time() - (int) $sig['t']) < 300
                     <form wire:submit="create" class="mt-5 flex flex-col gap-4">
                         <div class="flex flex-col gap-1.5"><label for="k-n" class="text-[12px] font-semibold np-muted">{{ __('Ad') }}</label>
                             <input id="k-n" wire:model="name" maxlength="80" class="np-input" placeholder="WHMCS" autofocus>{!! $err('name') !!}</div>
+                        <div class="flex flex-wrap items-center gap-3 rounded-xl p-3" style="background:var(--surface-2)">
+                            <div class="min-w-0 flex-1 text-[13px]"><span class="font-semibold">{{ __('Faturalama sistemi için mi?') }}</span> <span class="np-muted">{{ __('Önerilen yetkileri seçer: hesap açma, askıya alma, süre uzatma, panele giriş bağlantısı ve paket listesi. Silme yetkisi verilmez, IP adresi zorunlu olur.') }}</span></div>
+                            <button type="button" wire:click="useBillingPreset" class="np-btn !py-1.5 text-[13px]">{{ $billingPreset ? __('Seçildi') : __('Faturalama şablonu') }}</button>
+                        </div>
                         <fieldset class="flex flex-col gap-2"><legend class="mb-1 text-[12px] font-semibold np-muted">{{ __('Yetkiler') }}</legend>
                             @foreach ($abil as $k => [$l, $d])
                                 <label class="flex cursor-pointer items-start gap-3"><input type="checkbox" wire:model="abilities" value="{{ $k }}" class="mt-1">

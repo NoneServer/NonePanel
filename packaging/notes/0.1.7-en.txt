@@ -1,0 +1,8 @@
+Major update: built-in billing.
+
+• Order page: pick a package, pay, the account is created automatically
+• iyzico, PayTR, Stripe and bank transfer; VAT shown separately
+• Payments in the customer panel: renewals and receipts
+• API: orders, package descriptions, account connection details
+• Security: 7-day wait for API deletions, hourly bulk limit
+• Network now lives inside the Server card on the overview
