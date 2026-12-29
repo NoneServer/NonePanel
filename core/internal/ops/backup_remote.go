@@ -223,12 +223,56 @@ func apiJSON(ctx context.Context, method, endpoint, token string, body any, out 
 	defer resp.Body.Close()
 	b, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
 	if resp.StatusCode >= 300 {
-		return errf("%s: HTTP %d: %s", endpoint, resp.StatusCode, firstLine(string(b)))
+		return cloudAPIError(resp.StatusCode, b)
 	}
 	if out != nil {
 		return json.Unmarshal(b, out)
 	}
 	return nil
+}
+
+// cloudAPIError Google/Microsoft hata gövdesinden okunur bir ileti çıkarır (çok satırlı JSON'un yalnızca ilk satırı "{"
+// olarak görünüyordu — canlı test bulgusu) ve sık nedenler için ne yapılacağını söyler.
+func cloudAPIError(status int, body []byte) error {
+	var ge struct {
+		Error struct {
+			Code    json.RawMessage `json:"code"`
+			Message string          `json:"message"`
+			Status  string          `json:"status"`
+			Errors  []struct {
+				Reason string `json:"reason"`
+			} `json:"errors"`
+			Details []struct {
+				Reason string `json:"reason"`
+			} `json:"details"`
+		} `json:"error"`
+	}
+	msg := strings.TrimSpace(string(body))
+	reasons := []string{}
+	if json.Unmarshal(body, &ge) == nil && ge.Error.Message != "" {
+		msg = ge.Error.Message
+		for _, e := range ge.Error.Errors {
+			reasons = append(reasons, e.Reason)
+		}
+		for _, d := range ge.Error.Details {
+			reasons = append(reasons, d.Reason)
+		}
+		reasons = append(reasons, ge.Error.Status, strings.Trim(string(ge.Error.Code), `"`))
+	}
+	all := strings.ToLower(strings.Join(reasons, " ") + " " + msg)
+	if len(msg) > 300 {
+		msg = msg[:300] + "…"
+	}
+	msg = strings.Join(strings.Fields(msg), " ")
+	switch {
+	case strings.Contains(all, "accessnotconfigured") || strings.Contains(all, "service_disabled") || strings.Contains(all, "has not been used in project"):
+		return errf("Google Cloud projesinde Google Drive API kapalı. console.cloud.google.com → API'ler ve Hizmetler → Kitaplık → \"Google Drive API\" → Etkinleştir; birkaç dakika bekleyip yeniden dene. (HTTP %d)", status)
+	case strings.Contains(all, "insufficientpermissions") || strings.Contains(all, "access_token_scope_insufficient") || strings.Contains(all, "insufficient authentication scopes"):
+		return errf("hesap bağlanırken dosya izni verilmedi; bağlantıyı yeniden başlat ve Google'ın izin ekranında tüm kutuları işaretle (HTTP %d)", status)
+	case strings.Contains(all, "storagequotaexceeded") || strings.Contains(all, "quotalimitreached"):
+		return errf("bulut depolama alanı dolu (HTTP %d)", status)
+	}
+	return errf("bulut hizmeti hata verdi (HTTP %d): %s", status, msg)
 }
 
 func randHex(n int) string {

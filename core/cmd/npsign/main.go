@@ -51,6 +51,13 @@ func readPass(prompt string) ([]byte, error) {
 }
 
 func newPass() ([]byte, error) {
+	// NoneSign (parola değiştir) yeni parolayı ayrı değişkenle verir; NP_SIGN_PASS eski parola olarak kalır
+	if v := os.Getenv("NP_SIGN_NEWPASS"); v != "" {
+		if len([]rune(v)) < 12 {
+			return nil, errors.New("parola en az 12 karakter olmalı")
+		}
+		return []byte(v), nil
+	}
 	p1, err := readPass("Anahtar parolası (en az 12 karakter): ")
 	if err != nil {
 		return nil, err

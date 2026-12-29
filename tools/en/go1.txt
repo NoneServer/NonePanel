@@ -1044,3 +1044,7 @@
 1043	customer panel user not found
 1044	staging folder is not safe: %s
 1045	Spam filter cache (Valkey)
+1046	The Google Drive API is disabled in the Google Cloud project. console.cloud.google.com → APIs & Services → Library → "Google Drive API" → Enable; wait a few minutes and try again. (HTTP %d)
+1047	file access wasn't granted when connecting the account; start the connection again and tick every box on Google's consent screen (HTTP %d)
+1048	the cloud storage is full (HTTP %d)
+1049	the cloud service returned an error (HTTP %d): %s

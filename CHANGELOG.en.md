@@ -27,6 +27,7 @@ Türkçe: [CHANGELOG.md](CHANGELOG.md)
 - The hostname DNS check looked at the server's own `/etc/hosts` and wrongly reported the name as correct; it now asks public DNS servers only. SSL pre-checks were fixed the same way.
 - If the server goes down or the job is interrupted while an update is being installed, NoneCore now rolls the half-finished install back to the restore point on startup (before, it only said "interrupted").
 - When memory runs out, account processes (PHP, cron, terminal, apps) are chosen first; SSH, NoneCore, the firewall, databases and the web server are protected. An account's own memory limit already only affected that account; this keeps the server up when the accounts' combined limits exceed the RAM.
+- Errors while connecting Google Drive / OneDrive were unreadable (only "HTTP 403: {" was shown). The service's actual reason and what to do are now shown; for example, where to enable the Drive API when it's disabled in the Google Cloud project.
 - The WAF audit log couldn't be rotated (logrotate failed every night); the log could grow and fill the disk.
 - SELinux: a harmless denial the WAF wrote to the audit log on every nginx start is silenced.
 

@@ -27,6 +27,7 @@ Güncellemeler sayfasında gösterir.
 - Sunucu adının DNS denetimi sunucunun kendi `/etc/hosts` dosyasına bakıp yanlış olarak "doğru" diyordu; artık yalnızca herkese açık DNS sunucularına sorulur. SSL ön denetimleri de aynı şekilde düzeldi.
 - Güncelleme kurulurken sunucu kapanır ya da iş yarıda kesilirse NoneCore açılışta yarım kalan kurulumu kendiliğinden geri dönüş noktasına döndürür (önceden yalnızca "yarıda kaldı" yazıyordu).
 - Bellek tükenince önce hesap süreçleri (PHP, cron, terminal, uygulamalar) seçilir; SSH, NoneCore, güvenlik duvarı, veritabanları ve web sunucusu korunur. Hesabın kendi bellek sınırı zaten yalnızca o hesabı etkiliyordu; bu, hesapların toplam sınırı RAM'i aştığında da sunucunun ayakta kalmasını sağlar.
+- Google Drive / OneDrive bağlanırken hata iletisi okunamıyordu (yalnızca "HTTP 403: {" görünüyordu). Artık hizmetin asıl nedeni ve ne yapılacağı gösterilir; örneğin Google Cloud projesinde Drive API kapalıysa nereden açılacağı.
 - WAF denetim günlüğü döndürülemiyordu (logrotate her gece hata veriyordu); günlük büyüyüp diski doldurabilirdi.
 - SELinux: WAF'ın her nginx başlangıcında audit günlüğüne yazdığı zararsız ret kaydı susturuldu.
 
