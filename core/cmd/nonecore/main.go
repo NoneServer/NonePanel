@@ -90,13 +90,16 @@ func serve(args []string) {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 	log.Printf("nonecore %s başlıyor, işlemler: %v", ops.Version, ops.Names())
-	ops.EnsurePages()     // sitelerin hata/askı/karşılama sayfaları (#117)
-	ops.EnsurePathPerms() // hesaplar diğer hesapların yapılandırmalarını ve panel dosyalarını listeleyemesin (#120)
+	ops.EnsurePages()        // sitelerin hata/askı/karşılama sayfaları (#117)
+	ops.EnsurePathPerms()    // hesaplar diğer hesapların yapılandırmalarını ve panel dosyalarını listeleyemesin (#120)
+	ops.EnsureWafLogrotate() // WAF günlüğü döndürülebilsin (0.1.4)
 	if err := ops.SyncAccounts(ctx); err != nil {
 		log.Printf("UYARI: hesap ağ kuralları yüklenemedi: %v", err)
 	}
 	ops.StartRenewer(ctx)
-	ops.StartFTPSNI(ctx) // FTPS alan adı sertifikası
+	ops.StartFTPSNI(ctx)        // FTPS alan adı sertifikası
+	ops.StartWatchdog(ctx)      // Bekçi: çöken servisi toparlar
+	go ops.EnsureOOMPolicy(ctx) // bellek tükenince önce hesap süreçleri seçilsin
 	ops.StartAutoSSL(ctx)
 	ops.StartIPGrace(ctx)
 	ops.StartMetrics(ctx) // izleme geçmişi (#123)

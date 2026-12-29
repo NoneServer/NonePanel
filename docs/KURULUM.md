@@ -232,10 +232,11 @@ Panelin her sayfasında sağ üstteki **?** düğmesi o sayfanın kılavuzunu a�
 3. **Güvenlik → SSH ayarları:** anahtarla giriyorsan root parola girişini kapat (değişiklik önce onaylı denemeyle uygulanır, kilitlenmezsin).
 4. **Bildirimler → E-posta ayarları:** bildirimlerin sana ulaşması için SMTP'yi gir ve test et.
 5. **DNS → Nameserver ayarları:** kurulumda ad sunucularını seçtiysen ns1/ns2 hazırdır; seçmediysen ve DNS'i bu sunucuda tutacaksan buradan gir.
-6. **Servisler → Bileşenler:** kurulumda seçmediklerinden ihtiyacın olanları kur — E-posta (Postfix, Dovecot, Rspamd, Roundcube webmail), FTP, PostgreSQL, ClamAV virüs taraması, web uygulama güvenlik duvarı (ModSecurity), Apache uyumluluk modu, ek Python sürümleri, WP-CLI…
+6. **Servisler → Bileşenler:** kurulumda seçmediklerinden ihtiyacın olanları kur — E-posta (Postfix, Dovecot, Rspamd, Roundcube webmail), FTP, PostgreSQL, ClamAV virüs taraması, web uygulama güvenlik duvarı (ModSecurity), Apache uyumluluk modu, ek Python sürümleri, FFmpeg (sınırlı ya da tam), WP-CLI…
 7. **Hesaplar → Paketler:** müşterilere vereceğin kaynak paketlerini (disk, alan adı, e-posta kutusu, CPU/RAM sınırları…) oluştur.
 8. **Yedekleme:** otomatik yedeği aç; mümkünse sunucu dışında bir hedef ekle (Dış yedekleme: Google Drive ya da OneDrive, şifreli).
 9. İlk hesabı aç (**Hesaplar → Yeni hesap**). Başka bir sunucudan (ör. CWP) gelecek hesaplar için **Hesaplar → Eski sunucudan taşı**.
+10. Siten ya da faturalama sistemin ödeme alınca hesabı kendisi açsın istiyorsan **API anahtarları** sayfasından yalnızca `accounts:write` yetkili, sitenin IP'siyle sınırlı bir anahtar oluştur; hesap değişikliklerinden haberdar olmak için aynı sayfadan webhook ekle (kılavuzda **API anahtarları ve MCP**).
 
 ## 6. Güncelleme
 

@@ -3,23 +3,45 @@ title: Overview (home page)
 section: Getting started
 order: 11
 routes: dashboard
-summary: Current server state, running jobs, updates, services, network and recent actions.
+summary: Health score and attention list, drag-and-drop cards, watchdog, services, updates, security, backup, disks, network and recent actions.
 ---
 The Overview opens when you sign in. It shows the current state of the server on one screen and refreshes itself every few seconds (**live · 5 s**).
 
-## Alerts at the top
+## Arranging the cards
 
-If something is wrong, a colored strip appears at the top; click it to go to the relevant page:
+Every section on the page is a card, and the layout is yours: your choices are saved to your account and don't affect other admins.
 
-- **PHP x is not on the server, but n accounts use it:** a PHP version was removed or broken, and sites using it cannot run PHP. Click to reinstall it or move the accounts to another version ([PHP](php)).
-- **The hostname doesn't point to this server in DNS:** the hostname (e.g. `srv.example.com`) doesn't resolve to this server's IP on the internet; the panel won't open with the hostname, no SSL can be issued for it, and mail may land in spam. The check uses public DNS servers. If the domain's zone is on this server, **Add the record** adds the A record in one click; otherwise it says where to create it and with which IP. **Check again** refreshes the result right away. Zones created from now on get the hostname's record automatically.
-- **n items on the server don't match the records:** a file, permission or service was changed outside the panel (e.g. by hand over SSH). Details and **Repair** in [Consistency check](tutarlilik).
+- **Move:** grab the dotted handle left of a card's title and drag it onto another card. Without a mouse, use **Move earlier / Move later** in the card's **⋯** menu.
+- **Collapse:** the arrow in the title hides the card's content and keeps only the title; click again to expand.
+- **Hide:** **⋯ → Hide card** removes the card from the page. Hidden cards are listed under the **Cards** button at the top right; bring them back with **Show**.
+- **Restore default layout** (in the Cards menu) resets the order, hidden and collapsed cards.
+
+## Server health and what needs attention
+
+On the left is a **health score** from 0 to 100 (**Excellent**, **Good**, **Attention**, **Critical**). It drops for each item left in the list on the right: a critical item costs 20 points, a warning 8, an info item 2.
+
+The list gathers everything you need to look at in one place, most important first, each with its own button:
+
+- **Service is not running:** a service that should start at boot has stopped. **Start** or **Logs**. If the watchdog gave up, it says so.
+- **PHP x is not on the server, but n accounts use it:** sites on that version cannot run PHP; reinstall it or move the accounts ([PHP](php)).
+- **Disk filling up:** a disk is above 85% (critical: 95%).
+- **n items on the server don't match the records:** files, permissions or services changed outside the panel ([Consistency check](tutarlilik)).
+- **The hostname doesn't point to this server in DNS:** the hostname doesn't resolve to this server's IP on the internet; the panel won't open with the hostname, no SSL can be issued for it, and mail may land in spam. The check uses public DNS servers (1.1.1.1, 8.8.8.8); the server's own `/etc/hosts` is ignored. If the zone is on this server, **Add the record** adds the A record in one click; otherwise it says where to create it and with which IP. **Check again** refreshes the result right away.
+- **The last backup failed, had warnings or is older than 2 days** ([Backup](yedekleme)).
+- **Security updates pending:** **Install security updates** opens the confirmation.
+- **Reboot required**, **new NonePanel version**, **mail queue building up** (20 or more), **CPU / memory above 90%**.
+
+Use an item's clock icon to hide it for **24 hours** or **7 days** (snooze). It comes back on its own when the time is up and doesn't count toward the score meanwhile. Snoozing only changes your view; notifications are still sent.
+
+## At a glance
+
+Counts of accounts, domains, mailboxes and databases (click to open the page), the number of processes on the server and messages waiting in the mail queue.
 
 ## Running jobs
 
 Background jobs (system update, malware scan, component or PHP install, backup, restore…) appear here with a progress bar. **Details** opens the related page. An empty list means nothing is running.
 
-## Server health and pulse
+## Resources and pulse
 
 - **CPU, memory, disk:** usage percentages. The disk row shows whether quotas are on.
 - **Load average (1 · 5 · 15 min):** judged against the number of cores and shown as **Good** or **Busy**. If load stays above the core count, the server can't keep up.
@@ -40,7 +62,7 @@ Package list and update history: [System updates](guncellemeler).
 
 ## Services
 
-Services are grouped (web, PHP, database, DNS, FTP, security…). Each service's state: **running**, **starting**, **stopping**, **error**, **stopped**.
+Services are one list without tabs: anything with a problem comes first under **Attention**, then the groups (web, PHP, database, FTP, DNS, mail, system). A long list scrolls inside the card, which is as tall as the **Server is live** card beside it. Each service's state: **running**, **starting**, **stopping**, **error**, **stopped**.
 
 - **Restart / Stop / Start** ask for confirmation; the dialog says what stopping that service affects (e.g. "sites will not respond for a moment").
 - When the web server (nginx), PHP-FPM or NoneCore is restarted, the action runs in the background; a status strip appears under the service and the result is reported once the service is back up.
@@ -56,6 +78,29 @@ The card next to the services shows the server's state live. The server sits in 
 - **Small moving dots** are network traffic (incoming and outgoing in different colors); more traffic, more dots.
 - **The wave from the center** appears each time NoneCore answers, every 5 seconds. Without an answer the motion stops, everything turns gray and the title becomes **Server not responding**.
 - Hover a dot to see the service's name, memory and how long it has been running. Uptime, CPU and network values are below.
+
+## Watchdog
+
+The watchdog is a small guard inside NoneCore. Every minute it checks the services that should start at boot; if it sees one that stopped unexpectedly (crashed) in two checks in a row, it restarts it and confirms it came back.
+
+- It leaves services you stopped on purpose alone; it only handles those that stopped with an error.
+- It tries a service at most **3 times** in an hour. If it still won't start, it gives up, alerts you (**Watchdog could not bring a service back**, also by email by default) and doesn't try again until the service is fixed by hand and running.
+- Each successful recovery creates a **Watchdog restarted a crashed service** notification (in the panel only by default).
+- It waits while a job such as an update or component install is running.
+- The card shows how many services are watched, recoveries in the last 24 hours, given-up services and recent events. **Pause / Turn on watchdog** switches it off and on (for example during maintenance).
+
+## Security
+
+Failed SSH logins in the last 24 hours, temporarily (auto) and permanently blocked IPs, whether the firewall is on, your own two-factor status and pending security updates. Details in [Firewall](guvenlik-duvari), [Auto-ban](otomatik-engelleme) and [SSH](ssh).
+
+## Maintenance and backup
+
+When the last backup ran and how it ended, whether the scheduled backup is on (and its time), AutoSSL status, the installed NonePanel version (with the new version next to it if there is one) and the number of pending system packages.
+
+## Top processes and disks
+
+- **Top processes:** the 5 processes using the most CPU, with name and PID, user, CPU percent and memory.
+- **Disks:** each partition on the server (`/`, `/boot`, `/home`…) with its own bar, device, file system and used / total space. Turns yellow at 85% and red at 95%.
 
 ## MariaDB
 

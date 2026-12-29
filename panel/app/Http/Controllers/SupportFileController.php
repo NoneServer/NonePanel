@@ -15,8 +15,12 @@ class SupportFileController extends Controller
     public function __invoke(int $message, string $file)
     {
         $m = SupportMessage::with('ticket')->findOrFail($message);
-        if (Auth::guard('customer')->check() && ! Auth::guard('web')->check()) {
-            abort_if($m->internal || $m->ticket->account_id !== Auth::guard('customer')->id(), 404);
+        // müşteri portu (ön kapı, karar #158): hesap oturumdaki belirteçten; yönetici portunda rota zaten yönetici girişli
+        if (\App\Support\Panel::isUser()) {
+            $t = \App\Services\CustomerTokens::resolve((string) session('np_ct'));
+            abort_if(! $t || $m->internal || $m->ticket->account_id !== $t->account_id, 404);
+        } elseif (! Auth::guard('web')->check()) {
+            abort(404);
         }
         $meta = collect($m->attachments ?? [])->firstWhere('file', $file);
         $path = $meta ? Support::path($m->ticket, $file) : null;

@@ -43,6 +43,8 @@ Sunucuya isteğe bağlı yazılımlar kur ya da kaldır. Kurulum arka planda sü
 | | Bubblewrap | Web terminali ve zamanlanmış görevlerin kafesi (panelle gelir). |
 | Araçlar | Ek Python sürümleri (3.13, 3.14) | [Python uygulamaları](python-uygulamalari). |
 | | ImageMagick | Resim işleme (PHP imagick eklentisi için). |
+| | FFmpeg (sınırlı, EPEL) | Video ve ses dönüştürme, küçük resim çıkarma (ffmpeg, ffprobe). Resmi EPEL deposundan; patent nedeniyle H.264/H.265 videoları (çoğu MP4) okuyamaz ve üretemez, VP9, AV1, Opus, MP3 çalışır. |
+| | FFmpeg (tam, RPM Fusion) | Tüm biçimler (H.264, H.265, AAC dahil). Kurulurken RPM Fusion "free" deposu eklenir (üçüncü taraf, paketler GPG imzalı); sınırlı sürüm kuruluysa onunla değiştirilir, kaldırınca depo da kaldırılır. İkisinden yalnızca biri kurulu olabilir. |
 | | WP-CLI | WordPress komut satırı aracı (terminal ve zamanlanmış görevlerde). |
 | | Composer, Git, Node.js | Panelle gelir. |
 

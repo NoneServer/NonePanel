@@ -14,10 +14,19 @@ class CustomerAuth
     {
         $g = Auth::guard('customer');
         if (! $g->check()) {
+            // belirteç geçersiz/süresi dolmuş (karar #158): oturumdaki eski hesap kimliği de temizlenir
+            if ($request->hasSession()) {
+                $request->session()->forget(['np_ct', $g->getName()]);
+            }
+
             return $request->hasHeader('X-Livewire') ? abort(401) : redirect()->guest(route('u.login'));
         }
         $a = $g->user();
-        if ($a->status !== 'active' && ! $request->session()->has('np_impersonator')) {
+        $imp = \App\Support\Panel::isCustomerPool() ? (bool) (\App\Services\Broker::me()['impersonator'] ?? false) : $request->session()->has('np_impersonator');
+        if ($a->status !== 'active' && ! $imp) {
+            if (\App\Support\Panel::isCustomerPool()) {
+                rescue(fn () => \App\Services\Broker::call('auth.logout', [], 10), null, false);
+            }
             $g->logout();
             $request->session()->invalidate();
 

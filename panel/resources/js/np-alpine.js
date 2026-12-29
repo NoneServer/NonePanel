@@ -336,6 +336,69 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    // genel bakış kartları: sıra, gizleme, küçültme; kullanıcıya kaydedilir. DOM yerinde kalır (Livewire
+    // yenilemeleri bozulmasın), görünen sıra CSS order ile verilir.
+    Alpine.data('npDash', () => ({
+        ids: [], order: [], hidden: [], collapsed: [], drag: null, target: null,
+        init() {
+            const d = this.$el.dataset;
+            this.ids = JSON.parse(d.ids || '[]');
+            const l = JSON.parse(d.layout || '{}');
+            this.hidden = (l.hidden || []).filter((i) => this.ids.includes(i));
+            this.collapsed = (l.collapsed || []).filter((i) => this.ids.includes(i));
+            this.order = this.norm(l.order || []);
+        },
+        // kayıtlı sırada olmayan (yeni eklenen) kartı varsayılandaki komşusunun arkasına koy
+        norm(o) {
+            const out = o.filter((i) => this.ids.includes(i));
+            this.ids.forEach((id, k) => {
+                if (out.includes(id)) return;
+                let at = 0;
+                for (let j = k - 1; j >= 0; j--) { const p = out.indexOf(this.ids[j]); if (p >= 0) { at = p + 1; break; } }
+                out.splice(at, 0, id);
+            });
+            return out;
+        },
+        pos(id) { return 'order:' + this.order.indexOf(id); },
+        shown(id) { return !this.hidden.includes(id); },
+        open(id) { return !this.collapsed.includes(id); },
+        foldCls(id) { return this.collapsed.includes(id) ? '-rotate-90' : ''; },
+        dragCls(id) { return this.drag === id ? 'np-w-dragging' : (this.target === id ? 'np-w-target' : ''); },
+        fold(id) { this.collapsed = this.collapsed.includes(id) ? this.collapsed.filter((x) => x !== id) : [...this.collapsed, id]; this.save(); },
+        hide(id) { if (!this.hidden.includes(id)) this.hidden = [...this.hidden, id]; this.save(); },
+        unhide(id) { this.hidden = this.hidden.filter((x) => x !== id); this.save(); },
+        move(id, d) {
+            const vis = this.order.filter((x) => this.shown(x));
+            const k = vis.indexOf(id), other = vis[k + d];
+            if (k < 0 || !other) return;
+            const o = [...this.order], a = o.indexOf(id), b = o.indexOf(other);
+            o[a] = other; o[b] = id;
+            this.order = o; this.save();
+            this.$nextTick(() => { const el = this.$root.querySelector('[data-w="' + id + '"]'); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+        },
+        start(e, id) {
+            this.drag = id;
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', id);
+            const card = e.target.closest('[data-w]');
+            if (card) e.dataTransfer.setDragImage(card, 24, 24);
+        },
+        over(e, id) { if (!this.drag || this.drag === id) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; this.target = id; },
+        leave(id) { if (this.target === id) this.target = null; },
+        drop(e, id) {
+            e.preventDefault();
+            const from = this.drag;
+            this.end();
+            if (!from || from === id) return;
+            const o = this.order.filter((x) => x !== from), was = this.order.indexOf(from), at = o.indexOf(id);
+            o.splice(was < this.order.indexOf(id) ? at + 1 : at, 0, from);
+            this.order = o; this.save();
+        },
+        end() { this.drag = null; this.target = null; },
+        reset() { this.order = [...this.ids]; this.hidden = []; this.collapsed = []; this.save(); },
+        save() { this.$wire.saveLayout({ order: this.order, hidden: this.hidden, collapsed: this.collapsed }); },
+    }));
+
     // kılavuz: "/" ile aramaya odaklan (#141)
     Alpine.data('npDocs', () => ({
         focus() { const q = this.$refs.q; if (q) { q.focus(); q.scrollIntoView({ block: 'nearest' }); } },

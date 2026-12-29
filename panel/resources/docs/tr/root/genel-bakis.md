@@ -3,23 +3,45 @@ title: Genel bakış (ana sayfa)
 section: Başlangıç
 order: 11
 routes: dashboard
-summary: Sunucunun anlık durumu, süren işler, güncellemeler, servisler, ağ ve son işlemler.
+summary: Sağlık puanı ve dikkat gerektirenler, sürükle-bırak kartlar, Bekçi, servisler, güncellemeler, güvenlik, yedek, diskler, ağ ve son işlemler.
 ---
 Genel bakış, panele girince açılan sayfadır. Sunucunun o anki durumunu tek ekranda gösterir ve birkaç saniyede bir kendiliğinden yenilenir (**canlı · 5 sn**).
 
-## Üst kısımdaki uyarılar
+## Kartları düzenleme
 
-Bir sorun varsa sayfanın en üstünde renkli bir şerit çıkar; tıklayınca ilgili sayfaya gidersin:
+Sayfadaki her bölüm bir karttır ve düzeni sana göre ayarlanır; seçimlerin hesabına kaydedilir, başka bir yöneticinin düzenini etkilemez.
 
-- **PHP x sunucuda yok, ama n hesap kullanıyor:** bir PHP sürümü kaldırılmış ya da bozulmuş, o sürümü kullanan sitelerde PHP çalışmıyor. Tıklayıp sürümü yeniden kur ya da hesapları başka sürüme taşı ([PHP](php)).
-- **Sunucu adı DNS'te bu sunucuyu göstermiyor:** sunucu adı (ör. `srv.ornek.com`) internette bu sunucunun IP'sine çözülmüyor; panel sunucu adıyla açılmaz, sunucu adına SSL alınamaz, e-postalar spama düşebilir. Denetim herkese açık DNS sunucularıyla yapılır. Alan adının bölgesi bu sunucudaysa **Kaydı ekle** A kaydını tek tıkla ekler; değilse kaydın nereye, hangi IP ile açılacağı yazar. **Yeniden denetle** sonucu hemen yeniler. Bundan sonra açılan bölgelerde sunucu adının kaydı kendiliğinden eklenir.
-- **Sunucuda kayıtlarla uyuşmayan n durum var:** panel dışında (ör. SSH'tan elle) değiştirilmiş dosya, izin ya da servis bulundu. Ayrıntı ve **Onar** için [Tutarlılık denetimi](tutarlilik).
+- **Taşıma:** kart başlığının solundaki noktalı tutamaçtan tutup başka bir kartın üzerine sürükle. Fare kullanmıyorsan kartın **⋯** menüsündeki **Öne taşı / Geriye taşı** ile de sıralayabilirsin.
+- **Küçültme:** başlıktaki ok kartın içeriğini gizler, yalnızca başlığı bırakır; tekrar tıklayınca açılır.
+- **Gizleme:** **⋯ → Kartı gizle** kartı sayfadan kaldırır. Gizlenen kartlar sağ üstteki **Kartlar** düğmesinde listelenir; oradan **Göster** ile geri getirirsin.
+- **Varsayılan düzene dön** (Kartlar menüsünde) sırayı, gizlenenleri ve küçültülenleri sıfırlar.
+
+## Sunucu sağlığı ve dikkat gerektirenler
+
+Solda 0–100 arası bir **sağlık puanı** vardır (**Mükemmel**, **İyi**, **Dikkat**, **Kritik**). Puan, sağdaki listede kalan maddelere göre düşer: kritik bir madde 20, uyarı 8, bilgi 2 puan götürür.
+
+Liste, ilgilenmen gereken her şeyi önem sırasıyla tek yerde toplar ve her maddenin yanında doğrudan düğmesi vardır:
+
+- **Servis çalışmıyor:** açılışta başlaması gereken bir servis durmuş. **Başlat** ya da **Günlükler**. Bekçi vazgeçtiyse bu da yazar.
+- **PHP x sunucuda yok, ama n hesap kullanıyor:** o sürümü kullanan sitelerde PHP çalışmıyor; sürümü yeniden kur ya da hesapları başka sürüme taşı ([PHP](php)).
+- **Disk dolmak üzere:** bir disk %85'i (kritik: %95) geçmiş.
+- **Sunucuda kayıtlarla uyuşmayan n durum var:** panel dışında değiştirilmiş dosya, izin ya da servis ([Tutarlılık denetimi](tutarlilik)).
+- **Sunucu adı DNS'te bu sunucuyu göstermiyor:** sunucu adı internette bu sunucunun IP'sine çözülmüyor; panel sunucu adıyla açılmaz, sunucu adına SSL alınamaz, e-postalar spama düşebilir. Denetim herkese açık DNS sunucularıyla (1.1.1.1, 8.8.8.8) yapılır; sunucunun kendi `/etc/hosts` dosyası hesaba katılmaz. Bölge bu sunucudaysa **Kaydı ekle** A kaydını tek tıkla ekler; değilse kaydın nereye, hangi IP ile açılacağı yazar. **Yeniden denetle** sonucu hemen yeniler.
+- **Son yedek başarısız / uyarılı ya da 2 günden eski** ([Yedekleme](yedekleme)).
+- **Güvenlik güncellemesi bekliyor:** **Güvenlik güncellemelerini kur** onay penceresini açar.
+- **Yeniden başlatma gerekiyor**, **yeni NonePanel sürümü**, **posta kuyruğu birikti** (20 ve üstü), **işlemci %90 / bellek %90 üstünde**.
+
+Her maddenin saat simgesiyle onu **24 saat** ya da **7 gün** gizleyebilirsin (erteleme). Ertelenen madde süre dolunca kendiliğinden geri gelir; bu sürede puana da sayılmaz. Erteleme yalnızca senin görünümünü etkiler, bildirimler yine gider.
+
+## Hızlı bakış
+
+Hesap, alan adı, posta kutusu ve veritabanı sayıları (tıklayınca ilgili sayfa), sunucudaki süreç sayısı ve posta kuyruğunda bekleyen ileti sayısı.
 
 ## Süren işler
 
 Arka planda çalışan işler (sistem güncellemesi, virüs taraması, bileşen ya da PHP kurulumu, yedekleme, geri yükleme…) burada ilerleme çubuğuyla görünür. **Ayrıntı** ilgili sayfayı açar. Liste boşsa arka planda iş yoktur.
 
-## Sunucu sağlığı ve nabzı
+## Kaynaklar ve nabız
 
 - **İşlemci, bellek, disk:** kullanım yüzdeleri. Disk satırında kota açık mı, görünür.
 - **Yük ortalaması (1 · 5 · 15 dk):** çekirdek sayısına göre değerlendirilir; **İyi** ya da **Yoğun** olarak yazılır. Yük sürekli çekirdek sayısının üstündeyse sunucu yetişemiyor demektir.
@@ -40,7 +62,7 @@ Paket listesi ve güncelleme geçmişi: [Sistem güncellemeleri](guncellemeler).
 
 ## Servisler
 
-Servisler gruplar halinde (web, PHP, veritabanı, DNS, FTP, güvenlik…) listelenir. Her servisin durumu: **çalışıyor**, **başlıyor**, **duruyor**, **hata**, **durduruldu**.
+Servisler sekmesiz, tek bir liste halindedir: sorunlu olanlar en üstte **Dikkat** başlığı altında, sonra gruplar (web, PHP, veritabanı, FTP, DNS, e-posta, sistem). Liste uzunsa kart içinde kayar; kart yanındaki **Sunucu canlı** kartıyla aynı yüksekliktedir. Her servisin durumu: **çalışıyor**, **başlıyor**, **duruyor**, **hata**, **durduruldu**.
 
 - **Yeniden başlat / Durdur / Başlat** düğmeleri onay ister; pencerede o servisin durmasının etkisi yazar (ör. "siteler kısa süreliğine yanıt vermez").
 - Web sunucusu (nginx), PHP-FPM ve NoneCore yeniden başlatıldığında işlem arka planda yürür; servisin altında bir durum şeridi belirir ve servis yeniden ayağa kalkınca sonuç bildirilir.
@@ -56,6 +78,29 @@ Servislerin yanındaki kart sunucunun o anki durumunu canlı gösterir. Ortada s
 - **Akan küçük noktalar** ağ trafiğidir (gelen ve giden ayrı renkte); trafik arttıkça çoğalır.
 - **Ortadan yayılan dalga** NoneCore her 5 saniyede bir yanıt verdikçe çıkar. Yanıt gelmezse hareket durur, her şey griye döner ve başlık **Sunucu yanıt vermiyor** olur.
 - Bir noktanın üzerine gelince servisin adı, belleği ve ne kadar süredir çalıştığı görünür. Altta çalışma süresi, işlemci ve ağ değerleri yazar.
+
+## Bekçi
+
+Bekçi, NoneCore'un içinde çalışan küçük bir nöbetçidir. Dakikada bir, açılışta başlaması gereken servislere bakar; beklenmedik şekilde duran (çöken) bir servisi iki ardışık denetimde durmuş görürse yeniden başlatır ve kalktığını doğrular.
+
+- Senin bilerek durdurduğun servislere dokunmaz; yalnızca hata ile duranları ele alır.
+- Bir servisi bir saat içinde en fazla **3 kez** dener. Kalkmazsa vazgeçer, seni uyarır (**Bekçi servisi ayağa kaldıramadı** bildirimi, varsayılan olarak e-postayla da) ve servis elle düzeltilip çalışana kadar yeniden denemez.
+- Her başarılı kurtarma için **Bekçi çöken servisi yeniden başlattı** bildirimi düşer (varsayılan olarak yalnızca panelde).
+- Güncelleme ya da bileşen kurulumu gibi bir iş sürerken bekler.
+- Kartta izlenen servis sayısı, son 24 saatteki kurtarmalar, vazgeçilenler ve son olaylar görünür. **Bekçiyi duraklat / aç** ile kapatıp açabilirsin (ör. bakım yaparken).
+
+## Güvenlik
+
+Son 24 saatteki başarısız SSH girişleri, otomatik engellenmiş (geçici) ve kalıcı engelli IP sayısı, güvenlik duvarının açık olup olmadığı, senin iki adımlı doğrulamanın durumu ve bekleyen güvenlik güncellemeleri. Ayrıntı için [Güvenlik duvarı](guvenlik-duvari), [Otomatik engelleme](otomatik-engelleme) ve [SSH](ssh).
+
+## Bakım ve yedek
+
+Son yedeğin zamanı ve sonucu, zamanlanmış yedeğin açık olup olmadığı (ve saati), otomatik SSL'in durumu, kurulu NonePanel sürümü (yeni sürüm varsa yanında yazar) ve bekleyen sistem paketi sayısı.
+
+## En çok kaynak kullananlar ve diskler
+
+- **En çok kaynak kullananlar:** işlemciyi en çok kullanan 5 süreç; süreç adı ve numarası, kullanıcısı, işlemci yüzdesi ve belleği.
+- **Diskler:** sunucudaki her bölüm (`/`, `/boot`, `/home`…) ayrı çubukla; aygıt, dosya sistemi, dolu / toplam alan. %85'te sarı, %95'te kırmızı olur.
 
 ## MariaDB
 

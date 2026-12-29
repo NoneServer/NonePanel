@@ -79,7 +79,8 @@ func jailArgs(st AccountState, unit, slice string, props []string, extraEnv []st
 	for i := 0; i+1 < len(extraEnv); i += 2 {
 		args = append(args, "--setenv", extraEnv[i], extraEnv[i+1])
 	}
-	args = append(args, "--", "/usr/bin/setpriv", "--reuid="+strconv.Itoa(st.UID), "--regid="+strconv.Itoa(st.GID), "--clear-groups",
+	// NoneCore'un düşük OOM önceliği (-900) kafese geçmesin: bellek tükenirse önce hesap süreci seçilsin
+	args = append(args, "--", "/usr/bin/choom", "-n", strconv.Itoa(accountOOMAdj), "--", "/usr/bin/setpriv", "--reuid="+strconv.Itoa(st.UID), "--regid="+strconv.Itoa(st.GID), "--clear-groups",
 		"--inh-caps=-all", "--bounding-set=-all", "--no-new-privs", "--")
 	return append(args, cmd...)
 }

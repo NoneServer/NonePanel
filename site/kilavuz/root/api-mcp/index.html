@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>API anahtarları ve MCP · Root (yönetici) paneli · NonePanel</title>
-<meta name="description" content="Faturalama sistemleri ve betikler için REST API; yapay zekâ istemcileri için MCP bağlantısı.">
+<meta name="description" content="Faturalama sistemleri ve betikler için REST API ve imzalı webhook&#x27;lar; yapay zekâ istemcileri için MCP bağlantısı.">
 <link rel="canonical" href="https://nonepanel.noneserver.com/kilavuz/root/api-mcp/"><link rel="alternate" hreflang="tr" href="https://nonepanel.noneserver.com/kilavuz/root/api-mcp/"><link rel="alternate" hreflang="en" href="https://nonepanel.noneserver.com/en/guide/root/api-mcp/">
 <meta property="og:type" content="website"><meta property="og:title" content="API anahtarları ve MCP · Root (yönetici) paneli · NonePanel">
-<meta property="og:description" content="Faturalama sistemleri ve betikler için REST API; yapay zekâ istemcileri için MCP bağlantısı."><meta property="og:url" content="https://nonepanel.noneserver.com/kilavuz/root/api-mcp/">
+<meta property="og:description" content="Faturalama sistemleri ve betikler için REST API ve imzalı webhook&#x27;lar; yapay zekâ istemcileri için MCP bağlantısı."><meta property="og:url" content="https://nonepanel.noneserver.com/kilavuz/root/api-mcp/">
 <meta property="og:image" content="https://nonepanel.noneserver.com/assets/img/og.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0E0D16">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=de3ef2db">
-<script src="/assets/theme.js?v=de3ef2db"></script>
+<link rel="stylesheet" href="/assets/site.css?v=d3351ae1">
+<script src="/assets/theme.js?v=d3351ae1"></script>
 </head>
 <body>
 <a class="skip" href="#main">İçeriğe geç</a>
@@ -30,11 +30,11 @@
   </div>
 </header>
 <div class="wrap docs">
-  <aside class="side" id="side"><label class="search"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" placeholder="Kılavuzda ara…" data-search="tr" aria-label="Kılavuzda ara…"></label><div class="results" hidden></div><nav class="side-nav" data-current="api-mcp"><div class="side-switch"><a href="/kilavuz/root/" class=on>Root</a><a href="/kilavuz/musteri/">Müşteri</a></div><div class="side-sec"><div class="side-h">Başlangıç</div><a href="/kilavuz/root/baslangic/" data-slug="baslangic">Panele ilk giriş ve temel kullanım</a><a href="/kilavuz/root/genel-bakis/" data-slug="genel-bakis">Genel bakış (ana sayfa)</a><a href="/kilavuz/root/profil/" data-slug="profil">Profil, parola ve iki adımlı doğrulama</a><a href="/kilavuz/root/asistan/" data-slug="asistan">Yapay zekâ asistanı</a><a href="/kilavuz/root/destek/" data-slug="destek">Destek talepleri</a></div><div class="side-sec"><div class="side-h">Hesaplar</div><a href="/kilavuz/root/hesaplar/" data-slug="hesaplar">Barındırma hesapları</a><a href="/kilavuz/root/paketler/" data-slug="paketler">Paketler</a><a href="/kilavuz/root/ozellikler/" data-slug="ozellikler">Hesap özellikleri</a><a href="/kilavuz/root/tasima/" data-slug="tasima">Eski sunucudan taşıma</a></div><div class="side-sec"><div class="side-h">Alan adları ve siteler</div><a href="/kilavuz/root/alan-adlari/" data-slug="alan-adlari">Alan adları ve alt alan adları</a><a href="/kilavuz/root/ssl/" data-slug="ssl">SSL sertifikaları</a><a href="/kilavuz/root/yonlendirmeler/" data-slug="yonlendirmeler">Yönlendirmeler</a><a href="/kilavuz/root/kurallar/" data-slug="kurallar">Web sunucusu kuralları</a><a href="/kilavuz/root/erisim-korumasi/" data-slug="erisim-korumasi">Erişim koruması (klasör parolası ve hotlink)</a><a href="/kilavuz/root/apache/" data-slug="apache">Apache modu (.htaccess) ve hazır kurallar</a><a href="/kilavuz/root/python-uygulamalari/" data-slug="python-uygulamalari">Python uygulamaları</a><a href="/kilavuz/root/git/" data-slug="git">Git ile yayınlama</a></div><div class="side-sec"><div class="side-h">DNS ve ağ</div><a href="/kilavuz/root/dns/" data-slug="dns">DNS bölgeleri, kayıtlar ve nameserver&#x27;lar</a><a href="/kilavuz/root/dnssec/" data-slug="dnssec">DNSSEC</a><a href="/kilavuz/root/ikincil-dns/" data-slug="ikincil-dns">İkincil DNS</a><a href="/kilavuz/root/ters-dns/" data-slug="ters-dns">Ters DNS (PTR)</a><a href="/kilavuz/root/cloudflare/" data-slug="cloudflare">Cloudflare</a></div><div class="side-sec"><div class="side-h">Alan adları ve siteler</div><a href="/kilavuz/root/eposta/" data-slug="eposta">E-posta</a></div><div class="side-sec"><div class="side-h">DNS ve ağ</div><a href="/kilavuz/root/ip-adresleri/" data-slug="ip-adresleri">IP adresleri</a></div><div class="side-sec"><div class="side-h">PHP</div><a href="/kilavuz/root/php/" data-slug="php">PHP sürümleri, eklentiler ve php.ini</a></div><div class="side-sec"><div class="side-h">Veritabanları</div><a href="/kilavuz/root/mysql/" data-slug="mysql">MySQL veritabanları ve kullanıcılar</a><a href="/kilavuz/root/mysql-sunucu/" data-slug="mysql-sunucu">MySQL sunucusu (süreçler, uzaktan erişim, ayarlar, phpMyAdmin)</a><a href="/kilavuz/root/postgresql/" data-slug="postgresql">PostgreSQL</a></div><div class="side-sec"><div class="side-h">Yedekleme</div><a href="/kilavuz/root/yedekleme/" data-slug="yedekleme">Yedekleme ve geri yükleme</a><a href="/kilavuz/root/dis-hedefler/" data-slug="dis-hedefler">Dış yedekleme (Google Drive / OneDrive)</a><a href="/kilavuz/root/uygulama-kayitlari/" data-slug="uygulama-kayitlari">Uygulama kayıtları (Google / Microsoft)</a></div><div class="side-sec"><div class="side-h">Güvenlik</div><a href="/kilavuz/root/guvenlik-duvari/" data-slug="guvenlik-duvari">Güvenlik duvarı, kara liste ve beyaz liste</a><a href="/kilavuz/root/ssh/" data-slug="ssh">SSH ayarları</a><a href="/kilavuz/root/otomatik-engelleme/" data-slug="otomatik-engelleme">Otomatik engelleme</a><a href="/kilavuz/root/ulke-engelleme/" data-slug="ulke-engelleme">Ülke engelleme</a><a href="/kilavuz/root/zararli-yazilim/" data-slug="zararli-yazilim">Virüs ve kötü amaçlı yazılım taraması</a><a href="/kilavuz/root/waf/" data-slug="waf">Web güvenlik duvarı (WAF)</a><a href="/kilavuz/root/oturumlar-parola/" data-slug="oturumlar-parola">Oturumlar, giriş geçmişi ve parola politikası</a></div><div class="side-sec"><div class="side-h">Sunucu</div><a href="/kilavuz/root/izleme/" data-slug="izleme">İzleme</a><a href="/kilavuz/root/servisler/" data-slug="servisler">Servisler ve bileşenler</a><a href="/kilavuz/root/ftp/" data-slug="ftp">FTP</a><a href="/kilavuz/root/guncellemeler/" data-slug="guncellemeler">Güncellemeler</a><a href="/kilavuz/root/sunucu-ayarlari/" data-slug="sunucu-ayarlari">Güç, saat, sunucu adı ve panel sertifikası</a><a href="/kilavuz/root/sunucu-sayfalari/" data-slug="sunucu-sayfalari">Sunucu sayfaları (hata, karşılama, site yok)</a><a href="/kilavuz/root/zamanlanmis-gorevler/" data-slug="zamanlanmis-gorevler">Zamanlanmış görevler (root cron)</a><a href="/kilavuz/root/gunlukler/" data-slug="gunlukler">Sistem günlükleri</a><a href="/kilavuz/root/tutarlilik/" data-slug="tutarlilik">Tutarlılık denetimi</a><a href="/kilavuz/root/karantina/" data-slug="karantina">Karantina</a></div><div class="side-sec"><div class="side-h">Araçlar</div><a href="/kilavuz/root/dosya-yoneticisi/" data-slug="dosya-yoneticisi">Dosya yöneticisi</a><a href="/kilavuz/root/terminal/" data-slug="terminal">Terminal ve hazır komutlar</a><a href="/kilavuz/root/bildirimler/" data-slug="bildirimler">Bildirimler, e-posta ayarları ve şablonlar</a><a href="/kilavuz/root/api-mcp/" data-slug="api-mcp">API anahtarları ve MCP</a><a href="/kilavuz/root/audit/" data-slug="audit">Audit kayıtları</a><a href="/kilavuz/root/gorunum/" data-slug="gorunum">Görünüm ve marka</a></div><div class="side-sec"><div class="side-h">Yardım</div><a href="/kilavuz/root/nonepanel-destegi/" data-slug="nonepanel-destegi">NonePanel desteği</a></div></nav></aside>
+  <aside class="side" id="side"><label class="search"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" placeholder="Kılavuzda ara…" data-search="tr" aria-label="Kılavuzda ara…"></label><div class="results" hidden></div><nav class="side-nav" data-current="api-mcp"><div class="side-switch"><a href="/kilavuz/root/" class=on>Root</a><a href="/kilavuz/musteri/">Müşteri</a></div><div class="side-sec"><div class="side-h">Başlangıç</div><a href="/kilavuz/root/baslangic/" data-slug="baslangic">Panele ilk giriş ve temel kullanım</a><a href="/kilavuz/root/genel-bakis/" data-slug="genel-bakis">Genel bakış (ana sayfa)</a><a href="/kilavuz/root/profil/" data-slug="profil">Profil, parola ve iki adımlı doğrulama</a><a href="/kilavuz/root/asistan/" data-slug="asistan">Yapay zekâ asistanı</a><a href="/kilavuz/root/destek/" data-slug="destek">Destek talepleri</a></div><div class="side-sec"><div class="side-h">Hesaplar</div><a href="/kilavuz/root/hesaplar/" data-slug="hesaplar">Barındırma hesapları</a><a href="/kilavuz/root/paketler/" data-slug="paketler">Paketler</a><a href="/kilavuz/root/ozellikler/" data-slug="ozellikler">Hesap özellikleri</a><a href="/kilavuz/root/tasima/" data-slug="tasima">Eski sunucudan taşıma</a></div><div class="side-sec"><div class="side-h">Alan adları ve siteler</div><a href="/kilavuz/root/alan-adlari/" data-slug="alan-adlari">Alan adları ve alt alan adları</a><a href="/kilavuz/root/ssl/" data-slug="ssl">SSL sertifikaları</a><a href="/kilavuz/root/yonlendirmeler/" data-slug="yonlendirmeler">Yönlendirmeler</a><a href="/kilavuz/root/kurallar/" data-slug="kurallar">Web sunucusu kuralları</a><a href="/kilavuz/root/erisim-korumasi/" data-slug="erisim-korumasi">Erişim koruması (klasör parolası ve hotlink)</a><a href="/kilavuz/root/apache/" data-slug="apache">Apache modu (.htaccess) ve hazır kurallar</a><a href="/kilavuz/root/python-uygulamalari/" data-slug="python-uygulamalari">Python uygulamaları</a><a href="/kilavuz/root/git/" data-slug="git">Git ile yayınlama</a></div><div class="side-sec"><div class="side-h">DNS ve ağ</div><a href="/kilavuz/root/dns/" data-slug="dns">DNS bölgeleri, kayıtlar ve nameserver&#x27;lar</a><a href="/kilavuz/root/dnssec/" data-slug="dnssec">DNSSEC</a><a href="/kilavuz/root/ikincil-dns/" data-slug="ikincil-dns">İkincil DNS</a><a href="/kilavuz/root/ters-dns/" data-slug="ters-dns">Ters DNS (PTR)</a><a href="/kilavuz/root/cloudflare/" data-slug="cloudflare">Cloudflare</a></div><div class="side-sec"><div class="side-h">Alan adları ve siteler</div><a href="/kilavuz/root/eposta/" data-slug="eposta">E-posta</a></div><div class="side-sec"><div class="side-h">DNS ve ağ</div><a href="/kilavuz/root/ip-adresleri/" data-slug="ip-adresleri">IP adresleri</a></div><div class="side-sec"><div class="side-h">PHP</div><a href="/kilavuz/root/php/" data-slug="php">PHP sürümleri, eklentiler ve php.ini</a></div><div class="side-sec"><div class="side-h">Veritabanları</div><a href="/kilavuz/root/mysql/" data-slug="mysql">MySQL veritabanları ve kullanıcılar</a><a href="/kilavuz/root/mysql-sunucu/" data-slug="mysql-sunucu">MySQL sunucusu (süreçler, uzaktan erişim, ayarlar, phpMyAdmin)</a><a href="/kilavuz/root/postgresql/" data-slug="postgresql">PostgreSQL</a></div><div class="side-sec"><div class="side-h">Yedekleme</div><a href="/kilavuz/root/yedekleme/" data-slug="yedekleme">Yedekleme ve geri yükleme</a><a href="/kilavuz/root/dis-hedefler/" data-slug="dis-hedefler">Dış yedekleme (Google Drive / OneDrive)</a><a href="/kilavuz/root/uygulama-kayitlari/" data-slug="uygulama-kayitlari">Uygulama kayıtları (Google / Microsoft)</a></div><div class="side-sec"><div class="side-h">Güvenlik</div><a href="/kilavuz/root/guvenlik-duvari/" data-slug="guvenlik-duvari">Güvenlik duvarı, kara liste ve beyaz liste</a><a href="/kilavuz/root/ssh/" data-slug="ssh">SSH ayarları</a><a href="/kilavuz/root/otomatik-engelleme/" data-slug="otomatik-engelleme">Otomatik engelleme</a><a href="/kilavuz/root/ulke-engelleme/" data-slug="ulke-engelleme">Ülke engelleme</a><a href="/kilavuz/root/zararli-yazilim/" data-slug="zararli-yazilim">Virüs ve kötü amaçlı yazılım taraması</a><a href="/kilavuz/root/waf/" data-slug="waf">Web güvenlik duvarı (WAF)</a><a href="/kilavuz/root/oturumlar-parola/" data-slug="oturumlar-parola">Oturumlar, giriş geçmişi ve parola politikası</a></div><div class="side-sec"><div class="side-h">Sunucu</div><a href="/kilavuz/root/izleme/" data-slug="izleme">İzleme</a><a href="/kilavuz/root/servisler/" data-slug="servisler">Servisler ve bileşenler</a><a href="/kilavuz/root/ftp/" data-slug="ftp">FTP</a><a href="/kilavuz/root/guncellemeler/" data-slug="guncellemeler">Güncellemeler</a><a href="/kilavuz/root/sunucu-ayarlari/" data-slug="sunucu-ayarlari">Güç, saat, sunucu adı ve panel sertifikası</a><a href="/kilavuz/root/sunucu-araclari/" data-slug="sunucu-araclari">Sunucu araçları</a><a href="/kilavuz/root/sunucu-sayfalari/" data-slug="sunucu-sayfalari">Sunucu sayfaları (hata, karşılama, site yok)</a><a href="/kilavuz/root/zamanlanmis-gorevler/" data-slug="zamanlanmis-gorevler">Zamanlanmış görevler (root cron)</a><a href="/kilavuz/root/gunlukler/" data-slug="gunlukler">Sistem günlükleri</a><a href="/kilavuz/root/tutarlilik/" data-slug="tutarlilik">Tutarlılık denetimi</a><a href="/kilavuz/root/karantina/" data-slug="karantina">Karantina</a></div><div class="side-sec"><div class="side-h">Araçlar</div><a href="/kilavuz/root/dosya-yoneticisi/" data-slug="dosya-yoneticisi">Dosya yöneticisi</a><a href="/kilavuz/root/terminal/" data-slug="terminal">Terminal ve hazır komutlar</a><a href="/kilavuz/root/bildirimler/" data-slug="bildirimler">Bildirimler, e-posta ayarları ve şablonlar</a><a href="/kilavuz/root/api-mcp/" data-slug="api-mcp">API anahtarları ve MCP</a><a href="/kilavuz/root/audit/" data-slug="audit">Audit kayıtları</a><a href="/kilavuz/root/gorunum/" data-slug="gorunum">Görünüm ve marka</a></div><div class="side-sec"><div class="side-h">Yardım</div><a href="/kilavuz/root/nonepanel-destegi/" data-slug="nonepanel-destegi">NonePanel desteği</a></div></nav></aside>
   <main id="main" class="doc">
     <div class="crumb"><a href="/kilavuz/">Kılavuz</a> / <a href="/kilavuz/root/">Root (yönetici) paneli</a> / Araçlar</div>
     <h1>API anahtarları ve MCP</h1>
-    <p class="lead">Faturalama sistemleri ve betikler için REST API; yapay zekâ istemcileri için MCP bağlantısı.</p>
+    <p class="lead">Faturalama sistemleri ve betikler için REST API ve imzalı webhook&#x27;lar; yapay zekâ istemcileri için MCP bağlantısı.</p>
     <article class="md"><p>Faturalama sistemin (ör. WHMCS) ya da kendi betiklerin hesap açıp askıya alabilsin diye API anahtarı oluşturursun. Aynı anahtarlar Claude, Cursor gibi yapay zekâ istemcilerinin <strong>MCP</strong> ile bağlanması için de kullanılır.</p>
 <h2 id="anahtar-olusturmak">Anahtar oluşturmak</h2>
 <ol>
@@ -75,6 +75,34 @@
 <td>Sürüm, yük, bellek ve disk özeti.</td>
 </tr>
 <tr>
+<td>domains:read / domains:write</td>
+<td>Hesabın alan adlarını görme / ek ve alt alan adı ekleme, kaldırma.</td>
+</tr>
+<tr>
+<td>ssl:read / ssl:write</td>
+<td>Sertifikaları görme / Let's Encrypt sertifikası alma.</td>
+</tr>
+<tr>
+<td>dns:read / dns:write</td>
+<td>DNS bölgelerini görme / kayıt kümesi yazma ve silme.</td>
+</tr>
+<tr>
+<td>databases:read / databases:write</td>
+<td>Veritabanlarını görme / veritabanı ve kullanıcısı açma, silme.</td>
+</tr>
+<tr>
+<td>mail:read / mail:write</td>
+<td>E-posta kutularını görme (parolalar asla dönmez) / kutu açma, silme.</td>
+</tr>
+<tr>
+<td>backup:read / backup:write</td>
+<td>Yedekleme özeti ve alınmış yedekler / yedeği hemen başlatma.</td>
+</tr>
+<tr>
+<td>jobs:read</td>
+<td>Arka planda süren işler ve ilerlemesi.</td>
+</tr>
+<tr>
 <td>mcp:read</td>
 <td>MCP istemcisi sunucu durumuna, günlüklere, hesaplara ve güvenlik olaylarına bakabilir (gizli değerler maskelenir).</td>
 </tr>
@@ -85,7 +113,7 @@
 </tbody>
 </table></div>
 <ol start="4">
-<li><strong>İzinli IP adresleri</strong> (isteğe bağlı ama önerilir) ve <strong>Bitiş tarihi</strong> (isteğe bağlı).</li>
+<li><strong>İzinli IP adresleri</strong> (isteğe bağlı ama önerilir; tek IP ya da <code>198.51.100.0/24</code> gibi ağ), <strong>Bitiş tarihi</strong> (isteğe bağlı) ve <strong>Dakikada en fazla istek</strong> (boşsa 120).</li>
 <li>Doğrulama kodu → <strong>Oluştur</strong>. Anahtar <strong>bir kez</strong> gösterilir; kopyalayıp kullanacağın sisteme kaydet. Kaybedersen iptal edip yenisini oluştur.</li>
 </ol>
 <p>Listede her anahtarın son kullanımı, IP kısıtı, bitişi ve durumu (<strong>iptal edildi</strong>, <strong>süresi doldu</strong>) görünür. <strong>İptal et</strong>: bu anahtarı kullanan sistemler hemen erişimini kaybeder; geri alınamaz.</p>
@@ -93,7 +121,8 @@
 <p>Sayfadaki <strong>API belgeleri</strong> bölümünde adres ve uç noktalar yazar.</p>
 <ul>
 <li>Adres: <code>https://sunucu:4643/api/v1/…</code></li>
-<li>Kimlik: <code>Authorization: Bearer &lt;anahtar&gt;</code> başlığı. İstek ve yanıt JSON. Anahtar başına dakikada 120 istek.</li>
+<li>Kimlik: <code>Authorization: Bearer &lt;anahtar&gt;</code> başlığı. İstek ve yanıt JSON. Anahtar başına dakikada 120 istek (anahtarda değiştirilebilir); aşılınca <code>429</code> ve <code>Retry-After</code> başlığı döner.</li>
+<li><strong>Tekrar güvenliği (Idempotency-Key):</strong> değişiklik yapan isteklere (POST, PUT, DELETE) <code>Idempotency-Key: &lt;benzersiz-değer&gt;</code> başlığı ekle (8–100 karakter). Bağlantı koptuğunda aynı anahtarla yeniden gönderirsen işlem ikinci kez yapılmaz; ilk yanıt aynen döner ve <code>Idempotent-Replayed: true</code> başlığı eklenir. Aynı anahtar başka bir gövdeyle gelirse <code>422 idempotency_mismatch</code>, ilk istek hâlâ sürüyorsa <code>409 idempotency_in_progress</code>. Anahtarlar 24 saat saklanır (yanıtlar şifreli).</li>
 <li>Yanıt: <code>{"ok": true, "data": …}</code> ya da <code>{"ok": false, "error": {"code": …, "message": …}}</code>. Hata kodları: <code>unauthorized</code> (401), <code>forbidden</code> / <code>ip_not_allowed</code> (403), <code>not_found</code> (404), <code>conflict</code> (409), <code>invalid_params</code> (422), <code>rate_limited</code> (429).</li>
 </ul>
 <div class="tbl"><table>
@@ -118,7 +147,17 @@
 <tr>
 <td>POST /accounts</td>
 <td>accounts:write</td>
-<td>Hesap aç: <code>domain</code>, <code>package</code> (ad ya da kimlik), isteğe bağlı <code>username</code>, <code>php</code>, <code>email</code>, <code>password</code>. Parola gönderilmezse üretilir ve yanıtta döner.</td>
+<td>Hesap aç: <code>domain</code>, <code>package</code> (ad ya da kimlik), isteğe bağlı <code>username</code>, <code>php</code>, <code>email</code>, <code>password</code>, <code>billing_cycle</code> (<code>none</code> | <code>monthly</code> | <code>yearly</code> | <code>custom</code>), <code>expires_at</code> (YYYY-AA-GG), <code>notify</code> (<code>none</code> | <code>activation</code> | <code>password</code>). Parola gönderilmezse üretilir ve yanıtta döner (<code>notify=activation</code> ile e-posta gittiyse dönmez).</td>
+</tr>
+<tr>
+<td>POST /accounts/{kullanıcı}/renew</td>
+<td>accounts:write</td>
+<td>Süreyi uzat: <code>period</code> (<code>monthly</code> | <code>yearly</code>; boşsa hesabın dönemi) ya da <code>expires_at</code>. Bugünden ya da mevcut bitişten (hangisi ileriyse) uzatır; süresi dolduğu için askıya alınmış hesabı askıdan çıkarır.</td>
+</tr>
+<tr>
+<td>POST /accounts/{kullanıcı}/activation</td>
+<td>accounts:write</td>
+<td>Yeni parola belirleme bağlantısı gönder (<code>email</code>; boşsa hesaptaki adres). Öncekini geçersiz kılar.</td>
 </tr>
 <tr>
 <td>POST /accounts/{kullanıcı}/suspend</td>
@@ -160,9 +199,117 @@
 <td>server:read</td>
 <td>Sunucu özeti.</td>
 </tr>
+<tr>
+<td>GET /accounts/{kullanıcı}/domains</td>
+<td>domains:read</td>
+<td>Hesabın alan adları.</td>
+</tr>
+<tr>
+<td>POST /accounts/{kullanıcı}/domains</td>
+<td>domains:write</td>
+<td>Alan adı ekle: <code>name</code>, <code>kind</code> (<code>addon</code> | <code>sub</code>), <code>www</code>, <code>docroot</code>.</td>
+</tr>
+<tr>
+<td>DELETE /accounts/{kullanıcı}/domains/{ad}</td>
+<td>domains:write</td>
+<td>Alan adını kaldır (<code>confirm</code> = alan adı, <code>delete_files</code>).</td>
+</tr>
+<tr>
+<td>GET /accounts/{kullanıcı}/ssl</td>
+<td>ssl:read</td>
+<td>Sertifikalar ve bitiş tarihleri.</td>
+</tr>
+<tr>
+<td>POST /accounts/{kullanıcı}/ssl</td>
+<td>ssl:write</td>
+<td>Let's Encrypt sertifikası al: <code>domain</code>, <code>include_www</code>, <code>wildcard</code>.</td>
+</tr>
+<tr>
+<td>GET /accounts/{kullanıcı}/databases</td>
+<td>databases:read</td>
+<td>Veritabanları ve kullanıcıları.</td>
+</tr>
+<tr>
+<td>POST /accounts/{kullanıcı}/databases</td>
+<td>databases:write</td>
+<td>Veritabanı aç (<code>name</code>); <code>user</code> verilirse kullanıcısı da açılır ve tam yetki alır (<code>password</code> gönderilmezse üretilir, yanıtta döner).</td>
+</tr>
+<tr>
+<td>DELETE /accounts/{kullanıcı}/databases/{ad}</td>
+<td>databases:write</td>
+<td>Veritabanını sil (<code>confirm</code> = tam ad); silinmeden önce karantinaya yedeklenir.</td>
+</tr>
+<tr>
+<td>GET /accounts/{kullanıcı}/mailboxes</td>
+<td>mail:read</td>
+<td>E-posta kutuları ve kullanımı.</td>
+</tr>
+<tr>
+<td>POST /accounts/{kullanıcı}/mailboxes</td>
+<td>mail:write</td>
+<td>Kutu aç: <code>domain</code>, <code>local</code>, <code>quota_mb</code>, <code>password</code> (gönderilmezse üretilir).</td>
+</tr>
+<tr>
+<td>DELETE /accounts/{kullanıcı}/mailboxes/{adres}</td>
+<td>mail:write</td>
+<td>Kutuyu sil (<code>confirm</code> = adres).</td>
+</tr>
+<tr>
+<td>GET /dns/zones</td>
+<td>dns:read</td>
+<td>DNS bölgeleri.</td>
+</tr>
+<tr>
+<td>GET /dns/zones/{bölge}</td>
+<td>dns:read</td>
+<td>Bölgenin kayıtları.</td>
+</tr>
+<tr>
+<td>PUT /dns/zones/{bölge}/records</td>
+<td>dns:write</td>
+<td>Kayıt kümesi yaz: <code>name</code>, <code>type</code>, <code>ttl</code>, <code>records</code> (boş liste = sil).</td>
+</tr>
+<tr>
+<td>GET /backups</td>
+<td>backup:read</td>
+<td>Yedekleme ayarları özeti, işler ve alınmış yedekler.</td>
+</tr>
+<tr>
+<td>POST /backups/run</td>
+<td>backup:write</td>
+<td>Yedeği hemen başlat (<code>accounts</code>: isteğe bağlı kullanıcı adı listesi).</td>
+</tr>
+<tr>
+<td>GET /jobs</td>
+<td>jobs:read</td>
+<td>Arka planda süren işler.</td>
+</tr>
 </tbody>
 </table></div>
 <p>Sayfada bir "hesap aç" örneği (curl) de vardır.</p>
+<h2 id="odeme-sonrasi-otomatik-hesap">Ödeme sonrası otomatik hesap</h2>
+<p>Kendi sitende ya da faturalama sisteminde ödeme onaylanınca hesabı NonePanel'de otomatik açmak için önerilen yol:</p>
+<ol>
+<li>Yalnızca <code>accounts:write</code> (gerekiyorsa <code>accounts:read</code>) yetkili bir anahtar oluştur; <strong>İzinli IP</strong> olarak yalnızca siteni barındıran sunucunun IP'sini yaz ve isteği her zaman o sunucudan (tarayıcıdan değil) gönder.</li>
+<li>Ödeme sağlayıcının <strong>sunucudan sunucuya</strong> bildirimi (callback/webhook) geldiğinde, ödemeyi sağlayıcının imzasıyla ve tutarıyla doğruladıktan sonra <code>POST /accounts</code> çağır: <code>domain</code>, ürüne karşılık gelen <code>package</code>, müşterinin <code>email</code>'i, <code>billing_cycle</code> ve <code>notify: "activation"</code>.</li>
+<li><code>Idempotency-Key</code> olarak sipariş numarasını gönder (ör. <code>order-1042</code>). Sağlayıcı bildirimi tekrarlarsa ya da bağlantı koparsa ikinci bir hesap açılmaz; ilk yanıt aynen döner.</li>
+<li>Müşteriye parola gitmez: 48 saat geçerli, tek kullanımlık bir <strong>parolanı belirle</strong> bağlantısı gider (şablon: <strong>Müşteri: hesap etkinleştirme</strong>, <a href="/kilavuz/root/bildirimler/">Bildirimler</a> → E-posta şablonları). Bağlantı kullanılınca müşteri kendi parolasıyla doğrudan paneline girer. Süresi dolarsa <code>POST /accounts/{kullanıcı}/activation</code> ile yenisini gönder.</li>
+<li>Yenilemelerde <code>POST /accounts/{kullanıcı}/renew</code> çağır (yine sipariş numarasıyla <code>Idempotency-Key</code>).</li>
+</ol>
+<p>Panelde SMTP ayarlı değilse e-posta gönderilemez; yanıttaki <code>warnings</code> bunu yazar ve parola yanıtta döner.</p>
+<h2 id="webhook-lar">Webhook'lar</h2>
+<p>Hesap açılınca, askıya alınınca, askıdan çıkınca, paketi değişince ya da silinince ve bir panel bildirimi oluşunca (kritik, uyarı, bilgi), NonePanel verdiğin adrese imzalı bir istek gönderir. Panelden, API'den ya da komut satırından yapılan değişikliklerin hepsi için çalışır.</p>
+<ol>
+<li><strong>Webhook ekle</strong> → <strong>Ad</strong>, <strong>Adres</strong> (yalnızca <code>https://</code>), <strong>Olaylar</strong>, doğrulama kodu → <strong>Ekle</strong>.</li>
+<li><strong>İmza gizli anahtarı</strong> (<code>whsec_…</code>) bir kez gösterilir; alıcı tarafa kaydet.</li>
+<li><strong>Deneme gönder</strong> hemen bir <code>ping</code> olayı yollar ve sonucu yazar. <strong>Teslimler</strong> son 20 teslimi (durum, deneme, HTTP kodu, süre) gösterir. <strong>Kapat / Aç</strong>, <strong>Sil</strong>.</li>
+</ol>
+<p>İstek gövdesi: <code>{"id", "event", "created_at", "data"}</code>. Başlıklar: <code>X-NonePanel-Event</code>, <code>X-NonePanel-Delivery</code> (benzersiz; aynısı ikinci kez gelirse yok say) ve <code>X-NonePanel-Signature: t=&lt;zaman&gt;,v1=&lt;imza&gt;</code>. İmza, gizli anahtarla <code>"&lt;zaman&gt;.&lt;ham gövde&gt;"</code> metninin HMAC-SHA256 değeridir (onaltılık). Doğrularken zamanın 5 dakikadan eski olmadığına da bak; sayfada PHP örneği var.</p>
+<ul>
+<li>2xx dışındaki yanıtlar ve 10 saniyelik zaman aşımı başarısız sayılır; 1, 5, 15, 60 ve 240 dakika sonra yeniden denenir. Art arda 50 başarısız teslimden sonra webhook kendiliğinden kapanır.</li>
+<li>Yönlendirmeler izlenmez. Adres iç ağa (10.x, 192.168.x, 127.x…) ya da bu sunucunun kendisine çıkamaz; bağlantı denetlenen IP'ye sabitlenir.</li>
+<li>Teslim kayıtları 30 gün saklanır. En fazla 20 webhook eklenebilir.</li>
+</ul>
 <h2 id="mcp-yapay-zeka-istemcilerini-baglamak">MCP: yapay zekâ istemcilerini bağlamak</h2>
 <p>Claude, Cursor ya da MCP destekleyen başka bir istemci sunucuya <code>https://sunucu:4643/api/mcp</code> adresinden bağlanır.</p>
 <ul>
@@ -177,7 +324,7 @@
     <p class="src"><a href="https://github.com/NoneServer/NonePanel/blob/main/panel/resources/docs/tr/root/api-mcp.md" target="_blank" rel="noopener"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg>Bu sayfayı GitHub'da gör</a></p>
     <nav class="pn"><a class="prev" href="/kilavuz/root/bildirimler/"><small>Önceki</small>Bildirimler, e-posta ayarları ve şablonlar</a><a class="next" href="/kilavuz/root/audit/"><small>Sonraki</small>Audit kayıtları</a></nav>
   </main>
-  <aside class="toc"><div class="side-h">Bu sayfada</div><a href="#anahtar-olusturmak" class="l2">Anahtar oluşturmak</a><a href="#rest-api" class="l2">REST API</a><a href="#mcp-yapay-zeka-istemcilerini-baglamak" class="l2">MCP: yapay zekâ istemcilerini bağlamak</a></aside>
+  <aside class="toc"><div class="side-h">Bu sayfada</div><a href="#anahtar-olusturmak" class="l2">Anahtar oluşturmak</a><a href="#rest-api" class="l2">REST API</a><a href="#odeme-sonrasi-otomatik-hesap" class="l2">Ödeme sonrası otomatik hesap</a><a href="#webhook-lar" class="l2">Webhook&#x27;lar</a><a href="#mcp-yapay-zeka-istemcilerini-baglamak" class="l2">MCP: yapay zekâ istemcilerini bağlamak</a></aside>
 </div>
 <footer class="foot">
   <div class="wrap foot-in">
@@ -189,6 +336,6 @@
     <p class="small">AGPL-3.0 lisanslı açık kaynak · © NoneServer</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=de3ef2db" defer></script>
+<script src="/assets/site.js?v=d3351ae1" defer></script>
 </body>
 </html>

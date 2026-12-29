@@ -35,8 +35,9 @@ class ApiAuth
             return $this->deny(403, 'forbidden', __('Bu API anahtarının ":a" yetkisi yok.', ['a' => $ability]));
         }
         $rk = 'api-rate:'.$t->id;
-        if (RateLimiter::tooManyAttempts($rk, 120)) {
-            return $this->deny(429, 'rate_limited', __('İstek sınırı aşıldı (dakikada 120).'));
+        $limit = max(1, (int) ($t->rate_limit ?: 120));
+        if (RateLimiter::tooManyAttempts($rk, $limit)) {
+            return $this->deny(429, 'rate_limited', __('İstek sınırı aşıldı (dakikada :n).', ['n' => $limit]))->header('Retry-After', RateLimiter::availableIn($rk));
         }
         RateLimiter::hit($rk, 60);
         if (! $t->last_used_at || $t->last_used_at->lt(now()->subMinute()) || $t->last_used_ip !== $ip) {

@@ -94,7 +94,19 @@ class AccountsApi
             'php' => ['nullable', 'regex:/^\d\.\d$/'],
             'email' => ['nullable', 'email:rfc', 'max:190'],
             'password' => \App\Support\PasswordPolicy::rules('customer', [(string) $r->input('username'), (string) $r->input('domain'), (string) $r->input('email')], false),
+            'notify' => ['nullable', 'in:none,activation,password'],
+            'expires_at' => ['nullable', 'date_format:Y-m-d', 'after:today'],
+            'billing_cycle' => ['nullable', 'in:none,monthly,yearly,custom'],
         ]);
+        $cycle = $in['billing_cycle'] ?? (! empty($in['expires_at']) ? 'custom' : 'none');
+        $expires = $in['expires_at'] ?? match ($cycle) { 'monthly' => now()->addMonthNoOverflow()->toDateString(), 'yearly' => now()->addYearNoOverflow()->toDateString(), default => null };
+        if ($cycle === 'custom' && ! $expires) {
+            return $this->fail('invalid_params', __('billing_cycle custom için expires_at gerekli.'));
+        }
+        $notify = $in['notify'] ?? 'none';
+        if ($notify !== 'none' && empty($in['email'])) {
+            return $this->fail('invalid_params', __('notify için email gerekli.'), 422, ['email' => [__('notify için email gerekli.')]]);
+        }
         if ($v->fails()) {
             return $this->fail('invalid_params', $v->errors()->first(), 422, $v->errors()->toArray());
         }
@@ -124,7 +136,8 @@ class AccountsApi
             return $this->core($e);
         }
         $a = Account::create(['username' => $res['username'], 'domain' => $res['domain'], 'package_id' => $pkg->id, 'email' => $in['email'] ?? null,
-            'php' => $res['php'], 'uid' => $res['uid'], 'status' => $res['status'], 'billing_cycle' => 'none', 'starts_at' => now()->toDateString()]);
+            'php' => $res['php'], 'uid' => $res['uid'], 'status' => $res['status'], 'billing_cycle' => $cycle, 'starts_at' => now()->toDateString(),
+            'expires_at' => $expires]);
         $a->forceFill(['panel_password' => Hash::make($password)])->save();
         $warn = [];
         try {
@@ -133,7 +146,98 @@ class AccountsApi
             $warn[] = $e->getMessage();
         }
 
-        return $this->ok($this->view($a->fresh('package')) + ['password' => $password, 'customer_panel' => Panel::userUrl('/giris'), 'warnings' => $warn], 201);
+        // hesap bilgilerini müşteriye bildir: "activation" (önerilen) parola yerine tek kullanımlık parola belirleme bağlantısı yollar
+        $notified = null;
+        if ($notify === 'activation') {
+            $err = \App\Services\Activation::mail($a->fresh('package'), $in['email']);
+            $err ? $warn[] = $err : $notified = 'activation';
+        } elseif ($notify === 'password') {
+            $err = self::mailWelcome($a->fresh('package'), $in['email'], $password);
+            $err ? $warn[] = $err : $notified = 'password';
+        }
+        $out = $this->view($a->fresh('package')) + ['customer_panel' => Panel::userUrl('/giris'), 'notified' => $notified, 'warnings' => $warn];
+        // parola yalnızca çağıran gönderdiyse ya da etkinleştirme e-postası gitmediyse döner (otomasyonda gereksiz yere saklanmasın)
+        if ($notified !== 'activation') {
+            $out['password'] = $password;
+        }
+
+        return $this->ok($out, 201);
+    }
+
+    /** hesap bilgilerini (parolayla) hoş geldin şablonuyla gönderir; hata olursa iletisini döner */
+    private static function mailWelcome(Account $a, string $to, string $password): ?string
+    {
+        try {
+            if (! \App\Services\Alerts::mailConfigured()) {
+                return __('Panelde SMTP ayarlanmamış.');
+            }
+            \App\Services\Alerts::applyMailConfig();
+            $r = \App\Support\Locale::using(\App\Support\Locale::default(), fn () => \App\Services\MailTemplates::render('customer_welcome', [
+                'alan_adi' => $a->domain, 'kullanici' => $a->username, 'parola' => $password, 'sftp_sunucu' => Panel::publicHost(), 'sftp_port' => '22',
+                'panel_adresi' => Panel::userPublicUrl(), 'paket' => $a->package?->label() ?? '',
+            ], Panel::userPublicUrl()));
+            \Illuminate\Support\Facades\Mail::to($to)->send(new \App\Mail\NpMail($r));
+
+            return null;
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('hesap bilgileri gönderilemedi: '.$e->getMessage());
+
+            return __('Gönderilemedi: :e', ['e' => Str::limit($e->getMessage(), 160)]);
+        }
+    }
+
+    /**
+     * süre uzatma (ödeme sonrası yenileme): expires_at verilirse o tarihe, yoksa hesabın dönemine göre
+     * (aylık/yıllık) bugünden ya da mevcut bitişten (hangisi ileriyse) uzatır. Süre dolduğu için askıya
+     * alınmış hesap askıdan çıkarılır; yönetici başka bir nedenle askıya aldıysa dokunulmaz.
+     */
+    public function renew(Request $r, NoneCore $core, string $username)
+    {
+        $a = $this->find($username);
+        if (! $a) {
+            return $this->fail('not_found', __('Hesap bulunamadı.'), 404);
+        }
+        $v = Validator::make($r->all(), ['expires_at' => ['nullable', 'date_format:Y-m-d', 'after:today'], 'period' => ['nullable', 'in:monthly,yearly']]);
+        if ($v->fails()) {
+            return $this->fail('invalid_params', $v->errors()->first(), 422, $v->errors()->toArray());
+        }
+        $period = $r->input('period') ?: (in_array($a->billing_cycle, ['monthly', 'yearly'], true) ? $a->billing_cycle : null);
+        if (! $r->input('expires_at') && ! $period) {
+            return $this->fail('invalid_params', __('Hesabın dönemi yok; expires_at ya da period (monthly | yearly) gönder.'));
+        }
+        $from = $a->expires_at && $a->expires_at->isFuture() ? $a->expires_at->copy() : now();
+        $new = $r->input('expires_at') ?: ($period === 'yearly' ? $from->addYearNoOverflow() : $from->addMonthNoOverflow())->toDateString();
+        $a->update(['expires_at' => $new, 'billing_cycle' => $period ?: ($a->billing_cycle === 'none' ? 'custom' : $a->billing_cycle)]);
+        $unsuspended = false;
+        if ($a->status === 'suspended' && $a->expired_suspended) {
+            try {
+                $core->call('account.unsuspend', ['username' => $a->username], timeout: 120);
+                $a->update(['status' => 'active', 'suspend_reason' => null, 'expired_suspended' => false]);
+                $unsuspended = true;
+            } catch (NoneCoreException $e) {
+                return $this->core($e);
+            }
+        }
+
+        return $this->ok($this->view($a->fresh('package')) + ['unsuspended' => $unsuspended]);
+    }
+
+    /** yeni etkinleştirme (parola belirleme) bağlantısı gönderir; öncekini geçersiz kılar */
+    public function activation(Request $r, string $username)
+    {
+        $a = $this->find($username);
+        if (! $a) {
+            return $this->fail('not_found', __('Hesap bulunamadı.'), 404);
+        }
+        $to = (string) ($r->input('email') ?: $a->email);
+        if (! filter_var($to, FILTER_VALIDATE_EMAIL)) {
+            return $this->fail('invalid_params', $r->filled('email') ? __('Geçersiz e-posta adresi.') : __('Hesapta e-posta yok; email gönder.'));
+        }
+        if ($err = \App\Services\Activation::mail($a, $to)) {
+            return $this->fail('mail_failed', $err, 502);
+        }
+
+        return $this->ok(['username' => $a->username, 'sent_to' => $to, 'expires_in_hours' => \App\Services\Activation::HOURS]);
     }
 
     public function suspend(Request $r, NoneCore $core, string $username)

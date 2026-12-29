@@ -13,12 +13,17 @@ Route::post('/giris', [AuthController::class, 'login'])->middleware('throttle:20
 Route::get('/giris/dogrulama', [AuthController::class, 'twoFactor'])->name('u.login.2fa');
 Route::post('/giris/dogrulama', [AuthController::class, 'twoFactorVerify'])->middleware('throttle:20,1')->name('u.login.2fa.post');
 Route::get('/_np/gir/{token}', [AuthController::class, 'impersonate'])->where('token', '[A-Za-z0-9]{40,80}')->name('u.impersonate');
+// hesap etkinleştirme (0.1.4): tek kullanımlık parola belirleme bağlantısı
+Route::get('/_np/parola/{token}', [\App\Http\Controllers\Customer\ActivationController::class, 'show'])->where('token', '[A-Za-z0-9]{64}')->middleware('throttle:30,1')->name('u.activate');
+Route::post('/_np/parola/{token}', [\App\Http\Controllers\Customer\ActivationController::class, 'store'])->where('token', '[A-Za-z0-9]{64}')->middleware('throttle:10,1')->name('u.activate.post');
 Route::post('/dil', function (\Illuminate\Http\Request $r) {
     $l = $r->input('locale');
     abort_unless(array_key_exists($l, \App\Support\Locale::SUPPORTED), 422);
-    // girişli müşteri: seçim hesaba kaydedilir (yönetici hesabın panelini görüntülerken yalnızca çerez)
-    if (($a = auth('customer')->user()) && ! session('np_impersonator')) {
-        $a->forceFill(['locale' => $l])->save();
+    // girişli müşteri: seçim hesaba kaydedilir (yönetici hesabın panelini görüntülerken yalnızca çerez).
+    // Ön kapıda çalışır (karar #158): hesap oturumdaki belirteçten, oturumdaki hesap kimliğinden değil
+    $t = \App\Services\CustomerTokens::resolve((string) session('np_ct'));
+    if ($t && ! $t->impersonator_id) {
+        $t->account->forceFill(['locale' => $l])->save();
     }
 
     return back()->withCookie(cookie()->forever('np_locale', $l, null, null, true, true, false, 'lax'));

@@ -12,6 +12,7 @@ Sayfanın üstünde NonePanel'in kendi sürümü, altında işletim sistemi ve k
 - **Kurulu sürüm** ve **Son denetim**. Sunucu birkaç saatte bir yeni sürüm olup olmadığına kendisi bakar; **Sürümü denetle** hemen bakar. Yeni sürüm çıkınca bildirim gelir (güvenlik düzeltmesiyse belirtilir). Kendiliğinden kurulmaz.
 - **Güncelle:** önce bir **geri dönüş noktası** alınır (NonePanel ve panel kodu + panel veritabanı), sonra yeni sürüm kurulur ve panel denetlenir. Bu sırada panel birkaç dakika yanıt vermeyebilir; siteler, e-postalar ve veritabanları çalışmaya devam eder. Sayfa bitince kendiliğinden yenilenir.
 - Kurulum ya da denetim başarısız olursa panel **kendiliğinden önceki sürüme döner**; hiçbir veri kaybolmaz. Sonuç sayfada ve bildirimde görünür; **Ayrıntılı günlük** kurulum çıktısını açar.
+- Kurulum sürerken sunucu kapanır ya da elektrik giderse, NoneCore açılışta yarım kalan kurulumu fark eder ve geri dönüş noktasına kendiliğinden döner.
 - **Güvenlik:** her sürüm NonePanel'in yayın anahtarıyla imzalanır; imzası tutmayan sürüm bilgisi yok sayılır, paket indirildikten sonra boyutu ve SHA-256 özeti imzalı bilgiyle karşılaştırılır. İndirme adresi ele geçirilse bile sahte sürüm kurulamaz.
 
 ### Geri dönüş noktaları

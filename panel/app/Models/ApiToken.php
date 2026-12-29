@@ -16,11 +16,24 @@ class ApiToken extends Model
         'accounts:login' => ['Müşteri paneline giriş bağlantısı', 'Tek kullanımlık, 60 saniyelik müşteri paneli giriş adresi üretir (faturalama sistemindeki "panele git" düğmesi için).'],
         'packages:read' => ['Paketleri görüntüleme', 'Paket listesi.'],
         'server:read' => ['Sunucu durumu', 'Sürüm, yük, bellek ve disk özeti.'],
+        'domains:read' => ['Alan adlarını görüntüleme', 'Hesabın ek ve alt alan adları.'],
+        'domains:write' => ['Alan adı ekleme ve kaldırma', 'Hesaba ek alan adı / alt alan adı ekleme ve kaldırma.'],
+        'ssl:read' => ['SSL durumunu görüntüleme', 'Hesabın sertifikaları ve bitiş tarihleri.'],
+        'ssl:write' => ['SSL sertifikası alma', 'Let\'s Encrypt sertifikası alma ve yenileme.'],
+        'dns:read' => ['DNS bölgelerini görüntüleme', 'Bölge listesi ve kayıtlar.'],
+        'dns:write' => ['DNS kayıtlarını değiştirme', 'Bir bölgede kayıt kümesi ekleme, değiştirme ve silme.'],
+        'databases:read' => ['Veritabanlarını görüntüleme', 'Hesabın veritabanları ve kullanıcıları.'],
+        'databases:write' => ['Veritabanı açma ve silme', 'Veritabanı ve kullanıcısı açma, silme.'],
+        'mail:read' => ['E-posta kutularını görüntüleme', 'Hesabın e-posta kutuları ve kullanımı (parolalar asla dönmez).'],
+        'mail:write' => ['E-posta kutusu açma ve silme', 'E-posta kutusu açma ve silme.'],
+        'backup:read' => ['Yedekleri görüntüleme', 'Yedekleme ayarlarının özeti ve alınmış yedekler.'],
+        'backup:write' => ['Yedek başlatma', 'Sunucu yedeğini hemen başlatma (tüm hesaplar ya da seçilenler).'],
+        'jobs:read' => ['Süren işleri görüntüleme', 'Arka plandaki işler ve ilerlemesi (yedek, güncelleme, tarama…).'],
         'mcp:read' => ['MCP: okuma araçları', 'Claude, Cursor gibi yapay zekâ istemcileri MCP ile sunucu durumuna, günlüklere, hesaplara ve güvenlik olaylarına bakabilir (gizli değerler maskelenir).'],
         'mcp:write' => ['MCP: değişiklik araçları', 'MCP istemcisi servis yeniden başlatma, SSL alma, IP engelleme gibi değişiklikleri de yapabilir (silme işlemleri yok). mcp:read ile birlikte verilmeli.'],
     ];
 
-    protected $fillable = ['name', 'prefix', 'hash', 'abilities', 'allowed_ips', 'expires_at', 'created_by'];
+    protected $fillable = ['name', 'prefix', 'hash', 'abilities', 'allowed_ips', 'rate_limit', 'expires_at', 'created_by'];
 
     protected $hidden = ['hash'];
 

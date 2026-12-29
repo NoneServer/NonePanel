@@ -12,8 +12,8 @@
 <meta name="theme-color" content="#0E0D16">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=de3ef2db">
-<script src="/assets/theme.js?v=de3ef2db"></script>
+<link rel="stylesheet" href="/assets/site.css?v=d3351ae1">
+<script src="/assets/theme.js?v=d3351ae1"></script>
 </head>
 <body>
 <a class="skip" href="#main">İçeriğe geç</a>
@@ -442,10 +442,11 @@ cd /usr/local/src/nonepanel-*/ &amp;&amp; ./installer/install.sh --from=20   # �
 <li><strong>Güvenlik → SSH ayarları:</strong> anahtarla giriyorsan root parola girişini kapat (değişiklik önce onaylı denemeyle uygulanır, kilitlenmezsin).</li>
 <li><strong>Bildirimler → E-posta ayarları:</strong> bildirimlerin sana ulaşması için SMTP'yi gir ve test et.</li>
 <li><strong>DNS → Nameserver ayarları:</strong> kurulumda ad sunucularını seçtiysen ns1/ns2 hazırdır; seçmediysen ve DNS'i bu sunucuda tutacaksan buradan gir.</li>
-<li><strong>Servisler → Bileşenler:</strong> kurulumda seçmediklerinden ihtiyacın olanları kur — E-posta (Postfix, Dovecot, Rspamd, Roundcube webmail), FTP, PostgreSQL, ClamAV virüs taraması, web uygulama güvenlik duvarı (ModSecurity), Apache uyumluluk modu, ek Python sürümleri, WP-CLI…</li>
+<li><strong>Servisler → Bileşenler:</strong> kurulumda seçmediklerinden ihtiyacın olanları kur — E-posta (Postfix, Dovecot, Rspamd, Roundcube webmail), FTP, PostgreSQL, ClamAV virüs taraması, web uygulama güvenlik duvarı (ModSecurity), Apache uyumluluk modu, ek Python sürümleri, FFmpeg (sınırlı ya da tam), WP-CLI…</li>
 <li><strong>Hesaplar → Paketler:</strong> müşterilere vereceğin kaynak paketlerini (disk, alan adı, e-posta kutusu, CPU/RAM sınırları…) oluştur.</li>
 <li><strong>Yedekleme:</strong> otomatik yedeği aç; mümkünse sunucu dışında bir hedef ekle (Dış yedekleme: Google Drive ya da OneDrive, şifreli).</li>
 <li>İlk hesabı aç (<strong>Hesaplar → Yeni hesap</strong>). Başka bir sunucudan (ör. CWP) gelecek hesaplar için <strong>Hesaplar → Eski sunucudan taşı</strong>.</li>
+<li>Siten ya da faturalama sistemin ödeme alınca hesabı kendisi açsın istiyorsan <strong>API anahtarları</strong> sayfasından yalnızca <code>accounts:write</code> yetkili, sitenin IP'siyle sınırlı bir anahtar oluştur; hesap değişikliklerinden haberdar olmak için aynı sayfadan webhook ekle (kılavuzda <strong>API anahtarları ve MCP</strong>).</li>
 </ol>
 <h2 id="6-guncelleme">6. Güncelleme</h2>
 <p>Yeni NonePanel sürümü çıkınca panel bildirim gönderir. <strong>Güncellemeler</strong> sayfasında sürüm notlarını oku ve <strong>Güncelle</strong>'ye bas. Kurulumdan önce geri dönüş noktası alınır; kurulum ya da denetim başarısız olursa panel kendiliğinden önceki sürüme döner. Son 3 geri dönüş noktasından birine elle de dönebilirsin.</p>
@@ -520,6 +521,6 @@ nonepanel update rollback &lt;nokta&gt;   # geri dön
     <p class="small">AGPL-3.0 lisanslı açık kaynak · © NoneServer</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=de3ef2db" defer></script>
+<script src="/assets/site.js?v=d3351ae1" defer></script>
 </body>
 </html>

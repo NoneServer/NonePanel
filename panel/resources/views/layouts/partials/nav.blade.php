@@ -24,7 +24,7 @@
                 'updates' => \Illuminate\Support\Facades\Cache::get('np.updates.total'),
                 'vendor-support' => auth()->guard('web')->check() ? \App\Models\VendorTicket::where('unread', true)->count() : null, // NonePanel ekibinden yeni yanıt (#145)
                 'support' => auth()->guard('web')->check() ? \App\Services\Support::openCount() : null, // yanıt bekleyen talepler
-                'u-support' => auth('customer')->check() ? \App\Models\SupportTicket::where('account_id', auth('customer')->id())->unreadByCustomer()->count() : null, // müşteriye yeni yanıt
+                'u-support' => auth('customer')->check() ? (\App\Support\Panel::isCustomerPool() ? (int) (\App\Services\Broker::me()['support_unread'] ?? 0) : \App\Models\SupportTicket::where('account_id', auth('customer')->id())->unreadByCustomer()->count()) : null, // müşteriye yeni yanıt (müşteri sürecinde aracıdan, karar #158)
                 default => null,
             }; @endphp
             @if (isset($item['route']))

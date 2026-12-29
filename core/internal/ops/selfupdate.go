@@ -265,7 +265,43 @@ func suLoadLatest() SULatest {
 }
 
 // StartSelfUpdateCheck açılıştan birkaç dakika sonra, sonra ~6 saatte bir yeni sürüm denetler
+// suInterrupted yarıda kalan işi kapatır (birim öldürüldü, sunucu kapandı). Güncelleme kurulum ya da sağlık
+// denetimi sırasında kesildiyse dosyalar yarı yeni yarı eski olabilir: alınmış geri dönüş noktasına kendiliğinden
+// döner. Geri dönüşün kendisi kesildiyse yalnızca başarısız işaretlenir (döngü olmasın; yönetici elle yeniden dener).
+func suInterrupted(ctx context.Context, j *SUJob) *SUJob {
+	suMu.Lock()
+	defer suMu.Unlock()
+	// aynı anda gelen başka bir istek işi zaten ele aldıysa güncel hâli dön
+	if cur := suLoadJob(); cur != nil && (cur.ID != j.ID || cur.Status != "running" || suRunning(ctx, cur)) {
+		return cur
+	}
+	if j.Kind == "update" && j.Snapshot != "" && (j.Phase == "install" || j.Phase == "health") {
+		if _, err := os.Stat(filepath.Join(suSnapDir, j.Snapshot, "meta.json")); err == nil {
+			j.Status, j.Error = "failed", "iş yarıda kaldı; geri dönüş noktasına dönülüyor"
+			suSaveJob(j)
+			r := &SUJob{Kind: "rollback", To: j.From, Snapshot: j.Snapshot}
+			if e := suStart(ctx, r); e == nil {
+				return r
+			}
+		}
+	}
+	j.Status, j.Error = "failed", "iş yarıda kaldı"
+	suSaveJob(j)
+	return j
+}
+
 func StartSelfUpdateCheck(ctx context.Context) {
+	// açılışta: güncelleme sırasında sunucu kapandıysa yarım kalan kurulumu geri al
+	go func() {
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(20 * time.Second):
+		}
+		if j := suLoadJob(); j != nil && j.Status == "running" && !suRunning(ctx, j) {
+			suInterrupted(ctx, j)
+		}
+	}()
 	go func() {
 		wait := 3*time.Minute + time.Duration(rand.Intn(120))*time.Second
 		for {
@@ -365,8 +401,8 @@ func suStatus(ctx context.Context) map[string]any {
 	running := suRunning(ctx, j)
 	if j != nil && j.Status == "running" && !running {
 		// birim bitti ama sonuç yazılamadı (ör. sunucu kapandı)
-		j.Status, j.Error = "failed", "iş yarıda kaldı"
-		suSaveJob(j)
+		j = suInterrupted(ctx, j)
+		running = suRunning(ctx, j)
 	}
 	snaps := suSnaps()
 	for i := range snaps {
@@ -414,8 +450,8 @@ func suJobOp(ctx context.Context, raw json.RawMessage) (any, *Error) {
 	j := suLoadJob()
 	running := suRunning(ctx, j)
 	if j != nil && j.Status == "running" && !running {
-		j.Status, j.Error = "failed", "iş yarıda kaldı"
-		suSaveJob(j)
+		j = suInterrupted(ctx, j)
+		running = suRunning(ctx, j)
 	}
 	return map[string]any{"job": j, "running": running, "current": Version}, nil
 }
@@ -777,7 +813,9 @@ func suExtract(pkg, dst, ver string) (string, error) {
 
 // suSnapPaths geri dönüş noktasına giren kod yolları (/ altında, başında / olmadan)
 var suSnapPaths = []string{"usr/bin/nonecore", "usr/bin/nonepanel", "usr/libexec/nonepanel", "usr/lib/systemd/system/nonecore.service",
-	"usr/lib/systemd/system-preset/80-nonepanel.preset", "usr/share/nonepanel", "opt/nonepanel/panel"}
+	"usr/lib/systemd/system-preset/80-nonepanel.preset", "usr/share/nonepanel", "opt/nonepanel/panel",
+	// müşteri paneli yönlendirmesi (karar #158): geri dönüşte müşteri portu sürümle uyumlu havuza gitsin
+	"etc/nginx/conf.d/nonepanel-user.conf", "etc/nginx/nonepanel"}
 
 func suPanelDB() string {
 	b, _ := os.ReadFile(filepath.Join(suPanel, ".env"))
@@ -902,7 +940,16 @@ func suRestore(ctx context.Context, id string) error {
 	suArtisan(ctx, "optimize:clear")
 	suArtisan(ctx, "optimize")
 	suArtisanEnv(ctx, []string{"NP_PANEL=user", "APP_ROUTES_CACHE=" + filepath.Join(suPanel, "bootstrap/cache/routes-user.php")}, "route:cache")
+	// müşteri paneli süreci (karar #158): geri dönülen sürümde varsa önbellekleri o sürümün koduyla yeniden kurulur
+	if _, err := os.Stat(filepath.Join(suPanel, "scripts/customer-pool.sh")); err == nil {
+		if r, err := execx.Run(ctx, 5*time.Minute, "/usr/bin/bash", filepath.Join(suPanel, "scripts/customer-pool.sh"), "caches"); err != nil || r.ExitCode != 0 {
+			fmt.Println("customer-pool caches başarısız:", firstLine(r.Stderr), err)
+		}
+	}
 	_, _ = execx.Run(ctx, time.Minute, "/usr/bin/systemctl", "reload", "php84-php-fpm")
+	if r, err := execx.Run(ctx, time.Minute, "/usr/sbin/nginx", "-t", "-q"); err == nil && r.ExitCode == 0 {
+		_, _ = execx.Run(ctx, time.Minute, "/usr/bin/systemctl", "reload", "nginx")
+	}
 	_, _ = execx.Run(ctx, 2*time.Minute, "/usr/bin/systemctl", "restart", "nonecore")
 	suArtisan(ctx, "up")
 	return nil

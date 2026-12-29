@@ -177,12 +177,64 @@ server {
     location ~ /\.(?!well-known) { deny all; }
 }
 NGX
-# müşteri paneli (karar #89): aynı uygulama, ayrı port; rotalar, oturum çerezi ve Livewire bileşenleri ayrılır
+# müşteri paneli (karar #89): aynı uygulama, ayrı port. 0.1.4'ten (karar #158) ayrı PHP-FPM havuzunda (nonepanel-c,
+# scripts/customer-pool.sh): giriş/2FA/yönetici girişi/etkinleştirme "ön kapı" olarak yönetici havuzuna, geri kalan her şey
+# müşteri sürecine gider. Müşteri süreci yönetici tarafına yalnızca aracıdan (127.0.0.1:7445) ulaşır.
+CSOCK=/var/opt/remi/php${PHPV}/run/php-fpm/nonepanel-c.sock
+install -d -m 0755 /etc/nginx/nonepanel
+cat > /etc/nginx/nonepanel/front.conf <<NGX
+# NonePanel (karar #158): müşteri portunun ön kapısı — bu istekler yönetici havuzunda işlenir (gerçek istemci IP'si,
+# hız sınırı, otomatik engelleme, giriş geçmişi). Oturum müşteri sürecinin anahtarıyla yazılır.
+location ~ ^/(giris(/dogrulama)?|dil)\$ { include /etc/nginx/nonepanel/front-fcgi.conf; }
+location ^~ /_np/gir/ { include /etc/nginx/nonepanel/front-fcgi.conf; }
+location ^~ /_np/parola/ { include /etc/nginx/nonepanel/front-fcgi.conf; }
+location ^~ /_np/marka/ { include /etc/nginx/nonepanel/front-fcgi.conf; }
+location ^~ /destek/ek/ { include /etc/nginx/nonepanel/front-fcgi.conf; }
+location ^~ /api/hook/git/ { include /etc/nginx/nonepanel/front-fcgi.conf; }
+NGX
+cat > /etc/nginx/nonepanel/front-fcgi.conf <<NGX
+include fastcgi_params;
+fastcgi_pass unix:$SOCK;
+fastcgi_param SCRIPT_FILENAME $APP/public/index.php;
+fastcgi_param SCRIPT_NAME /index.php;
+fastcgi_param NP_PANEL user;
+fastcgi_param NP_FRONT 1;
+fastcgi_param APP_ROUTES_CACHE $APP/bootstrap/cache/routes-user.php;
+fastcgi_read_timeout 120s;
+fastcgi_hide_header X-Powered-By;
+NGX
 sed -e "s|listen $PORT ssl;|listen $UPORT ssl;|" -e "s|listen \[::\]:$PORT ssl;|listen [::]:$UPORT ssl;|" \
-    -e 's|    include /etc/nginx/nonepanel/panel.d/\*.conf;|    include /etc/nginx/nonepanel/user.d/*.conf;|' \
-    -e "s|        include fastcgi_params;|        include fastcgi_params;\n        fastcgi_param NP_PANEL user;\n        fastcgi_param APP_ROUTES_CACHE $APP/bootstrap/cache/routes-user.php;|" \
+    -e 's|    include /etc/nginx/nonepanel/panel.d/\*.conf;|    include /etc/nginx/nonepanel/user.d/*.conf;\n    include /etc/nginx/nonepanel/front.conf;|' \
+    -e "s|        fastcgi_pass unix:$SOCK;|        fastcgi_pass unix:$CSOCK;|" \
+    -e "s|        include fastcgi_params;|        include fastcgi_params;\n        fastcgi_param NP_PANEL user;|" \
     /etc/nginx/conf.d/nonepanel.conf > /etc/nginx/conf.d/nonepanel-user.conf
+# aracı (karar #158): yalnızca 127.0.0.1; müşteri sürecinin yönetici tarafına tek yolu (belirteçli /_b/* işlemleri)
+cat > /etc/nginx/conf.d/nonepanel-broker.conf <<NGX
+# NonePanel aracı (karar #158) — müşteri paneli süreci → yönetici havuzu. Dışarıya kapalı (yalnızca 127.0.0.1).
+server {
+    listen 127.0.0.1:7445;
+    server_name _;
+    server_tokens off;
+    access_log off;
+    client_max_body_size 32m;
+    client_body_buffer_size 1m;
+    location ^~ /_b/ {
+        include fastcgi_params;
+        fastcgi_pass unix:$SOCK;
+        fastcgi_param SCRIPT_FILENAME $APP/public/index.php;
+        fastcgi_param SCRIPT_NAME /index.php;
+        fastcgi_param NP_BROKER 1;
+        fastcgi_param APP_ROUTES_CACHE $APP/bootstrap/cache/routes-broker.php;
+        fastcgi_read_timeout 960s;
+        fastcgi_hide_header X-Powered-By;
+    }
+    location / { return 404; }
+}
+NGX
 install -d -m 0755 /etc/nginx/nonepanel/user.d
+# aracı portu (7445) SELinux modülünde: nginx dinlemeden önce yüklü olmalı
+install -D -m 0644 "$(dirname "$0")/../../packaging/selinux/nonepanel.cil" /usr/share/nonepanel/selinux/nonepanel.cil 2>/dev/null || true
+[ -f /usr/share/nonepanel/selinux/nonepanel.cil ] && semodule -i /usr/share/nonepanel/selinux/nonepanel.cil
 # panel portları nginx başlamadan önce SELinux'ta http_port_t olmalı (temiz kurulumda bind() Permission denied)
 semanage port -a -t http_port_t -p tcp $PORT 2>/dev/null || semanage port -m -t http_port_t -p tcp $PORT
 semanage port -a -t http_port_t -p tcp $UPORT 2>/dev/null || semanage port -m -t http_port_t -p tcp $UPORT

@@ -46,6 +46,12 @@ class MailTemplates
                 __('{alan_adi}: barındırma hesabınız hazır'),
                 __("Merhaba,\n\n{alan_adi} için barındırma hesabınız açıldı ({paket}).\n\nMüşteri paneli: {panel_adresi}\nKullanıcı adı: {kullanici}\nParola: {parola}\n\nDosyalarınızı SFTP ile yükleyebilirsiniz: sunucu {sftp_sunucu}, port {sftp_port}, aynı kullanıcı adı ve parola. Dosyalar public_html klasörüne yüklenir.\n\nGüvenliğiniz için ilk girişten sonra parolanızı panelden değiştirin ve bu e-postayı silin."),
                 __('Panele git')],
+            'customer_activation' => [__('Müşteri: hesap etkinleştirme'), __('Hesap API ile "notify": "activation" seçeneğiyle açıldığında (ör. ödeme sonrası otomatik hesap). Parola gönderilmez; müşteri bağlantıdan kendi parolasını belirler.'), __('Hesabın e-posta adresi'),
+                ['alan_adi' => __('Hesabın alan adı'), 'kullanici' => __('Hesabın kullanıcı adı'), 'baglanti' => __('Tek kullanımlık parola belirleme bağlantısı'), 'sure' => __('Bağlantının geçerlilik süresi (saat)'),
+                    'sftp_sunucu' => __('SFTP sunucusu'), 'sftp_port' => __('SFTP portu'), 'panel_adresi' => __('Müşteri panelinin adresi'), 'paket' => __('Paket')] + $common,
+                __('{alan_adi}: barındırma hesabınız hazır'),
+                __("Merhaba,\n\n{alan_adi} için barındırma hesabınız açıldı ({paket}).\n\nKullanıcı adınız: {kullanici}\n\nParolanızı belirlemek için aşağıdaki düğmeyi kullanın. Bağlantı tek kullanımlıktır ve {sure} saat geçerlidir; süresi dolarsa hizmet sağlayıcınızdan yenisini isteyin. Düğme çalışmazsa bu adresi tarayıcınıza yapıştırın:\n{baglanti}\n\nParolanızı belirledikten sonra müşteri paneline {panel_adresi} adresinden girebilir, dosyalarınızı SFTP ile (sunucu {sftp_sunucu}, port {sftp_port}) yükleyebilirsiniz.\n\nBu hesabı siz açmadıysanız bu e-postayı yok sayın."),
+                __('Parolamı belirle')],
             'test' => [__('Deneme e-postası'), __('SMTP ayarlarını sınamak için gönderilir.'), __('Giriş yapan yönetici'),
                 $common, __('[{sunucu}] NonePanel deneme e-postası'), __("Bu bir deneme e-postasıdır.\n\nNonePanel bildirimleri bu adrese gelecek."), ''],
         ];

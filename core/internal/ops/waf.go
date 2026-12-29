@@ -223,12 +223,12 @@ func wafWrite() error {
 		return err
 	}
 	_ = os.Remove(wafLoadConf + ".off")
-	if err := os.MkdirAll(wafLogDir, 0o750); err != nil {
+	if err := os.MkdirAll(wafLogDir, 0o700); err != nil {
 		return err
 	}
-	if u, err := userIDs("nginx"); err == nil {
-		_ = os.Chown(wafLogDir, u[0], u[1])
-	}
+	// denetim günlüğünü nginx'in ana süreci (root) açar, işçiler dosya tanıtıcısını devralır: klasör root'un
+	_ = os.Chown(wafLogDir, 0, 0)
+	_ = os.Chmod(wafLogDir, 0o700)
 	if err := writeFileAtomic(wafHTTPConf, []byte("# NonePanel WAF (karar #103): kurallar bir kez yüklenir; siteler kendi dosyasıyla açar\nmodsecurity off;\nmodsecurity_rules_file "+wafEtc+"/main.conf;\n"), 0o644); err != nil {
 		return err
 	}
@@ -328,6 +328,23 @@ func WafGuard(args []string) int {
 
 // ------------------------------------------------------------------ bileşen kancaları
 
+// wafLogrotateConf: günlük root'a ait (bkz. wafWrite); "su nginx" ile döndürülemiyordu (güvenlik testi 0.1.4)
+var wafLogrotateConf = wafLogDir + "/*.log {\n    daily\n    rotate 7\n    maxsize 100M\n    missingok\n    notifempty\n    compress\n    delaycompress\n    copytruncate\n    su root root\n}\n"
+
+// EnsureWafLogrotate eski kurulumlarda günlük klasörünü ve döndürme ayarını düzeltir
+func EnsureWafLogrotate() {
+	if _, err := os.Stat(wafLogrotate); err != nil {
+		return
+	}
+	if b, _ := os.ReadFile(wafLogrotate); string(b) != wafLogrotateConf {
+		_ = writeFileAtomic(wafLogrotate, []byte(wafLogrotateConf), 0o644)
+	}
+	if fi, err := os.Stat(wafLogDir); err == nil && fi.IsDir() {
+		_ = os.Chown(wafLogDir, 0, 0)
+		_ = os.Chmod(wafLogDir, 0o700)
+	}
+}
+
 func wafInstall(ctx context.Context) error {
 	f, err := os.CreateTemp("", "np-wafbuild-*.sh")
 	if err != nil {
@@ -353,7 +370,7 @@ func wafInstall(ctx context.Context) error {
 	if err := writeFileAtomic(wafDropIn, []byte(drop), 0o644); err != nil {
 		return err
 	}
-	_ = writeFileAtomic(wafLogrotate, []byte(wafLogDir+"/*.log {\n    daily\n    rotate 7\n    maxsize 100M\n    missingok\n    notifempty\n    compress\n    delaycompress\n    copytruncate\n    su nginx nginx\n}\n"), 0o644)
+	_ = writeFileAtomic(wafLogrotate, []byte(wafLogrotateConf), 0o644)
 	_, _ = execx.Run(ctx, 30*time.Second, "/usr/bin/systemctl", "daemon-reload")
 	_, _ = execx.Run(ctx, 60*time.Second, "/usr/sbin/restorecon", "-RF", wafPrefix, wafModule, wafCRS)
 	if _, err := os.Stat(filepath.Join(wafVarDir, "settings.json")); err != nil {

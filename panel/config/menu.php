@@ -76,6 +76,7 @@ return [
         ['label' => 'FTP', 'route' => 'services.ftp'],
     ]],
     ['key' => 'server', 'label' => 'Sunucu işlemleri', 'icon' => 'server', 'children' => [
+        ['label' => 'Sunucu araçları', 'route' => 'server.tools'],
         ['label' => 'Güç yönetimi', 'route' => 'server.power'],
         ['label' => 'Saat ve saat dilimi', 'route' => 'server.time'],
         ['label' => 'Sunucu adı', 'route' => 'server.hostname'],

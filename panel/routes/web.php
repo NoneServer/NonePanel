@@ -11,6 +11,11 @@ use App\Livewire\TwoFactorSetup;
 use Illuminate\Support\Facades\Route;
 use App\Support\Locale;
 
+// aracı (karar #158): web rotası yok; /_b/* bootstrap/app.php'de, ara katmansız
+if (\App\Support\Panel::isBroker()) {
+    return;
+}
+
 // müşteri paneli (4644) kendi rota dosyasını kullanır (karar #89)
 if (\App\Support\Panel::isUser()) {
     require __DIR__.'/user.php';
@@ -104,6 +109,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/dns/cloudflare', Dns\Cloudflare::class)->name('dns.cloudflare');
         Route::post('/veritabanlari/phpmyadmin/ac', [\App\Http\Controllers\PhpMyAdminController::class, 'open'])->middleware('throttle:20,1')->name('mysql.phpmyadmin.open');
         Route::get('/sunucu/guc', Server\Power::class)->name('server.power');
+        Route::get('/sunucu/araclar', Server\Tools::class)->name('server.tools');
         Route::get('/sunucu/saat', Server\Time::class)->name('server.time');
         Route::get('/sunucu/ad', Server\Hostname::class)->name('server.hostname');
         Route::get('/sunucu/sayfalar', Server\Pages::class)->name('server.pages');

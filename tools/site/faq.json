@@ -44,7 +44,9 @@
     {"id": "ns-glue", "q": "Kendi nameserver'larımı (ns1/ns2.ornek.com) nasıl kullanırım?", "fixed": "0.1.1",
      "a": "1. Kayıt firmasında `ns1.ornek.com` ve `ns2.ornek.com` için alt alan adı kaydı (glue) oluşturup IP olarak sunucunun IP'sini gir.\n2. Alan adının nameserver'larını bu iki ada çevir.\n3. NonePanel'de **DNS → Nameserver ayarları**'na bu adları yaz.\n\n0.1.1'den itibaren bölgenin içindeki nameserver adları için A kayıtları kendiliğinden eklenir."},
     {"id": "hostname-before-zone", "q": "Panel sunucu adıyla açılmıyor, IP ile açılıyor", "fixed": "0.1.3",
-     "a": "Sunucu adı (ör. `srv.ornek.com`) DNS'te bu sunucuyu göstermiyor. 0.1.3'ten itibaren genel bakışta bunun için bir uyarı çıkar: alan adının bölgesi bu sunucudaysa **Kaydı ekle** ile A kaydı tek tıkla eklenir; DNS başka yerdeyse uyarı orada açman gereken kaydı yazar. Yeni açılan bölgelerde sunucu adının kaydı kendiliğinden eklenir. Eski sürümde: **DNS → bölge** içine sunucu adı için A kaydı ekle (ör. `srv` → sunucunun IP'si)."}
+     "a": "Sunucu adı (ör. `srv.ornek.com`) DNS'te bu sunucuyu göstermiyor. 0.1.3'ten itibaren genel bakışta bunun için bir uyarı çıkar: alan adının bölgesi bu sunucudaysa **Kaydı ekle** ile A kaydı tek tıkla eklenir; DNS başka yerdeyse uyarı orada açman gereken kaydı yazar. Yeni açılan bölgelerde sunucu adının kaydı kendiliğinden eklenir. Eski sürümde: **DNS → bölge** içine sunucu adı için A kaydı ekle (ör. `srv` → sunucunun IP'si)."},
+    {"id": "hostname-hosts-file", "q": "Sunucu adı DNS'te yanlış ama genel bakışta uyarı çıkmıyor", "fixed": "0.1.4",
+     "a": "0.1.3'te denetim sunucunun kendi `/etc/hosts` dosyasını da okuyordu; kurulum oraya sunucu adını yazdığı için ad DNS'te yanlış olsa da \"doğru\" görünüyordu. 0.1.4'te denetim yalnızca herkese açık DNS sunucularına (1.1.1.1, 8.8.8.8) sorar; güncelleyince uyarı **Sunucu sağlığı** kartındaki dikkat listesinde çıkar. Yeniden kurulum gerekmez."}
    ]},
    {"id": "e-posta", "icon": "mail", "title": "E-posta", "items": [
     {"id": "ptr-450", "q": "Gönderilen posta \"450 4.7.25 Client host rejected: cannot find your hostname\" ile geri dönüyor", "fixed": "",
@@ -56,7 +58,9 @@
     {"id": "google-microsoft", "q": "Müşterim e-postasını Google Workspace ya da Microsoft 365'te kullanmak istiyor", "fixed": "0.1.1",
      "a": "Olur. **E-posta** sayfasında alan adının kartında **Google / Microsoft kullan**'a bas ve sağlayıcıyı seç (Google Workspace, Microsoft 365 ya da başka bir sağlayıcı). DNS bu sunucudaysa MX ve SPF kayıtları kendiliğinden değişir; değilse alan adı firmasında yapılacak kayıtlar kartta yazar. Bundan sonra o alan adına gelen e-posta (sunucudaki sitelerin gönderdikleri dahil) sağlayıcıya gider ve burada o alan adı için kutu açılmaz.\n\nDKIM'i sağlayıcının panelinde açıp verdiği kaydı DNS'e eklemeyi unutma. Müşterinin sitesi (ör. WordPress) iletileri kendi Gmail / Microsoft hesabından göndersin istiyorsan hesabın **Doğrudan e-posta gönderimi** özelliğini aç; site bir SMTP eklentisiyle sağlayıcıya bağlanır."},
     {"id": "mail-not-installed", "q": "E-posta sayfası \"E-posta bileşeni kurulu değil\" diyor", "fixed": "",
-     "a": "Kurulum yalnızca temel servisleri kurar. **Servisler → Bileşenler** sayfasından \"E-posta\"yı kur; Postfix, Dovecot, Rspamd ve Roundcube birlikte kurulur."}
+     "a": "Kurulum yalnızca temel servisleri kurar. **Servisler → Bileşenler** sayfasından \"E-posta\"yı kur; Postfix, Dovecot, Rspamd ve Roundcube birlikte kurulur."},
+    {"id": "undelivered-mail", "q": "Müşterim gönderdiği e-postaların karşıya ulaşmadığını söylüyor", "fixed": "",
+     "a": "Müşteri kendi panelinde **Genel bakış → Giden posta** kartında, kendi alan adlarından gönderilip teslim edilemeyen iletileri, alıcıyı ve alıcı sunucunun verdiği sebebi görür; **Yeniden dene** ya da **Sil** diyebilir. Sebep çoğunlukla alıcı tarafındadır (geçici ret, kara liste, yanlış adres). Yönetici olarak sunucunun tüm kuyruğunu **Genel bakış → Hızlı bakış** (posta kuyruğu sayısı) ve **E-posta** sayfasında görürsün. Çok sayıda ileti birikiyorsa ters DNS (PTR), SPF ve DKIM kayıtlarını denetle."}
    ]},
    {"id": "ip-ssl", "icon": "shield", "title": "IP adresleri ve SSL", "items": [
     {"id": "ip-assign-ssl-error", "q": "Hesaba IP atadıktan sonra site \"SSL_ERROR_UNRECOGNIZED_NAME_ALERT\" veriyor", "fixed": "0.1.1",
@@ -88,7 +92,15 @@
     {"id": "panel-update", "q": "NonePanel güncellemesi nasıl gelir?", "fixed": "",
      "a": "Sunucu altı saatte bir yeni sürümü denetler; **Güncellemeler** sayfasında görünür, \"Şimdi denetle\" ile hemen de baktırabilirsin. Kurmadan önce paketin Ed25519 imzası ve özeti doğrulanır, yedek alınır; bir sorun çıkarsa panel kendiliğinden önceki sürüme döner."},
     {"id": "reboot-required", "q": "Sistem güncellemesinden sonra \"yeniden başlatma gerekiyor\" uyarısı", "fixed": "",
-     "a": "Yeni çekirdek (kernel) ya da temel kütüphaneler geldi. Uygun bir saatte **Sunucu işlemleri → Güç yönetimi**'nden yeniden başlat; servisler, siteler ve DNS kendiliğinden ayağa kalkar."}
+     "a": "Yeni çekirdek (kernel) ya da temel kütüphaneler geldi. Uygun bir saatte **Sunucu işlemleri → Güç yönetimi**'nden yeniden başlat; servisler, siteler ve DNS kendiliğinden ayağa kalkar."},
+    {"id": "watchdog-restarted", "q": "\"Bekçi çöken servisi yeniden başlattı\" bildirimi geldi", "fixed": "",
+     "a": "0.1.4'teki Bekçi, açılışta başlaması gereken bir servis beklenmedik şekilde durursa onu yeniden başlatır ve haber verir. Tek seferlik bir çökme için yapılacak bir şey yok. Aynı servis sık sık çöküyorsa **Sunucu işlemleri → Sistem günlükleri**'nde o servisin kayıtlarına bak (bellek yetersizliği ve hatalı ayar en sık nedenlerdir). Bir saatte 3 denemede kalkmazsa Bekçi vazgeçer ve kritik bildirim gönderir; servis elle düzeltilip çalışınca yeniden izlemeye başlar."}
+   ]},
+   {"id": "api", "icon": "code", "title": "API ve otomasyon", "items": [
+    {"id": "auto-account-payment", "q": "Ödeme alınca hesabı otomatik nasıl açarım?", "fixed": "",
+     "a": "Sitenin ya da faturalama sisteminin sunucusundan NonePanel REST API'sine `POST /api/v1/accounts` gönder: `domain`, ürüne karşılık gelen `package`, müşterinin `email`'i, `billing_cycle` ve `notify: \"activation\"`. Müşteriye parola yerine 48 saat geçerli, tek kullanımlık bir **parolanı belirle** bağlantısı gider. Sipariş numarasını `Idempotency-Key` başlığı olarak gönder; ödeme bildirimi tekrarlansa da ikinci hesap açılmaz. Anahtara yalnızca `accounts:write` yetkisi ver ve sitenin sunucusunun IP'siyle sınırla. Ayrıntı: panelde **Yardım → API anahtarları ve MCP**."},
+    {"id": "webhook-signature", "q": "Webhook imzası doğrulanmıyor", "fixed": "",
+     "a": "İmzayı ayrıştırılmış JSON'dan değil, gelen **ham gövdeden** hesapla: `HMAC-SHA256(gizli, \"<t>.<ham gövde>\")`; `t` değeri `X-NonePanel-Signature` başlığındaki zamandır. Gizli anahtar `whsec_` ile başlayan değerin tamamıdır. Sunucu saatleri arasında 5 dakikadan fazla fark varsa zaman denetimi başarısız olur; iki tarafta da saat eşitlemesinin açık olduğundan emin ol. Webhook sayfasındaki **Deneme gönder** ile hemen bir `ping` olayı yollayabilir, **Teslimler**'de yanıt kodunu görebilirsin."}
    ]}
   ]
  },
@@ -137,7 +149,9 @@
     {"id": "ns-glue", "q": "How do I use my own nameservers (ns1/ns2.example.com)?", "fixed": "0.1.1",
      "a": "1. At the registrar, create host (glue) records for `ns1.example.com` and `ns2.example.com` with the server's IP.\n2. Switch the domain's nameservers to these two names.\n3. Enter the names under **DNS → Nameserver settings** in NonePanel.\n\nFrom 0.1.1, A records for nameserver names inside the zone are added automatically."},
     {"id": "hostname-before-zone", "q": "The panel opens with the IP but not with the server name", "fixed": "0.1.3",
-     "a": "The server name (e.g. `srv.example.com`) doesn't point to this server in DNS. Since 0.1.3 the overview shows a warning for this: if the domain's zone is on this server, **Add the record** adds the A record in one click; if DNS is elsewhere, the warning tells you which record to create there. Newly created zones get the hostname's record automatically. On older versions: add an A record for the server name in **DNS → zone** (e.g. `srv` → the server's IP)."}
+     "a": "The server name (e.g. `srv.example.com`) doesn't point to this server in DNS. Since 0.1.3 the overview shows a warning for this: if the domain's zone is on this server, **Add the record** adds the A record in one click; if DNS is elsewhere, the warning tells you which record to create there. Newly created zones get the hostname's record automatically. On older versions: add an A record for the server name in **DNS → zone** (e.g. `srv` → the server's IP)."},
+    {"id": "hostname-hosts-file", "q": "The hostname is wrong in DNS but the overview shows no warning", "fixed": "0.1.4",
+     "a": "In 0.1.3 the check also read the server's own `/etc/hosts`; since the installer writes the server name there, the name looked \"correct\" even when DNS was wrong. In 0.1.4 the check only asks public DNS servers (1.1.1.1, 8.8.8.8); after updating, the warning appears in the attention list on the **Server health** card. No reinstall is needed."}
    ]},
    {"id": "email", "icon": "mail", "title": "Email", "items": [
     {"id": "ptr-450", "q": "Sent mail bounces with \"450 4.7.25 Client host rejected: cannot find your hostname\"", "fixed": "",
@@ -149,7 +163,9 @@
     {"id": "google-microsoft", "q": "My customer wants to use Google Workspace or Microsoft 365 for email", "fixed": "0.1.1",
      "a": "Sure. On the **Email** page press **Use Google / Microsoft** on the domain's card and choose the provider (Google Workspace, Microsoft 365 or another provider). If DNS is on this server the MX and SPF records change automatically; otherwise the card shows the records to create at the registrar. From then on mail to that domain (including mail sent by sites on this server) goes to the provider, and no mailboxes can be created for it here.\n\nRemember to turn on DKIM in the provider's dashboard and add the record it gives you. If the customer's site (e.g. WordPress) should send through their own Gmail / Microsoft account, turn on the account's **Direct email sending** feature; the site connects to the provider with an SMTP plugin."},
     {"id": "mail-not-installed", "q": "The email page says the email component isn't installed", "fixed": "",
-     "a": "The installer only sets up the core services. Install \"Email\" on **Services → Components**; Postfix, Dovecot, Rspamd and Roundcube are installed together."}
+     "a": "The installer only sets up the core services. Install \"Email\" on **Services → Components**; Postfix, Dovecot, Rspamd and Roundcube are installed together."},
+    {"id": "undelivered-mail", "q": "My customer says the emails they send don't arrive", "fixed": "",
+     "a": "In their own panel, the customer sees messages sent from their domains that couldn't be delivered on **Overview → Outgoing mail**, with the recipient and the reason the recipient's server gave; they can **Retry** or **Delete**. The cause is usually on the recipient's side (temporary rejection, blocklist, wrong address). As an admin you see the whole server queue under **Overview → At a glance** (mail queue count) and on the **Email** page. If many messages pile up, check reverse DNS (PTR), SPF and DKIM."}
    ]},
    {"id": "ip-ssl", "icon": "shield", "title": "IP addresses and SSL", "items": [
     {"id": "ip-assign-ssl-error", "q": "After assigning an IP to an account, the site shows \"SSL_ERROR_UNRECOGNIZED_NAME_ALERT\"", "fixed": "0.1.1",
@@ -181,7 +197,15 @@
     {"id": "panel-update", "q": "How do NonePanel updates arrive?", "fixed": "",
      "a": "The server checks for a new version every six hours; it appears on the **Updates** page, or press \"Check now\". Before installing, the package's Ed25519 signature and checksum are verified and a backup is taken; if something goes wrong the panel rolls back automatically."},
     {"id": "reboot-required", "q": "\"Reboot required\" after a system update", "fixed": "",
-     "a": "A new kernel or core libraries were installed. Reboot at a convenient time from **Server tools → Power management**; services, sites and DNS come back up on their own."}
+     "a": "A new kernel or core libraries were installed. Reboot at a convenient time from **Server tools → Power management**; services, sites and DNS come back up on their own."},
+    {"id": "watchdog-restarted", "q": "I got a \"Watchdog restarted a crashed service\" notification", "fixed": "",
+     "a": "The Watchdog in 0.1.4 restarts a service that should start at boot when it stops unexpectedly, and tells you. A one-off crash needs no action. If the same service crashes often, look at its logs under **Server operations → System logs** (low memory and a wrong setting are the most common causes). If it doesn't come back after 3 tries in an hour, the Watchdog gives up and sends a critical notification; it starts watching again once the service is fixed by hand and running."}
+   ]},
+   {"id": "api", "icon": "code", "title": "API and automation", "items": [
+    {"id": "auto-account-payment", "q": "How do I create an account automatically when a payment comes in?", "fixed": "",
+     "a": "From your site's or billing system's server, send `POST /api/v1/accounts` to the NonePanel REST API with `domain`, the `package` matching the product, the customer's `email`, `billing_cycle` and `notify: \"activation\"`. Instead of a password, the customer gets a one-time **set your password** link valid for 48 hours. Send the order number as the `Idempotency-Key` header; even if the payment notification repeats, no second account is created. Give the key only the `accounts:write` ability and restrict it to your site server's IP. Details: **Help → API keys and MCP** in the panel."},
+    {"id": "webhook-signature", "q": "The webhook signature doesn't verify", "fixed": "",
+     "a": "Compute the signature from the **raw body** as received, not from parsed JSON: `HMAC-SHA256(secret, \"<t>.<raw body>\")`, where `t` is the time in the `X-NonePanel-Signature` header. The secret is the whole value starting with `whsec_`. If the servers' clocks differ by more than 5 minutes the time check fails; make sure time sync is on at both ends. **Send test** on the webhook sends a `ping` right away, and **Deliveries** shows the response code."}
    ]}
   ]
  }

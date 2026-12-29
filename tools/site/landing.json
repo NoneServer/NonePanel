@@ -86,12 +86,12 @@
    [
     "activity",
     "İzleme ve bildirim",
-    "CPU, bellek, disk ve site erişilebilirliği geçmişi; süresi dolan hesap, dolan disk, düşen servis için e-posta bildirimleri."
+    "CPU, bellek, disk ve site erişilebilirliği geçmişi; sürüklenip düzenlenen genel bakış kartları ve sağlık puanı; çöken servisleri kendiliğinden yeniden başlatan Bekçi; süreçler, portlar, donanım ve trafik için sunucu araçları; e-posta bildirimleri."
    ],
    [
     "key",
     "API ve MCP",
-    "Hesap yönetimi için REST API; Claude Desktop, Cursor gibi istemcilerden sunucuyu yönetmek için MCP sunucusu. Yetkiler anahtar başına."
+    "Hesap, alan adı, SSL, DNS, veritabanı, e-posta ve yedek için REST API; tekrar güvenliği (Idempotency-Key), anahtar başına IP ve istek sınırı; HMAC imzalı webhook'lar; ödeme sonrası otomatik hesap ve parola belirleme bağlantısı. Claude Desktop, Cursor gibi istemciler için MCP sunucusu."
    ],
    [
     "spark",
@@ -296,12 +296,12 @@
    [
     "activity",
     "Monitoring and alerts",
-    "CPU, memory, disk and site uptime history; email alerts for expiring accounts, full disks and failed services."
+    "CPU, memory, disk and site availability history; drag-and-drop overview cards with a health score; a Watchdog that restarts crashed services on its own; server tools for processes, ports, hardware and traffic; email notifications."
    ],
    [
     "key",
     "API and MCP",
-    "A REST API for account management; an MCP server to manage the server from clients like Claude Desktop or Cursor. Permissions per key."
+    "REST API for accounts, domains, SSL, DNS, databases, mail and backups; safe retries (Idempotency-Key), per-key IP and rate limits; HMAC-signed webhooks; automatic accounts after payment with a set-password link. An MCP server for clients like Claude Desktop and Cursor."
    ],
    [
     "spark",

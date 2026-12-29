@@ -3,10 +3,11 @@
 namespace App\Livewire\Customer;
 
 use App\Models\SupportTicket;
+use App\Services\Broker;
+use App\Services\BrokerException;
 use App\Services\CustomerCore;
 use App\Services\NoneCoreException;
 use App\Services\Support as Desk;
-use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -58,9 +59,38 @@ class Support extends Component
         return auth('customer')->user();
     }
 
+    // talepler aracıda (karar #158): müşteri süreci destek tablolarına erişemez; yalnızca belirteçteki hesabın talepleri
+    private array $loaded = [];
+
+    protected function load(bool $seen = false): ?array
+    {
+        if (! $this->tid) {
+            return null;
+        }
+        $k = $this->tid.($seen ? 's' : '');
+        if (! array_key_exists($k, $this->loaded)) {
+            try {
+                $this->loaded[$k] = Broker::call('support.get', ['id' => $this->tid, 'seen' => $seen], 15);
+            } catch (NoneCoreException) {
+                $this->loaded[$k] = null;
+            }
+        }
+
+        return $this->loaded[$k];
+    }
+
     protected function ticket(): ?SupportTicket
     {
-        return $this->tid ? SupportTicket::where('account_id', $this->me()->id)->find($this->tid) : null;
+        $r = $this->load();
+
+        return $r ? (new SupportTicket)->newFromBuilder($r['ticket']) : null;
+    }
+
+    /** Livewire geçici dosyaları → aracıya base64 (aracı türü ve boyutu yeniden denetler) */
+    private function pack(array $files): array
+    {
+        return array_values(array_map(fn ($f) => ['name' => $f->getClientOriginalName(), 'data' => base64_encode((string) file_get_contents($f->getRealPath()))],
+            array_filter($files, fn ($f) => $f instanceof \Illuminate\Http\UploadedFile)));
     }
 
     public function startNew(): void
@@ -83,25 +113,25 @@ class Support extends Component
             'domain' => ['nullable', 'in:'.implode(',', $this->domains)],
             'body' => ['required', 'string', 'min:10', 'max:10000'],
         ] + Desk::fileRules(), [], ['subject' => __('konu'), 'body' => __('mesaj'), 'files.*' => __('ek')]);
-        $key = 'support-new:'.$this->me()->id;
-        if (RateLimiter::tooManyAttempts($key, 5)) {
-            $this->addError('subject', __('Çok fazla yeni talep: bir saat içinde en fazla 5. Var olan talebine yazabilirsin.'));
+        try {
+            $r = Broker::call('support.create', ['subject' => trim($this->subject), 'category' => $this->category, 'priority' => $this->priority,
+                'domain' => $this->domain, 'body' => trim($this->body), 'files' => $this->pack($this->files)], 60);
+        } catch (BrokerException $e) {
+            if (! $e->toComponent($this)) {
+                $this->addError('files', $e->getMessage());
+            }
 
             return;
-        }
-        try {
-            $t = Desk::open($this->me(), ['subject' => trim($this->subject), 'category' => $this->category, 'priority' => $this->priority,
-                'domain' => $this->domain, 'body' => trim($this->body)], $this->files);
-        } catch (\InvalidArgumentException $e) {
+        } catch (NoneCoreException $e) {
             $this->addError('files', $e->getMessage());
 
             return;
         }
-        RateLimiter::hit($key, 3600);
         $this->creating = false;
         $this->reset('subject', 'body', 'files', 'domain');
-        $this->tid = $t->id;
-        $this->dispatch('toast', type: 'ok', message: __('Talebin iletildi (:no). Yanıt gelince e-postayla da haber verilir.', ['no' => $t->number()]));
+        $this->tid = (int) $r['id'];
+        $this->loaded = [];
+        $this->dispatch('toast', type: 'ok', message: __('Talebin iletildi (:no). Yanıt gelince e-postayla da haber verilir.', ['no' => $r['number']]));
     }
 
     public function open(int $id): void
@@ -130,21 +160,21 @@ class Support extends Component
         $this->resetErrorBag();
         $this->validate(['reply' => ['required', 'string', 'min:2', 'max:10000'], 'replyFiles' => ['array', 'max:'.Desk::MAX_FILES],
             'replyFiles.*' => Desk::fileRules()['files.*']], [], ['reply' => __('mesaj'), 'replyFiles.*' => __('ek')]);
-        $key = 'support-reply:'.$this->me()->id;
-        if (RateLimiter::tooManyAttempts($key, 20)) {
-            $this->addError('reply', __('Çok hızlı; birkaç dakika sonra tekrar dene.'));
+        try {
+            $r = Broker::call('support.reply', ['id' => $t->id, 'body' => trim($this->reply), 'files' => $this->pack($this->replyFiles)], 60);
+        } catch (BrokerException $e) {
+            if (! $e->toComponent($this, ['body' => 'reply'])) {
+                $this->addError('replyFiles', $e->getMessage());
+            }
 
             return;
-        }
-        $wasClosed = $t->status === 'closed';
-        try {
-            Desk::reply($t, 'customer', $this->me()->id, $this->me()->username, trim($this->reply), $this->replyFiles);
-        } catch (\InvalidArgumentException $e) {
+        } catch (NoneCoreException $e) {
             $this->addError('replyFiles', $e->getMessage());
 
             return;
         }
-        RateLimiter::hit($key, 600);
+        $wasClosed = (bool) ($r['reopened'] ?? false);
+        $this->loaded = [];
         $this->reset('reply', 'replyFiles');
         $this->dispatch('toast', type: 'ok', message: $wasClosed ? __('Talep yeniden açıldı ve mesajın iletildi.') : __('Mesajın iletildi.'));
     }
@@ -152,7 +182,8 @@ class Support extends Component
     public function close(): void
     {
         if ($t = $this->ticket()) {
-            Desk::setStatus($t, 'closed', 'customer', $this->me()->username);
+            Broker::call('support.close', ['id' => $t->id], 15);
+            $this->loaded = [];
             $this->dispatch('toast', type: 'ok', message: __('Talep kapatıldı. Yeniden yazarsan açılır.'));
         }
     }
@@ -168,22 +199,14 @@ class Support extends Component
 
     public function render()
     {
-        $q = SupportTicket::where('account_id', $this->me()->id);
-        $list = (clone $q)->when($this->filter === 'active', fn ($x) => $x->where('status', '!=', 'closed'))
-            ->when($this->filter === 'closed', fn ($x) => $x->where('status', 'closed'))
-            ->orderByRaw("status = 'closed'")->orderByDesc('last_reply_at')->limit(100)->get();
-        $t = $this->ticket();
-        if ($t && $t->isUnreadByCustomer()) {
-            // okundu: menüdeki sayaç söner (updated_at'e dokunulmaz)
-            SupportTicket::whereKey($t->id)->toBase()->update(['customer_seen_at' => now()]);
-            $t->customer_seen_at = now();
-        }
+        $l = Broker::call('support.list', ['filter' => $this->filter], 15);
+        $r = $this->load(true); // açık talep okundu sayılır: menüdeki sayaç söner
 
         return view('livewire.support.customer', [
-            'list' => $list,
-            'counts' => ['active' => (clone $q)->where('status', '!=', 'closed')->count(), 'closed' => (clone $q)->where('status', 'closed')->count()],
-            't' => $t,
-            'messages' => $t ? $t->publicMessages()->get() : collect(),
+            'list' => collect($l['list'] ?? [])->map(fn ($x) => (new SupportTicket)->newFromBuilder($x)),
+            'counts' => $l['counts'] ?? ['active' => 0, 'closed' => 0],
+            't' => $r ? (new SupportTicket)->newFromBuilder($r['ticket']) : null,
+            'messages' => collect($r['messages'] ?? [])->map(fn ($m) => (new \App\Models\SupportMessage)->newFromBuilder($m)),
         ])->title(__('Destek'));
     }
 }

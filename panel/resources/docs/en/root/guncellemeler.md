@@ -12,6 +12,7 @@ The top of the page shows NonePanel's own version; below it are the updates for 
 - **Installed version** and **Last check**. The server checks for a new version on its own every few hours; **Check version** checks right away. You get a notification when a new version is out (security fixes are marked). Nothing is installed automatically.
 - **Update:** a **restore point** is created first (NonePanel and panel code + panel database), then the new version is installed and the panel is checked. The panel may not respond for a few minutes meanwhile; sites, mail and databases keep running. The page reloads by itself when it's done.
 - If installation or the check fails, the panel **rolls back to the previous version on its own**; no data is lost. The result appears on the page and as a notification; **Detailed log** opens the installer output.
+- If the server goes down or loses power during installation, NoneCore notices the half-finished install on startup and rolls back to the restore point on its own.
 - **Security:** every release is signed with NonePanel's release key; release information with an invalid signature is ignored, and after download the package size and SHA-256 are compared with the signed information. Even if the download address is taken over, a fake release can't be installed.
 
 ### Restore points

@@ -43,6 +43,8 @@ Install or remove optional software on the server. Installation runs in the back
 | | Bubblewrap | The cage for the web terminal and scheduled tasks (comes with the panel). |
 | Tools | Extra Python versions (3.13, 3.14) | [Python applications](python-uygulamalari). |
 | | ImageMagick | Image processing (for the PHP imagick extension). |
+| | FFmpeg (limited, EPEL) | Video and audio conversion, thumbnail extraction (ffmpeg, ffprobe). From the official EPEL repository; because of patents it cannot read or produce H.264/H.265 video (most MP4 files); VP9, AV1, Opus and MP3 work. |
+| | FFmpeg (full, RPM Fusion) | Every format (including H.264, H.265, AAC). Installing adds the RPM Fusion "free" repository (third party, GPG-signed packages); if the limited version is installed it is replaced, and removing it also removes the repository. Only one of the two can be installed. |
 | | WP-CLI | WordPress command line tool (in the terminal and scheduled tasks). |
 | | Composer, Git, Node.js | Come with the panel. |
 

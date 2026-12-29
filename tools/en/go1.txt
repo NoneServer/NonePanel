@@ -1023,3 +1023,24 @@
 1022	external provider
 1023	%s: no stable version installable with PHP %s
 1024	there is no DNS zone for %s on this server; create the record where the domain's DNS is managed
+1025	didn't come up after %d attempts within an hour; needs a manual look
+1026	action must be retry or delete
+1027	select between 1 and 100 messages
+1028	FFmpeg (limited, EPEL)
+1029	Video and audio conversion, thumbnail and preview extraction (ffmpeg, ffprobe). Used by media plugins and apps; also works in the terminal and cron jobs.
+1030	Installs ffmpeg-free from the official EPEL repository. Because of patents it cannot read or produce H.264 and H.265 video (most ordinary MP4 files); VP9, AV1, Opus and MP3 work. Install the full version if you need every format.
+1031	FFmpeg (full, RPM Fusion)
+1032	The FFmpeg build that supports every format, including H.264, H.265 and AAC. For video thumbnails, conversion and previews.
+1033	Installing adds the RPM Fusion "free" repository (third party, widely used, GPG-signed packages) to the server; if the limited version is installed, it is replaced. Removing it also removes the repository. Some formats may require a patent license depending on your country.
+1034	remove the %s component first
+1035	kernel process
+1036	core system process; manage it on the Services page
+1037	SSH listener; manage it on the Services page
+1038	the panel's own process
+1039	signal must be TERM or KILL
+1040	the process no longer exists
+1041	the process with this ID has changed (now %s); refresh the list
+1042	this process cannot be stopped: %s
+1043	customer panel user not found
+1044	staging folder is not safe: %s
+1045	Spam filter cache (Valkey)

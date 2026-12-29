@@ -160,6 +160,28 @@ class ScanAlerts extends Command
             Log::warning('tarama: güncellemeler alınamadı: '.$e->getMessage());
         }
 
+        // 5b. Bekçi (0.1.4): son taramadan beri yeniden başlatılan ya da vazgeçilen servisler
+        try {
+            $wd = $core->call('watchdog.status', timeout: 30);
+            foreach ($wd['events'] ?? [] as $ev) {
+                $at = \Illuminate\Support\Carbon::parse($ev['at'] ?? 'now');
+                if ($at->lt(now()->subMinutes(30)) || ! in_array($ev['action'] ?? '', ['restarted', 'gave_up'], true)) {
+                    continue;
+                }
+                $name = $ev['title'] ?: $ev['unit'];
+                if ($ev['action'] === 'gave_up') {
+                    $n += (int) Alerts::raise('watchdog_gave_up', "wd:gu:{$ev['unit']}:{$at->format('YmdHi')}",
+                        Alerts::tr(':s ayağa kalkmıyor', ['s' => $name]),
+                        Alerts::tr('Bekçi bir saatte 3 kez yeniden başlatmayı denedi, olmadı. Servis elle düzeltilene kadar yeniden denenmeyecek. Ayrıntı: :d', ['d' => $ev['detail'] ?? '']), route('server.logs', ['birim' => $ev['unit'].'.service']));
+                } else {
+                    $n += (int) Alerts::raise('watchdog_restart', "wd:rs:{$ev['unit']}:{$at->format('YmdHi')}",
+                        Alerts::tr(':s çöktü, Bekçi yeniden başlattı', ['s' => $name]),
+                        Alerts::tr('Servis beklenmedik şekilde durmuştu; yeniden başlatıldı ve şu an çalışıyor. Sık tekrarlarsa günlüklere bak.'), route('server.logs', ['birim' => $ev['unit'].'.service']));
+                }
+            }
+        } catch (NoneCoreException) {
+        }
+
         // 6. NonePanel'in kendi güncellemesi (karar #126): yeni sürüm ve sonuçlanan iş
         try {
             $np = $core->call('panel.update.status', timeout: 60);

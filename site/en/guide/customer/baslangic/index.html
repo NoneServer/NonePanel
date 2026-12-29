@@ -12,8 +12,8 @@
 <meta name="theme-color" content="#0E0D16">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=de3ef2db">
-<script src="/assets/theme.js?v=de3ef2db"></script>
+<link rel="stylesheet" href="/assets/site.css?v=d3351ae1">
+<script src="/assets/theme.js?v=d3351ae1"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -65,21 +65,32 @@
 <p>In FileZilla or WinSCP choose <strong>SFTP</strong> as the protocol and enter the details from the Overview. You only see your own folder. The site's files go into the <code>public_html</code> folder. To upload without a program, use the <a href="/en/guide/customer/dosya-yoneticisi/">File manager</a>.</p>
 <p>If your account is suspended, your site shows a "suspended" page and SFTP login is closed; contact your hosting provider.</p>
 <h2 id="home-page">Home page</h2>
-<p>The <strong>Overview</strong> page shows:</p>
+<p>The <strong>Overview</strong> page is made of cards. All of them show only your own account.</p>
 <ul>
+<li><strong>Needs attention:</strong> everything you should look at, most important first: sites with no SSL, an expired certificate or one expiring within 14 days, disk or file count above 85%, emails that could not be delivered, your account missing from the last backup or a backup older than 3 days, and updates for your installed apps. Use an item's clock icon to hide it for <strong>24 hours</strong> or <strong>7 days</strong>.</li>
 <li><strong>Usage:</strong> disk, file count, databases, mailboxes and addon domains, each with your package limit and a bar. The bar turns yellow at 75% and red at 90%.</li>
 <li><strong>Last 30 days:</strong> visitors, page views, bandwidth and a daily visitors chart. Details are in <a href="/en/guide/customer/istatistikler/">Visitor statistics</a>.</li>
 <li><strong>Resources:</strong> memory used and running processes, CPU limit, PHP version.</li>
-<li><strong>Your sites:</strong> all your domains and their SSL expiry dates. Sites with no SSL or with a certificate expiring within 14 days appear as a warning at the top.</li>
+<li><strong>Outgoing mail</strong> (if your package includes email): messages sent from your domains that have not reached the recipient yet; who they were for, when they were sent and the reason the recipient's server gave. <strong>Retry</strong> tries to send the message again right away; <strong>Delete</strong> removes it from the queue (asks for confirmation, cannot be undone). The server keeps retrying these messages on its own for a few days. You only see messages whose sender address is on your own domains.</li>
+<li><strong>Backups:</strong> when the last server backup ran and how many backups are kept (<a href="/en/guide/customer/yedekler/">Backups</a>).</li>
+<li><strong>Apps:</strong> your installed apps and their versions; those with an update show in yellow.</li>
+<li><strong>Your sites:</strong> all your domains and their SSL expiry dates.</li>
 <li><strong>Quick access:</strong> every page in your package, in your menu order.</li>
 <li>SFTP and database connection details.</li>
+</ul>
+<h3 id="arranging-the-cards">Arranging the cards</h3>
+<ul>
+<li>Move a card by dragging the dotted handle left of its title onto another card, or use <strong>Move earlier / Move later</strong> in its <strong>⋯</strong> menu.</li>
+<li>The arrow in the title collapses the card to its title; click again to expand.</li>
+<li><strong>⋯ → Hide card</strong> removes the card; bring it back with <strong>Show</strong> under the <strong>Cards</strong> button at the top right. <strong>Restore default layout</strong> resets everything.</li>
+<li>Your layout is saved to your account, so it looks the same on any device.</li>
 </ul>
 <h2 id="menu-order">Menu order</h2>
 <p>Use the <strong>Reorder menu</strong> link in the side menu (or <strong>Change order</strong> on the home page) to move sections up or down; for sections with a submenu, <strong>Submenu</strong> lets you order the subpages too. Click <strong>Save order</strong>; the menu shows the new order when you reload the page. <strong>Use the administrator's order</strong> goes back to the order set by your provider.</p></article>
     <p class="src"><a href="https://github.com/NoneServer/NonePanel/blob/main/panel/resources/docs/en/user/baslangic.md" target="_blank" rel="noopener"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg>View this page on GitHub</a></p>
     <nav class="pn"><span></span><a class="next" href="/en/guide/customer/parola-guvenlik/"><small>Next</small>Password and security</a></nav>
   </main>
-  <aside class="toc"><div class="side-h">On this page</div><a href="#signing-in" class="l2">Signing in</a><a href="#panel-layout" class="l2">Panel layout</a><a href="#overview" class="l2">Overview</a><a href="#uploading-your-files-sftp" class="l2">Uploading your files (SFTP)</a><a href="#home-page" class="l2">Home page</a><a href="#menu-order" class="l2">Menu order</a></aside>
+  <aside class="toc"><div class="side-h">On this page</div><a href="#signing-in" class="l2">Signing in</a><a href="#panel-layout" class="l2">Panel layout</a><a href="#overview" class="l2">Overview</a><a href="#uploading-your-files-sftp" class="l2">Uploading your files (SFTP)</a><a href="#home-page" class="l2">Home page</a><a href="#arranging-the-cards" class="l3">Arranging the cards</a><a href="#menu-order" class="l2">Menu order</a></aside>
 </div>
 <footer class="foot">
   <div class="wrap foot-in">
@@ -91,6 +102,6 @@
     <p class="small">Open source under AGPL-3.0 · © NoneServer</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=de3ef2db" defer></script>
+<script src="/assets/site.js?v=d3351ae1" defer></script>
 </body>
 </html>

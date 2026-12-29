@@ -18,7 +18,8 @@ class AuthController extends Controller
 {
     public function show()
     {
-        if (Auth::guard('customer')->check()) {
+        // geçerli belirteç varsa panele (karar #158: oturumdaki hesap kimliği tek başına yeterli değil)
+        if (\App\Services\CustomerTokens::resolve((string) session('np_ct'))) {
             return redirect()->route('u.dashboard');
         }
 
@@ -62,6 +63,8 @@ class AuthController extends Controller
     {
         Auth::guard('customer')->login($a);
         $request->session()->regenerate();
+        // müşteri süreci kimliği bu belirteçle kanıtlar (karar #158); süreç kendisi belirteç üretemez
+        $request->session()->put('np_ct', \App\Services\CustomerTokens::issue($a, null, (string) $request->ip(), $request->userAgent()));
         $a->forceFill(['last_login_at' => now(), 'last_login_ip' => $request->ip()])->saveQuietly();
 
         return redirect()->intended(route('u.dashboard'));
@@ -114,6 +117,12 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        // müşteri sürecinde: belirteç aracıda iptal edilir (karar #158)
+        if (\App\Support\Panel::isCustomerPool()) {
+            rescue(fn () => \App\Services\Broker::call('auth.logout', [], 10), null, false);
+        } else {
+            \App\Services\CustomerTokens::revoke((string) $request->session()->get('np_ct'));
+        }
         Auth::guard('customer')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -130,6 +139,7 @@ class AuthController extends Controller
         Auth::guard('customer')->login($a);
         $request->session()->regenerate();
         $request->session()->put('np_impersonator', $d['by'] ?? null);
+        $request->session()->put('np_ct', \App\Services\CustomerTokens::issue($a, (int) ($d['by'] ?? 0) ?: -1, (string) $request->ip(), $request->userAgent()));
 
         return redirect()->route('u.dashboard');
     }

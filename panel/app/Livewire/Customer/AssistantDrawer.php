@@ -12,8 +12,9 @@ class AssistantDrawer extends Assistant
 
     public function mount(): void
     {
-        [$t, $id] = $this->owner();
-        $this->cid = (int) \App\Models\AiConversation::ownedBy($t, $id)->where('updated_at', '>', now()->subHours(12))->latest('updated_at')->value('id');
+        // son 12 saatteki sohbet (aracıdan, karar #158)
+        $last = $this->enabled() ? $this->listConversations()->first() : null;
+        $this->cid = $last && $last->updated_at && $last->updated_at->greaterThan(now()->subHours(12)) ? (int) $last->id : 0;
         $this->working = $this->needsStep($this->conv());
     }
 

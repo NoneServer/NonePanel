@@ -41,6 +41,8 @@ class Alerts
         'site_down' => ['Site erişilemiyor', 'critical', true],   // izleme (#123)
         'site_up' => ['Site yeniden erişilebilir', 'info', true],
         'resource_high' => ['Sunucu kaynak kullanımı yüksek', 'warning', true],
+        'watchdog_restart' => ['Bekçi çöken servisi yeniden başlattı', 'info', false],   // 0.1.4
+        'watchdog_gave_up' => ['Bekçi servisi ayağa kaldıramadı', 'critical', true],
     ];
 
     public static function mailEnabled(string $event): bool
@@ -151,6 +153,7 @@ class Alerts
             }
         }
         DB::table('notifications')->whereNull('dedupe_key')->where('data', 'like', '%"key":'.json_encode($key).'%')->update(['dedupe_key' => $key]);
+        \App\Services\Webhooks::dispatch('alert.'.$level, ['type' => $event, 'title' => self::text($title), 'body' => self::text($body), 'url' => $url]);
 
         return true;
     }

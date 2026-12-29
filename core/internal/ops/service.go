@@ -31,6 +31,7 @@ var staticServices = []svcDef{
 	{"postfix", "SMTP (Postfix)", "mail", "normal"},
 	{"dovecot", "IMAP/POP3 (Dovecot)", "mail", "normal"},
 	{"rspamd", "Spam filtresi", "mail", "normal"},
+	{"valkey", "Spam filtresi önbelleği (Valkey)", "mail", "normal"},
 	{"sshd", "SSH sunucusu", "sys", "critical"},
 	{"crond", "Cron", "sys", "normal"},
 	{"firewalld", "Güvenlik duvarı", "sys", "normal"},

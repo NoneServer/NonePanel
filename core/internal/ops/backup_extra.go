@@ -28,17 +28,20 @@ func init() {
 }
 
 // spoolDownload kaynağı panelin tek kullanımlık indirme klasörüne kopyalar (XFS'te reflink: anında, yer kaplamaz)
-func spoolDownload(src *os.File) (string, int64, *Error) {
-	puid, pgid, e := panelUID()
+func spoolDownload(src *os.File, customer bool) (string, int64, *Error) {
+	sp0, e := spoolFor(customer)
 	if e != nil {
 		return "", 0, e
 	}
-	down := filepath.Join(spoolDir, "down")
-	if err := os.MkdirAll(down, 0o700); err != nil {
-		return "", 0, Errf("failed", "%v", err)
+	puid, pgid := sp0.uid, sp0.gid
+	down := filepath.Join(sp0.dir, "down")
+	if !customer {
+		if err := os.MkdirAll(down, 0o700); err != nil {
+			return "", 0, Errf("failed", "%v", err)
+		}
+		_ = os.Chown(spoolDir, puid, pgid)
+		_ = os.Chown(down, puid, pgid)
 	}
-	_ = os.Chown(spoolDir, puid, pgid)
-	_ = os.Chown(down, puid, pgid)
 	if ents, err := os.ReadDir(down); err == nil {
 		for _, d := range ents {
 			if fi, err := d.Info(); err == nil && time.Since(fi.ModTime()) > 15*time.Minute {
@@ -73,7 +76,7 @@ func spoolDownload(src *os.File) (string, int64, *Error) {
 		_ = os.Remove(dst)
 		return "", 0, Errf("failed", "%v", err)
 	}
-	_ = os.Chown(dst, puid, pgid)
+	_ = os.Lchown(dst, puid, pgid)
 	return token, fi.Size(), nil
 }
 
@@ -92,6 +95,7 @@ func backupDownload(ctx context.Context, raw json.RawMessage) (any, *Error) {
 	var p struct {
 		Run     string `json:"run"`
 		Account string `json:"account"`
+		CSpool  bool   `json:"cspool"` // müşteri paneli süreci (karar #158)
 	}
 	if e := decodeParams(raw, &p); e != nil {
 		return nil, e
@@ -109,7 +113,7 @@ func backupDownload(ctx context.Context, raw json.RawMessage) (any, *Error) {
 		return nil, Errf("not_found", "yedek bulunamadı: %s", p.Run)
 	}
 	defer f.Close()
-	token, size, e := spoolDownload(f)
+	token, size, e := spoolDownload(f, p.CSpool)
 	if e != nil {
 		return nil, e
 	}

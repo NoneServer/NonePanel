@@ -153,8 +153,10 @@ fi
 # müşteri paneli (karar #91): aynı konumlar, giriş denetimi müşteri oturumuyla (yalnızca kendi veritabanları)
 if [ -d /etc/nginx/nonepanel/user.d ]; then
   APP=/opt/nonepanel/panel
-  sed -e "s|^    include fastcgi_params;$|    include fastcgi_params;\n    fastcgi_param NP_PANEL user;\n    fastcgi_param APP_ROUTES_CACHE $APP/bootstrap/cache/routes-user.php;|" \
-      -e '1s|.*|# NonePanel: phpMyAdmin — müşteri paneli (4644), müşteri oturumuyla (auth_request → müşteri paneli)|' \
+  # giriş denetimi müşteri paneli sürecinde (karar #158): oturum ve hesap aracıdan
+  sed -e "s|^    include fastcgi_params;$|    include fastcgi_params;\n    fastcgi_param NP_PANEL user;|" \
+      -e 's|fastcgi_pass unix:/var/opt/remi/php84/run/php-fpm/nonepanel.sock;|fastcgi_pass unix:/var/opt/remi/php84/run/php-fpm/nonepanel-c.sock;|' \
+      -e '1s|.*|# NonePanel: phpMyAdmin — müşteri paneli (4644), müşteri oturumuyla (auth_request → müşteri paneli süreci)|' \
       /etc/nginx/nonepanel/panel.d/phpmyadmin.conf > /etc/nginx/nonepanel/user.d/phpmyadmin.conf
 fi
 nginx -t -q && systemctl reload nginx

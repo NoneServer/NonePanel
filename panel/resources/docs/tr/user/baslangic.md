@@ -43,14 +43,25 @@ Hesabın askıdaysa siten "askıda" sayfası gösterir ve SFTP girişi kapanır;
 
 ## Ana sayfa
 
-**Genel bakış** sayfasında:
+**Genel bakış** sayfası kartlardan oluşur. Hepsi yalnızca kendi hesabının bilgilerini gösterir.
 
+- **Dikkat gerektirenler:** ilgilenmen gereken her şey önem sırasıyla: SSL'i olmayan, süresi dolan ya da 14 gün içinde dolacak siteler, %85'i geçen disk ya da dosya sayısı, gönderilemeyen e-postaların, son yedekte hesabının alınamaması ya da yedeğin 3 günden eski olması, kurulu uygulamalarının güncellemeleri. Bir maddeyi saat simgesiyle **24 saat** ya da **7 gün** gizleyebilirsin.
 - **Kullanım:** disk, dosya sayısı, veritabanı, e-posta kutusu ve ek alan adı; her biri paket sınırıyla ve doluluk çubuğuyla. Çubuk %75'te sarı, %90'da kırmızı olur.
 - **Son 30 gün:** ziyaretçi, sayfa görüntüleme, bant genişliği ve günlük ziyaretçi grafiği. Ayrıntısı [Ziyaretçi istatistikleri](istatistikler)'nde.
 - **Kaynaklar:** kullanılan bellek ve çalışan işlem sayısı, işlemci sınırı, PHP sürümü.
-- **Sitelerin:** tüm alan adların ve SSL bitiş tarihleri. SSL'i olmayan ya da 14 gün içinde dolan siteler üstte uyarı olarak görünür.
+- **Giden posta** (paketinde e-posta varsa): alan adlarından gönderilip alıcıya henüz teslim edilemeyen iletiler; kime gittiği, ne zaman gönderildiği ve alıcı sunucunun verdiği sebep. **Yeniden dene** iletiyi hemen tekrar göndermeyi dener; **Sil** iletiyi kuyruktan kaldırır (onay ister, geri alınamaz). Sunucu bu iletileri birkaç gün boyunca kendiliğinden yeniden dener. Yalnızca gönderen adresi kendi alan adlarından olan iletileri görürsün.
+- **Yedekler:** son sunucu yedeğinin zamanı ve kaç yedeğin saklandığı ([Yedekler](yedekler)).
+- **Uygulamalar:** kurulu hazır uygulamaların ve sürümleri; güncellemesi olanlar sarı görünür.
+- **Sitelerin:** tüm alan adların ve SSL bitiş tarihleri.
 - **Hızlı erişim:** paketindeki tüm sayfalar, menü sıranla.
 - SFTP ve veritabanı bağlantı bilgileri.
+
+### Kartları düzenleme
+
+- Kartı başlığın solundaki noktalı tutamaçtan tutup başka bir kartın üzerine sürükleyerek taşı; ya da kartın **⋯** menüsünden **Öne taşı / Geriye taşı**.
+- Başlıktaki ok kartı küçültür (yalnızca başlık kalır), tekrar tıklayınca açılır.
+- **⋯ → Kartı gizle** kartı kaldırır; sağ üstteki **Kartlar** düğmesinden **Göster** ile geri getirirsin. **Varsayılan düzene dön** her şeyi sıfırlar.
+- Düzenin hesabına kaydedilir; başka bir cihazdan girdiğinde de aynı görünür.
 
 ## Menü sırası
 

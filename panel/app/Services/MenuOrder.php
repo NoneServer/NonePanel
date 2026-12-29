@@ -35,6 +35,14 @@ class MenuOrder
 
     public static function put(string $scope, ?int $id, ?array $order): void
     {
+        // müşteri sürecinde (karar #158): yalnızca kendi menüsü, aracı üzerinden
+        if (\App\Support\Panel::isCustomerPool()) {
+            if ($scope === 'customer') {
+                Broker::call('prefs.set', ['key' => 'menu', 'value' => $order], 15);
+            }
+
+            return;
+        }
         if ($order === null) {
             Setting::where('key', self::key($scope, $id))->delete();
             \Illuminate\Support\Facades\Cache::forget('setting.'.self::key($scope, $id));

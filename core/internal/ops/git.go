@@ -143,7 +143,7 @@ func gitSandbox(s AccountState, unit, workdir string) []string {
 		"--property=Slice=nonepanel-u-" + s.Username + ".slice", "--property=WorkingDirectory=" + workdir,
 		"--property=PrivateTmp=yes", "--property=ProtectSystem=strict", "--property=ProtectHome=tmpfs",
 		"--property=BindPaths=" + home, "--property=ReadWritePaths=" + home, "--property=NoNewPrivileges=yes",
-		"--property=CapabilityBoundingSet=", "--property=UMask=0022",
+		"--property=CapabilityBoundingSet=", "--property=UMask=0022", "--property=OOMScoreAdjust=300",
 		"--setenv=HOME=" + home, "--setenv=GIT_TERMINAL_PROMPT=0", "--setenv=GIT_ALLOW_PROTOCOL=https:ssh",
 		"--setenv=COMPOSER_HOME=" + home + "/tmp/.composer", "--setenv=LANG=C.UTF-8"}
 }

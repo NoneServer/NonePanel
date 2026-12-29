@@ -232,10 +232,11 @@ The **?** button at the top right of every page opens the guide for that page.
 3. **Security → SSH settings:** if you sign in with a key, turn off root password login (changes are applied with a confirmed trial first, so you can't lock yourself out).
 4. **Notifications → Email settings:** enter SMTP and send a test so notifications reach you.
 5. **DNS → Nameserver settings:** if you chose nameservers during installation, ns1/ns2 are ready; otherwise enter them here if domains will use this server as nameserver.
-6. **Services → Components:** install what you need that you didn't choose during installation — Email (Postfix, Dovecot, Rspamd, Roundcube webmail), FTP, PostgreSQL, ClamAV virus scanning, web application firewall (ModSecurity), Apache compatibility mode, extra Python versions, WP-CLI…
+6. **Services → Components:** install what you need that you didn't choose during installation — Email (Postfix, Dovecot, Rspamd, Roundcube webmail), FTP, PostgreSQL, ClamAV virus scanning, web application firewall (ModSecurity), Apache compatibility mode, extra Python versions, FFmpeg (limited or full), WP-CLI…
 7. **Accounts → Packages:** create the resource packages for your customers (disk, domains, mailboxes, CPU/RAM limits…).
 8. **Backup:** turn on automatic backups and, if possible, add an off-server destination (External backup: Google Drive or OneDrive, encrypted).
 9. Create the first account (**Accounts → New account**). For accounts coming from another server (e.g. CWP), use **Accounts → Migrate from old server**.
+10. If you want your site or billing system to create accounts on its own after a payment, create a key on the **API keys** page with only the `accounts:write` ability, restricted to your site's IP; add a webhook on the same page to hear about account changes (see **API keys and MCP** in the guide).
 
 ## 6. Updating
 

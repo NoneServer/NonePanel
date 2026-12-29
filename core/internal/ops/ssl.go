@@ -294,8 +294,24 @@ func acmeClient(ctx context.Context) (*acme.Client, error) {
 }
 
 // pointsHere alan adının A/AAAA kayıtlarından biri bu sunucuda mı
+// pointsHere ad herkese açık DNS'te bu sunucunun bir adresini gösteriyor mu. /etc/hosts'a bakılmaz
+// (kurulum sunucu adını oraya yazar); herkese açık DNS'e hiç ulaşılamazsa sistem çözücüsüne düşülür.
 func pointsHere(ctx context.Context, name string, local map[string]bool) (bool, []string) {
-	return pointsHereVia(ctx, net.DefaultResolver, name, local)
+	ctx, cancel := context.WithTimeout(ctx, 12*time.Second)
+	defer cancel()
+	ips, err := publicLookupIP(ctx, name)
+	if err != nil {
+		return pointsHereVia(ctx, net.DefaultResolver, name, local)
+	}
+	got := []string{}
+	ok := false
+	for _, a := range ips {
+		got = append(got, a.Unmap().String())
+		if local[a.Unmap().String()] {
+			ok = true
+		}
+	}
+	return ok, got
 }
 
 func pointsHereVia(ctx context.Context, r *net.Resolver, name string, local map[string]bool) (bool, []string) {

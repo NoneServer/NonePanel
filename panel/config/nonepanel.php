@@ -9,4 +9,12 @@ return [
 
     // NonePanel ürün desteği sunucusu (karar #145); test için NP_VENDOR_URL
     'vendor_url' => env('NP_VENDOR_URL', 'https://noneserver.com/api/nonepanel'),
+
+    // müşteri paneli ayrımı (karar #158)
+    // müşteri sürecinin APP_KEY'i: yönetici havuzu yalnızca ön kapıda (giriş, 2FA) müşteri oturumunu yazmak için kullanır
+    'customer_key' => env('CUSTOMER_APP_KEY'),
+    // müşteri sürecinin aracı adresi (yönetici havuzu, yalnızca 127.0.0.1)
+    'broker_url' => env('NP_BROKER_URL', 'http://127.0.0.1:7445'),
+    // dosya yükleme/indirme ara klasörü: müşteri sürecinde /var/lib/nonepanel/cspool (NoneCore ayrıca denetler)
+    'spool' => env('NP_SPOOL'),
 ];

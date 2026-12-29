@@ -3,6 +3,33 @@
 Sürümler [anlamsal sürümleme](https://semver.org/lang/tr/) ile numaralanır. Panel, yeni sürümü ve bu notları
 Güncellemeler sayfasında gösterir.
 
+## 0.1.4 — 2026-12-29
+
+**Yeni**
+- Genel bakış kartlara bölündü: kartlar başlığın solundaki tutamaçtan sürüklenerek sıralanır, küçültülür ya da gizlenir; **Kartlar** menüsünden geri getirilir ya da varsayılan düzene dönülür. Düzen her yöneticiye ayrı kaydedilir.
+- Genel bakışta yeni kartlar: **sağlık puanı** ve dikkat gerektirenler listesi (her maddede doğrudan düğme; 24 saat ya da 7 gün erteleme), hızlı bakış (hesap, alan adı, posta kutusu, veritabanı, süreç, posta kuyruğu), **Bekçi**, güvenlik özeti, bakım ve yedek, en çok kaynak kullanan süreçler, diskler. Eski üst uyarı şeritleri dikkat listesine taşındı.
+- Servisler kartı sekmesiz tek liste: sorunlular üstte, sonra gruplar; "Sunucu canlı" kartıyla aynı yükseklikte.
+- **Bekçi:** beklenmedik şekilde duran servisleri dakikada bir denetler ve yeniden başlatır. Bir saatte 3 denemede kalkmayan servis için seni uyarır (bildirim ve e-posta) ve bırakır. Elle durdurduğun servislere dokunmaz; karttan duraklatılabilir.
+- **Sunucu araçları** sayfası (Sunucu işlemleri altında): süreçler (arama, sıralama, canlı; onaylı sonlandırma, root süreçlerinde ve zorla sonlandırmada iki adımlı doğrulama; sistemin temel süreçleri korunur), dinlenen portlar ve hangi sürecin dinlediği, donanım (işlemci, bellek, diskler, ağ kartları, BIOS), son 30 günün günlük trafiği.
+- **FFmpeg** bileşeni, iki seçenekle: sınırlı (resmi EPEL deposu; H.264/H.265 yok) ya da tam (RPM Fusion deposu eklenir, tüm biçimler). Yalnızca biri kurulu olabilir.
+- Müşteri genel bakışı da kartlara bölündü (sürükle, küçült, gizle). Yeni kartlar: dikkat gerektirenler (SSL, kota, gönderilemeyen e-postalar, yedek, uygulama güncellemeleri), **Giden posta** (hesabın kendi alan adlarından gönderilip teslim edilemeyen iletiler; yeniden dene ya da sil), yedekler, uygulamalar.
+- REST API genişledi: alan adları, SSL, DNS kayıtları, veritabanları, e-posta kutuları, yedek ve süren işler için yeni uçlar ve yetkiler. Hesap açarken `billing_cycle`, `expires_at` ve `notify`; yeni `renew` (süre uzatma, süresi dolduğu için askıya alınmış hesabı açar) ve `activation` uçları.
+- API'de **Idempotency-Key**: bağlantı koparsa aynı istek ikinci kez işlenmez, ilk yanıt döner. Anahtar başına dakikalık istek sınırı ayarlanabilir; sınır aşılınca `Retry-After`.
+- **Webhook'lar:** hesap açma, askıya alma, askıdan çıkarma, paket değişikliği, silme ve panel bildirimleri imzalı (HMAC-SHA256) isteklerle senin adresine gönderilir; başarısız teslimler yeniden denenir. Yalnızca HTTPS; iç ağ ve sunucunun kendisi engellenir.
+- **Ödeme sonrası otomatik hesap** için hesap etkinleştirme: API `notify: "activation"` ile müşteriye parola yerine 48 saat geçerli, tek kullanımlık bir "parolanı belirle" bağlantısı gider (yeni şablon: "Müşteri: hesap etkinleştirme").
+
+**Güvenlik**
+- **Müşteri paneli ayrı süreçte.** Müşteri paneli (4644) artık yönetici panelinden ayrı bir PHP süreç havuzunda, ayrı bir sistem kullanıcısıyla (`nonepanel-c`), kendi şifreleme anahtarı ve yalnızca birkaç tabloya erişebilen kendi veritabanı kullanıcısıyla çalışır. NoneCore sertifikasına, panelin ayar dosyasına, yönetici tablolarına (yöneticiler, API anahtarları, webhook'lar, destek talepleri, diğer hesaplar) erişemez. Her işlemi, girişte yönetici tarafının verdiği oturum belirteciyle bir aracı üzerinden ister; hesap her zaman bu belirteçten belirlenir. Müşteri panelinde kod çalıştırmaya yol açan bir açık bulunsa bile yönetici işlemi yapılamaz, oturumu açık olmayan hesaplara dokunulamaz. Giriş, iki aşamalı doğrulama, yönetici girişi ve hesap etkinleştirme yönetici tarafında işlenir. Müşterinin yapabildiği işlemler değişmedi. Güncellemeden sonra açık müşteri oturumları kapanır; müşteriler yeniden giriş yapar.
+- Askıya alınan hesabın açık müşteri paneli oturumları hemen kapanır. Müşteri parolasını değiştirince diğer oturumları da kapanır.
+- Bekçi artık Valkey'i de izler (spam filtresinin önbelleği; güvenlik testinde aşırı bellek sonrası kendiliğinden kalkmamıştı).
+
+**Düzeltmeler**
+- Sunucu adının DNS denetimi sunucunun kendi `/etc/hosts` dosyasına bakıp yanlış olarak "doğru" diyordu; artık yalnızca herkese açık DNS sunucularına sorulur. SSL ön denetimleri de aynı şekilde düzeldi.
+- Güncelleme kurulurken sunucu kapanır ya da iş yarıda kesilirse NoneCore açılışta yarım kalan kurulumu kendiliğinden geri dönüş noktasına döndürür (önceden yalnızca "yarıda kaldı" yazıyordu).
+- Bellek tükenince önce hesap süreçleri (PHP, cron, terminal, uygulamalar) seçilir; SSH, NoneCore, güvenlik duvarı, veritabanları ve web sunucusu korunur. Hesabın kendi bellek sınırı zaten yalnızca o hesabı etkiliyordu; bu, hesapların toplam sınırı RAM'i aştığında da sunucunun ayakta kalmasını sağlar.
+- WAF denetim günlüğü döndürülemiyordu (logrotate her gece hata veriyordu); günlük büyüyüp diski doldurabilirdi.
+- SELinux: WAF'ın her nginx başlangıcında audit günlüğüne yazdığı zararsız ret kaydı susturuldu.
+
 ## 0.1.3 — 2026-12-28
 
 **Yeni**

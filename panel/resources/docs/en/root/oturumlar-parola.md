@@ -12,7 +12,7 @@ Who signed in to the panel and from which devices. Close a session you don't rec
 Tabs:
 
 - **Admin sessions:** open sessions of all admins (browser, IP, last activity). Yours is marked **this session**. **Sign out** closes one session, **Sign out my other sessions** closes your other sessions (devices remembered with "remember me" must sign in again too).
-- **Customer sessions:** customers' open sessions. The **admin view** label marks a session an admin opened with "Open customer panel". **Sign out all customer sessions** closes them all. Option **Email the customer about logins from a new device** (if the account has an email).
+- **Customer sessions:** customers' open sessions. The **admin view** label marks a session an admin opened with "Open customer panel". **Sign out all customer sessions** closes them all. When you suspend an account, its open sessions close automatically; when customers change their password, their other sessions close. Option **Email the customer about logins from a new device** (if the account has an email).
 - **Login history:** time, panel (admin/customer), who, IP, device, result (**Successful**, **Wrong password**, **Wrong verification code**) and the **new device** label. **Result** and **From a new device** filters. Records are kept for 90 days. Failed attempts also count toward [Auto-ban](otomatik-engelleme).
 
 ## Password policy

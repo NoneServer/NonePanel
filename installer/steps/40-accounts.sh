@@ -59,6 +59,8 @@ PartOf=nonepanel-accounts.target
 Type=notify
 ExecReload=/bin/kill -USR2 $MAINPID
 Slice=nonepanel-u-%i.slice
+# bellek tükenirse önce hesap süreçleri seçilsin, sistem servisleri değil
+OOMScoreAdjust=300
 RuntimeDirectory=nonepanel-fpm/%i
 RuntimeDirectoryMode=0755
 PrivateTmp=yes

@@ -48,5 +48,10 @@ sudo -u nonepanel php84 artisan optimize:clear -q
 sudo -u nonepanel php84 artisan optimize -q
 # müşteri paneli rotaları ayrı önbellekte (karar #89)
 sudo -u nonepanel env NP_PANEL=user APP_ROUTES_CACHE="$APP/bootstrap/cache/routes-user.php" php84 artisan route:cache -q
+# müşteri paneli ayrı süreçte (karar #158): kullanıcı, havuz, .env, kısıtlı veritabanı kullanıcısı, önbellekler, aracı rotaları
+bash "$APP/scripts/customer-pool.sh" setup
+sudo -u nonepanel php84 artisan config:cache -q   # CUSTOMER_APP_KEY ilk kurulumda .env'e yeni eklenmiş olabilir
+bash "$APP/scripts/customer-pool.sh" caches
 systemctl reload php84-php-fpm
+nginx -t -q && systemctl reload nginx
 echo "dağıtım tamam"

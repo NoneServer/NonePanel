@@ -22,3 +22,13 @@
 (allow httpd_t smtp_port_t (tcp_socket (name_connect)))
 ; Webmail (karar #125): Roundcube, NoneCore'un dar webmail soketine bağlanır (/run/nonepanel-mail, httpd_var_run_t)
 (allow httpd_t unconfined_service_t (unix_stream_socket (connectto)))
+; WAF (ModSecurity): PCRE JIT bellek izni (execmem) verilmez; kurallar JIT'siz çalışır ve doğru eşleşir.
+; Reddin her istekte audit.log'u doldurmasını önler (güvenlik testi 0.1.4: günlüğün çoğu bu kayıttı).
+(dontaudit httpd_t self (process (execmem)))
+; Müşteri paneli ayrımı (karar #158): aracı 127.0.0.1:7445 — nginx (httpd_t) dinler, müşteri paneli süreci (httpd_t) bağlanır.
+; Yalnızca bu port; geniş ağ izni açılmaz.
+(type nonepanel_broker_port_t)
+(roletype object_r nonepanel_broker_port_t)
+(typeattributeset port_type (nonepanel_broker_port_t))
+(allow httpd_t nonepanel_broker_port_t (tcp_socket (name_bind name_connect)))
+(portcon tcp 7445 (system_u object_r nonepanel_broker_port_t ((s0) (s0))))

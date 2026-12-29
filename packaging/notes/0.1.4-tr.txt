@@ -1,0 +1,12 @@
+Yeniden düzenlenen genel bakış, Bekçi, sunucu araçları, API genişletme ve webhook'lar.
+
+• Genel bakış kartları sürüklenir, küçültülür, gizlenir; sağlık puanı ve dikkat listesi (erteleme)
+• Bekçi: çöken servisleri kendiliğinden yeniden başlatır, olmazsa uyarır
+• Sunucu araçları: süreçler (onaylı sonlandırma), portlar, donanım, 30 günlük trafik
+• FFmpeg bileşeni: sınırlı (EPEL) ya da tam (RPM Fusion)
+• Müşteri genel bakışı: kartlar, gönderilemeyen e-postalar, yedek ve uygulama durumu
+• API: alan adı, SSL, DNS, veritabanı, e-posta, yedek uçları; Idempotency-Key; anahtar başına istek sınırı
+• İmzalı webhook'lar ve ödeme sonrası hesap için parola belirleme bağlantısı
+• Düzeltme: sunucu adı DNS denetimi /etc/hosts yüzünden yanlış "doğru" diyordu
+• Güvenlik testleri: yarıda kalan güncelleme açılışta geri alınır, bellek tükenince önce hesap süreçleri seçilir, WAF günlüğü döndürülür
+• Güvenlik: müşteri paneli ayrı süreçte, ayrı kullanıcı ve kısıtlı veritabanı yetkisiyle; yönetici tarafına yalnızca oturum belirteciyle aracı üzerinden ulaşır

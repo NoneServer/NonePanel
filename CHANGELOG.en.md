@@ -3,6 +3,33 @@
 Versions follow [semantic versioning](https://semver.org/). The panel shows new versions and these notes on the Updates page.
 Türkçe: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.1.4 — 2026-12-29
+
+**New**
+- The overview is split into cards: drag a card by the handle left of its title to reorder it, collapse or hide it, and bring it back or restore the default layout from the **Cards** menu. The layout is saved per admin.
+- New overview cards: **health score** with a needs-attention list (a direct button on each item; snooze for 24 hours or 7 days), at a glance (accounts, domains, mailboxes, databases, processes, mail queue), **Watchdog**, security summary, maintenance and backup, top processes, disks. The old alert strips at the top moved into the attention list.
+- The Services card is one list without tabs: problems first, then groups; as tall as the "Server is live" card.
+- **Watchdog:** checks every minute for services that stopped unexpectedly and restarts them. If a service doesn't come back after 3 tries in an hour, it alerts you (notification and email) and stops trying. It leaves services you stopped by hand alone and can be paused from its card.
+- **Server tools** page (under Server operations): processes (search, sorting, live; confirmed stopping with two-factor for root processes and force stops; core system processes are protected), listening ports and which process listens, hardware (CPU, memory, disks, network cards, BIOS), daily traffic for the last 30 days.
+- **FFmpeg** component with two options: limited (official EPEL repository; no H.264/H.265) or full (adds the RPM Fusion repository, every format). Only one can be installed.
+- The customer overview is split into cards too (drag, collapse, hide). New cards: needs attention (SSL, quota, undelivered mail, backup, app updates), **Outgoing mail** (messages sent from the account's own domains that couldn't be delivered; retry or delete), backups, apps.
+- The REST API grew: new endpoints and abilities for domains, SSL, DNS records, databases, mailboxes, backups and running jobs. `billing_cycle`, `expires_at` and `notify` when creating an account; new `renew` (extends the term and unsuspends an account suspended because it expired) and `activation` endpoints.
+- **Idempotency-Key** in the API: if the connection drops, the same request isn't processed twice and the first response comes back. The per-minute request limit can be set per key; `Retry-After` when it's exceeded.
+- **Webhooks:** account creation, suspension, unsuspension, package changes, deletion and panel notifications are sent to your address as signed (HMAC-SHA256) requests; failed deliveries are retried. HTTPS only; private networks and the server itself are blocked.
+- Account activation for **automatic accounts after payment**: with API `notify: "activation"` the customer gets a one-time "set your password" link valid for 48 hours instead of a password (new template: "Customer: account activation").
+
+**Security**
+- **Customer panel in its own process.** The customer panel (4644) now runs in a separate PHP process pool under its own system user (`nonepanel-c`), with its own encryption key and its own database user that can reach only a few tables. It can't read the NoneCore certificate, the panel's settings file or the admin tables (admins, API keys, webhooks, support tickets, other accounts). It requests everything through a broker with the session token the admin side issues at login; the account is always taken from that token. Even if a flaw allowed running code in the customer panel, no admin operation is possible and accounts without an open session can't be touched. Login, two-factor authentication, admin sign-in and account activation are handled on the admin side. What customers can do hasn't changed. Open customer sessions end with the update; customers sign in again.
+- Open customer panel sessions of a suspended account are closed immediately. When customers change their password, their other sessions are closed as well.
+- The watchdog now also monitors Valkey (the spam filter's cache; in the security test it didn't come back on its own after extreme memory pressure).
+
+**Fixes**
+- The hostname DNS check looked at the server's own `/etc/hosts` and wrongly reported the name as correct; it now asks public DNS servers only. SSL pre-checks were fixed the same way.
+- If the server goes down or the job is interrupted while an update is being installed, NoneCore now rolls the half-finished install back to the restore point on startup (before, it only said "interrupted").
+- When memory runs out, account processes (PHP, cron, terminal, apps) are chosen first; SSH, NoneCore, the firewall, databases and the web server are protected. An account's own memory limit already only affected that account; this keeps the server up when the accounts' combined limits exceed the RAM.
+- The WAF audit log couldn't be rotated (logrotate failed every night); the log could grow and fill the disk.
+- SELinux: a harmless denial the WAF wrote to the audit log on every nginx start is silenced.
+
 ## 0.1.3 — 2026-12-28
 
 **New**

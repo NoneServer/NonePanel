@@ -52,7 +52,7 @@ func hostnameDNSInfo(ctx context.Context) map[string]any {
 	}
 	ok, got := false, []string{}
 	if !reservedHost(host) {
-		ok, got = pointsHereVia(ctx, publicResolver(), host, local)
+		ok, got = pointsHere(ctx, host, local)
 		if got == nil {
 			got = []string{}
 		}

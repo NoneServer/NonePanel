@@ -30,7 +30,13 @@
     // halka gösterge (r=42, çevre ≈ 263.9)
     $ring = fn ($p) => round(263.9 * (100 - max(0, min(100, $p))) / 100, 1);
 @endphp
-<div class="flex flex-col gap-6">
+@php
+    $titles = ['attention' => __('Dikkat gerektirenler'), 'usage' => __('Kullanım'), 'visits' => __('Son 30 gün'), 'resources' => __('Kaynaklar'), 'mailq' => __('Giden posta'),
+        'backup' => __('Yedekler'), 'apps' => __('Uygulamalar'), 'sites' => __('Sitelerin'), 'shortcuts' => __('Hızlı erişim'), 'sftp' => __('Dosya yükleme (SFTP)'), 'dbconn' => __('Veritabanı bağlantısı')];
+    $lvl = ['critical' => ['var(--accent)', 'var(--accent-text)', 'var(--accent-soft)'], 'warning' => ['var(--warning)', 'var(--warning)', 'color-mix(in srgb, var(--warning) 14%, transparent)'], 'info' => ['var(--info)', 'var(--info)', 'var(--info-soft)']];
+    $ago = fn ($t) => $t ? \Illuminate\Support\Carbon::parse($t)->timezone(config('app.timezone'))->diffForHumans() : '—';
+@endphp
+<div class="flex flex-col gap-6" x-data="npDash" data-ids='@json(\App\Livewire\Customer\Dashboard::WIDGETS)' data-layout='@json($layout)'>
     <section class="np-hero np-rise">
         <div class="relative z-10 flex flex-wrap items-center justify-between gap-6">
             <div class="min-w-0">
@@ -68,23 +74,34 @@
         <div class="np-card flex items-center gap-3" role="alert" style="border-color:var(--accent)"><span style="color:var(--accent-text)"><x-icon name="alert" :size="22" /></span><div class="text-sm">{{ $error }}</div></div>
     @endif
 
-    @if ($warnings)
-        <section class="np-card np-rise flex flex-col gap-2 !p-5" style="border-color:var(--warning)" role="status">
-            <div class="flex items-center gap-2 text-[14px] font-bold"><span style="color:var(--warning)"><x-icon name="alert" :size="18" /></span>{{ __('Dikkat gerektiren siteler') }}</div>
-            <ul class="flex flex-col gap-1 text-[13px]">
-                @foreach ($warnings as $w)
-                    <li><span class="font-mono font-semibold">{{ $w['name'] }}</span> —
-                        @if ($w['kind'] === 'nossl'){{ __('SSL sertifikası yok; ziyaretçiler "güvenli değil" uyarısı görür.') }}
-                        @elseif ($w['kind'] === 'expired'){{ __('SSL sertifikasının süresi doldu.') }}
-                        @else{{ __('SSL sertifikasının süresi :n gün içinde doluyor.', ['n' => max(0, $w['days'])]) }}@endif
-                    </li>
-                @endforeach
-            </ul>
-            <a href="{{ route('u.domains') }}" wire:navigate class="self-start text-[13px] font-semibold underline">{{ __('Alan adları ve SSL\'e git') }}</a>
-        </section>
-    @endif
+    <div class="-mb-2 flex justify-end"><x-dash.toolbar :titles="$titles" /></div>
 
-    <section class="grid gap-3 sm:grid-cols-2 {{ count($usage) >= 5 ? 'xl:grid-cols-5' : 'xl:grid-cols-4' }}" aria-label="{{ __('Kullanım') }}">
+    <div class="grid grid-cols-12 gap-4" wire:key="cdash-grid">
+        <x-dash.card id="attention" :title="$titles['attention']">
+            <x-slot:meta>@if (count($attention))<span class="np-badge np-badge-warn">{{ count($attention) }}</span>@else<span class="np-badge np-badge-ok">{{ __('her şey yolunda') }}</span>@endif</x-slot:meta>
+            @forelse ($attention as $it)
+                @php [$bc, $tc, $bg] = $lvl[$it['level']]; @endphp
+                <div class="flex flex-wrap items-center gap-3 rounded-2xl border p-3" style="border-color:{{ $bc }}" wire:key="catt-{{ md5($it['id']) }}">
+                    <span class="grid h-9 w-9 flex-none place-items-center rounded-xl" style="background:{{ $bg }};color:{{ $tc }}"><x-icon :name="$it['level'] === 'info' ? 'info' : 'alert'" :size="18" /></span>
+                    <div class="min-w-0 flex-[1_1_240px]"><div class="break-all text-[14px] font-semibold">{{ $it['title'] }}</div><div class="text-[12.5px] np-muted">{{ $it['body'] }}</div></div>
+                    <div class="flex flex-none items-center gap-1.5">
+                        @if ($it['route'])<a href="{{ route($it['route']) }}" wire:navigate class="np-btn !py-1.5 text-[13px]">{{ $it['linkText'] }}</a>@endif
+                        <div class="relative" x-data="{ z: false }" x-on:click.outside="z = false" x-on:keydown.escape="z = false">
+                            <button type="button" x-on:click="z = !z" x-bind:aria-expanded="z" aria-haspopup="true" class="np-btn !px-2.5 !py-1.5 text-[13px]" title="{{ __('Bir süre gizle') }}" aria-label="{{ __('Bir süre gizle') }}"><x-icon name="clock" :size="15" /></button>
+                            <div x-show="z" x-cloak x-on:click="z = false" role="menu" class="absolute right-0 top-[calc(100%+6px)] z-30 flex min-w-[150px] flex-col rounded-xl border p-1.5 text-[13px]" style="background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-float)">
+                                <button type="button" role="menuitem" wire:click="snooze('{{ $it['id'] }}', 24)" class="rounded-lg px-3 py-2 text-left hover:bg-[var(--surface-2)]">{{ __('24 saat gizle') }}</button>
+                                <button type="button" role="menuitem" wire:click="snooze('{{ $it['id'] }}', 168)" class="rounded-lg px-3 py-2 text-left hover:bg-[var(--surface-2)]">{{ __('7 gün gizle') }}</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <p class="text-[13px] np-muted">{{ __('Sertifikalar, kotalar, giden postalar, yedekler ve uygulamalar denetlendi; ilgilenmen gereken bir şey yok.') }}</p>
+            @endforelse
+        </x-dash.card>
+
+        <x-dash.card id="usage" :title="$titles['usage']">
+            <div class="grid gap-3 sm:grid-cols-2 {{ count($usage) >= 5 ? 'xl:grid-cols-5' : 'xl:grid-cols-4' }}">
         @foreach ($usage as $u)
             <div class="np-stat np-rise" data-tone="{{ $u['tone'] }}">
                 <div class="flex items-center justify-between gap-2">
@@ -97,14 +114,11 @@
                 <div class="mt-1.5 text-[12px] np-muted">{{ $u['sub'] ?? ($u['of'] === '∞' ? __('sınırsız') : __('%:p kullanılıyor', ['p' => $u['p']])) }}</div>
             </div>
         @endforeach
-    </section>
-
-    <section class="grid gap-3 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <div class="np-card np-panel np-rise flex flex-col gap-3 !p-6">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 class="text-[15px] font-bold">{{ __('Son 30 gün') }}</h2>
-                <a href="{{ route('u.stats') }}" wire:navigate class="text-[13px] underline np-muted">{{ __('Ayrıntılı istatistikler') }}</a>
             </div>
+        </x-dash.card>
+
+        <x-dash.card id="visits" :title="$titles['visits']" span="lg:col-span-7">
+            <x-slot:meta><a href="{{ route('u.stats') }}" wire:navigate class="text-[13px] underline np-muted">{{ __('Ayrıntılı istatistikler') }}</a></x-slot:meta>
             <div class="grid grid-cols-3 gap-3">
                 @foreach ([['eye', __('Ziyaretçi'), $nf($tot['visitors'] ?? 0)], ['list', __('Sayfa görüntüleme'), $nf($tot['pages'] ?? 0)], ['refresh', __('Bant genişliği'), $bytes($tot['bytes'] ?? 0)]] as [$ic, $l, $v])
                     <div class="np-mini"><span class="np-mini-ic"><x-icon :name="$ic" :size="15" /></span><div class="min-w-0"><div class="truncate text-[12px] np-muted">{{ $l }}</div><div class="text-[20px] font-extrabold leading-tight">{{ $v }}</div></div></div>
@@ -124,10 +138,9 @@
             @else
                 <p class="text-[13px] np-muted">{{ __('Henüz ziyaret kaydı yok. Siten ziyaret aldıkça burada görünür (5 dakikada bir güncellenir).') }}</p>
             @endif
-        </div>
+        </x-dash.card>
 
-        <div class="np-card np-panel np-rise flex flex-col gap-3 !p-6">
-            <h2 class="text-[15px] font-bold">{{ __('Kaynaklar') }}</h2>
+        <x-dash.card id="resources" :title="$titles['resources']" span="lg:col-span-5">
             <div class="grid grid-cols-2 gap-3">
                 @foreach ([[__('Bellek (RAM)'), $mb($memUsed), $memMax > 0 ? $mb($memMax) : '∞', $pct($memUsed, $memMax), 'var(--chart-ram)'], [__('Çalışan işlem'), $nf($tasks), $tasksMax > 0 ? $nf($tasksMax) : '∞', $pct($tasks, $tasksMax), 'var(--chart-cpu)']] as [$l, $v, $of, $p, $c])
                     <div class="np-mini flex-col !items-center text-center">
@@ -142,12 +155,68 @@
                 <dt class="np-muted">{{ __('PHP') }}</dt><dd><span class="font-mono">{{ $acc['php'] ?? $me->php }}</span> · @if (($acc['fpm_state'] ?? '') === 'active')<span style="color:var(--success)">{{ __('çalışıyor') }}</span>@else<span class="np-muted">{{ __('boşta') }}</span>@endif</dd>
                 <dt class="np-muted">{{ __('IP adresi') }}</dt><dd class="font-mono">{{ ($acc['ip'] ?? '') ?: (($acc['main_ip'] ?? '') ?: '—') }}</dd>
             </dl>
-        </div>
-    </section>
+        </x-dash.card>
 
-    @if ($domains)
-        <section class="np-card np-panel np-rise flex flex-col gap-3 !p-6">
-            <div class="flex items-center justify-between gap-2"><h2 class="text-[15px] font-bold">{{ __('Sitelerin') }}</h2><a href="{{ route('u.domains') }}" wire:navigate class="text-[13px] underline np-muted">{{ __('Alan adlarını yönet') }}</a></div>
+        @if ($mailq !== null)
+        <x-dash.card id="mailq" :title="$titles['mailq']" span="lg:col-span-6">
+            <x-slot:meta>@if (($mailq['total'] ?? 0) > 0)<span class="np-badge np-badge-warn">{{ __(':n bekliyor', ['n' => $mailq['total']]) }}</span>@elseif (! empty($mailq['installed']))<span class="np-badge np-badge-ok">{{ __('kuyruk boş') }}</span>@endif</x-slot:meta>
+            @if (empty($mailq['installed']))
+                <p class="text-[13px] np-muted">{{ __('Bu sunucuda e-posta servisi kurulu değil.') }}</p>
+            @elseif (($mailq['total'] ?? 0) === 0)
+                <div class="flex items-center gap-3 rounded-2xl p-4" style="background:var(--success-soft)"><span style="color:var(--success)"><x-icon name="check" :size="20" /></span><div class="text-[13px]">{{ __('Alan adlarından gönderilip teslim edilemeyen e-posta yok.') }}</div></div>
+                <p class="text-[12px] np-muted">{{ __('Bir ileti alıcının sunucusu tarafından geçici olarak reddedilirse burada görünür; sunucu birkaç gün boyunca yeniden dener.') }}</p>
+            @else
+                <ul class="flex flex-col">
+                    @foreach (array_slice($mailq['items'], 0, 6) as $q)
+                        <li class="flex flex-wrap items-start gap-x-3 gap-y-1 border-b py-2.5 last:border-0" style="border-color:var(--border)" wire:key="mq-{{ $q['id'] }}">
+                            <div class="min-w-0 flex-[1_1_260px]">
+                                <div class="truncate text-[13px] font-semibold"><span class="np-muted">{{ __('Kime') }}:</span> <span class="font-mono">{{ implode(', ', $q['recipients']) }}</span></div>
+                                <div class="truncate text-[12px] np-muted"><span class="font-mono">{{ $q['sender'] }}</span> · {{ $ago($q['arrival']) }}@if ($q['queue'] === 'hold') · {{ __('bekletmede') }}@endif</div>
+                                @if ($q['reason'])<div class="mt-0.5 line-clamp-2 text-[12px]" style="color:var(--warning)" title="{{ $q['reason'] }}">{{ $q['reason'] }}</div>@endif
+                            </div>
+                            <div class="flex flex-none gap-1.5">
+                                <button type="button" wire:click="retryOne('{{ $q['id'] }}')" class="np-btn !py-1 text-[12px]">{{ __('Yeniden dene') }}</button>
+                                <button type="button" wire:click="askDeleteOne('{{ $q['id'] }}')" class="np-btn !py-1 text-[12px]" style="color:var(--accent-text)">{{ __('Sil') }}</button>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+                @if ($mailq['total'] > 6)<p class="text-[12px] np-muted">{{ __('+:n ileti daha', ['n' => $mailq['total'] - 6]) }}</p>@endif
+                <div class="mt-auto flex flex-wrap gap-2">
+                    <button type="button" wire:click="retryMail" wire:loading.attr="disabled" wire:target="retryMail" class="np-btn flex-1 !py-1.5 text-[13px]">{{ __('Tümünü yeniden dene') }}</button>
+                    <button type="button" wire:click="askDeleteMail" class="np-btn flex-1 !py-1.5 text-[13px]">{{ __('Tümünü sil') }}</button>
+                </div>
+                <p class="text-[12px] np-muted">{{ __('Sebep satırı alıcı sunucunun yanıtıdır. Adres yanlışsa sil; alıcı geçici olarak reddediyorsa beklemek yeterli. Sık tekrarlıyorsa hizmet sağlayıcına sebebi ilet.') }}</p>
+            @endif
+        </x-dash.card>
+        @endif
+
+        @if ($backup !== null)
+        <x-dash.card id="backup" :title="$titles['backup']" span="lg:col-span-3">
+            <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2.5 text-[13px]">
+                <dt class="np-muted">{{ __('Son yedek') }}</dt><dd class="text-right">@if ($backup['last']){{ $ago($backup['last']) }}@if ($backup['error']) <span class="np-badge np-badge-accent ml-1">{{ __('alınamadı') }}</span>@endif @else<span class="np-muted">{{ __('henüz yok') }}</span>@endif</dd>
+                <dt class="np-muted">{{ __('Saklanan') }}</dt><dd class="text-right">{{ __(':n yedek', ['n' => $backup['count']]) }}</dd>
+            </dl>
+            <p class="text-[12px] np-muted">{{ __('Sunucu yedeklerinden dosya, klasör ya da veritabanı geri yükleyebilir, arşivi indirebilirsin.') }}</p>
+            <a href="{{ route('u.backups') }}" wire:navigate class="np-btn mt-auto !py-1.5 text-[13px]">{{ __('Yedekler') }}</a>
+        </x-dash.card>
+        @endif
+
+        <x-dash.card id="apps" :title="$titles['apps']" span="lg:col-span-3">
+            @forelse (array_slice($apps, 0, 5) as $a)
+                <div class="flex items-center justify-between gap-2 text-[13px]">
+                    <div class="min-w-0"><div class="truncate font-semibold">{{ $a['title'] }}</div><div class="truncate font-mono text-[11.5px] np-muted">{{ preg_replace('#^https?://#', '', $a['url']) }}</div></div>
+                    @if ($a['update_to'])<span class="np-badge np-badge-warn flex-none">{{ $a['update_to'] }}</span>@else<span class="np-badge np-badge-ok flex-none font-mono">{{ $a['version'] ?: '—' }}</span>@endif
+                </div>
+            @empty
+                <p class="text-[13px] np-muted">{{ __('Kurulu hazır uygulama yok. WordPress gibi uygulamaları tek tıkla kurabilirsin.') }}</p>
+            @endforelse
+            <a href="{{ route('u.webapps') }}" wire:navigate class="np-btn mt-auto !py-1.5 text-[13px]">{{ __('Uygulamalar') }}</a>
+        </x-dash.card>
+
+        @if ($domains)
+        <x-dash.card id="sites" :title="$titles['sites']">
+            <x-slot:meta><a href="{{ route('u.domains') }}" wire:navigate class="text-[13px] underline np-muted">{{ __('Alan adlarını yönet') }}</a></x-slot:meta>
             <ul class="flex flex-col">
                 @foreach ($domains as $d)
                     @php $ssl = $d['ssl'] ?? null; $exp = $ssl && ! empty($ssl['not_after']) ? \Illuminate\Support\Carbon::parse($ssl['not_after']) : null; @endphp
@@ -164,11 +233,11 @@
                     </li>
                 @endforeach
             </ul>
-        </section>
-    @endif
+        </x-dash.card>
+        @endif
 
-    <section class="np-card np-panel np-rise flex flex-col gap-3 !p-6" aria-labelledby="qa-title">
-        <div class="flex flex-wrap items-center justify-between gap-2"><h2 id="qa-title" class="text-[15px] font-bold">{{ __('Hızlı erişim') }}</h2><a href="{{ route('u.menu') }}" wire:navigate class="text-[13px] underline np-muted">{{ __('Sırayı değiştir') }}</a></div>
+        <x-dash.card id="shortcuts" :title="$titles['shortcuts']">
+            <x-slot:meta><a href="{{ route('u.menu') }}" wire:navigate class="text-[13px] underline np-muted">{{ __('Sırayı değiştir') }}</a></x-slot:meta>
         <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
             @foreach ($shortcuts as $s)
                 <a href="{{ route($s['route']) }}" wire:navigate class="np-qa flex flex-col items-center gap-2 rounded-2xl border px-3 py-4 text-center text-[13px] font-semibold">
@@ -177,11 +246,9 @@
                 </a>
             @endforeach
         </div>
-    </section>
+        </x-dash.card>
 
-    <section class="grid gap-3 lg:grid-cols-2">
-        <div class="np-card np-panel flex flex-col gap-3 !p-6">
-            <h2 class="text-[15px] font-bold">{{ __('Dosya yükleme (SFTP)') }}</h2>
+        <x-dash.card id="sftp" :title="$titles['sftp']" span="lg:col-span-6">
             <dl class="grid grid-cols-[140px_1fr] gap-y-2 text-sm">
                 <dt class="np-muted">{{ __('Sunucu') }}</dt><dd class="font-mono">{{ request()->getHost() }}</dd>
                 <dt class="np-muted">{{ __('Port') }}</dt><dd class="font-mono">{{ $acc['sftp_port'] ?? 22 }}</dd>
@@ -190,15 +257,29 @@
                 <dt class="np-muted">{{ __('Site klasörü') }}</dt><dd class="font-mono">public_html</dd>
             </dl>
             <p class="text-[12px] np-muted">{{ __('FileZilla ya da WinSCP\'de protokol olarak SFTP seç. Yalnızca kendi klasörünü görürsün.') }}</p>
-        </div>
-        <div class="np-card np-panel flex flex-col gap-3 !p-6">
-            <h2 class="text-[15px] font-bold">{{ __('Veritabanı bağlantısı') }}</h2>
+        </x-dash.card>
+
+        <x-dash.card id="dbconn" :title="$titles['dbconn']" span="lg:col-span-6">
             <dl class="grid grid-cols-[140px_1fr] gap-y-2 text-sm">
                 <dt class="np-muted">{{ __('Siteden') }}</dt><dd class="font-mono">localhost : 3306</dd>
                 <dt class="np-muted">{{ __('Dışarıdan') }}</dt><dd><span class="font-mono">{{ ($acc['ip'] ?? '') ?: (($acc['main_ip'] ?? '') ?: request()->getHost()) }} : 3306</span> <span class="np-muted">— {{ __('yalnızca izin verdiğin IP\'lerden') }}</span></dd>
                 <dt class="np-muted">{{ __('Ad öneki') }}</dt><dd class="font-mono">{{ $me->username }}_</dd>
             </dl>
             <a href="{{ route('u.databases') }}#uzaktan-erisim" wire:navigate class="self-start text-[13px] underline np-muted">{{ __('Uzaktan erişim izinleri') }}</a>
+        </x-dash.card>
+    </div>
+
+    @if ($pendingMail)
+        <div class="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-start sm:pt-[18vh]" style="background:var(--scrim)" x-data x-on:keydown.escape.window="$wire.set('pendingMail', null)" wire:key="mq-modal">
+            <div role="dialog" aria-modal="true" aria-labelledby="mq-title" class="np-rise w-full max-w-[440px] rounded-3xl border p-7" style="background:var(--surface);border-color:var(--border);box-shadow:var(--shadow-modal)" x-trap.noscroll="true">
+                <div class="grid h-12 w-12 place-items-center rounded-[14px]" style="background:var(--accent-soft);color:var(--accent-text)"><x-icon name="trash" :size="22" /></div>
+                <h2 id="mq-title" class="mb-2 mt-4 text-xl font-bold">{{ __(':n ileti kuyruktan silinsin mi?', ['n' => count($pendingMail)]) }}</h2>
+                <p class="text-sm leading-relaxed np-muted">{{ __('Silinen ileti alıcıya ulaşmaz ve geri getirilemez; gerekirse yeniden göndermen gerekir.') }}</p>
+                <div class="mt-6 flex justify-end gap-2.5">
+                    <button type="button" wire:click="$set('pendingMail', null)" class="np-btn">{{ __('Vazgeç') }}</button>
+                    <button type="button" wire:click="confirmDeleteMail" wire:loading.attr="disabled" class="np-btn np-btn-primary">{{ __('Sil') }}</button>
+                </div>
+            </div>
         </div>
-    </section>
+    @endif
 </div>

@@ -32,6 +32,9 @@ class Dashboard extends Component
     public int $tick = 0;
     /** Süren arka plan işleri (karar #112): güncelleme, tarama, kurulum, yedekleme… */
     public array $jobs = [];
+    /** Genel bakışın ek verileri (dashboard.info) ve Bekçi durumu */
+    public array $extra = [];
+    public array $wd = [];
 
     public string $tab = 'web';
 
@@ -78,6 +81,8 @@ class Dashboard extends Component
                 $this->txHistory = array_slice([...$this->txHistory, $this->net['tx_mbps'] ?? 0], -20);
                 $this->mysql = $core->call('mysql.info');
                 $this->audit = $core->call('audit.recent', ['limit' => 6]);
+                $this->extra = rescue(fn () => $core->call('dashboard.info', timeout: 60), $this->extra, false);
+                $this->wd = rescue(fn () => $core->call('watchdog.status', timeout: 30), $this->wd, false);
                 Cache::put('np.power', $core->call('system.power.status'), now()->addMinutes(10));
                 $installed = collect($core->call('php.list')['versions'] ?? [])->pluck('version')->all();
                 $this->phpMissing = \App\Models\Account::query()->whereNotIn('php', $installed)->get()->countBy('php')->all();
@@ -124,11 +129,78 @@ class Dashboard extends Component
         }
     }
 
-    public function setTab(string $tab): void
+    // ---------------------------------------------------------------- kart düzeni ve erteleme
+
+    public const WIDGETS = ['health', 'quick', 'jobs', 'rings', 'services', 'orbit', 'server', 'system', 'updates', 'watchdog',
+        'security', 'maintenance', 'procs', 'disks', 'mysql', 'network', 'audit'];
+
+    /** kullanıcının kart düzeni: sıra, gizlenenler, küçültülenler */
+    public static function layoutFor(int $uid, array $ids): array
     {
-        if (isset(self::GROUPS[$tab])) {
-            $this->tab = $tab;
+        return self::layoutForKey("dash.layout.{$uid}", $ids);
+    }
+
+    public static function layoutForKey(string $key, array $ids): array
+    {
+        $l = \App\Models\Setting::get($key) ?: [];
+        $clean = fn ($a) => array_values(array_unique(array_filter((array) $a, fn ($x) => is_string($x) && in_array($x, $ids, true))));
+
+        return ['order' => $clean($l['order'] ?? []), 'hidden' => $clean($l['hidden'] ?? []), 'collapsed' => $clean($l['collapsed'] ?? [])];
+    }
+
+    public function saveLayout(array $l): void
+    {
+        $ids = self::WIDGETS;
+        $clean = fn ($a) => array_values(array_unique(array_filter((array) $a, fn ($x) => is_string($x) && in_array($x, $ids, true))));
+        \App\Models\Setting::put('dash.layout.'.auth()->id(), ['order' => $clean($l['order'] ?? []), 'hidden' => $clean($l['hidden'] ?? []), 'collapsed' => $clean($l['collapsed'] ?? [])]);
+    }
+
+    /** dikkat listesindeki bir maddeyi 24 saat ya da 7 gün gizler */
+    public function snooze(string $id, int $hours): void
+    {
+        if (! in_array($hours, [24, 168], true) || ! preg_match('/^[a-z0-9:._\/-]{1,80}$/', $id)) {
+            return;
         }
+        $key = 'dash.snooze.'.auth()->id();
+        $all = array_filter((array) (\App\Models\Setting::get($key) ?: []), fn ($t) => $t > time());
+        $all[$id] = time() + $hours * 3600;
+        \App\Models\Setting::put($key, $all);
+        $this->toast('ok', $hours === 24 ? __('24 saat gizlendi.') : __('7 gün gizlendi.'));
+    }
+
+    public function watchdogToggle(NoneCore $core): void
+    {
+        try {
+            $this->wd = $core->call('watchdog.set', ['enabled' => empty($this->wd['enabled'])]);
+            $this->toast('ok', ! empty($this->wd['enabled']) ? __('Bekçi açıldı.') : __('Bekçi duraklatıldı; çöken servisler kendiliğinden yeniden başlatılmayacak.'));
+        } catch (NoneCoreException $e) {
+            $this->toast('error', $e->getMessage());
+        }
+    }
+
+    /** yerel yedeğin özeti: açık mı, son iş (1 dk önbellek) */
+    public static function backupSummary(): array
+    {
+        return Cache::remember('np.dash.backup', 60, fn () => rescue(function () {
+            $b = app(NoneCore::class)->call('backup.status', timeout: 30);
+            $last = collect($b['jobs'] ?? [])->filter(fn ($j) => ($j['kind'] ?? '') === 'backup' && ! empty($j['finished']) && empty($j['account']))->sortByDesc('finished')->first();
+
+            return ['local' => (bool) ($b['settings']['local'] ?? false), 'time' => $b['settings']['time'] ?? null,
+                'last' => $last ? ['at' => $last['finished'], 'state' => $last['state'] ?? ''] : null, 'running' => ! empty($b['running'])];
+        }, [], false));
+    }
+
+    /** AutoSSL ve NonePanel sürüm durumu (10 dk önbellek) */
+    public static function maintSummary(): array
+    {
+        return Cache::remember('np.dash.maint', 600, fn () => [
+            'auto_ssl' => rescue(fn () => (bool) (app(NoneCore::class)->call('ssl.config', timeout: 20)['auto_ssl'] ?? true), null, false),
+            'np' => rescue(function () {
+                $np = app(NoneCore::class)->call('panel.update.status', timeout: 30);
+
+                return ['current' => $np['current'] ?? null, 'available' => ! empty($np['available']), 'latest' => $np['latest']['version'] ?? null];
+            }, [], false),
+        ]);
     }
 
     // ---------------------------------------------------------------- servis eylemleri
@@ -281,7 +353,10 @@ class Dashboard extends Component
             'count' => $installed->where('group', $id)->count(),
             'issue' => $installed->where('group', $id)->contains($problem),
         ])->values();
-        $tabServices = $installed->where('group', $this->tab)->values();
+        $gOrder = array_flip(array_keys(self::GROUPS));
+        $allServices = $installed->sortBy(fn ($s) => [$problem($s) ? 0 : 1, $gOrder[$s['group']] ?? 99, $s['title']])->values();
+
+        [$attention, $score] = $this->attention($u, $installed->filter($problem)->values()->all());
 
         $virt = ['microsoft' => 'Hyper-V', 'kvm' => 'KVM', 'vmware' => 'VMware', 'oracle' => 'VirtualBox', 'xen' => 'Xen', 'none' => __('fiziksel sunucu')];
         $cores = max(1, $i['resources']['cpu_cores'] ?? 1);
@@ -290,7 +365,12 @@ class Dashboard extends Component
         return view('livewire.dashboard', [
             'rings' => $rings,
             'groups' => $groups,
-            'tabServices' => $tabServices,
+            'allServices' => $allServices,
+            'attention' => $attention,
+            'score' => $score,
+            'layout' => self::layoutFor((int) auth()->id(), self::WIDGETS),
+            'backup' => self::backupSummary(),
+            'maint' => self::maintSummary(),
             'running' => $installed->where('state', 'active')->count(),
             'stopped' => $installed->where('state', '!=', 'active')->count(),
             'problems' => $installed->filter($problem)->count(),
@@ -319,6 +399,77 @@ class Dashboard extends Component
                 ])->values()->all(),
             ],
         ]);
+    }
+
+    /**
+     * Dikkat gerektirenler ve sağlık puanı. Her madde: id (erteleme anahtarı), seviye (critical|warning|info),
+     * başlık, açıklama ve bir bağlantı ya da eylem. Ertelenenler listede görünmez ve puana sayılmaz.
+     */
+    private function attention(array $u, array $problemServices): array
+    {
+        $items = [];
+        $add = function (string $id, string $level, string $title, string $body, array $act = []) use (&$items) {
+            $items[] = ['id' => $id, 'level' => $level, 'title' => $title, 'body' => $body] + $act;
+        };
+        foreach ($problemServices as $sv) {
+            $add('svc:'.$sv['unit'], 'critical', __(':s çalışmıyor', ['s' => __($sv['title'])]),
+                in_array($sv['unit'], $this->wd['gave_up'] ?? [], true) ? __('Bekçi bir saatte 3 kez yeniden başlatmayı denedi, olmadı. Günlüklere bak.') : __('Servis durumu: :st.', ['st' => $sv['state']]),
+                ['start' => $sv['unit'], 'link' => route('server.logs', ['birim' => $sv['unit'].'.service']), 'linkText' => __('Günlükler')]);
+        }
+        foreach ($this->phpMissing as $pv => $cnt) {
+            $add('php:'.$pv, 'critical', __('PHP :v sunucuda yok, ama :n hesap kullanıyor', ['v' => $pv, 'n' => $cnt]), __('Bu sitelerde PHP çalışmıyor. Yeniden kur ya da hesapları başka sürüme taşı.'), ['link' => route('php.versions'), 'linkText' => __('PHP sürümleri')]);
+        }
+        foreach ($this->extra['disks'] ?? [] as $d) {
+            if (($d['percent'] ?? 0) >= 85 && $d['mount'] !== '/boot/efi') {
+                $add('disk:'.$d['mount'], $d['percent'] >= 95 ? 'critical' : 'warning', __(':m diski %:p dolu', ['m' => $d['mount'], 'p' => round($d['percent'])]), __(':f GB boş yer kaldı. Dolarsa veritabanı ve siteler durabilir.', ['f' => self::n($d['free_gb'])]));
+            }
+        }
+        $rc = \App\Models\Setting::get('reconcile.last');
+        if ($rc && ($rc['total'] ?? 0) > 0) {
+            $add('reconcile', $rc['critical'] ? 'critical' : 'warning', __('Sunucuda kayıtlarla uyuşmayan :n durum var', ['n' => $rc['total']]), __('Panel dışında değiştirilmiş dosya, izin ya da servis.'), ['link' => route('server.reconcile'), 'linkText' => __('Ayrıntı ve onar')]);
+        }
+        $hd = self::hostDns();
+        if ($hd && empty($hd['ok']) && empty($hd['reserved'])) {
+            $add('hostdns', 'warning', __('Sunucu adı :h DNS\'te bu sunucuyu göstermiyor', ['h' => $hd['hostname']]),
+                ! empty($hd['fixable']) ? __(':z bölgesi bu sunucuda; kaydı tek tıkla ekleyebilirsin (:h → :ip).', ['z' => $hd['zone'], 'h' => $hd['hostname'], 'ip' => $hd['ip']])
+                : (! empty($hd['zone']) ? __('Kayıt bu sunucudaki :z bölgesinde var; alan adının ad sunucuları bu sunucuyu göstermiyor olabilir ya da değişikliğin yayılması bekleniyor.', ['z' => $hd['zone']])
+                : __('Alan adının DNS\'i nerede yönetiliyorsa orada A kaydı aç: :h → :ip', ['h' => $hd['hostname'], 'ip' => $hd['ip']])),
+                ['hostdns' => true, 'fixable' => ! empty($hd['fixable'])]);
+        }
+        $bk = self::backupSummary();
+        if (in_array($bk['last']['state'] ?? 'ok', ['failed', 'partial'], true)) {
+            $failed = $bk['last']['state'] === 'failed';
+            $add('backup:'.substr((string) $bk['last']['at'], 0, 16), $failed ? 'critical' : 'warning', $failed ? __('Son yedek başarısız oldu') : __('Son yedek uyarılarla bitti'), __('Yedekleme sayfasında işin günlüğüne bak.'), ['link' => route('backup.index'), 'linkText' => __('Yedekleme')]);
+        } elseif (! empty($bk['local']) && ! empty($bk['last']) && \Illuminate\Support\Carbon::parse($bk['last']['at'])->lt(now()->subHours(48))) {
+            $add('backup:old', 'warning', __('Son yedek 2 günden eski'), __('Zamanlanmış yedek çalışmıyor olabilir.'), ['link' => route('backup.index'), 'linkText' => __('Yedekleme')]);
+        }
+        if (($this->updates['security'] ?? 0) > 0) {
+            $add('secupd', 'warning', __(':n güvenlik güncellemesi bekliyor', ['n' => $this->updates['security']]), __('Kurulumu birkaç dakika sürer; siteler çalışmaya devam eder.'), ['update' => true]);
+        }
+        if (! empty($this->updates['reboot_needed'])) {
+            $add('reboot', 'info', __('Güncellemeler için yeniden başlatma gerekiyor'), __('Uygun bir saatte sunucuyu yeniden başlat.'), ['link' => route('server.power'), 'linkText' => __('Güç')]);
+        }
+        $mt = self::maintSummary();
+        if (! empty($mt['np']['available'])) {
+            $add('npupd:'.($mt['np']['latest'] ?? ''), 'info', __('NonePanel :v çıktı', ['v' => $mt['np']['latest']]), __('Tek tıkla kurulur; sorun çıkarsa kendiliğinden geri döner.'), ['link' => route('updates.index'), 'linkText' => __('Güncellemeler')]);
+        }
+        if (($this->extra['mail_queue'] ?? 0) >= 20) {
+            $add('mailq', 'warning', __('Posta kuyruğunda :n ileti bekliyor', ['n' => $this->extra['mail_queue']]), __('Giden postalar teslim edilemiyor olabilir.'), ['link' => route('mail.index'), 'linkText' => __('E-posta')]);
+        }
+        if (($u['cpu_percent'] ?? 0) >= 90) {
+            $add('cpu', 'warning', __('İşlemci %:p yüklü', ['p' => round($u['cpu_percent'])]), __('En çok kaynak kullanan süreçler kartına bak.'));
+        }
+        if (($u['mem_total_mb'] ?? 0) && 100 * $u['mem_used_mb'] / $u['mem_total_mb'] >= 90) {
+            $add('ram', 'warning', __('Bellek %:p dolu', ['p' => round(100 * $u['mem_used_mb'] / $u['mem_total_mb'])]), __('Sunucu yavaşlayabilir ya da süreçler kapatılabilir.'));
+        }
+
+        $sn = array_filter((array) (\App\Models\Setting::get('dash.snooze.'.auth()->id()) ?: []), fn ($t) => $t > time());
+        $items = array_values(array_filter($items, fn ($i) => ! isset($sn[$i['id']])));
+        $rank = ['critical' => 0, 'warning' => 1, 'info' => 2];
+        usort($items, fn ($a, $b) => $rank[$a['level']] <=> $rank[$b['level']]);
+        $score = 100 - array_sum(array_map(fn ($i) => ['critical' => 20, 'warning' => 8, 'info' => 2][$i['level']], $items));
+
+        return [$items, max(0, min(100, $score))];
     }
 
     /** DNS ayarlarındaki ad sunucuları (kaydedilmemişse NoneCore'un varsayılanı: ns1/ns2.<sunucunun alan adı>); 10 dk önbellek */

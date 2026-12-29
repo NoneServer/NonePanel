@@ -81,9 +81,7 @@ class Index extends Component
 
     public function mount(): void
     {
-        [$t, $id] = $this->owner();
-        // 90 günden eski sohbetler silinir
-        AiConversation::ownedBy($t, $id)->where('updated_at', '<', now()->subDays(90))->delete();
+        $this->pruneConversations();
         if ($this->cid && ! $this->conv()) {
             $this->cid = 0;
         }
@@ -103,9 +101,43 @@ class Index extends Component
         if (! $this->cid) {
             return null;
         }
+        return $this->findConversation($this->cid);
+    }
+
+    // ------------------------------------------------------------------ sohbet kaydı (müşteri sürecinde aracı üzerinden, karar #158)
+
+    protected function pruneConversations(): void
+    {
+        [$t, $id] = $this->owner();
+        // 90 günden eski sohbetler silinir
+        AiConversation::ownedBy($t, $id)->where('updated_at', '<', now()->subDays(90))->delete();
+    }
+
+    protected function findConversation(int $cid): ?AiConversation
+    {
         [$t, $id] = $this->owner();
 
-        return AiConversation::ownedBy($t, $id)->find($this->cid);
+        return AiConversation::ownedBy($t, $id)->find($cid);
+    }
+
+    protected function createConversation(): AiConversation
+    {
+        [$t, $id] = $this->owner();
+
+        return AiConversation::create(['owner_type' => $t, 'owner_id' => $id, 'messages' => []]);
+    }
+
+    protected function deleteConversation(int $cid): void
+    {
+        [$t, $id] = $this->owner();
+        AiConversation::ownedBy($t, $id)->whereKey($cid)->delete();
+    }
+
+    protected function listConversations()
+    {
+        [$t, $id] = $this->owner();
+
+        return AiConversation::ownedBy($t, $id)->orderByDesc('updated_at')->limit(50)->get(['id', 'title', 'updated_at']);
     }
 
     protected function engine(NoneCore $core): ?Assistant
@@ -172,8 +204,7 @@ class Index extends Component
             return;
         }
         if (! $c) {
-            [$t, $id] = $this->owner();
-            $c = AiConversation::create(['owner_type' => $t, 'owner_id' => $id, 'messages' => []]);
+            $c = $this->createConversation();
             $this->cid = $c->id;
         }
         $e->userMessage($c, $text);
@@ -236,8 +267,7 @@ class Index extends Component
 
     public function doDelete(): void
     {
-        [$t, $id] = $this->owner();
-        AiConversation::ownedBy($t, $id)->whereKey($this->target)->delete();
+        $this->deleteConversation((int) $this->target);
         if ($this->cid === $this->target) {
             $this->newChat();
         }
@@ -406,7 +436,6 @@ class Index extends Component
 
     protected function viewData(): array
     {
-        [$t, $id] = $this->owner();
         $s = $this->loadSettings();
 
         return [
@@ -414,7 +443,7 @@ class Index extends Component
             'configured' => (bool) $s,
             'current' => $s,
             'conv' => $this->conv(),
-            'list' => AiConversation::ownedBy($t, $id)->orderByDesc('updated_at')->limit(50)->get(['id', 'title', 'updated_at']),
+            'list' => $this->listConversations(),
             'tools' => Tools::all(),
             'suggestions' => $this->suggestions(),
             'providers' => Provider::LIST,

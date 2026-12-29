@@ -75,8 +75,7 @@ class Php extends Component
             return;
         }
         try {
-            $core->call('account.update', ['php' => $this->selected], timeout: 120);
-            $me->forceFill(['php' => $this->selected])->save();
+            $core->call('account.update', ['php' => $this->selected], timeout: 120); // panel kaydını aracı günceller (karar #158)
             $this->dispatch('toast', type: 'ok', message: __('PHP :v etkin. Site birkaç saniye içinde yeni sürümle çalışır.', ['v' => $this->selected]));
         } catch (NoneCoreException $e) {
             $this->addError('selected', $e->getMessage());

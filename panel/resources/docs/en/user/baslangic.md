@@ -43,14 +43,25 @@ If your account is suspended, your site shows a "suspended" page and SFTP login 
 
 ## Home page
 
-The **Overview** page shows:
+The **Overview** page is made of cards. All of them show only your own account.
 
+- **Needs attention:** everything you should look at, most important first: sites with no SSL, an expired certificate or one expiring within 14 days, disk or file count above 85%, emails that could not be delivered, your account missing from the last backup or a backup older than 3 days, and updates for your installed apps. Use an item's clock icon to hide it for **24 hours** or **7 days**.
 - **Usage:** disk, file count, databases, mailboxes and addon domains, each with your package limit and a bar. The bar turns yellow at 75% and red at 90%.
 - **Last 30 days:** visitors, page views, bandwidth and a daily visitors chart. Details are in [Visitor statistics](istatistikler).
 - **Resources:** memory used and running processes, CPU limit, PHP version.
-- **Your sites:** all your domains and their SSL expiry dates. Sites with no SSL or with a certificate expiring within 14 days appear as a warning at the top.
+- **Outgoing mail** (if your package includes email): messages sent from your domains that have not reached the recipient yet; who they were for, when they were sent and the reason the recipient's server gave. **Retry** tries to send the message again right away; **Delete** removes it from the queue (asks for confirmation, cannot be undone). The server keeps retrying these messages on its own for a few days. You only see messages whose sender address is on your own domains.
+- **Backups:** when the last server backup ran and how many backups are kept ([Backups](yedekler)).
+- **Apps:** your installed apps and their versions; those with an update show in yellow.
+- **Your sites:** all your domains and their SSL expiry dates.
 - **Quick access:** every page in your package, in your menu order.
 - SFTP and database connection details.
+
+### Arranging the cards
+
+- Move a card by dragging the dotted handle left of its title onto another card, or use **Move earlier / Move later** in its **⋯** menu.
+- The arrow in the title collapses the card to its title; click again to expand.
+- **⋯ → Hide card** removes the card; bring it back with **Show** under the **Cards** button at the top right. **Restore default layout** resets everything.
+- Your layout is saved to your account, so it looks the same on any device.
 
 ## Menu order
 

@@ -12,7 +12,7 @@ Panele kimlerin, hangi cihazlardan girdiği. Tanımadığın bir oturumu kapat v
 Sekmeler:
 
 - **Yönetici oturumları:** tüm yöneticilerin açık oturumları (tarayıcı, IP, son etkinlik). Senin oturumun **bu oturum** olarak işaretlidir. **Kapat** tek oturumu, **Diğer oturumlarımı kapat** senin diğer oturumlarını kapatır ("beni hatırla" ile hatırlanan cihazlar da yeniden giriş ister).
-- **Müşteri oturumları:** müşterilerin açık oturumları. **yönetici görüntülemesi** etiketi, bir yöneticinin "Müşteri paneline gir" ile açtığı oturumdur. **Tüm müşteri oturumlarını kapat** hepsini kapatır. **Müşteriye yeni cihazdan girişi e-postayla bildir** seçeneği (hesapta e-posta varsa).
+- **Müşteri oturumları:** müşterilerin açık oturumları. **yönetici görüntülemesi** etiketi, bir yöneticinin "Müşteri paneline gir" ile açtığı oturumdur. **Tüm müşteri oturumlarını kapat** hepsini kapatır. Bir hesabı askıya aldığında o hesabın açık oturumları kendiliğinden kapanır; müşteri parolasını değiştirince diğer oturumları kapanır. **Müşteriye yeni cihazdan girişi e-postayla bildir** seçeneği (hesapta e-posta varsa).
 - **Giriş geçmişi:** zaman, panel (yönetici/müşteri), kim, IP, cihaz, sonuç (**Başarılı**, **Hatalı parola**, **Hatalı doğrulama kodu**) ve **yeni cihaz** etiketi. **Sonuç** ve **Yeni cihazdan** filtreleri. Kayıtlar 90 gün saklanır. Hatalı denemeler ayrıca [Otomatik engelleme](otomatik-engelleme)'ye sayılır.
 
 ## Parola politikası

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Panel;
 use Illuminate\Support\Facades\Auth;
 use RuntimeException;
 
@@ -101,6 +102,9 @@ class CustomerCore extends NoneCore
         // ziyaretçi istatistikleri (karar #128): yalnızca kendi siteleri (NoneCore hesap kaydında denetler)
         'stats.site' => ['username', ['host', 'days']],
         'mail.list' => ['username', ['usage']],
+        // gönderilemeyen postalar (0.1.4): yalnızca gönderen adresi kendi alan adlarından olan kuyruk iletileri
+        'mail.queue.account' => ['username', []],
+        'mail.queue.account.action' => ['username', ['action', 'ids']],
         'mail.box.create' => ['username', ['domain', 'local', 'password', 'quota_mb']],
         'mail.box.update' => ['username', ['address', 'password', 'quota_mb', 'disabled', 'forward', 'keep_copy', 'auto_reply', 'allow', 'block', 'spam_action']],
         'mail.domain.set' => ['username', ['domain', 'catch_all']],
@@ -179,6 +183,7 @@ class CustomerCore extends NoneCore
         'term.open' => 'terminal',
         'domain.apache.fix' => 'apache_compat', 'domain.apache.template' => 'apache_compat',
         'app.save' => 'python', 'app.install' => 'python',
+        'mail.queue.account' => 'mail', 'mail.queue.account.action' => 'mail',
         'webapp.install' => 'webapps', 'webapp.update' => 'webapps', // listelemek ve kaldırmak her zaman serbest
         'git.save' => 'git', 'git.deploy' => 'git', 'git.key' => 'git', 'git.hook.rotate' => 'git', // git.remove her zaman serbest
         'pg.db.create' => 'postgresql', 'pg.user.create' => 'postgresql', 'pg.user.password' => 'postgresql', // silmek ve yetki kaldırmak serbest
@@ -242,6 +247,10 @@ class CustomerCore extends NoneCore
                 throw new NoneCoreException('invalid_params', __('Geçersiz süre.'));
             }
         }
+        // müşteri süreci ayrı ara klasör kullanır (karar #158): NoneCore dosyayı oradan, müşteri sürecinin kullanıcısıyla okur/yazar
+        if (Panel::isBroker() && in_array($op, ['files.upload', 'files.download', 'backup.download'], true)) {
+            $params['cspool'] = true;
+        }
         if (in_array($scope, ['username', 'account', 'owner'], true)) {
             $params[$scope] = $this->username();
         } elseif ($scope === 'zone' && ! in_array(mb_strtolower((string) ($params['zone'] ?? '')), $this->ownZones(), true)) {
@@ -301,7 +310,9 @@ class CustomerCore extends NoneCore
     protected function actor(): string
     {
         $a = Auth::guard('customer')->user();
-        $by = session('np_impersonator') ? 'root#'.session('np_impersonator').' → ' : '';
+        // aracıda oturum yok: yönetici girişi bilgisi belirteçten (karar #158)
+        $imp = app()->bound('np.ctoken') ? app('np.ctoken')->impersonator_id : session('np_impersonator');
+        $by = $imp ? 'root#'.$imp.' → ' : '';
 
         return $by.'customer:'.($a?->username ?? '?').' · '.request()->ip(); // dilden bağımsız kaydedilir; audit sayfası çevirir
     }

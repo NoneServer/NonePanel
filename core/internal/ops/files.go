@@ -30,11 +30,15 @@ import (
 )
 
 var (
-	fmBin       = "/usr/bin/nonecore"
-	spoolDir    = "/opt/nonepanel/panel/storage/app/np-spool"
-	panelUser   = "nonepanel"
-	maxDownload = int64(4 << 30)
-	reSpoolName = regexp.MustCompile(`^[a-f0-9]{32}$`)
+	fmBin     = "/usr/bin/nonecore"
+	spoolDir  = "/opt/nonepanel/panel/storage/app/np-spool"
+	panelUser = "nonepanel"
+	// müşteri paneli süreci (karar #158): ayrı kullanıcı, ayrı ara klasör. Klasör zinciri root'a ait; müşteri süreci
+	// yalnızca up/ (kendi) ve down/ (grup yazar) içine dosya koyabilir, klasörleri değiştiremez ya da bağlantıyla yönlendiremez.
+	cspoolDir         = "/var/lib/nonepanel/cspool"
+	customerPanelUser = "nonepanel-c"
+	maxDownload       = int64(4 << 30)
+	reSpoolName       = regexp.MustCompile(`^[a-f0-9]{32}$`)
 )
 
 func init() {
@@ -66,6 +70,66 @@ type filesParams struct {
 	Format    string   `json:"format"`
 	Spool     string   `json:"spool"`
 	Name      string   `json:"name"`
+	CSpool    bool     `json:"cspool"` // müşteri paneli süreci (aracı ekler)
+}
+
+// spoolTarget yükleme/indirme ara klasörü ve sahibi
+type spoolTarget struct {
+	dir      string
+	uid, gid int
+	customer bool
+}
+
+func spoolFor(customer bool) (spoolTarget, *Error) {
+	if !customer {
+		uid, gid, e := panelUID()
+		return spoolTarget{dir: spoolDir, uid: uid, gid: gid}, e
+	}
+	u, err := user.Lookup(customerPanelUser)
+	if err != nil {
+		return spoolTarget{}, Errf("failed", "müşteri paneli kullanıcısı bulunamadı")
+	}
+	uid, _ := strconv.Atoi(u.Uid)
+	gid, _ := strconv.Atoi(u.Gid)
+	if e := ensureCSpool(uid, gid); e != nil {
+		return spoolTarget{}, e
+	}
+	return spoolTarget{dir: cspoolDir, uid: uid, gid: gid, customer: true}, nil
+}
+
+// ensureCSpool /var/lib/nonepanel/cspool (root:root 0755), up (müşteri 0700), down (root:müşteri 0770).
+// Bağlantı (symlink) ya da beklenmeyen sahip varsa reddedilir; NoneCore asla bir bağlantıyı izleyerek chown/yazma yapmaz.
+func ensureCSpool(uid, gid int) *Error {
+	dirOK := func(p string, wantUID, wantGID int) bool {
+		fi, err := os.Lstat(p)
+		if err != nil || !fi.IsDir() || fi.Mode()&os.ModeSymlink != 0 {
+			return false
+		}
+		st, ok := fi.Sys().(*syscall.Stat_t)
+		return ok && int(st.Uid) == wantUID && (wantGID < 0 || int(st.Gid) == wantGID)
+	}
+	mk := func(p string, mode os.FileMode, u, g int) *Error {
+		if _, err := os.Lstat(p); os.IsNotExist(err) {
+			if err := os.Mkdir(p, mode); err != nil {
+				return Errf("failed", "%v", err)
+			}
+			if err := os.Lchown(p, u, g); err != nil {
+				return Errf("failed", "%v", err)
+			}
+			_ = os.Chmod(p, mode)
+		}
+		if !dirOK(p, u, g) {
+			return Errf("forbidden", "ara klasör güvenli değil: %s", p)
+		}
+		return nil
+	}
+	if e := mk(cspoolDir, 0o755, 0, 0); e != nil {
+		return e
+	}
+	if e := mk(filepath.Join(cspoolDir, "up"), 0o700, uid, gid); e != nil {
+		return e
+	}
+	return mk(filepath.Join(cspoolDir, "down"), 0o770, 0, gid)
 }
 
 func (p *filesParams) account() (AccountState, *Error) {
@@ -258,11 +322,12 @@ func filesUpload(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	if !fm.ValidName(p.Name) {
 		return nil, Errf("invalid_params", "geçersiz ad: %s", p.Name)
 	}
-	puid, _, e := panelUID()
+	sp0, e := spoolFor(p.CSpool)
 	if e != nil {
 		return nil, e
 	}
-	sp := filepath.Join(spoolDir, "up", p.Spool)
+	puid := sp0.uid
+	sp := filepath.Join(sp0.dir, "up", p.Spool)
 	defer os.Remove(sp)
 	f, err := os.OpenFile(sp, os.O_RDONLY|syscall.O_NOFOLLOW, 0)
 	if err != nil {
@@ -310,20 +375,23 @@ func filesDownload(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	if e != nil {
 		return nil, e
 	}
-	puid, pgid, e := panelUID()
+	sp0, e := spoolFor(p.CSpool)
 	if e != nil {
 		return nil, e
 	}
+	puid, pgid := sp0.uid, sp0.gid
 	rel, _ := fm.Clean(p.Path)
 	if rel == "" {
 		return nil, Errf("invalid_params", "dosya değil: %s", "/")
 	}
-	down := filepath.Join(spoolDir, "down")
-	if err := os.MkdirAll(down, 0o700); err != nil {
-		return nil, Errf("failed", "%v", err)
+	down := filepath.Join(sp0.dir, "down")
+	if !sp0.customer {
+		if err := os.MkdirAll(down, 0o700); err != nil {
+			return nil, Errf("failed", "%v", err)
+		}
+		_ = os.Chown(spoolDir, puid, pgid)
+		_ = os.Chown(down, puid, pgid)
 	}
-	_ = os.Chown(spoolDir, puid, pgid)
-	_ = os.Chown(down, puid, pgid)
 	// eski (alınmamış) indirmeler
 	if ents, err := os.ReadDir(down); err == nil {
 		for _, d := range ents {
@@ -352,6 +420,6 @@ func filesDownload(rctx context.Context, raw json.RawMessage) (any, *Error) {
 		_ = os.Remove(dst)
 		return nil, fe
 	}
-	_ = os.Chown(dst, puid, pgid)
+	_ = os.Lchown(dst, puid, pgid)
 	return map[string]any{"token": token, "name": path.Base(rel), "size": cw.n}, nil
 }

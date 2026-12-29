@@ -57,6 +57,10 @@ class Brand
     {
         $f = self::get('logo');
 
+        if (Panel::isCustomerPool()) { // logo yönetici depolamasında; müşteri portunda ön kapı sunar (karar #158)
+            return $f && preg_match('/^logo-[a-f0-9]{16}\.(png|jpg|webp)$/', $f) ? $f : null;
+        }
+
         return $f && preg_match('/^logo-[a-f0-9]{16}\.(png|jpg|webp)$/', $f) && is_file(storage_path('app/brand/'.$f)) ? storage_path('app/brand/'.$f) : null;
     }
 

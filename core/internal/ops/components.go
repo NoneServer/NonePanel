@@ -32,6 +32,8 @@ type compDef struct {
 	Builtin   bool     // panelin parçası, kaldırılamaz
 	Note      string
 	Rebuild   func() bool                     // kuruluyken yeniden kurulum (güncelleme/derleme) gerekiyor mu
+	Installed func() bool                     // Check yerine: kurulu mu (aynı dosyayı veren iki seçenek için)
+	Conflicts string                          // birlikte kurulamayan bileşen (önce o kaldırılmalı)
 	post      func(ctx context.Context) error // kurulumdan sonra (birimin içinde)
 	preRemove func(ctx context.Context) error
 }
@@ -64,6 +66,13 @@ var components = []compDef{
 		Note: "Kaldırılınca veriler /var/lib/pgsql altında kalır."},
 	{Key: "imagemagick", Title: "ImageMagick", Group: "tool", Packages: []string{"ImageMagick"}, Check: "/usr/bin/magick",
 		Desc: "Komut satırından resim işleme (convert / magick). PHP eklentisi (imagick) için PHP → Eklentiler."},
+	{Key: "ffmpeg", Title: "FFmpeg (sınırlı, EPEL)", Group: "tool", Packages: []string{"ffmpeg-free"}, Check: "/usr/bin/ffmpeg", Installed: rpmInstalled("ffmpeg-free"), Conflicts: "ffmpeg-full",
+		Desc: "Video ve ses dönüştürme, küçük resim ve önizleme çıkarma (ffmpeg, ffprobe). Medya eklentileri ve uygulamalar kullanır; terminal ve zamanlanmış görevlerde de çalışır.",
+		Note: "Resmi EPEL deposundaki ffmpeg-free kurulur. Patent nedeniyle H.264 ve H.265 videoları okuyamaz ve üretemez (sıradan MP4 videoların çoğu); VP9, AV1, Opus, MP3 çalışır. Her biçim gerekiyorsa tam sürümü kur."},
+	{Key: "ffmpeg-full", Title: "FFmpeg (tam, RPM Fusion)", Group: "tool", Check: "/usr/bin/ffmpeg", Installed: rpmInstalled("ffmpeg"), Conflicts: "ffmpeg",
+		Desc: "FFmpeg'in tüm biçimleri destekleyen sürümü: H.264, H.265, AAC ve diğerleri dahil. Video küçük resmi, dönüştürme ve önizleme için.",
+		Note: "Kurulurken RPM Fusion \"free\" deposu (üçüncü taraf, yaygın kullanılan, paketleri GPG imzalı) sunucuya eklenir; sınırlı sürüm kuruluysa onunla değiştirilir. Kaldırınca depo da kaldırılır. Bazı biçimler ülkene göre patent lisansı gerektirebilir.",
+		post: ffmpegFullInstall, preRemove: ffmpegFullRemove},
 	{Key: "wpcli", Title: "WP-CLI", Group: "tool", Check: "/usr/local/bin/wp",
 		Desc: "WordPress'i komut satırından yönetme (eklenti, güncelleme, yedek). Terminal ve zamanlanmış görevlerde kullanılabilir.",
 		post: wpcliInstall, preRemove: wpcliRemove},
@@ -100,6 +109,9 @@ func init() {
 }
 
 func compInstalled(c compDef) bool {
+	if c.Installed != nil {
+		return c.Installed()
+	}
 	if c.Check == "" {
 		return false
 	}
@@ -166,6 +178,11 @@ func componentAction(op string) func(context.Context, json.RawMessage) (any, *Er
 		}
 		if op == "install" && compInstalled(c) && (c.Rebuild == nil || !c.Rebuild()) {
 			return nil, Errf("conflict", "zaten kurulu")
+		}
+		if op == "install" && c.Conflicts != "" {
+			if o, ok := findComponent(c.Conflicts); ok && compInstalled(o) && c.Key != "ffmpeg-full" { // tam sürüm sınırlıyı kendisi değiştirir
+				return nil, Errf("conflict", "önce %s bileşenini kaldır", T(ctx, o.Title))
+			}
 		}
 		if op == "remove" && !compInstalled(c) {
 			return nil, Errf("conflict", "kurulu değil")
@@ -248,6 +265,42 @@ func ComponentSetup(args []string) int {
 }
 
 // ------------------------------------------------------------------ bileşene özel ayarlar
+
+func rpmInstalled(pkg string) func() bool {
+	return func() bool { return exec.Command("/usr/bin/rpm", "-q", "--quiet", pkg).Run() == nil }
+}
+
+const rpmfusionFree = "https://mirrors.rpmfusion.org/free/el/rpmfusion-free-release-10.noarch.rpm"
+
+// ffmpegFullInstall RPM Fusion free deposunu ekler ve tam ffmpeg'i kurar (sınırlı sürüm varsa değiştirir).
+// Depo yapılandırma paketi HTTPS ile alınır; depodaki paketler onun getirdiği anahtarla GPG denetimiyle kurulur.
+func ffmpegFullInstall(ctx context.Context) error {
+	run := func(a ...string) error {
+		cmd := exec.CommandContext(ctx, "/usr/bin/dnf", a...)
+		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+		return cmd.Run()
+	}
+	if !rpmInstalled("rpmfusion-free-release")() {
+		if err := run("-y", "-q", "install", "--nogpgcheck", rpmfusionFree); err != nil {
+			return fmt.Errorf("RPM Fusion deposu eklenemedi: %w", err)
+		}
+	}
+	if rpmInstalled("ffmpeg-free")() {
+		return run("-y", "-q", "swap", "ffmpeg-free", "ffmpeg", "--allowerasing")
+	}
+	return run("-y", "-q", "install", "ffmpeg")
+}
+
+func ffmpegFullRemove(ctx context.Context) error {
+	for _, a := range [][]string{{"-y", "-q", "remove", "ffmpeg", "ffmpeg-libs"}, {"-y", "-q", "remove", "rpmfusion-free-release"}} {
+		cmd := exec.CommandContext(ctx, "/usr/bin/dnf", a...)
+		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+		if err := cmd.Run(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
 
 func clamavSetup(ctx context.Context) error {
 	// imzaları hemen indir; günlük güncelleme clamav-freshclam servisiyle

@@ -176,6 +176,7 @@ EnvironmentFile=-%[5]s
 ExecStart=/usr/bin/env %[6]s
 UMask=0027
 Slice=nonepanel-u-%[1]s.slice
+OOMScoreAdjust=300
 PrivateTmp=yes
 PrivateDevices=yes
 ProtectSystem=strict
@@ -723,7 +724,7 @@ func appInstall(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	args := []string{"--unit=" + unit, "--no-block", "--uid=" + s.Username, "--gid=" + s.Username,
 		"--property=Slice=nonepanel-u-" + s.Username + ".slice", "--property=WorkingDirectory=" + root,
 		"--property=PrivateTmp=yes", "--property=ProtectSystem=strict", "--property=ProtectHome=tmpfs",
-		"--property=BindPaths=" + home, "--property=ReadWritePaths=" + home, "--property=NoNewPrivileges=yes",
+		"--property=BindPaths=" + home, "--property=ReadWritePaths=" + home, "--property=NoNewPrivileges=yes", "--property=OOMScoreAdjust=300",
 		"--property=CapabilityBoundingSet=", "--property=RuntimeMaxSec=1800", "--property=UMask=0022",
 		"--setenv=HOME=" + root, "--setenv=PIP_NO_INPUT=1",
 		"--", "/bin/sh", "-c", appInstallScript, "sh", "/usr/bin/python" + a.Python, pkg, recreate}

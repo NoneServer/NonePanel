@@ -18,14 +18,38 @@ class PanelGate
     public function handle(Request $request, Closure $next): Response
     {
         $user = Panel::isUser();
+        $pool = Panel::isCustomerPool();
+        $front = Panel::isFront();
+        // müşteri süreci yalnızca müşteri portunda (nginx yanlış yönlendirse bile yönetici rotalarına girilmez)
+        if ($pool && ! $user) {
+            abort(404);
+        }
         if ($user) {
             config(['session.cookie' => 'np_user_session', 'session.table' => 'customer_sessions']); // #104: ayrı oturum tablosu
             auth()->shouldUse('customer');
-            // müşteri portunda NoneCore her zaman kapsamlı istemci (izin listesi + hesap zorla)
-            app()->singleton(\App\Services\NoneCore::class, fn () => new \App\Services\CustomerCore);
-            app()->singleton(\App\Services\CustomerCore::class, fn ($app) => $app->make(\App\Services\NoneCore::class));
+            if ($pool) {
+                // müşteri süreci (karar #158): NoneCore'a doğrudan erişim yok; her işlem aracıya, oturumdaki belirteçle
+                app()->singleton(\App\Services\NoneCore::class, fn () => new \App\Services\BrokerCore);
+                app()->singleton(\App\Services\CustomerCore::class, fn ($app) => $app->make(\App\Services\NoneCore::class));
+            } else {
+                // ön kapı: müşteri portunda NoneCore her zaman kapsamlı istemci (izin listesi + hesap zorla)
+                app()->singleton(\App\Services\NoneCore::class, fn () => new \App\Services\CustomerCore);
+                app()->singleton(\App\Services\CustomerCore::class, fn ($app) => $app->make(\App\Services\NoneCore::class));
+            }
         }
         $name = (string) $request->route()?->getName();
+        // ön kapı (karar #158): yönetici havuzu müşteri portunda yalnızca giriş, 2FA, yönetici girişi, etkinleştirme,
+        // dil, logo ve destek eki isteklerini işler; geri kalan her şey müşteri sürecinde
+        $isFrontRoute = in_array($name, Panel::FRONT_ROUTES, true);
+        if ($user && ! $pool && (! $front || ! $isFrontRoute)) {
+            abort(404);
+        }
+        if ($pool && $isFrontRoute) {
+            abort(404);
+        }
+        if ($front && ! $user) {
+            abort(404);
+        }
         // Livewire'ın kendi rotaları (livewire-<hash>/update, js, upload …)
         $livewire = str_starts_with((string) $request->route()?->uri(), 'livewire');
         if ($user && ! $livewire && ! str_starts_with($name, 'u.')) {

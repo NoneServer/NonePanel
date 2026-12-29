@@ -71,11 +71,13 @@ class Sessions extends Component
                 $n = DB::table('sessions')->where('user_id', auth()->id())->where('id', '!=', $mine)->delete();
                 $this->rotateRemember((int) auth()->id());
                 break;
+            // müşteri oturumları belirteçtir (karar #158): belirteç silinince müşteri süreci oturumu tanımaz
             case 'user':
-                $n = DB::table('customer_sessions')->where('id', $c['id'])->delete();
+                $n = DB::table('customer_tokens')->where('id', (int) $c['id'])->delete();
                 break;
             case 'user_all':
-                $n = DB::table('customer_sessions')->whereNotNull('user_id')->delete();
+                $n = DB::table('customer_tokens')->delete();
+                DB::table('customer_sessions')->whereNotNull('user_id')->delete();
                 break;
         }
         $this->dispatch('toast', type: 'ok', message: trans_choice(':n oturum kapatıldı.|:n oturum kapatıldı.', $n, ['n' => $n]));
@@ -100,11 +102,10 @@ class Sessions extends Component
         } elseif ($this->tab === 'musteri') {
             $accs = Account::pluck('domain', 'id');
             $names = Account::pluck('username', 'id');
-            $data['rows'] = DB::table('customer_sessions')->whereNotNull('user_id')->where('last_activity', '>=', $this->alive())
-                ->orderByDesc('last_activity')->limit(300)->get()
-                ->map(fn ($s) => ['id' => $s->id, 'who' => $names[$s->user_id] ?? '#'.$s->user_id, 'domain' => $accs[$s->user_id] ?? '', 'ip' => $s->ip_address,
-                    'device' => UserAgent::describe($s->user_agent), 'ua' => $s->user_agent, 'last' => $s->last_activity,
-                    'admin' => \App\Support\UserAgent::impersonated($s->payload)])->all();
+            $data['rows'] = \App\Services\CustomerTokens::active()->limit(300)->get()
+                ->map(fn ($s) => ['id' => (string) $s->id, 'who' => $names[$s->account_id] ?? '#'.$s->account_id, 'domain' => $accs[$s->account_id] ?? '', 'ip' => $s->ip,
+                    'device' => UserAgent::describe((string) $s->user_agent), 'ua' => $s->user_agent, 'last' => \Illuminate\Support\Carbon::parse($s->last_used_at)->getTimestamp(),
+                    'admin' => (bool) $s->impersonator_id])->all();
         } else {
             $q = DB::table('login_events')->orderByDesc('id')->limit(300);
             if (in_array($this->result, ['ok', 'failed', '2fa_failed'], true)) {

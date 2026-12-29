@@ -11,6 +11,28 @@ class Account extends Model implements AuthenticatableContract
 {
     use Authenticatable;
 
+    /** webhook olayları (0.1.4): panelden, API'den ya da komutlardan yapılan değişikliklerin hepsi */
+    protected static function booted(): void
+    {
+        static::created(fn (self $a) => \App\Services\Webhooks::dispatch('account.created', \App\Services\Webhooks::accountData($a)));
+        static::updated(function (self $a) {
+            if ($a->wasChanged('status')) {
+                $ev = $a->status === 'suspended' ? 'account.suspended' : ($a->getOriginal('status') === 'suspended' ? 'account.unsuspended' : null);
+                if ($ev) {
+                    \App\Services\Webhooks::dispatch($ev, \App\Services\Webhooks::accountData($a));
+                }
+                // askıya alınan hesabın açık müşteri paneli oturumları kapanır (karar #158)
+                if ($a->status === 'suspended') {
+                    \App\Services\CustomerTokens::revokeAccount($a->id);
+                }
+            }
+            if ($a->wasChanged('package_id')) {
+                \App\Services\Webhooks::dispatch('account.package_changed', \App\Services\Webhooks::accountData($a->load('package')) + ['previous_package_id' => $a->getOriginal('package_id')]);
+            }
+        });
+        static::deleted(fn (self $a) => \App\Services\Webhooks::dispatch('account.deleted', ['username' => $a->username, 'domain' => $a->domain]));
+    }
+
     // müşteri paneli girişi (karar #89): parola panelde bcrypt olarak; SFTP parolasıyla aynı tutulur
     public function getAuthPasswordName()
     {
@@ -34,10 +56,24 @@ class Account extends Model implements AuthenticatableContract
         return ['two_factor_confirmed_at' => 'datetime', 'starts_at' => 'date', 'expires_at' => 'date', 'expired_suspended' => 'boolean', 'grace_days' => 'integer', 'features' => 'array'];
     }
 
-    /** Müşteri 2FA açık mı (karar #95) */
+    /** Müşteri 2FA açık mı (karar #95). Müşteri sürecinde sır görünmez; onay zamanı yeterli (karar #158) */
     public function hasTwoFactor(): bool
     {
+        if (\App\Support\Panel::isCustomerPool()) {
+            return $this->two_factor_confirmed_at !== null;
+        }
+
         return $this->two_factor_secret !== null && $this->two_factor_confirmed_at !== null;
+    }
+
+    /** Müşteri sürecinde hesap kaydı salt okunurdur (karar #158): değişiklikler aracı işlemleriyle */
+    public function save(array $options = [])
+    {
+        if (\App\Support\Panel::isCustomerPool()) {
+            throw new \LogicException('Account müşteri sürecinde kaydedilemez');
+        }
+
+        return parent::save($options);
     }
 
     /** TOTP kodunu ya da kurtarma kodunu doğrular; kullanılan kurtarma kodu silinir, aynı TOTP kodu iki kez geçmez */

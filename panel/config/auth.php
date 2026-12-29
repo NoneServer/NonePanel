@@ -72,8 +72,9 @@ return [
             'model' => env('AUTH_MODEL', User::class),
         ],
 
+        // müşteri paneli sürecinde hesap kaydı veritabanından değil aracıdan gelir (karar #158)
         'accounts' => [
-            'driver' => 'eloquent',
+            'driver' => env('NP_ROLE') === 'customer' ? 'np-broker' : 'eloquent',
             'model' => App\Models\Account::class,
         ],
 

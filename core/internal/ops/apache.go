@@ -236,6 +236,7 @@ ExecStart=/usr/sbin/httpd -DFOREGROUND -f /etc/httpd/nonepanel/accounts/%i.conf
 ExecReload=/bin/kill -USR1 $MAINPID
 KillMode=mixed
 Slice=nonepanel-u-%i.slice
+OOMScoreAdjust=300
 RuntimeDirectory=nonepanel-httpd/%i
 RuntimeDirectoryMode=0700
 PrivateTmp=yes

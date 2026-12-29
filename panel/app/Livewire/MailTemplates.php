@@ -181,6 +181,8 @@ class MailTemplates extends Component
             'customer_ticket_reply' => ['alan_adi' => __('ornek.com'), 'talep_no' => '#00012', 'konu' => __('SSL sertifikası'), 'mesaj' => __('Sertifikanız yenilendi; sorun devam ederse yazın.')],
             'customer_welcome' => ['alan_adi' => __('ornek.com'), 'kullanici' => 'ornek', 'parola' => 'Xq7v-2mLp-9tRa', 'sftp_sunucu' => 'srv.ornek.net', 'sftp_port' => '22',
                 'panel_adresi' => 'https://srv.ornek.net:4644', 'paket' => __('Başlangıç')],
+            'customer_activation' => ['alan_adi' => __('ornek.com'), 'kullanici' => 'ornek', 'baglanti' => 'https://srv.ornek.net:4644/_np/parola/…', 'sure' => '48', 'sftp_sunucu' => 'srv.ornek.net', 'sftp_port' => '22',
+                'panel_adresi' => 'https://srv.ornek.net:4644', 'paket' => __('Başlangıç')],
             'test' => [],
         ][$this->key] ?? [];
         $layout = array_merge(T::LAYOUT, $this->layout);
@@ -188,7 +190,7 @@ class MailTemplates extends Component
             $layout['color'] = T::LAYOUT['color'];
         }
 
-        return T::render($this->key, $sample, in_array($this->key, ['admin_alert', 'customer_welcome', 'customer_ticket_reply', 'login_new_device'], true) ? route('dashboard') : null, [
+        return T::render($this->key, $sample, ($this->key === 'customer_activation' ? 'https://srv.ornek.net:4644/_np/parola/…' : (in_array($this->key, ['admin_alert', 'customer_welcome', 'customer_ticket_reply', 'login_new_device'], true) ? route('dashboard') : null)), [
             'subject' => (string) $this->tpl['subject'], 'body' => (string) $this->tpl['body'], 'button' => (string) ($this->tpl['button'] ?? ''),
         ], $layout);
     }

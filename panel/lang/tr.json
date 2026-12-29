@@ -5,7 +5,11 @@
     ":n işçi|:n işçi": ":n işçi|:n işçi",
     ":n kullanıcı|:n kullanıcı": ":n kullanıcı|:n kullanıcı",
     ":n oturum kapatıldı.|:n oturum kapatıldı.": ":n oturum kapatıldı.|:n oturum kapatıldı.",
+    "Alan adı ekle: name, kind (addon | sub), www, docroot": "Alan adı ekle: name, kind (addon | sub), www, docroot",
+    "Hesabın dönemi yok; expires_at ya da period (monthly | yearly) gönder.": "Hesabın dönemi yok; expires_at ya da period (monthly | yearly) gönder.",
+    "Hesap aç: domain, package (ad ya da kimlik), isteğe bağlı username, php, email, password, billing_cycle (none | monthly | yearly | custom), expires_at, notify (none | activation | password). notify=activation müşteriye parola yerine tek kullanımlık parola belirleme bağlantısı yollar (önerilen).": "Hesap aç: domain, package (ad ya da kimlik), isteğe bağlı username, php, email, password, billing_cycle (none | monthly | yearly | custom), expires_at, notify (none | activation | password). notify=activation müşteriye parola yerine tek kullanımlık parola belirleme bağlantısı yollar (önerilen).",
     "Hesap listesi (?status=active|suspended, ?domain=)": "Hesap listesi (?status=active|suspended, ?domain=)",
+    "Süreyi uzat: period (monthly | yearly) ya da expires_at. Süresi dolduğu için askıya alınmış hesap askıdan çıkar.": "Süreyi uzat: period (monthly | yearly) ya da expires_at. Süresi dolduğu için askıya alınmış hesap askıdan çıkar.",
     "The provided password does not match your current password.": "Mevcut parolan hatalı.",
     "The provided password was incorrect.": "Parola hatalı.",
     "The provided two factor authentication code was invalid.": "Doğrulama kodu geçersiz."

@@ -52,6 +52,7 @@ var allowed = map[string]bool{
 	"/usr/bin/chronyc":     true,
 	"/usr/bin/hostnamectl": true,
 	"/usr/bin/journalctl":  true,
+	"/usr/bin/ps":          true, // genel bakış ve sunucu araçları: süreç listesi (salt okunur)
 	"/usr/bin/crontab":     true,
 	"/usr/bin/gpasswd":     true,
 	"/usr/sbin/sshd":       true,

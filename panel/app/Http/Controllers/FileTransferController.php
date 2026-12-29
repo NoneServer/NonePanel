@@ -19,9 +19,15 @@ class FileTransferController
     public const CHUNK = 8 * 1024 * 1024;
     public const MAX_UPLOAD = 4 * 1024 * 1024 * 1024;
 
+    /** Ara klasör kökü: müşteri sürecinde NoneCore'un hazırladığı /var/lib/nonepanel/cspool (karar #158) */
+    public static function spoolRoot(): string
+    {
+        return rtrim((string) (config('nonepanel.spool') ?: storage_path('app/np-spool')), '/');
+    }
+
     private function spool(string $sub): string
     {
-        $d = storage_path('app/np-spool/'.$sub);
+        $d = self::spoolRoot().'/'.$sub;
         if (! is_dir($d)) {
             @mkdir($d, 0700, true);
         }
@@ -139,7 +145,7 @@ class FileTransferController
     /** Arka plan temizliği: yarım kalmış yüklemeler (zamanlanmış komuttan da çağrılabilir) */
     public static function sweep(): void
     {
-        foreach (glob(storage_path('app/np-spool/up/*')) ?: [] as $f) {
+        foreach (glob(self::spoolRoot().'/up/*') ?: [] as $f) {
             if (is_file($f) && filemtime($f) < time() - 6 * 3600) {
                 @unlink($f);
             }

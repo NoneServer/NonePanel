@@ -15,12 +15,45 @@ class Panel
     }
 
     /**
+     * Müşteri paneli ayrı süreçte (0.1.4, karar #158): nonepanel-c kullanıcısıyla, kendi .env'i, kendi APP_KEY'i ve
+     * yetkisi kısıtlı veritabanı kullanıcısıyla çalışır. NoneCore sertifikasına, panelin .env'ine ve yönetici
+     * tablolarına erişemez; her şeyi oturumdaki müşteri belirteciyle aracı (broker) üzerinden ister.
+     */
+    public static function isCustomerPool(): bool
+    {
+        return ($_SERVER['NP_ROLE'] ?? getenv('NP_ROLE') ?: '') === 'customer';
+    }
+
+    /**
+     * Ön kapı (karar #158): müşteri portundaki giriş, 2FA, yönetici girişi, etkinleştirme, dil ve logo/ek istekleri
+     * nginx'te doğrudan yönetici havuzuna gider (gerçek istemci IP'si, hız sınırı ve otomatik engelleme güvenilir kalır).
+     * Değer nginx'in fastcgi parametresidir; istemci başlığıyla gelemez. Müşteri havuzunda her zaman false.
+     */
+    public static function isFront(): bool
+    {
+        return ! self::isCustomerPool() && ($_SERVER['NP_FRONT'] ?? '') === '1';
+    }
+
+    /** Aracı (karar #158): 127.0.0.1:7445 → yönetici havuzu; yalnızca müşteri belirteciyle çalışan /_b/* işlemleri */
+    public static function isBroker(): bool
+    {
+        return ! self::isCustomerPool() && ($_SERVER['NP_BROKER'] ?? getenv('NP_BROKER') ?: '') === '1';
+    }
+
+    /** Ön kapının işlediği müşteri rotaları (müşteri havuzunda bunlar 404) */
+    public const FRONT_ROUTES = ['u.login', 'u.login.post', 'u.login.2fa', 'u.login.2fa.post', 'u.impersonate', 'u.activate',
+        'u.activate.post', 'u.brand.logo', 'u.support.file', 'u.locale.set'];
+
+    /**
      * E-postalardaki bağlantılar için panelin herkese açık kökü: panelin Let's Encrypt sertifikası varsa onun adı
      * (APP_URL kurulumda IP'dir ve tarayıcı uyarır), yoksa APP_URL. Bir saat önbellekte.
      */
     public static function publicRoot(): string
     {
         $app = rtrim((string) config('app.url'), '/');
+        if (self::isCustomerPool()) {
+            return \App\Services\Broker::meta()['public_root'] ?? $app;
+        }
 
         return \Illuminate\Support\Facades\Cache::remember('np.panel.public_root', 3600, function () use ($app) {
             $pc = rescue(fn () => app(\App\Services\NoneCore::class)->call('panel.cert.status', timeout: 10)['cert'] ?? [], [], false);
