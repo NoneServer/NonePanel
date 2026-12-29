@@ -1,6 +1,6 @@
 @props(['id', 'title', 'span' => 'lg:col-span-12'])
 {{-- Genel bakış kartı: sürükle-bırak (tutamaç), küçült/aç, menüden taşı ya da gizle. Düzen kullanıcıya kaydedilir (npDash). --}}
-<section data-w="{{ $id }}" wire:key="w-{{ $id }}" x-show="shown('{{ $id }}')" x-bind:style="pos('{{ $id }}')" x-bind:class="dragCls('{{ $id }}')"
+<section data-w="{{ $id }}" wire:key="w-{{ $id }}" x-show="shown('{{ $id }}')" x-bind:style="pos('{{ $id }}')" x-bind:class="wCls('{{ $id }}')"
     x-on:dragover="over($event, '{{ $id }}')" x-on:dragleave="leave('{{ $id }}')" x-on:drop="drop($event, '{{ $id }}')" aria-labelledby="w-{{ $id }}-t"
     {{ $attributes->merge(['class' => "np-card np-w col-span-12 flex min-w-0 flex-col gap-3.5 !p-5 hover:transform-none {$span}"]) }}>
     <header class="flex items-center gap-1.5">

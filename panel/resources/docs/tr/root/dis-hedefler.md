@@ -23,6 +23,15 @@ Yedekleri sunucudan çıkmadan önce şifreleyerek Google Drive ya da OneDrive h
 4. **Bağla ve oluştur**.
 5. **Şifre anahtarını kaydet** ekranı: yedekler bu anahtarla şifrelenir; Google ya da Microsoft bile içini göremez. Sunucu tamamen giderse yedeği açmanın **tek yolu** bu anahtardır; kaybolursa yedek açılamaz. **Kopyala** ya da **Dosya olarak indir**, parola yöneticine kaydet, "Anahtarı güvenli bir yere kaydettim" kutusunu işaretle → **Bitir**. Bu ekran bir daha gösterilmez.
 
+## Şifreli mi, şifresiz mi?
+
+Hedef eklerken **Yedekler nasıl saklansın?** sorusuna iki cevap verebilirsin:
+
+- **Şifreli (önerilen):** yedekler sunucudan çıkmadan şifrelenir; Google ya da Microsoft dahil kimse içini göremez. Her seferinde yalnızca değişen kısım gider. Açmak için şifre anahtarı gerekir: anahtar kaybolursa yedek açılamaz.
+- **Şifresiz:** her yedek `<klasör>/<hesap>/<tarih-saat>.tar.gz` adıyla tam bir arşiv olarak gider (`meta/`, `db/` ve `home/<hesap>/` içerir). NonePanel olmadan da indirip açabilirsin; anahtar derdi yoktur. Buna karşılık bulut hesabına erişen herkes (çalınan bir oturum ya da paylaşılan bir klasör dahil) dosyaları, veritabanlarını, e-postaları ve ayar dosyalarındaki parolaları okuyabilir. Seçerken riski onaylaman istenir; bulut hesabını iki aşamalı doğrulamayla koru. Her yedek tam arşiv olduğundan şifreli seçeneğe göre daha çok yer kaplar.
+
+Şifresiz hedefin kartında **şifresiz** etiketi görünür ve **Şifre anahtarı** düğmesi yoktur. Saklama kuralları (günlük, haftalık, aylık) iki seçenekte de aynı işler. Geri yüklemede şifresiz arşiv önce sunucuya indirilir, sonra açılır.
+
 ## Hedef kartı
 
 - **Zamanlama** (Her gün saat / Yalnızca elle), **Saklama** (günlük / haftalık / aylık), **Kapsam** (Tüm hesaplar, sunucu ayarları), **Son yedek**, buluttaki toplam boyut.

@@ -234,6 +234,19 @@ document.addEventListener('alpine:init', () => {
     }));
 
     // menüde açık grup: data-open
+    // Sekmeler (0.1.5): seçim tarayıcıda hatırlanır. data-key: saklama adı, data-first: varsayılan sekme
+    Alpine.data('npTabs', () => ({
+        t: '', k: 'np.tabs',
+        init() {
+            const d = this.$el.dataset;
+            this.t = d.first || '';
+            this.k = d.key || 'np.tabs';
+            try { const v = localStorage.getItem(this.k); if (v && this.$el.querySelector('[data-tab="' + v + '"]')) this.t = v; } catch (_) {}
+        },
+        sel(id) { this.t = id; try { localStorage.setItem(this.k, id); } catch (_) {} },
+        is(id) { return this.t === id; },
+        tabCls(id) { return this.t === id ? 'np-tab-on' : 'np-muted'; },
+    }));
     Alpine.data('npNav', () => ({ open: null, init() { this.open = this.$el.dataset.open || null; } }));
 
     // komut paleti (Ctrl K)
@@ -364,6 +377,8 @@ document.addEventListener('alpine:init', () => {
         open(id) { return !this.collapsed.includes(id); },
         foldCls(id) { return this.collapsed.includes(id) ? '-rotate-90' : ''; },
         dragCls(id) { return this.drag === id ? 'np-w-dragging' : (this.target === id ? 'np-w-target' : ''); },
+        // küçültülen kart satırdaki komşusunun yüksekliğine uzamaz (0.1.5)
+        wCls(id) { return (this.dragCls(id) + (this.collapsed.includes(id) ? ' np-w-folded' : '')).trim(); },
         fold(id) { this.collapsed = this.collapsed.includes(id) ? this.collapsed.filter((x) => x !== id) : [...this.collapsed, id]; this.save(); },
         hide(id) { if (!this.hidden.includes(id)) this.hidden = [...this.hidden, id]; this.save(); },
         unhide(id) { this.hidden = this.hidden.filter((x) => x !== id); this.save(); },

@@ -3,6 +3,22 @@
 Versions follow [semantic versioning](https://semver.org/). The panel shows new versions and these notes on the Updates page.
 Türkçe: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.1.5 — 2026-12-29
+
+**New**
+- **Unencrypted cloud backup option.** When you add a Google Drive / OneDrive destination you choose how backups are stored: **encrypted** (recommended; can't be opened without the encryption key) or **unencrypted**. On an unencrypted destination each backup is a `.tar.gz` archive you can download and open without NonePanel; there's no key to lose. Choosing unencrypted states the risk plainly and asks for confirmation. Retention (daily/weekly/monthly) and restore work the same for both.
+- In the cloud backup list the date column says "newest first", and each account's newest backup carries a **newest** label.
+
+**Changes**
+- The **Services** card on the overview has tabs again, but only four: Web and PHP, Database, Email, System (DNS, FTP and system services together). Services with a problem are shown separately above the tabs, and a tab with a problem gets a red dot. The selected tab is remembered.
+- A collapsed overview card now shrinks itself; before, only its contents were hidden and the card kept its height.
+- On the customer panel's **Backups** page, the confusing "Automatic backup: Off" is replaced by a **Server backup (managed by your hosting provider)** box: when on, its time and retention; when off, it says only the hosting provider can turn it on and that the customer can back up to their own Drive / OneDrive account.
+
+**Fixes** (found in live server tests)
+- A database restore from the cloud quarantined and dropped the current database even when the dump in the backup was unreadable or empty. The dump is now downloaded to the server and checked first; if something is wrong, the current database is left untouched.
+- An "all files" restore stopped at read-only files (Dovecot's `dovecot-uidvalidity` files). These are now restored too, and the permissions of read-only files that aren't in the archive are kept.
+- A single-file restore from an encrypted cloud backup failed with "not a tar archive"; fixed.
+
 ## 0.1.4 — 2026-12-29
 
 **New**

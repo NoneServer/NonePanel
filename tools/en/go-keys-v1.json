@@ -1048,5 +1048,19 @@
  "Google Cloud projesinde Google Drive API kapalı. console.cloud.google.com → API'ler ve Hizmetler → Kitaplık → \"Google Drive API\" → Etkinleştir; birkaç dakika bekleyip yeniden dene. (HTTP %d)",
  "hesap bağlanırken dosya izni verilmedi; bağlantıyı yeniden başlat ve Google'ın izin ekranında tüm kutuları işaretle (HTTP %d)",
  "bulut depolama alanı dolu (HTTP %d)",
- "bulut hizmeti hata verdi (HTTP %d): %s"
+ "bulut hizmeti hata verdi (HTTP %d): %s",
+ "bu klasörde şifreli bir yedek deposu var; şifresiz yedek için başka bir klasör adı seç",
+ "bulut klasörü oluşturulamadı: %s",
+ "rclone: %s",
+ "bu hedef şifresiz; şifre anahtarı yok",
+ "buluttaki dosya boyutu tutmuyor: %s",
+ "geri yükleme için sunucuda yeterli boş alan yok (%s gerekiyor)",
+ "%s: tamam (şifresiz arşiv, %s, %s)",
+ "sunucu ayarları: tamam (şifresiz arşiv, %s)",
+ "saklama: %d eski arşiv silindi",
+ "arşiv indiriliyor",
+ "arşiv indirilemedi: %v",
+ "arşiv indirildi (%s)",
+ "yedekteki döküm okunamadı; mevcut veritabanına dokunulmadı: %v",
+ "yedekteki döküm boş; mevcut veritabanına dokunulmadı"
 ]

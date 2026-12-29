@@ -7,9 +7,9 @@ summary: Restoring or downloading your files and databases from the server's bac
 ---
 Your account's files and databases are kept together in the server's backups. If something goes wrong you can bring back the whole site, just one folder or a single database.
 
-The top shows when the automatic backup runs (e.g. "Every day 03:00") and retention (number of daily, weekly, monthly copies).
+The **Server backup** box at the top shows when the server's own backup runs (e.g. "Every day 03:00") and retention (number of daily, weekly, monthly copies). Only your hosting provider can turn this backup on or off; there is no setting for you.
 
-- If it says "Your account is not included in server backups" or "Automatic backups are not enabled on the server yet", contact your hosting provider. Meanwhile you can take [your own Drive / OneDrive backup](bulut-yedek).
+- If it says "Not taken on this server" or "Your account is not included in server backups", contact your hosting provider. Meanwhile you can take [your own Drive / OneDrive backup](bulut-yedek).
 - If it says "Your package doesn't include self-service restore", you can see and download backups, but contact your provider to restore.
 
 ## Backup list

@@ -183,41 +183,44 @@
             </div>
         </x-dash.card>
 
-        {{-- Servisler: tek liste, sorunlular üstte, gruplara ayrılmış --}}
+        {{-- Servisler (0.1.5): sorunlular her zaman üstte; geri kalanı az sayıda birleştirilmiş sekmede --}}
         <x-dash.card id="services" :title="$titles['services']" span="lg:col-span-6">
             <x-slot:meta><span class="hidden text-[13px] np-muted sm:inline">{{ __(':a çalışıyor · :b durduruldu', ['a' => $running, 'b' => $stopped]) }}</span></x-slot:meta>
-            <div class="-mr-2 flex max-h-[560px] flex-col overflow-y-auto pr-2">
-                @php $prevHead = null; @endphp
-                @forelse ($allServices as $s)
-                    @php
-                        [$pc, $pt] = $pill($s['state']); $active = $s['state'] === 'active';
-                        $isProb = $s['state'] !== 'active' && ($s['state'] === 'failed' || $s['enabled'] === 'enabled');
-                        $head = $isProb ? __('Dikkat') : __($D::GROUPS[$s['group']] ?? $s['group']);
-                    @endphp
-                    @if ($head !== $prevHead)
-                        <div class="sticky top-0 z-[1] flex items-center gap-2 pb-1 pt-3 text-[11.5px] font-bold uppercase tracking-[0.6px] first:pt-0" style="background:var(--surface);color:{{ $isProb ? 'var(--accent-text)' : 'var(--text-muted)' }}">{{ $head }}</div>
-                        @php $prevHead = $head; @endphp
-                    @endif
-                    <div class="flex items-center gap-3 border-b py-2.5" style="border-color:var(--border)" wire:key="svc-{{ $s['unit'] }}">
-                        <span class="h-2.5 w-2.5 flex-none rounded-full" style="background:{{ $active ? 'var(--success)' : ($isProb ? 'var(--accent)' : 'var(--text-muted)') }}"></span>
-                        <div class="min-w-0 flex-1">
-                            <div class="truncate text-sm font-semibold">{{ __($s['title']) }}</div>
-                            <div class="truncate font-mono text-xs np-muted">{{ $s['unit'] }}@if ($active) · {{ $s['memory_mb'] }} MB · {{ $D::duration($s['since_sec']) }}@endif</div>
-                        </div>
-                        <span class="np-badge {{ $pc }} whitespace-nowrap">{{ $pt }}</span>
-                        <button type="button" wire:click="ask('{{ $s['unit'] }}', 'restart')" aria-label="{{ __(':s yeniden başlat', ['s' => __($s['title'])]) }}" title="{{ __('Yeniden başlat') }}" class="grid h-9 w-9 flex-none place-items-center rounded-[10px] border transition active:scale-95" style="border-color:var(--border);background:var(--surface-2)"><x-icon name="refresh" :size="16" wire:loading.class="animate-spin" wire:target="confirmPending" /></button>
-                        @if ($s['kind'] === 'locked')
-                            <span class="grid h-9 w-9 flex-none place-items-center np-muted" title="{{ __('Panel bu servis üzerinden çalışır, yalnızca yeniden başlatılabilir') }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="{{ __('Kilitli') }}"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
-                        @elseif ($active)
-                            <button type="button" wire:click="ask('{{ $s['unit'] }}', 'stop')" aria-label="{{ __(':s durdur', ['s' => __($s['title'])]) }}" title="{{ __('Durdur') }}" class="grid h-9 w-9 flex-none place-items-center rounded-[10px] border transition active:scale-95" style="border-color:var(--border);background:var(--surface-2);color:var(--accent-text)"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/></svg></button>
-                        @else
-                            <button type="button" wire:click="startService('{{ $s['unit'] }}')" aria-label="{{ __(':s başlat', ['s' => __($s['title'])]) }}" title="{{ __('Başlat') }}" class="grid h-9 w-9 flex-none place-items-center rounded-[10px] transition active:scale-95" style="background:var(--success);color:#fff"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg></button>
-                        @endif
+            @if ($svcProblems->isNotEmpty())
+                <div class="rounded-xl border px-3" style="border-color:var(--accent);background:var(--accent-soft)">
+                    <div class="pt-2.5 text-[11.5px] font-bold uppercase tracking-[0.6px]" style="color:var(--accent-text)">{{ __('Dikkat') }}</div>
+                    @foreach ($svcProblems as $s)
+                        @include('livewire.partials.dash-svc-row')
+                    @endforeach
+                </div>
+            @endif
+            @if ($svcTabs->isEmpty())
+                <p class="py-4 text-sm np-muted">{{ __('Kurulu servis bulunamadı.') }}</p>
+            @else
+                <div x-data="npTabs" data-key="np.svcTab" data-first="{{ $svcTabs[0]['id'] }}" class="flex min-h-0 flex-col">
+                    <div role="tablist" aria-label="{{ __('Servis grupları') }}" class="flex flex-wrap gap-1.5 border-b pb-2.5" style="border-color:var(--border)">
+                        @foreach ($svcTabs as $tab)
+                            <button type="button" role="tab" data-tab="{{ $tab['id'] }}" x-on:click="sel('{{ $tab['id'] }}')" x-bind:aria-selected="is('{{ $tab['id'] }}')"
+                                x-bind:class="tabCls('{{ $tab['id'] }}')" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition hover:bg-[var(--surface-2)]">
+                                {{ $tab['name'] }} <span class="font-mono text-[11.5px] np-muted">{{ $tab['list']->count() }}</span>
+                                @if ($tab['issue'])<span class="h-2 w-2 rounded-full" style="background:var(--accent)" aria-label="{{ __('sorun var') }}"></span>@endif
+                            </button>
+                        @endforeach
                     </div>
-                @empty
-                    <p class="py-4 text-sm np-muted">{{ __('Kurulu servis bulunamadı.') }}</p>
-                @endforelse
-            </div>
+                    @foreach ($svcTabs as $tab)
+                        <div role="tabpanel" x-show="is('{{ $tab['id'] }}')" @if (! $loop->first) x-cloak @endif class="flex flex-col">
+                            @php $prevHead = null; @endphp
+                            @foreach ($tab['list'] as $s)
+                                @if (count(\App\Livewire\Dashboard::TABS[$tab['id']][1]) > 1 && $s['group'] !== $prevHead)
+                                    <div class="pt-3 text-[11.5px] font-bold uppercase tracking-[0.6px] np-muted first:pt-2">{{ __($D::GROUPS[$s['group']] ?? $s['group']) }}</div>
+                                    @php $prevHead = $s['group']; @endphp
+                                @endif
+                                @include('livewire.partials.dash-svc-row')
+                            @endforeach
+                        </div>
+                    @endforeach
+                </div>
+            @endif
         </x-dash.card>
 
         {{-- Sunucu canlılığı (yörünge) --}}

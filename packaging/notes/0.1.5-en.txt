@@ -1,0 +1,8 @@
+Unencrypted cloud backup option, a simpler Services card and restore fixes.
+
+• Cloud backups encrypted or unencrypted: unencrypted backups are .tar.gz archives you can open without NonePanel
+• Services card in four tabs: Web and PHP, Database, Email, System; problems on top
+• A collapsed overview card now shrinks itself
+• Customer Backups page: a Server backup box that says who manages it, instead of "Automatic backup off"
+• Fix: a database restore from the cloud leaves the current database alone if the dump is bad
+• Fix: read-only files (Dovecot) and single-file restore from the cloud

@@ -7,9 +7,9 @@ summary: Sunucunun aldığı yedeklerden dosyalarını ve veritabanlarını geri
 ---
 Sunucunun aldığı yedeklerde hesabının dosyaları ve veritabanları birlikte saklanır. Bir şey ters giderse sitenin tamamını, yalnızca bir klasörünü ya da tek bir veritabanını eski hâline döndürebilirsin.
 
-Üstte otomatik yedeğin zamanı (ör. "Her gün 03:00") ve saklama (günlük, haftalık, aylık kopya sayısı) yazar.
+Üstteki **Sunucu yedeği** kutusu, sunucunun kendi yedeğinin ne zaman alındığını (ör. "Her gün 03:00") ve saklamayı (günlük, haftalık, aylık kopya sayısı) gösterir. Bu yedeği yalnızca hizmet sağlayıcın açar ya da kapatır; senin bir ayarın yoktur.
 
-- "Hesabın sunucu yedeklemesine dahil değil" ya da "Sunucuda otomatik yedek henüz açılmamış" yazıyorsa hizmet sağlayıcınla görüş. Bu arada [kendi Drive / OneDrive yedeğini](bulut-yedek) alabilirsin.
+- "Bu sunucuda alınmıyor" ya da "Hesabın sunucu yedeklemesine dahil değil" yazıyorsa hizmet sağlayıcınla görüş. Bu arada [kendi Drive / OneDrive yedeğini](bulut-yedek) alabilirsin.
 - "Paketinde kendi kendine geri yükleme yok" yazıyorsa yedekleri görebilir ve indirebilirsin, ama geri yüklemek için hizmet sağlayıcınla görüşmelisin.
 
 ## Yedek listesi

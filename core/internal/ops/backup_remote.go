@@ -35,6 +35,7 @@ import (
 	"time"
 
 	"noneserver.com/nonecore/internal/execx"
+	"noneserver.com/nonecore/internal/fm"
 	"noneserver.com/nonecore/internal/validate"
 )
 
@@ -52,7 +53,7 @@ var (
 	reGoogleID     = regexp.MustCompile(`^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$`)
 	reGUID         = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 	reFolder       = regexp.MustCompile(`^[A-Za-z0-9._-]{1,64}$`)
-	reSnapID       = regexp.MustCompile(`^[a-f0-9]{8,64}$`)
+	reSnapID       = regexp.MustCompile(`^([a-f0-9]{8,64}|[a-z0-9_]{1,32}/[0-9]{8}-[0-9]{6})$`) // restic kimliği ya da şifresiz arşiv (hesap/zaman)
 	oauthHTTP      = &http.Client{Timeout: 30 * time.Second}
 )
 
@@ -85,6 +86,9 @@ type BackupDest struct {
 	LastError   *Msg       `json:"last_error,omitempty"`
 	Size        int64      `json:"size"`
 	LastCheck   *time.Time `json:"last_check,omitempty"`
+	// Plain: şifresiz hedef (0.1.5). Yedekler restic deposu yerine, NonePanel olmadan da açılabilen .tar.gz arşivleri
+	// olarak <klasör>/<hesap>/<YYYYMMDD-HHMMSS>.tar.gz yoluna gider. Şifre anahtarı yoktur.
+	Plain bool `json:"plain,omitempty"`
 }
 
 type oauthToken struct {
@@ -524,6 +528,24 @@ func resticRun(ctx context.Context, d BackupDest, timeout time.Duration, o execx
 	return execx.RunIO(ctx, timeout, o, "/usr/bin/restic", full...)
 }
 
+// rcloneRun hedefin rclone yapılandırmasıyla rclone çalıştırır (şifresiz hedefler, 0.1.5). Bulut kökü "np:" bölümüdür.
+func rcloneRun(ctx context.Context, d BackupDest, timeout time.Duration, o execx.IO, args ...string) (execx.Result, error) {
+	_ = os.MkdirAll(remoteHome, 0o700)
+	o.Env = append(o.Env, "HOME="+remoteHome)
+	return execx.RunIO(ctx, timeout, o, "/usr/bin/rclone", append([]string{"--config", destConf(d.ID)}, args...)...)
+}
+
+func rcloneErr(r execx.Result, err error) error {
+	if err != nil {
+		return err
+	}
+	if r.ExitCode != 0 {
+		lines := strings.Split(strings.TrimSpace(r.Stderr), "\n")
+		return errf("rclone: %s", lines[len(lines)-1])
+	}
+	return nil
+}
+
 func resticErr(r execx.Result, err error) error {
 	if err != nil {
 		return err
@@ -640,6 +662,7 @@ func destCreate(rctx context.Context, raw json.RawMessage) (any, *Error) {
 		Folder   string  `json:"folder"`
 		Password string  `json:"password"` // var olan bir depoya bağlanırken
 		Owner    *string `json:"owner"`
+		Encrypt  *bool   `json:"encrypt"` // varsayılan true; false = şifresiz arşivler (0.1.5)
 	}
 	if e := decodeParams(raw, &p); e != nil {
 		return nil, e
@@ -682,6 +705,34 @@ func destCreate(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	if err := os.WriteFile(destConf(d.ID), []byte(rcloneConf(pa.Provider, loadOAuth(), pa.Token, root, driveID, driveType)), 0o600); err != nil {
 		cleanup()
 		return nil, Errf("failed", "%v", err)
+	}
+	if p.Encrypt != nil && !*p.Encrypt {
+		d.Plain, d.Repo = true, ""
+		// klasörde restic deposu varsa karışmasın
+		if r, err := rcloneRun(ctx, d, 2*time.Minute, execx.IO{}, "lsf", "--max-depth", "1", "np:"+d.Folder); err == nil && r.ExitCode == 0 {
+			for _, l := range strings.Split(r.Stdout, "\n") {
+				if strings.TrimSpace(l) == "config" || strings.TrimSpace(l) == "keys/" {
+					cleanup()
+					return nil, Errf("exists", "bu klasörde şifreli bir yedek deposu var; şifresiz yedek için başka bir klasör adı seç")
+				}
+			}
+		}
+		if r, err := rcloneRun(ctx, d, 2*time.Minute, execx.IO{}, "mkdir", "np:"+d.Folder); err != nil || r.ExitCode != 0 {
+			cleanup()
+			return nil, Errf("failed", "bulut klasörü oluşturulamadı: %s", firstLine(r.Stderr))
+		}
+		destMu.Lock()
+		l := append(loadDests(), d)
+		err = saveDests(l)
+		destMu.Unlock()
+		if err != nil {
+			cleanup()
+			return nil, Errf("failed", "%v", err)
+		}
+		authMu.Lock()
+		delete(pendingAuths, p.AuthID)
+		authMu.Unlock()
+		return map[string]any{"id": d.ID, "plain": true}, nil
 	}
 	pass, generated := strings.TrimSpace(p.Password), false
 	if pass == "" {
@@ -943,6 +994,23 @@ func startDestBackup(d BackupDest, manual bool, only []string) (*BackupJob, *Err
 		for i, st := range list {
 			j.progress("%d/%d %s", i+1, len(list), st.Username)
 			t0 := time.Now()
+			if d.Plain { // şifresiz: arşiv olarak (0.1.5)
+				size, warns, err := plainBackupAccount(ctx, j, d, stageRoot, st, s.Files || d.Owner != "")
+				if err != nil {
+					failed++
+					lastErr = msgFromErr(err)
+					j.logf("%s: BAŞARISIZ: %v", st.Username, err)
+					continue
+				}
+				if len(warns) > 0 {
+					warned++
+					for _, w := range warns {
+						j.logf("%s: uyarı: %s", st.Username, w)
+					}
+				}
+				j.logf("%s: tamam (şifresiz arşiv, %s, %s)", st.Username, humanBytes(size), time.Since(t0).Round(time.Second).String())
+				continue
+			}
 			stage := filepath.Join(stageRoot, st.Username)
 			_, warns, err := stageAccount(ctx, j, stage, st, true)
 			if err != nil {
@@ -972,7 +1040,20 @@ func startDestBackup(d BackupDest, manual bool, only []string) (*BackupJob, *Err
 			}
 			j.logf("%s: tamam (%s işlendi, %s yeni veri gönderildi, %s)", st.Username, humanBytes(sum.TotalBytes), humanBytes(sum.DataAdded), time.Since(t0).Round(time.Second).String())
 		}
-		if d.Server && d.Owner == "" && len(only) == 0 {
+		if d.Plain && d.Server && d.Owner == "" && len(only) == 0 {
+			j.progress("sunucu ayarları")
+			size, warns, err := plainBackupServer(ctx, d, stageRoot)
+			if err != nil {
+				failed++
+				lastErr = msgFromErr(err)
+				j.logf("sunucu ayarları: BAŞARISIZ: %v", err)
+			} else {
+				for _, w := range warns {
+					j.logf("%s: uyarı: %s", "server", w)
+				}
+				j.logf("sunucu ayarları: tamam (şifresiz arşiv, %s)", humanBytes(size))
+			}
+		} else if d.Server && d.Owner == "" && len(only) == 0 {
 			j.progress("sunucu ayarları")
 			stage := filepath.Join(stageRoot, "_server")
 			warns := stageServer(ctx, stage)
@@ -992,6 +1073,26 @@ func startDestBackup(d BackupDest, manual bool, only []string) (*BackupJob, *Err
 				}
 				j.logf("sunucu ayarları: tamam (%s)", humanBytes(sum.DataAdded))
 			}
+		}
+		if d.Plain {
+			j.progress("eski yedekler temizleniyor")
+			if n, err := plainPrune(ctx, d); err != nil {
+				warned++
+				j.logf("saklama uygulanamadı: %v", err)
+			} else if n > 0 {
+				j.logf("saklama: %d eski arşiv silindi", n)
+			}
+			if sz, ok := plainSize(ctx, d); ok {
+				updateDest(d.ID, func(x *BackupDest) { x.Size = sz })
+				j.logf("buluttaki toplam boyut: %s", humanBytes(sz))
+			}
+			if failed > 0 && failed >= len(list)+1 {
+				state = "failed"
+			} else if failed > 0 || warned > 0 {
+				state = "partial"
+			}
+			j.logf("bitti: %d hesap, %d başarısız, %d uyarılı", len(list), failed, warned)
+			return
 		}
 		// saklama: hesap/sunucu başına (etiket + sunucu adı grubu)
 		j.progress("eski yedekler temizleniyor")
@@ -1076,6 +1177,9 @@ type resticSnap struct {
 }
 
 func listSnaps(ctx context.Context, d BackupDest, account string) ([]resticSnap, error) {
+	if d.Plain {
+		return plainSnaps(ctx, d, account)
+	}
 	args := []string{"snapshots", "--json", "--tag", "np"}
 	if account != "" {
 		args = []string{"snapshots", "--json", "--tag", "np,account:" + account}
@@ -1187,6 +1291,9 @@ func destRestoreOp(rctx context.Context, raw json.RawMessage) (any, *Error) {
 	if e != nil {
 		return nil, e
 	}
+	if d.Plain {
+		return plainRestoreStart(d, *snap, st, p.What, rel, p.DB)
+	}
 	// anlık görüntüdeki aşama dizini (yedeğin alındığı hedefin kimliğiyle)
 	stage := ""
 	for _, pp := range snap.Paths {
@@ -1268,7 +1375,19 @@ func destRestoreOp(rctx context.Context, raw json.RawMessage) (any, *Error) {
 			if rel != "" {
 				src, what = filepath.Join(src, rel), rel
 			}
-			err := dump(src, func(r io.Reader) error { return restoreTar(ctx, r, st, rel) }, true)
+			var err error
+			if rel != "" && resticIsFile(ctx, d, snap.ID, src) {
+				// tek dosya (0.1.5, canlı test bulgusu): restic tek dosyayı tar olarak değil düz içerik olarak verir;
+				// dosya yöneticisiyle hesabın kendi kimliğiyle yazılır (bağlantı izlenmez, hesap dışına çıkılmaz)
+				err = dump(src, func(r io.Reader) error {
+					if _, fe := runFM(ctx, st, fm.Request{Op: "upload", Path: rel, Overwrite: true}, r, nil, 2*time.Hour); fe != nil {
+						return errf("%s", fe.Message)
+					}
+					return nil
+				}, false)
+			} else {
+				err = dump(src, func(r io.Reader) error { return restoreTar(ctx, r, st, rel) }, true)
+			}
 			if err != nil {
 				failed++
 				j.logf("dosyalar (%s): BAŞARISIZ: %v", what, err)
@@ -1313,4 +1432,22 @@ func destSchedule() {
 		updateDest(d.ID, func(x *BackupDest) { x.LastDay = day })
 		return
 	}
+}
+
+// resticIsFile anlık görüntüdeki yol tek bir dosya mı (klasör değil)
+func resticIsFile(ctx context.Context, d BackupDest, snap, path string) bool {
+	r, err := resticRun(ctx, d, 5*time.Minute, execx.IO{}, "ls", "--json", snap, path)
+	if err != nil || r.ExitCode != 0 {
+		return false
+	}
+	for _, line := range strings.Split(r.Stdout, "\n") {
+		var n struct {
+			Type string `json:"type"`
+			Path string `json:"path"`
+		}
+		if json.Unmarshal([]byte(line), &n) == nil && n.Path == path {
+			return n.Type == "file"
+		}
+	}
+	return false
 }

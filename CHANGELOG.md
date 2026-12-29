@@ -3,6 +3,22 @@
 Sürümler [anlamsal sürümleme](https://semver.org/lang/tr/) ile numaralanır. Panel, yeni sürümü ve bu notları
 Güncellemeler sayfasında gösterir.
 
+## 0.1.5 — 2026-12-29
+
+**Yeni**
+- **Şifresiz bulut yedeği seçeneği.** Google Drive / OneDrive hedefi eklerken yedeklerin nasıl saklanacağı seçilir: **şifreli** (önerilen; şifre anahtarı olmadan açılamaz) ya da **şifresiz**. Şifresiz hedefte her yedek, NonePanel olmadan da indirilip açılabilen bir `.tar.gz` arşividir; anahtar kaybolma derdi yoktur. Şifresiz seçimde risk açıkça yazılır ve onay istenir. Saklama (günlük/haftalık/aylık) ve geri yükleme iki türde de aynı çalışır.
+- Bulut yedek listesinde tarih sütunu "en yeni üstte" yazar; her hesabın en yeni yedeği **en yeni** etiketiyle işaretlenir.
+
+**Değişiklikler**
+- Genel bakıştaki **Servisler** kartı yeniden sekmeli, ama dört sekmeyle: Web ve PHP, Veritabanı, E-posta, Sistem (DNS, FTP ve sistem servisleri bir arada). Sorunlu servisler sekmelerin üstünde ayrıca gösterilir, sorunlu sekmede kırmızı nokta çıkar. Seçilen sekme hatırlanır.
+- Genel bakışta küçültülen kart artık kendisi de küçülür; önceden yalnızca içi gizleniyor, kart aynı yükseklikte kalıyordu.
+- Müşteri panelindeki **Yedekler** sayfasında kafa karıştıran "Otomatik yedek: Kapalı" yerine **Sunucu yedeği (hizmet sağlayıcın yönetir)** kutusu var: açıksa saati ve saklama süresi, kapalıysa bunu yalnızca hizmet sağlayıcının açabileceği ve müşterinin kendi Drive / OneDrive hesabına yedek alabileceği yazar.
+
+**Düzeltmeler** (canlı sunucu testlerinde bulundu)
+- Buluttan veritabanı geri yüklemesi, yedekteki döküm okunamazsa ya da boşsa mevcut veritabanını yine de karantinaya alıp siliyordu. Artık döküm önce sunucuya indirilip denetlenir; sorun varsa mevcut veritabanına dokunulmaz.
+- "Tüm dosyalar" geri yüklemesi salt okunur dosyalarda (Dovecot'un `dovecot-uidvalidity` dosyaları) yarıda kalıyordu. Artık bu dosyalar da geri yüklenir, arşivde olmayan salt okunur dosyaların izinleri korunur.
+- Buluttaki şifreli yedekten tek dosya geri yüklemesi "tar arşivi değil" hatası veriyordu; düzeldi.
+
 ## 0.1.4 — 2026-12-29
 
 **Yeni**

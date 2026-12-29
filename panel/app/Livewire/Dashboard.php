@@ -47,6 +47,14 @@ class Dashboard extends Component
         'dns' => 'DNS', 'mail' => 'E-posta', 'sys' => 'Sistem',
     ];
 
+    /** Servisler kartının sekmeleri (0.1.5): az sayıda, birleştirilmiş gruplar */
+    public const TABS = [
+        'web' => ['Web ve PHP', ['web', 'php']],
+        'db' => ['Veritabanı', ['db']],
+        'mail' => ['E-posta', ['mail']],
+        'sys' => ['Sistem', ['dns', 'ftp', 'sys']],
+    ];
+
     /** Kurulu olmayan isteğe bağlı bileşenler (bir kerelik ipucu; kapatılınca bir daha gösterilmez) */
     public array $missingComponents = [];
 
@@ -355,6 +363,12 @@ class Dashboard extends Component
         ])->values();
         $gOrder = array_flip(array_keys(self::GROUPS));
         $allServices = $installed->sortBy(fn ($s) => [$problem($s) ? 0 : 1, $gOrder[$s['group']] ?? 99, $s['title']])->values();
+        $svcTabs = collect(self::TABS)->map(function ($t, $id) use ($installed, $problem, $gOrder) {
+            $list = $installed->whereIn('group', $t[1])->sortBy(fn ($s) => [$gOrder[$s['group']] ?? 99, $s['title']])->values();
+
+            return ['id' => $id, 'name' => __($t[0]), 'list' => $list, 'issue' => $list->contains($problem)];
+        })->filter(fn ($t) => $t['list']->isNotEmpty())->values();
+        $svcProblems = $installed->filter($problem)->values();
 
         [$attention, $score] = $this->attention($u, $installed->filter($problem)->values()->all());
 
@@ -366,6 +380,8 @@ class Dashboard extends Component
             'rings' => $rings,
             'groups' => $groups,
             'allServices' => $allServices,
+            'svcTabs' => $svcTabs,
+            'svcProblems' => $svcProblems,
             'attention' => $attention,
             'score' => $score,
             'layout' => self::layoutFor((int) auth()->id(), self::WIDGETS),

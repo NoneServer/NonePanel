@@ -167,6 +167,9 @@ func destKey(ctx context.Context, raw json.RawMessage) (any, *Error) {
 	if e != nil {
 		return nil, e
 	}
+	if d.Plain {
+		return nil, Errf("invalid_params", "bu hedef şifresiz; şifre anahtarı yok")
+	}
 	b, err := os.ReadFile(destPass(d.ID))
 	if err != nil {
 		return nil, Errf("not_found", "şifre anahtarı bulunamadı")

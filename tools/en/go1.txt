@@ -1048,3 +1048,17 @@
 1047	file access wasn't granted when connecting the account; start the connection again and tick every box on Google's consent screen (HTTP %d)
 1048	the cloud storage is full (HTTP %d)
 1049	the cloud service returned an error (HTTP %d): %s
+1050	this folder holds an encrypted backup repository; choose another folder name for unencrypted backups
+1051	could not create the cloud folder: %s
+1052	rclone: %s
+1053	this destination is unencrypted; it has no encryption key
+1054	the file size in the cloud doesn't match: %s
+1055	not enough free space on the server for the restore (%s needed)
+1056	%s: done (unencrypted archive, %s, %s)
+1057	server settings: done (unencrypted archive, %s)
+1058	retention: %d old archives deleted
+1059	downloading the archive
+1060	could not download the archive: %v
+1061	archive downloaded (%s)
+1062	could not read the dump in the backup; the current database was left untouched: %v
+1063	the dump in the backup is empty; the current database was left untouched

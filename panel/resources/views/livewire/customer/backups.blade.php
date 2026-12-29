@@ -34,9 +34,16 @@
         </div>
     @else
         <section class="grid gap-3 sm:grid-cols-2">
-            <div class="np-card !p-5"><div class="text-[13px] np-muted">{{ __('Otomatik yedek') }}</div>
-                <div class="mt-1 text-lg font-bold" style="color:{{ ($settings['local'] ?? false) ? 'var(--success)' : 'inherit' }}">{{ ($settings['local'] ?? false) ? __('Her gün :t', ['t' => $settings['time'] ?? '']) : __('Kapalı') }}</div>
-                <div class="text-[12px] np-muted">{{ __('Saklama: :d günlük, :w haftalık, :m aylık', ['d' => $settings['keep_daily'] ?? 0, 'w' => $settings['keep_weekly'] ?? 0, 'm' => $settings['keep_monthly'] ?? 0]) }}</div></div>
+            {{-- sunucu yedeğini yönetici açar; müşteri bunu değiştiremez (0.1.5: kafa karıştırmasın diye açıkça yazılır) --}}
+            <div class="np-card !p-5"><div class="text-[13px] np-muted">{{ __('Sunucu yedeği (hizmet sağlayıcın yönetir)') }}</div>
+                @if ($settings['local'] ?? false)
+                    <div class="mt-1 text-lg font-bold" style="color:var(--success)">{{ __('Her gün :t', ['t' => $settings['time'] ?? '']) }}</div>
+                    <div class="text-[12px] np-muted">{{ __('Saklama: :d günlük, :w haftalık, :m aylık', ['d' => $settings['keep_daily'] ?? 0, 'w' => $settings['keep_weekly'] ?? 0, 'm' => $settings['keep_monthly'] ?? 0]) }}</div>
+                @else
+                    <div class="mt-1 text-lg font-bold">{{ __('Bu sunucuda alınmıyor') }}</div>
+                    <div class="text-[12px] np-muted">{{ $canRemote ? __('Sunucunun kendi yedeklemesini yalnızca hizmet sağlayıcın açabilir. Sen kendi Google Drive ya da OneDrive hesabına yedek alabilirsin.') : __('Sunucunun kendi yedeklemesini yalnızca hizmet sağlayıcın açabilir.') }}</div>
+                @endif
+            </div>
             <div class="np-card !p-5"><div class="text-[13px] np-muted">{{ __('Saklanan yedek') }}</div>
                 <div class="mt-1 text-lg font-bold">{{ $own->count() }}</div>
                 <div class="text-[12px] np-muted">{{ __('Toplam :s', ['s' => $hb($own->sum(fn ($r) => $r['accounts'][$me]['size'] ?? 0))]) }}</div></div>
@@ -76,7 +83,7 @@
                 <div class="np-card flex flex-col items-center gap-2 py-12 text-center">
                     <span class="np-muted"><x-icon name="box" :size="32" /></span>
                     <h2 class="text-lg font-bold">{{ __('Henüz yedek yok') }}</h2>
-                    <p class="max-w-[460px] text-sm np-muted">{{ ($settings['local'] ?? false) ? __('İlk otomatik yedek her gün :t civarında alınır.', ['t' => $settings['time'] ?? '']) : __('Sunucuda otomatik yedek henüz açılmamış; hizmet sağlayıcınla görüş.') }}</p>
+                    <p class="max-w-[460px] text-sm np-muted">{{ ($settings['local'] ?? false) ? __('İlk otomatik yedek her gün :t civarında alınır.', ['t' => $settings['time'] ?? '']) : ($canRemote ? __('Hizmet sağlayıcın sunucu yedeğini açarsa yedekler burada görünür. O zamana kadar sağ üstteki “Kendi Drive / OneDrive yedeğim” ile kendi bulut hesabına yedek alabilirsin.') : __('Hizmet sağlayıcın sunucu yedeğini açarsa yedekler burada görünür.')) }}</p>
                 </div>
             @endforelse
         </section>

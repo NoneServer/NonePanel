@@ -1,0 +1,8 @@
+Şifresiz bulut yedeği seçeneği, sadeleşen Servisler kartı ve geri yükleme düzeltmeleri.
+
+• Bulut yedeği şifreli ya da şifresiz: şifresiz yedekler NonePanel olmadan da açılabilen .tar.gz arşivleri
+• Servisler kartı dört sekmede: Web ve PHP, Veritabanı, E-posta, Sistem; sorunlular üstte
+• Küçültülen genel bakış kartı artık kendisi de küçülür
+• Müşteri Yedekler sayfası: "Otomatik yedek kapalı" yerine kimin yönettiği açıkça yazan Sunucu yedeği kutusu
+• Düzeltme: buluttan veritabanı geri yüklemesi döküm bozuksa mevcut veritabanına dokunmaz
+• Düzeltme: salt okunur dosyalar (Dovecot) ve buluttan tek dosya geri yüklemesi

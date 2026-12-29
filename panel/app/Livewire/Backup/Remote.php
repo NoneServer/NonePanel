@@ -34,6 +34,9 @@ class Remote extends Component
     public string $password = '';
     public string $newKey = '';
     public bool $keySaved = false;
+    // şifreli (enc) ya da şifresiz (plain) hedef (0.1.5); şifresizde riski onaylamak gerekir
+    public string $mode = 'enc';
+    public bool $plainAck = false;
 
     // düzenleme
     public ?string $editing = null;
@@ -77,7 +80,7 @@ class Remote extends Component
     public function openWizard(): void
     {
         $this->resetErrorBag();
-        $this->reset('provider', 'auth', 'authState', 'login', 'existing', 'password', 'newKey', 'keySaved');
+        $this->reset('provider', 'auth', 'authState', 'login', 'existing', 'password', 'newKey', 'keySaved', 'mode', 'plainAck');
         $this->f = $this->defaults();
         $this->step = 'provider';
     }
@@ -135,14 +138,24 @@ class Remote extends Component
     public function create(NoneCore $core): void
     {
         $this->resetErrorBag();
+        $plain = $this->mode === 'plain';
+        if ($plain && ! $this->plainAck) {
+            $this->addError('wizard', __('Şifresiz yedek için riski anladığını onayla.'));
+
+            return;
+        }
         try {
             $r = $core->call('backup.dest.create', $this->params() + [
                 'auth_id' => $this->auth['auth_id'] ?? '', 'folder' => trim((string) $this->f['folder']),
-                'password' => $this->existing ? trim($this->password) : '',
+                'password' => ! $plain && $this->existing ? trim($this->password) : '',
+                'encrypt' => ! $plain,
             ], timeout: 300);
             $this->password = '';
             $this->load($core);
-            if (! empty($r['password'])) {
+            if ($plain) {
+                $this->step = null;
+                $this->dispatch('toast', type: 'ok', message: __('Hedef eklendi. Yedekler şifresiz arşiv olarak gönderilecek.'));
+            } elseif (! empty($r['password'])) {
                 $this->newKey = $r['password'];
                 $this->step = 'key';
             } else {

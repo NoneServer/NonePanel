@@ -155,7 +155,7 @@ class CustomerCore extends NoneCore
         'backup.dest.list' => ['owner', []],
         'backup.dest.auth.start' => ['owner', ['provider']],
         'backup.dest.auth.poll' => ['owner', ['auth_id']],
-        'backup.dest.create' => ['owner', ['auth_id', 'folder', 'password', 'name', 'enabled', 'time', 'keep_daily', 'keep_weekly', 'keep_monthly']],
+        'backup.dest.create' => ['owner', ['auth_id', 'folder', 'password', 'name', 'enabled', 'time', 'keep_daily', 'keep_weekly', 'keep_monthly', 'encrypt']],
         'backup.dest.update' => ['owner', ['id', 'name', 'enabled', 'time', 'keep_daily', 'keep_weekly', 'keep_monthly']],
         'backup.dest.delete' => ['owner', ['id']],
         'backup.dest.run' => ['owner', ['id']],

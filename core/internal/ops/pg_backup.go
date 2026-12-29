@@ -147,6 +147,12 @@ func restorePGFrom(ctx context.Context, j *BackupJob, st AccountState, db string
 			j.logf("%s: %v", us.Name, err)
 		}
 	}
+	// döküm önce yerel geçici dosyaya (0.1.5): yedekte yoksa mevcut veritabanı silinmez
+	df, err := stageDump(dump)
+	if err != nil {
+		return err
+	}
+	defer df.Close()
 	if out, _ := pgSQL(ctx, "", "SELECT 1 FROM pg_database WHERE datname = "+pgLit(db)); strings.TrimSpace(out) == "1" {
 		q, err := pgDump(ctx, db)
 		if err != nil {
@@ -180,7 +186,7 @@ GRANT %[3]s TO %[1]s; GRANT CONNECT, TEMPORARY ON DATABASE %[4]s TO %[1]s; ALTER
 		_, _ = pgSQL(ctx, "", fmt.Sprintf(`DROP ROLE IF EXISTS %s;`, pgIdent(tmp)))
 	}()
 	var warnLines string
-	err := dump(func(rd io.Reader) error {
+	err = func(rd io.Reader) error {
 		r, err := execx.RunIO(ctx, 12*time.Hour, execx.IO{Stdin: rd, Low: true, Env: []string{"PGPASSWORD=" + pw, "PGCONNECT_TIMEOUT=10"}},
 			"/usr/bin/setpriv", "--reuid=65534", "--regid=65534", "--clear-groups", "--",
 			"/usr/bin/pg_restore", "-h", "127.0.0.1", "-U", tmp, "-d", db, "--no-owner", "--no-privileges", "--no-acl")
@@ -196,7 +202,7 @@ GRANT %[3]s TO %[1]s; GRANT CONNECT, TEMPORARY ON DATABASE %[4]s TO %[1]s; ALTER
 			return errf("pg_restore: %s", firstLine(r.Stderr))
 		}
 		return nil
-	})
+	}(df)
 	if err != nil {
 		return err
 	}

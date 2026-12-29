@@ -58,6 +58,7 @@
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2"><span class="text-[15px] font-bold">{{ $d['name'] }}</span>
                             <span class="np-badge" style="background:var(--surface-2)">{{ $pname[$d['provider']] ?? $d['provider'] }}</span>
+                            @if ($d['plain'] ?? false)<span class="np-badge" style="background:var(--warning-soft)">{{ __('şifresiz') }}</span>@else<span class="np-badge np-badge-ok">{{ __('şifreli') }}</span>@endif
                             @if (($d['owner'] ?? '') && ! $isUser)<span class="np-badge" style="background:var(--surface-2)">{{ __('müşteri: :u', ['u' => $d['owner']]) }}</span>@endif
                             @if (! $d['enabled'])<span class="np-badge" style="background:var(--surface-2)">{{ __('zamanlama kapalı') }}</span>@endif</div>
                         <div class="mt-0.5 text-[13px] np-muted">{{ $d['login'] ?: '—' }} · <span class="font-mono">{{ ($d['provider'] === 'gdrive' ? 'NonePanel/' : __('Uygulamalar').'/…/').$d['folder'] }}</span></div>
@@ -66,7 +67,7 @@
                         <button type="button" wire:click="runNow('{{ $d['id'] }}')" class="np-btn !py-2 text-[13px]" @disabled($running)>{{ __('Şimdi yedekle') }}</button>
                         <button type="button" wire:click="browse('{{ $d['id'] }}')" class="np-btn !py-2 text-[13px]">{{ __('Yedekler ve geri yükleme') }}</button>
                         <button type="button" wire:click="openEdit('{{ $d['id'] }}')" class="np-btn !py-2 text-[13px]">{{ __('Ayarlar') }}</button>
-                        <button type="button" wire:click="askKey('{{ $d['id'] }}')" class="np-btn !py-2 text-[13px]">{{ __('Şifre anahtarı') }}</button>
+                        @unless ($d['plain'] ?? false)<button type="button" wire:click="askKey('{{ $d['id'] }}')" class="np-btn !py-2 text-[13px]">{{ __('Şifre anahtarı') }}</button>@endunless
                         <button type="button" wire:click="askDelete('{{ $d['id'] }}')" class="np-btn !py-2 text-[13px]" aria-label="{{ __(':n kaldır', ['n' => $d['name']]) }}"><x-icon name="trash" :size="15" /></button>
                     </div>
                 </div>
@@ -150,9 +151,22 @@
                     <p class="mt-1 text-sm" style="color:var(--success)">{{ __('Bağlandı: :l', ['l' => $login ?: ($pname[$provider] ?? '')]) }}</p>
                     <form wire:submit="create" class="mt-5 flex flex-col gap-4">
                         @include('livewire.backup.partials.dest-form', ['withFolder' => true])
+                        {{-- şifreli / şifresiz (0.1.5) --}}
+                        <fieldset class="flex flex-col gap-2">
+                            <legend class="mb-1.5 text-[12px] font-semibold np-muted">{{ __('Yedekler nasıl saklansın?') }}</legend>
+                            <label class="flex cursor-pointer items-start gap-3 rounded-xl border p-3" style="border-color:{{ $mode === 'enc' ? 'var(--success)' : 'var(--border)' }}"><input type="radio" wire:model.live="mode" value="enc" class="mt-1">
+                                <span><span class="block text-sm font-semibold">{{ __('Şifreli (önerilen)') }}</span><span class="block text-[13px] np-muted">{{ __('Yedekler sunucuda şifrelenip gönderilir; Google ya da Microsoft dahil kimse içini göremez. Açmak için şifre anahtarı gerekir: anahtar kaybolursa yedek açılamaz. Anahtarı bir sonraki adımda kaydedersin.') }}</span></span></label>
+                            <label class="flex cursor-pointer items-start gap-3 rounded-xl border p-3" style="border-color:{{ $mode === 'plain' ? 'var(--warning)' : 'var(--border)' }}"><input type="radio" wire:model.live="mode" value="plain" class="mt-1">
+                                <span><span class="block text-sm font-semibold">{{ __('Şifresiz') }}</span><span class="block text-[13px] np-muted">{{ __('Her yedek bir .tar.gz arşivi olarak gönderilir; NonePanel olmadan da indirip açabilirsin. Anahtar kaybolma derdi yoktur.') }}</span></span></label>
+                        </fieldset>
+                        @if ($mode === 'plain')
+                            <div class="rounded-xl px-4 py-3 text-[13px]" style="background:var(--warning-soft)">{{ __('Dikkat: bulut hesabına erişen herkes (çalınan bir oturum ya da paylaşılan bir klasör dahil) sitelerin dosyalarını, veritabanlarını, e-postaları ve ayar dosyalarındaki parolaları okuyabilir. Bu hesabı iki aşamalı doğrulamayla koru.') }}</div>
+                            <label class="flex cursor-pointer items-start gap-3"><input type="checkbox" wire:model="plainAck" class="mt-1"><span class="text-sm font-semibold">{{ __('Riski anlıyorum: yedeklerim şifresiz saklanacak.') }}</span></label>
+                        @else
                         <label class="flex cursor-pointer items-start gap-3"><input type="checkbox" wire:model.live="existing" class="mt-1">
                             <span><span class="block text-sm font-semibold">{{ __('Bu klasörde zaten bir yedeğim var, ona bağlan') }}</span><span class="block text-[13px] np-muted">{{ __('Yeni bir sunucuya taşınırken: eski sunucudaki klasör adını ve kaydettiğin şifre anahtarını gir.') }}</span></span></label>
-                        @if ($existing)
+                        @endif
+                        @if ($existing && $mode === 'enc')
                             <div class="flex flex-col gap-1.5"><label for="w-pass" class="text-[12px] font-semibold np-muted">{{ __('Şifre anahtarı') }}</label>
                                 <input id="w-pass" type="password" wire:model="password" class="np-input font-mono" autocomplete="off"></div>
                         @endif
@@ -208,11 +222,13 @@
                 <div class="mt-4 max-h-[55vh] overflow-y-auto" wire:loading.class="opacity-50" wire:target="snapAccount,browse">
                     {!! $err('snaps') !!}
                     <table class="w-full text-sm">
-                        <thead><tr class="text-left text-[12px] np-muted"><th class="py-2 pr-4 font-semibold">{{ __('Tarih') }}</th><th class="py-2 pr-4 font-semibold">{{ __('İçerik') }}</th><th class="py-2 pr-4 font-semibold">{{ __('Boyut') }}</th><th></th></tr></thead>
+                        <thead><tr class="text-left text-[12px] np-muted"><th class="py-2 pr-4 font-semibold">{{ __('Tarih (en yeni üstte)') }}</th><th class="py-2 pr-4 font-semibold">{{ __('İçerik') }}</th><th class="py-2 pr-4 font-semibold">{{ __('Boyut') }}</th><th></th></tr></thead>
                         <tbody>
+                        @php $npSeen = []; @endphp
                         @forelse ($snaps as $s)
+                            @php $npNewest = ! isset($npSeen[$s['kind'].':'.$s['account']]); $npSeen[$s['kind'].':'.$s['account']] = true; @endphp
                             <tr wire:key="s-{{ $s['id'] }}" class="border-t" style="border-color:var(--border)">
-                                <td class="py-2.5 pr-4">{{ $fmt($s['time']) }}@if (($s['host'] ?? '') !== gethostname())<div class="text-[11px] np-muted">{{ $s['host'] }}</div>@endif</td>
+                                <td class="py-2.5 pr-4">{{ $fmt($s['time']) }}@if ($npNewest) <span class="np-badge np-badge-ok ml-1.5">{{ __('en yeni') }}</span>@endif @if (($s['host'] ?? '') !== gethostname())<div class="text-[11px] np-muted">{{ $s['host'] }}</div>@endif</td>
                                 <td class="py-2.5 pr-4">@if ($s['kind'] === 'account')<span class="font-mono font-semibold">{{ $s['account'] }}</span>@else<span class="np-muted">{{ __('Sunucu ayarları') }}</span>@endif</td>
                                 <td class="py-2.5 pr-4">{{ $hb($s['size']) }}</td>
                                 <td class="py-2.5 text-right">@if ($s['kind'] === 'account' && in_array($s['account'], $st['accounts'] ?? [], true))<button type="button" wire:click="openRestore('{{ $s['id'] }}')" class="np-btn !py-1.5 text-[13px]" @disabled($running)>{{ __('Geri yükle') }}</button>@endif</td>

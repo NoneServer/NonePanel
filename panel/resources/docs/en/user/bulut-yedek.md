@@ -17,6 +17,15 @@ If it says "Your hosting provider hasn't enabled Google Drive / OneDrive yet", y
 4. **Connect and create**.
 5. **Save the encryption key:** backups are encrypted with this key; not even Google or Microsoft can see inside. It is the **only way** to open the backup on another server. **Copy** or **Download as file**, keep it somewhere safe → tick the box → **Finish**. This screen is never shown again.
 
+## Encrypted or unencrypted?
+
+When adding a destination, **How should backups be stored?** has two answers:
+
+- **Encrypted (recommended):** backups are encrypted before they leave the server; nobody, including Google or Microsoft, can see inside. Only the changed part is sent each time. Opening them needs the encryption key: if the key is lost, the backup can't be opened.
+- **Unencrypted:** each backup is sent as a full archive named `<folder>/<account>/<date-time>.tar.gz` (containing `meta/`, `db/` and `home/<account>/`). You can download and open it without NonePanel; there is no key to lose. On the other hand, anyone with access to the cloud account (including a stolen session or a shared folder) can read the files, databases, emails and the passwords in configuration files. You are asked to confirm the risk; protect the cloud account with two-step verification. Since every backup is a full archive, it takes more space than the encrypted option.
+
+An unencrypted destination's card shows an **unencrypted** label and has no **Encryption key** button. Retention (daily, weekly, monthly) works the same for both. When restoring, an unencrypted archive is first downloaded to the server, then opened.
+
 ## Using it
 
 The destination card shows the schedule, retention, last backup and size in the cloud.

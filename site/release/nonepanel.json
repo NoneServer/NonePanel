@@ -1,14 +1,14 @@
 {
   "product": "nonepanel",
-  "version": "0.1.4",
-  "date": "2026-12-29T13:16:36Z",
-  "url": "https://github.com/NoneServer/NonePanel/releases/download/v0.1.4/nonepanel-0.1.4.tar.gz",
-  "file": "nonepanel-0.1.4.tar.gz",
-  "sha256": "7be939f6737e1cb2d5e95d933675f4190f77b9d5e796ecbea47c5d022630357c",
-  "size": 11350671,
+  "version": "0.1.5",
+  "date": "2026-12-29T14:32:09Z",
+  "url": "https://github.com/NoneServer/NonePanel/releases/download/v0.1.5/nonepanel-0.1.5.tar.gz",
+  "file": "nonepanel-0.1.5.tar.gz",
+  "sha256": "a34f72ad4baaa26d6a2da6f7f93e60d6d42c7d61830b08f155ee175114c1da3a",
+  "size": 11396341,
   "security": false,
   "notes": {
-    "en": "A reworked overview, Watchdog, server tools, a bigger API and webhooks.\n\n• Overview cards can be dragged, collapsed and hidden; health score and attention list (snooze)\n• Watchdog: restarts crashed services on its own and alerts you if it can't\n• Server tools: processes (confirmed stopping), ports, hardware, 30-day traffic\n• FFmpeg component: limited (EPEL) or full (RPM Fusion)\n• Customer overview: cards, undelivered mail, backup and app status\n• API: domain, SSL, DNS, database, mailbox and backup endpoints; Idempotency-Key; per-key rate limit\n• Signed webhooks and a set-password link for accounts created after payment\n• Fix: the hostname DNS check was fooled by /etc/hosts\n• Security testing: an interrupted update is rolled back on startup, account processes are chosen first when memory runs out, the WAF log is rotated\n• Security: the customer panel runs in its own process, under its own user with limited database access; it reaches the admin side only through a broker with the session token",
-    "tr": "Yeniden düzenlenen genel bakış, Bekçi, sunucu araçları, API genişletme ve webhook'lar.\n\n• Genel bakış kartları sürüklenir, küçültülür, gizlenir; sağlık puanı ve dikkat listesi (erteleme)\n• Bekçi: çöken servisleri kendiliğinden yeniden başlatır, olmazsa uyarır\n• Sunucu araçları: süreçler (onaylı sonlandırma), portlar, donanım, 30 günlük trafik\n• FFmpeg bileşeni: sınırlı (EPEL) ya da tam (RPM Fusion)\n• Müşteri genel bakışı: kartlar, gönderilemeyen e-postalar, yedek ve uygulama durumu\n• API: alan adı, SSL, DNS, veritabanı, e-posta, yedek uçları; Idempotency-Key; anahtar başına istek sınırı\n• İmzalı webhook'lar ve ödeme sonrası hesap için parola belirleme bağlantısı\n• Düzeltme: sunucu adı DNS denetimi /etc/hosts yüzünden yanlış \"doğru\" diyordu\n• Güvenlik testleri: yarıda kalan güncelleme açılışta geri alınır, bellek tükenince önce hesap süreçleri seçilir, WAF günlüğü döndürülür\n• Güvenlik: müşteri paneli ayrı süreçte, ayrı kullanıcı ve kısıtlı veritabanı yetkisiyle; yönetici tarafına yalnızca oturum belirteciyle aracı üzerinden ulaşır"
+    "en": "Unencrypted cloud backup option, a simpler Services card and restore fixes.\n\n• Cloud backups encrypted or unencrypted: unencrypted backups are .tar.gz archives you can open without NonePanel\n• Services card in four tabs: Web and PHP, Database, Email, System; problems on top\n• A collapsed overview card now shrinks itself\n• Customer Backups page: a Server backup box that says who manages it, instead of \"Automatic backup off\"\n• Fix: a database restore from the cloud leaves the current database alone if the dump is bad\n• Fix: read-only files (Dovecot) and single-file restore from the cloud",
+    "tr": "Şifresiz bulut yedeği seçeneği, sadeleşen Servisler kartı ve geri yükleme düzeltmeleri.\n\n• Bulut yedeği şifreli ya da şifresiz: şifresiz yedekler NonePanel olmadan da açılabilen .tar.gz arşivleri\n• Servisler kartı dört sekmede: Web ve PHP, Veritabanı, E-posta, Sistem; sorunlular üstte\n• Küçültülen genel bakış kartı artık kendisi de küçülür\n• Müşteri Yedekler sayfası: \"Otomatik yedek kapalı\" yerine kimin yönettiği açıkça yazan Sunucu yedeği kutusu\n• Düzeltme: buluttan veritabanı geri yüklemesi döküm bozuksa mevcut veritabanına dokunmaz\n• Düzeltme: salt okunur dosyalar (Dovecot) ve buluttan tek dosya geri yüklemesi"
   }
 }

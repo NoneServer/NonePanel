@@ -16,6 +16,7 @@ package ops
 import (
 	"archive/tar"
 	"bufio"
+	"bytes"
 	"compress/gzip"
 	"context"
 	"crypto/rand"
@@ -902,12 +903,17 @@ func restoreFiles(ctx context.Context, j *BackupJob, p string, st AccountState, 
 }
 
 // restoreTar home/<hesap>/… yollu bir tar akışını hesabın kendi kimliğiyle açar: arşivdeki
-// bağlantılar ya da yollar hesabın dışına yazamaz
+// bağlantılar ya da yollar hesabın dışına yazamaz. Salt okunur dosyalar (Dovecot'un 0444 dovecot-uidvalidity.*)
+// --overwrite ile açılamıyordu (0.1.5, canlı test bulgusu); --unlink-first ise ev dizini root'a ait olduğu için
+// en üst düzeydeki girdileri silemiyor. Bu yüzden önce hesabın kendi kimliğiyle bu dosyalara geçici yazma izni
+// verilir, tar bitince arşivden yazılmayanlar eski izinlerine döner.
 func restoreTar(ctx context.Context, rd io.Reader, st AccountState, rel string) error {
 	member := "home/" + st.Username
 	if rel != "" {
 		member += "/" + rel
 	}
+	ro := unlockReadOnly(ctx, st, rel)
+	defer relockReadOnly(st, ro)
 	r, err := execx.RunIO(ctx, 12*time.Hour, execx.IO{Stdin: rd, Low: true}, "/usr/bin/setpriv",
 		"--reuid="+strconv.Itoa(st.UID), "--regid="+strconv.Itoa(st.GID), "--clear-groups", "--inh-caps=-all", "--",
 		"/usr/bin/tar", "--extract", "--file=-", "--directory="+filepath.Join(homeRoot, st.Username), "--strip-components=2",
@@ -958,6 +964,12 @@ func restoreDBFrom(ctx context.Context, j *BackupJob, st AccountState, db string
 		}
 		return nil
 	})
+	// döküm önce yerel geçici dosyaya (0.1.5): yedekte yoksa ya da indirilemezse mevcut veritabanı silinmez
+	df, err := stageDump(dump)
+	if err != nil {
+		return err
+	}
+	defer df.Close()
 	exists, _ := sql(ctx, "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = "+sqlStr(db))
 	if strings.TrimSpace(exists) == "1" {
 		q, err := dumpDB(ctx, db)
@@ -969,16 +981,41 @@ func restoreDBFrom(ctx context.Context, j *BackupJob, st AccountState, db string
 			return err
 		}
 	}
-	return dump(func(rd io.Reader) error {
-		r, err := execx.RunIO(ctx, 12*time.Hour, execx.IO{Stdin: rd, Low: true}, "/usr/bin/mariadb", "--protocol=socket", "--binary-mode")
-		if err != nil {
-			return err
-		}
-		if r.ExitCode != 0 {
-			return errf("mariadb: %s", firstLine(r.Stderr))
-		}
-		return nil
-	})
+	r, err := execx.RunIO(ctx, 12*time.Hour, execx.IO{Stdin: df, Low: true}, "/usr/bin/mariadb", "--protocol=socket", "--binary-mode")
+	if err != nil {
+		return err
+	}
+	if r.ExitCode != 0 {
+		return errf("mariadb: %s", firstLine(r.Stderr))
+	}
+	return nil
+}
+
+// stageDump yedekteki dökümü önce yerel, adsız bir geçici dosyaya indirir (0.1.5, canlı test bulgusu: döküm yedekte
+// yokken mevcut veritabanı karantinaya alınıp siliniyordu). Döküm okunamaz ya da boşsa hiçbir şeye dokunulmadan hata döner.
+func stageDump(dump func(func(io.Reader) error) error) (*os.File, error) {
+	dir := filepath.Join(remoteStage, "restore")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return nil, err
+	}
+	f, err := os.CreateTemp(dir, "dump-*")
+	if err != nil {
+		return nil, err
+	}
+	_ = os.Remove(f.Name()) // adsız: iş bitince (ya da süreç düşerse) kendiliğinden yer açılır
+	if err := dump(func(r io.Reader) error { _, err := io.Copy(f, r); return err }); err != nil {
+		f.Close()
+		return nil, errf("yedekteki döküm okunamadı; mevcut veritabanına dokunulmadı: %v", err)
+	}
+	if fi, err := f.Stat(); err != nil || fi.Size() == 0 {
+		f.Close()
+		return nil, errf("yedekteki döküm boş; mevcut veritabanına dokunulmadı")
+	}
+	if _, err := f.Seek(0, io.SeekStart); err != nil {
+		f.Close()
+		return nil, err
+	}
+	return f, nil
 }
 
 // ------------------------------------------------------------------ işlemler
@@ -1328,4 +1365,30 @@ func restoreStmtAllowed(u, stmt string) bool {
 	}
 	esc := strings.ReplaceAll(u, "_", "\\_")
 	return strings.HasPrefix(m[2], "`"+esc+"\\_") || strings.HasPrefix(m[2], "`"+u+"_")
+}
+
+// asUser komutu hesabın kimliğiyle (ek gruplar ve yetenekler olmadan) çalıştırır.
+func asUser(st AccountState, args ...string) []string {
+	return append([]string{"--reuid=" + strconv.Itoa(st.UID), "--regid=" + strconv.Itoa(st.GID), "--clear-groups", "--inh-caps=-all", "--"}, args...)
+}
+
+// unlockReadOnly geri yükleme hedefindeki sahibine yazılamaz dosyalara u+w verir ve "mtime\0yol\0" listesini döner.
+// find hesabın kimliğiyle çalışır ve bağlantıları izlemez; başka bir hesaba ya da sisteme dokunamaz.
+func unlockReadOnly(ctx context.Context, st AccountState, rel string) []byte {
+	r, err := execx.Run(ctx, 30*time.Minute, "/usr/bin/setpriv", asUser(st, "/usr/bin/find", filepath.Join(homeRoot, st.Username, rel),
+		"-xdev", "-type", "f", "-user", strconv.Itoa(st.UID), "!", "-perm", "-u+w", "-printf", "%T@\\0%p\\0", "-exec", "/usr/bin/chmod", "u+w", "{}", "+")...)
+	if err != nil || len(r.Stdout) == 0 {
+		return nil
+	}
+	return []byte(r.Stdout)
+}
+
+// relockReadOnly tar'ın yeniden yazmadığı (mtime'ı değişmeyen) dosyaların yazma iznini geri alır. Arşivden
+// gelenler zaten arşivdeki izinleri taşır.
+func relockReadOnly(st AccountState, list []byte) {
+	if len(list) == 0 {
+		return
+	}
+	script := `while IFS= read -r -d '' t && IFS= read -r -d '' p; do [ -f "$p" ] && [ ! -L "$p" ] && [ "$(stat -c %Y -- "$p")" = "${t%.*}" ] && chmod u-w -- "$p"; done; exit 0`
+	_, _ = execx.RunIO(context.Background(), 30*time.Minute, execx.IO{Stdin: bytes.NewReader(list), Low: true}, "/usr/bin/setpriv", asUser(st, "/usr/bin/bash", "-c", script)...)
 }
