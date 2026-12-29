@@ -142,5 +142,9 @@ vulnerability** link or write to the address in [SECURITY.md](SECURITY.md).
 
 ## License
 
-[GNU AGPL-3.0](LICENSE) © NoneServer — if you offer a modified version of the panel to others as a service, you must
-share the source of your changes under the same license.
+[GNU AGPL-3.0](LICENSE) © NoneServer
+
+- You can install, use and change NonePanel for free.
+- If you use it as it is, you have no obligations.
+- If you change the code and offer your version to others as a service (for example, as a panel for your
+  customers), you must share the source of your changes under the same license.

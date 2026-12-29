@@ -3,6 +3,17 @@
 Versions follow [semantic versioning](https://semver.org/). The panel shows new versions and these notes on the Updates page.
 Türkçe: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.1.6 — 2026-12-29
+
+**Changes**
+- **The overview was reorganised.** It now has 13 cards instead of 17; no information or button was removed:
+  - **Server health** and **Quick look** are one card: with no problems, the score and counts fit on one row; items that need attention open below.
+  - The **Running jobs** card only appears while a background job is running; otherwise the greeting line says "No background jobs running".
+  - **Services** spans the full width, three services per row. Tab order: System, Web and PHP, Database, Email. A tab with few services no longer leaves empty space.
+  - **Server information**, **System information** and **Updates** are merged into one **Server** card.
+- Saved card layouts are kept: merged cards drop out of the layout on their own; order, hidden and collapsed cards stay as they were.
+- The licence note in the README is simpler: who has to share source code, and when, as a short list.
+
 ## 0.1.5 — 2026-12-29
 
 **New**

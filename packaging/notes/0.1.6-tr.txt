@@ -1,0 +1,7 @@
+Sadeleşen genel bakış: daha az kart, aynı bilgi.
+
+• Sunucu sağlığı ve hızlı bakış tek bantta; sorun olunca maddeler altında açılır
+• Süren işler kartı yalnızca bir iş çalışırken görünür
+• Servisler tam genişlikte, satır başına üç; sekme sırası Sistem, Web ve PHP, Veritabanı, E-posta
+• Sunucu bilgisi, sistem bilgisi ve güncellemeler tek Sunucu kartında
+• Kayıtlı kart düzenleri korunur

@@ -19,12 +19,13 @@
                 @if ($error) {{ __('Sunucu bilgisi alınamıyor.') }}
                 @else
                     {{ $problems ? __(':n servis çalışmıyor.', ['n' => $problems]) : __('Tüm servisler çalışıyor.') }}
+                    {{ count($jobs) ? __('Arka planda :n iş sürüyor.', ['n' => count($jobs)]) : __('Arka planda süren iş yok.') }}
                     @if (($updates['total'] ?? 0) > 0) {{ ($updates['security'] ?? 0) ? __('Bekleyen :n güncelleme var, :s tanesi güvenlik güncellemesi.', ['n' => $updates['total'], 's' => $updates['security']]) : __('Bekleyen :n güncelleme var.', ['n' => $updates['total']]) }} @elseif ($updates) {{ __('Sistem güncel.') }} @endif
                 @endif
             </p>
         </div>
         <div class="flex items-center gap-2">
-            <x-dash.toolbar :titles="['health' => __('Sunucu sağlığı'), 'quick' => __('Hızlı bakış'), 'jobs' => __('Süren işler'), 'rings' => __('Kaynaklar'), 'services' => __('Servisler'), 'orbit' => __('Sunucu canlı'), 'server' => __('Sunucu bilgisi'), 'system' => __('Sistem bilgisi'), 'updates' => __('Güncellemeler'), 'watchdog' => __('Bekçi'), 'security' => __('Güvenlik'), 'maintenance' => __('Bakım ve yedek'), 'procs' => __('En çok kaynak kullananlar'), 'disks' => __('Diskler'), 'mysql' => __('MariaDB'), 'network' => __('Ağ'), 'audit' => __('Son işlemler')]" />
+            <x-dash.toolbar :titles="['health' => __('Sunucu sağlığı'), 'jobs' => __('Süren işler'), 'rings' => __('Kaynaklar'), 'services' => __('Servisler'), 'orbit' => __('Sunucu canlı'), 'server' => __('Sunucu'), 'watchdog' => __('Bekçi'), 'security' => __('Güvenlik'), 'maintenance' => __('Bakım ve yedek'), 'procs' => __('En çok kaynak kullananlar'), 'disks' => __('Diskler'), 'mysql' => __('MariaDB'), 'network' => __('Ağ'), 'audit' => __('Son işlemler')]" />
             <span class="np-badge np-badge-ok font-mono"><span class="np-beat h-[7px] w-[7px] rounded-full bg-current"></span>{{ __('canlı · 5 sn') }}</span>
         </div>
     </section>
@@ -53,8 +54,8 @@
     @endif
 
     @php
-        $titles = ['health' => __('Sunucu sağlığı'), 'quick' => __('Hızlı bakış'), 'jobs' => __('Süren işler'), 'rings' => __('Kaynaklar'), 'services' => __('Servisler'),
-            'orbit' => __('Sunucu canlı'), 'server' => __('Sunucu bilgisi'), 'system' => __('Sistem bilgisi'), 'updates' => __('Güncellemeler'), 'watchdog' => __('Bekçi'),
+        $titles = ['health' => __('Sunucu sağlığı'), 'jobs' => __('Süren işler'), 'rings' => __('Kaynaklar'), 'services' => __('Servisler'),
+            'orbit' => __('Sunucu canlı'), 'server' => __('Sunucu'), 'watchdog' => __('Bekçi'),
             'security' => __('Güvenlik'), 'maintenance' => __('Bakım ve yedek'), 'procs' => __('En çok kaynak kullananlar'), 'disks' => __('Diskler'),
             'mysql' => __('MariaDB'), 'network' => __('Ağ'), 'audit' => __('Son işlemler')];
         $X = $extra;
@@ -67,20 +68,32 @@
     @if ($rings)
     <div class="grid grid-cols-12 gap-4" wire:key="dash-grid">
 
-        {{-- Sağlık puanı + dikkat gerektirenler --}}
+        {{-- Sağlık puanı + hızlı bakış (0.1.6): sorun yokken tek satırlık bant; dikkat gerektirenler altında açılır --}}
+        @php $cn = $X['counts'] ?? []; @endphp
         <x-dash.card id="health" :title="$titles['health']">
-            <x-slot:meta><span class="np-badge font-mono" style="background:color-mix(in srgb, {{ $scoreColor }} 16%, transparent);color:{{ $scoreColor }}">{{ $score }}/100 · {{ $scoreLabel }}</span></x-slot:meta>
-            <div class="flex flex-wrap items-start gap-5">
-                <div class="flex flex-none flex-col items-center gap-1.5">
-                    <svg width="112" height="112" viewBox="0 0 112 112" role="img" aria-label="{{ __('Sağlık puanı :s / 100, :l', ['s' => $score, 'l' => $scoreLabel]) }}">
-                        <circle cx="56" cy="56" r="46" fill="none" stroke="var(--track)" stroke-width="10"/>
-                        <circle cx="56" cy="56" r="46" fill="none" stroke="{{ $scoreColor }}" stroke-width="10" stroke-linecap="round" stroke-dasharray="{{ round(289 * $score / 100) }} 289" transform="rotate(-90 56 56)" class="np-ring-value"/>
-                        <text x="56" y="62" text-anchor="middle" font-size="26" font-weight="800" fill="var(--text)" font-family="JetBrains Mono Variable, monospace">{{ $score }}</text>
+            <div class="flex flex-wrap items-center gap-4">
+                <div class="flex flex-none items-center gap-3">
+                    <svg width="68" height="68" viewBox="0 0 68 68" role="img" aria-label="{{ __('Sağlık puanı :s / 100, :l', ['s' => $score, 'l' => $scoreLabel]) }}">
+                        <circle cx="34" cy="34" r="28" fill="none" stroke="var(--track)" stroke-width="7"/>
+                        <circle cx="34" cy="34" r="28" fill="none" stroke="{{ $scoreColor }}" stroke-width="7" stroke-linecap="round" stroke-dasharray="{{ round(176 * $score / 100) }} 176" transform="rotate(-90 34 34)" class="np-ring-value"/>
+                        <text x="34" y="40" text-anchor="middle" font-size="18" font-weight="800" fill="var(--text)" font-family="JetBrains Mono Variable, monospace">{{ $score }}</text>
                     </svg>
-                    <span class="text-[13px] font-bold" style="color:{{ $scoreColor }}">{{ $scoreLabel }}</span>
+                    <div class="max-w-[240px]">
+                        <div class="text-[14px] font-bold" style="color:{{ $scoreColor }}">{{ $scoreLabel }} · {{ count($attention) ? __(':n madde dikkat istiyor', ['n' => count($attention)]) : __('Dikkat gerektiren bir şey yok') }}</div>
+                        <div class="text-[12px] np-muted">{{ __('Servisler, diskler, yedekler, güncellemeler ve sunucu adı denetlendi.') }}</div>
+                    </div>
                 </div>
-                <div class="flex min-w-[260px] flex-1 flex-col gap-2">
-                    @forelse ($attention as $it)
+                <div class="grid min-w-0 flex-[1_1_520px] gap-2" style="grid-template-columns:repeat(auto-fit,minmax(104px,1fr))">
+                    @foreach ([['accounts', __('Hesap'), 'accounts.index'], ['domains', __('Alan adı'), 'domains.index'], ['mailboxes', __('Posta kutusu'), 'mail.index'], ['databases', __('Veritabanı'), 'mysql.databases']] as [$k, $lb, $rt])
+                        <a href="{{ route($rt) }}" wire:navigate class="np-tile !py-2.5 transition hover:brightness-95"><span class="block font-mono text-[19px] font-bold leading-tight">{{ $cn[$k] ?? '—' }}</span><span class="block truncate text-xs np-muted">{{ $lb }}</span></a>
+                    @endforeach
+                    <div class="np-tile !py-2.5"><span class="block font-mono text-[19px] font-bold leading-tight">{{ $X['procs']['total'] ?? '—' }}</span><span class="block truncate text-xs np-muted">{{ __('Süreç') }}</span></div>
+                    <div class="np-tile !py-2.5"><span class="block font-mono text-[19px] font-bold leading-tight" @if (($X['mail_queue'] ?? 0) >= 20) style="color:var(--warning)" @endif>{{ ($X['mail_queue'] ?? -1) < 0 ? '—' : $X['mail_queue'] }}</span><span class="block truncate text-xs np-muted">{{ ($X['mail_queue'] ?? -1) < 0 ? __('Posta kurulu değil') : __('Posta kuyruğu') }}</span></div>
+                </div>
+            </div>
+            @if (count($attention))
+                <div class="flex flex-col gap-2 border-t pt-3" style="border-color:var(--border)">
+                    @foreach ($attention as $it)
                         @php [$bc, $tc, $bg] = $lvl[$it['level']]; @endphp
                         <div class="flex flex-wrap items-center gap-3 rounded-2xl border p-3" style="border-color:{{ $bc }}" wire:key="att-{{ md5($it['id']) }}" role="{{ $it['level'] === 'critical' ? 'alert' : 'status' }}">
                             <span class="grid h-9 w-9 flex-none place-items-center rounded-xl" style="background:{{ $bg }};color:{{ $tc }}"><x-icon :name="$it['level'] === 'info' ? 'info' : 'alert'" :size="18" /></span>
@@ -105,42 +118,17 @@
                                 </div>
                             </div>
                         </div>
-                    @empty
-                        <div class="flex items-center gap-3 rounded-2xl p-4" style="background:var(--success-soft)">
-                            <span style="color:var(--success)"><x-icon name="check" :size="22" /></span>
-                            <div><div class="text-[14px] font-semibold">{{ __('Dikkat gerektiren bir şey yok') }}</div><div class="text-[12.5px] np-muted">{{ __('Servisler, diskler, yedekler, güncellemeler ve sunucu adı denetlendi.') }}</div></div>
-                        </div>
-                    @endforelse
+                    @endforeach
                 </div>
-            </div>
-        </x-dash.card>
-
-        {{-- Hızlı bakış: sayılar --}}
-        <x-dash.card id="quick" :title="$titles['quick']">
-            @php $cn = $X['counts'] ?? []; @endphp
-            <div class="grid gap-2.5" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
-                @foreach ([['accounts', __('Hesap'), 'accounts.index', 'users'], ['domains', __('Alan adı'), 'domains.index', 'globe'], ['mailboxes', __('Posta kutusu'), 'mail.index', 'mail'], ['databases', __('Veritabanı'), 'mysql.databases', 'db']] as [$k, $lb, $rt, $ic])
-                    <a href="{{ route($rt) }}" wire:navigate class="np-tile flex items-center gap-3 transition hover:brightness-95">
-                        <span class="grid h-10 w-10 flex-none place-items-center rounded-xl" style="background:var(--surface);color:var(--accent-text)"><x-icon :name="$ic" :size="18" /></span>
-                        <span><span class="block font-mono text-[22px] font-bold leading-none">{{ $cn[$k] ?? '—' }}</span><span class="text-xs np-muted">{{ $lb }}</span></span>
-                    </a>
-                @endforeach
-                <div class="np-tile flex items-center gap-3">
-                    <span class="grid h-10 w-10 flex-none place-items-center rounded-xl" style="background:var(--surface)"><x-icon name="code" :size="18" /></span>
-                    <span><span class="block font-mono text-[22px] font-bold leading-none">{{ $X['procs']['total'] ?? '—' }}</span><span class="text-xs np-muted">{{ __('Süreç') }}</span></span>
-                </div>
-                <div class="np-tile flex items-center gap-3">
-                    <span class="grid h-10 w-10 flex-none place-items-center rounded-xl" style="background:var(--surface)"><x-icon name="mail" :size="18" /></span>
-                    <span><span class="block font-mono text-[22px] font-bold leading-none" @if (($X['mail_queue'] ?? 0) >= 20) style="color:var(--warning)" @endif>{{ ($X['mail_queue'] ?? -1) < 0 ? '—' : $X['mail_queue'] }}</span><span class="text-xs np-muted">{{ ($X['mail_queue'] ?? -1) < 0 ? __('Posta kurulu değil') : __('Posta kuyruğu') }}</span></span>
-                </div>
-            </div>
+            @endif
         </x-dash.card>
 
         {{-- Süren işler (karar #112) --}}
         @php $jobIcon = ['update' => 'refresh', 'component' => 'box', 'php' => 'code', 'waf' => 'shield', 'scan' => 'shield', 'backup' => 'box', 'app' => 'code', 'git' => 'code']; @endphp
+        @if (count($jobs))
         <x-dash.card id="jobs" :title="$titles['jobs']" aria-live="polite">
             <x-slot:meta>@if (count($jobs))<span class="np-badge np-badge-warn">{{ count($jobs) }}</span>@endif</x-slot:meta>
-            @forelse ($jobs as $j)
+            @foreach ($jobs as $j)
                 <div wire:key="job-{{ $j['kind'] }}-{{ md5($j['title']) }}" class="flex flex-col gap-2.5 rounded-2xl border p-4" style="border-color:var(--border)">
                     <div class="flex flex-wrap items-center gap-3">
                         <span class="grid h-9 w-9 flex-none place-items-center rounded-xl" style="background:var(--surface-2)"><x-icon :name="$jobIcon[$j['kind']] ?? 'clock'" :size="17" /></span>
@@ -152,10 +140,9 @@
                     </div>
                     <x-progress :value="($j['percent'] ?? -1) >= 0 ? $j['percent'] : null" :max="100" :since="$j['started'] ?? null" :detail="$j['detail'] ?? null" />
                 </div>
-            @empty
-                <p class="text-[13px] np-muted">{{ __('Arka planda süren iş yok. Güncelleme, virüs taraması, bileşen ya da PHP kurulumu, yedekleme gibi işler başlatınca burada ilerlemesiyle görünür.') }}</p>
-            @endforelse
+            @endforeach
         </x-dash.card>
+        @endif
 
         {{-- Kaynak halkaları + nabız --}}
         <x-dash.card id="rings" :title="$titles['rings']">
@@ -184,11 +171,11 @@
         </x-dash.card>
 
         {{-- Servisler (0.1.5): sorunlular her zaman üstte; geri kalanı az sayıda birleştirilmiş sekmede --}}
-        <x-dash.card id="services" :title="$titles['services']" span="lg:col-span-6">
+        <x-dash.card id="services" :title="$titles['services']">
             <x-slot:meta><span class="hidden text-[13px] np-muted sm:inline">{{ __(':a çalışıyor · :b durduruldu', ['a' => $running, 'b' => $stopped]) }}</span></x-slot:meta>
             @if ($svcProblems->isNotEmpty())
-                <div class="rounded-xl border px-3" style="border-color:var(--accent);background:var(--accent-soft)">
-                    <div class="pt-2.5 text-[11.5px] font-bold uppercase tracking-[0.6px]" style="color:var(--accent-text)">{{ __('Dikkat') }}</div>
+                <div class="grid gap-2 rounded-xl border p-2.5 sm:grid-cols-2 xl:grid-cols-3" style="border-color:var(--accent);background:var(--accent-soft)">
+                    <div class="col-span-full text-[11.5px] font-bold uppercase tracking-[0.6px]" style="color:var(--accent-text)">{{ __('Dikkat') }}</div>
                     @foreach ($svcProblems as $s)
                         @include('livewire.partials.dash-svc-row')
                     @endforeach
@@ -208,13 +195,8 @@
                         @endforeach
                     </div>
                     @foreach ($svcTabs as $tab)
-                        <div role="tabpanel" x-show="is('{{ $tab['id'] }}')" @if (! $loop->first) x-cloak @endif class="flex flex-col">
-                            @php $prevHead = null; @endphp
+                        <div role="tabpanel" x-show="is('{{ $tab['id'] }}')" @if (! $loop->first) x-cloak @endif class="grid gap-2 pt-3 sm:grid-cols-2 xl:grid-cols-3">
                             @foreach ($tab['list'] as $s)
-                                @if (count(\App\Livewire\Dashboard::TABS[$tab['id']][1]) > 1 && $s['group'] !== $prevHead)
-                                    <div class="pt-3 text-[11.5px] font-bold uppercase tracking-[0.6px] np-muted first:pt-2">{{ __($D::GROUPS[$s['group']] ?? $s['group']) }}</div>
-                                    @php $prevHead = $s['group']; @endphp
-                                @endif
                                 @include('livewire.partials.dash-svc-row')
                             @endforeach
                         </div>
@@ -225,10 +207,10 @@
 
         {{-- Sunucu canlılığı (yörünge) --}}
         @php $oOff = collect($orbit['svc'])->where('s', 'off')->count(); $oOn = collect($orbit['svc'])->where('s', 'on')->count(); @endphp
-        <x-dash.card id="orbit" :title="$titles['orbit']" span="lg:col-span-6">
+        <x-dash.card id="orbit" :title="$titles['orbit']" span="lg:col-span-5">
             <x-slot:meta>
-                @if ($oOff)<span class="np-badge np-badge-accent">{{ __(':a/:b servis · :c durdu', ['a' => $oOn, 'b' => count($orbit['svc']), 'c' => $oOff]) }}</span>
-                @else<span class="np-badge np-badge-ok">{{ __(':a/:b servis çalışıyor', ['a' => $oOn, 'b' => count($orbit['svc'])]) }}</span>@endif
+                @if ($oOff)<span class="np-badge np-badge-accent hidden sm:inline-flex">{{ __(':a/:b servis · :c durdu', ['a' => $oOn, 'b' => count($orbit['svc']), 'c' => $oOff]) }}</span>
+                @else<span class="np-badge np-badge-ok hidden sm:inline-flex">{{ __(':a/:b servis çalışıyor', ['a' => $oOn, 'b' => count($orbit['svc'])]) }}</span>@endif
             </x-slot:meta>
             <div class="flex flex-1 flex-col justify-center gap-3" x-data="npOrbit" data-state='@json($orbit)' data-host="{{ \Illuminate\Support\Str::before($info['hostname'] ?? 'NonePanel', '.') }}" data-l-off="{{ __('durdu') }}" data-l-idle="{{ __('kapalı (devre dışı)') }}">
                 <div wire:ignore class="relative">
@@ -243,7 +225,7 @@
                     <span>{{ __('nokta boyutu = bellek') }}</span>
                 </div>
             </div>
-            <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div class="grid grid-cols-2 gap-2.5">
                 <div class="np-tile"><div class="text-xs np-muted">{{ __('Çalışma') }}</div><div class="text-sm font-bold">{{ $uptime }}</div></div>
                 <div class="np-tile"><div class="text-xs np-muted">{{ __('İşlemci') }}</div><div class="font-mono text-sm font-bold">%{{ $orbit['cpu'] }}</div></div>
                 <div class="np-tile"><div class="text-xs np-muted">{{ __('Gelen') }}</div><div class="font-mono text-sm font-bold">{{ $D::n($orbit['rx']) }} Mbit/s</div></div>
@@ -251,42 +233,35 @@
             </div>
         </x-dash.card>
 
-        <x-dash.card id="server" :title="$titles['server']" span="lg:col-span-4">
-            <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 text-[13px]">
+        <x-dash.card id="server" :title="$titles['server']" span="lg:col-span-7" wire:init="loadUpdates">
+            <x-slot:meta><span class="font-mono text-[18px] font-bold" style="color:var(--accent-text)" x-data="npClock" data-time="{{ $info['server_time'] }}" data-tz="{{ $info['timezone'] }}" x-text="now"></span></x-slot:meta>
+            <div class="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                <dl class="grid grid-cols-[auto_minmax(0,1fr)] content-start gap-x-4 gap-y-3 text-[13px]">
                 <dt class="np-muted">{{ __('Hostname') }}</dt><dd class="text-right font-mono break-all">{{ $info['hostname'] }}</dd>
                 <dt class="np-muted">{{ __('Ana IP') }}</dt><dd class="text-right font-mono">{{ $info['primary_ip'] }}</dd>
                 <dt class="np-muted">{{ __('Paylaşılan IP') }}</dt><dd class="text-right font-mono leading-relaxed">@foreach ($info['addresses'] as $a){{ explode('/', $a['address'])[0] }}@if (! $loop->last) · @endif @endforeach</dd>
                 <dt class="np-muted">{{ __('Nameserver') }}</dt><dd class="text-right font-mono leading-relaxed">@forelse ($nameservers as $ns){{ $ns }}<br>@empty<span class="font-sans np-muted">{{ __('Ayarlanmadı') }}</span>@endforelse</dd>
                 <dt class="np-muted">{{ __('Senin IP\'n') }}</dt><dd class="text-right"><span class="np-badge np-badge-ok font-mono">{{ $clientIp }}</span></dd>
                 <dt class="np-muted">{{ __('Son giriş') }}</dt><dd class="text-right">@if ($user->previous_login_at){{ $user->previous_login_at->translatedFormat('j M H:i') }} · {{ $user->previous_login_ip === $clientIp ? __('aynı IP') : $user->previous_login_ip }}@else<span class="np-muted">{{ __('İlk giriş') }}</span>@endif</dd>
-            </dl>
-        </x-dash.card>
-
-        <x-dash.card id="system" :title="$titles['system']" span="lg:col-span-4">
-            <x-slot:meta><span class="font-mono text-[18px] font-bold" style="color:var(--accent-text)" x-data="npClock" data-time="{{ $info['server_time'] }}" data-tz="{{ $info['timezone'] }}" x-text="now"></span></x-slot:meta>
-            <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 text-[13px]">
+                </dl>
+                <dl class="grid grid-cols-[auto_minmax(0,1fr)] content-start gap-x-4 gap-y-3 text-[13px]">
                 <dt class="np-muted">{{ __('Dağıtım') }}</dt><dd class="text-right font-semibold">{{ $info['os'] }}</dd>
                 <dt class="np-muted">{{ __('Kernel') }}</dt><dd class="text-right font-mono break-all">{{ $info['kernel'] }}</dd>
                 <dt class="np-muted">{{ __('Platform') }}</dt><dd class="text-right">{{ $platform }}</dd>
                 <dt class="np-muted">{{ __('İşlemci') }}</dt><dd class="text-right">{{ __(':n çekirdek', ['n' => $info['resources']['cpu_cores']]) }} · x86-64-{{ $info['cpu_level'] }}</dd>
                 <dt class="np-muted">{{ __('Çalışma süresi') }}</dt><dd class="text-right">{{ $uptime }}</dd>
                 <dt class="np-muted">{{ __('Saat dilimi') }}</dt><dd class="text-right">{{ $info['timezone'] }}</dd>
-            </dl>
-        </x-dash.card>
-
-        <x-dash.card id="updates" :title="$titles['updates']" span="lg:col-span-4" wire:init="loadUpdates">
-            <x-slot:meta>
+                </dl>
+            </div>
+            <div class="mt-auto flex flex-col gap-3 rounded-2xl p-3.5" style="background:var(--surface-2)">
+                <div class="flex flex-wrap items-center gap-2"><h3 class="text-[14px] font-bold">{{ __('Güncellemeler') }}</h3>
                 @if ($updates['running'] ?? false)<span class="np-badge np-badge-warn"><span class="np-beat h-[7px] w-[7px] rounded-full bg-current"></span>{{ __('Güncelleniyor') }}</span>
                 @elseif (($updates['kernel'] ?? false) || ($updates['reboot_needed'] ?? false))<span class="np-badge np-badge-warn" title="{{ __('Yeniden başlatma gerekecek') }}">{{ __('yeniden başlatma') }}</span>
                 @elseif ($updates && $updates['total'] === 0)<span class="np-badge np-badge-ok">{{ __('Sistem güncel') }}</span>@endif
-            </x-slot:meta>
-            <p class="-mt-2 text-[13px] np-muted">@if ($updates){{ __('Son kontrol') }} {{ \Illuminate\Support\Carbon::parse($updates['checked_at'])->translatedFormat('j M H:i') }} · <button type="button" wire:click="loadUpdates(true)" class="font-semibold" style="color:var(--accent-text)">{{ __('Şimdi kontrol et') }}</button>@else {{ __('Kontrol ediliyor…') }}@endif</p>
-            @if ($updates)
-                <div class="grid grid-cols-3 gap-2.5">
-                    <div class="np-tile"><div class="font-mono text-2xl font-bold">{{ $updates['total'] }}</div><div class="text-xs np-muted">{{ __('paket') }}</div></div>
-                    <div class="np-tile" style="background:var(--accent-soft)"><div class="font-mono text-2xl font-bold" style="color:var(--accent-text)">{{ $updates['security'] }}</div><div class="text-xs" style="color:var(--accent-text)">{{ __('güvenlik') }}</div></div>
-                    <div class="np-tile"><div class="font-mono text-2xl font-bold">{{ $updates['kernel'] ? 1 : 0 }}</div><div class="text-xs np-muted">{{ __('kernel') }}</div></div>
+                    @if ($updates)<span class="ml-auto font-mono text-[12.5px] np-muted">{{ __(':a paket · :b güvenlik · :c kernel', ['a' => $updates['total'], 'b' => $updates['security'], 'c' => $updates['kernel'] ? 1 : 0]) }}</span>@endif
                 </div>
+            <p class="text-[13px] np-muted">@if ($updates){{ __('Son kontrol') }} {{ \Illuminate\Support\Carbon::parse($updates['checked_at'])->translatedFormat('j M H:i') }} · <button type="button" wire:click="loadUpdates(true)" class="font-semibold" style="color:var(--accent-text)">{{ __('Şimdi kontrol et') }}</button>@else {{ __('Kontrol ediliyor…') }}@endif</p>
+            @if ($updates)
                 @if ($updates['total'] > 0)
                     <ul class="flex flex-col gap-1.5 font-mono text-[13px]">
                         @foreach (array_slice($updates['packages'], 0, 3) as $pk)
@@ -294,12 +269,13 @@
                         @endforeach
                         @if ($updates['total'] > 3)<li class="np-muted">{{ __('+:n paket daha', ['n' => $updates['total'] - 3]) }}</li>@endif
                     </ul>
-                    <div class="mt-auto flex flex-wrap gap-2.5">
+                    <div class="flex flex-wrap gap-2.5">
                         <button type="button" wire:click="askUpdate(true)" class="np-btn flex-1">{{ __('Yalnızca güvenlik') }}</button>
                         <button type="button" wire:click="askUpdate(false)" class="np-btn np-btn-primary flex-1" @disabled($updates['running'])>{{ __('Tümünü güncelle') }}</button>
                     </div>
                 @endif
             @endif
+            </div>
         </x-dash.card>
 
         {{-- Bekçi: çöken servisleri yeniden başlatır --}}

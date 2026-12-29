@@ -1,0 +1,7 @@
+A simpler overview: fewer cards, the same information.
+
+• Server health and quick look in one band; items that need attention open below it
+• The running jobs card only appears while a job is running
+• Services at full width, three per row; tab order System, Web and PHP, Database, Email
+• Server information, system information and updates in one Server card
+• Saved card layouts are kept

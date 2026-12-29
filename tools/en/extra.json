@@ -3652,5 +3652,10 @@
  "Hizmet sağlayıcın sunucu yedeğini açarsa yedekler burada görünür. O zamana kadar sağ üstteki “Kendi Drive / OneDrive yedeğim” ile kendi bulut hesabına yedek alabilirsin.": "If your hosting provider turns on the server backup, backups appear here. Until then you can back up to your own cloud account with “My own Drive / OneDrive backup” at the top right.",
  "Hizmet sağlayıcın sunucu yedeğini açarsa yedekler burada görünür.": "If your hosting provider turns on the server backup, backups appear here.",
  "Şifresiz yedek için riski anladığını onayla.": "Confirm that you understand the risk of an unencrypted backup.",
- "Hedef eklendi. Yedekler şifresiz arşiv olarak gönderilecek.": "Destination added. Backups will be sent as unencrypted archives."
+ "Hedef eklendi. Yedekler şifresiz arşiv olarak gönderilecek.": "Destination added. Backups will be sent as unencrypted archives.",
+ ":n madde dikkat istiyor": ":n items need attention",
+ "Arka planda :n iş sürüyor.": ":n jobs running in the background.",
+ "Arka planda süren iş yok.": "No background jobs running.",
+ "Sunucu": "Server",
+ ":a paket · :b güvenlik · :c kernel": ":a packages · :b security · :c kernel"
 }

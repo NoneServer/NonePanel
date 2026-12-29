@@ -142,5 +142,9 @@ bağlantısını kullan ya da [SECURITY.md](SECURITY.md)'deki adrese yaz.
 
 ## Lisans
 
-[GNU AGPL-3.0](LICENSE) © NoneServer — Panelin değiştirilmiş bir sürümünü başkalarına hizmet olarak sunuyorsan,
-değişikliklerinin kaynak kodunu da aynı lisansla paylaşman gerekir.
+[GNU AGPL-3.0](LICENSE) © NoneServer
+
+- NonePanel'i ücretsiz kurabilir, kullanabilir ve kodunu değiştirebilirsin.
+- Olduğu gibi kullanıyorsan hiçbir yükümlülüğün yok.
+- Kodu değiştirip bu sürümü başkalarına hizmet olarak sunarsan (örneğin müşterilerine açtığın bir panel olarak),
+  yaptığın değişikliklerin kaynak kodunu da aynı lisansla paylaşman gerekir.

@@ -49,10 +49,10 @@ class Dashboard extends Component
 
     /** Servisler kartının sekmeleri (0.1.5): az sayıda, birleştirilmiş gruplar */
     public const TABS = [
+        'sys' => ['Sistem', ['dns', 'ftp', 'sys']],
         'web' => ['Web ve PHP', ['web', 'php']],
         'db' => ['Veritabanı', ['db']],
         'mail' => ['E-posta', ['mail']],
-        'sys' => ['Sistem', ['dns', 'ftp', 'sys']],
     ];
 
     /** Kurulu olmayan isteğe bağlı bileşenler (bir kerelik ipucu; kapatılınca bir daha gösterilmez) */
@@ -139,7 +139,8 @@ class Dashboard extends Component
 
     // ---------------------------------------------------------------- kart düzeni ve erteleme
 
-    public const WIDGETS = ['health', 'quick', 'jobs', 'rings', 'services', 'orbit', 'server', 'system', 'updates', 'watchdog',
+    /** 0.1.6: quick → health, system ve updates → server birleşti; eski düzen kayıtlarındaki bu kimlikler süzülür */
+    public const WIDGETS = ['health', 'jobs', 'rings', 'services', 'orbit', 'server', 'watchdog',
         'security', 'maintenance', 'procs', 'disks', 'mysql', 'network', 'audit'];
 
     /** kullanıcının kart düzeni: sıra, gizlenenler, küçültülenler */

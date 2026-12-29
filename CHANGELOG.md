@@ -3,6 +3,17 @@
 Sürümler [anlamsal sürümleme](https://semver.org/lang/tr/) ile numaralanır. Panel, yeni sürümü ve bu notları
 Güncellemeler sayfasında gösterir.
 
+## 0.1.6 — 2026-12-29
+
+**Değişiklikler**
+- **Genel bakış yeniden düzenlendi.** Kart sayısı 17'den 13'e indi; hiçbir bilgi ya da düğme kaldırılmadı:
+  - **Sunucu sağlığı** ile **Hızlı bakış** tek kartta: sorun yokken puan ve sayılar tek satırda; dikkat gerektiren maddeler altında açılır.
+  - **Süren işler** kartı yalnızca arka planda bir iş varken görünür; yokken üstteki karşılama satırında "Arka planda süren iş yok" yazar.
+  - **Servisler** tam genişlikte, satır başına üç servis. Sekme sırası: Sistem, Web ve PHP, Veritabanı, E-posta. Bir sekmede az servis varken kart boş yer bırakmaz.
+  - **Sunucu bilgisi**, **Sistem bilgisi** ve **Güncellemeler** tek **Sunucu** kartında birleşti.
+- Kayıtlı kart düzenleri korunur: birleşen kartlar düzenden kendiliğinden düşer; sıra, gizlenen ve küçültülen kartlar olduğu gibi kalır.
+- README'deki lisans açıklaması sadeleşti: kim ne zaman kaynak kodunu paylaşmak zorunda, maddeler halinde.
+
 ## 0.1.5 — 2026-12-29
 
 **Yeni**
