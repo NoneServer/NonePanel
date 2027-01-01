@@ -36,7 +36,11 @@ document.addEventListener('alpine:init', () => {
     Alpine.magic('download', () => (name, text, type) => download(name, text, type));
     Alpine.magic('copy', (el) => (text) => {
         const done = () => window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'ok', message: t('copied', 'Kopyalandı.') } }));
-        if (navigator.clipboard) navigator.clipboard.writeText(String(text ?? '')).then(done);
+        const v = String(text ?? '');
+        if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(v).then(done); return; }
+        const ta = document.createElement('textarea'); ta.value = v; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { if (document.execCommand('copy')) done(); } finally { ta.remove(); }
     });
     // Livewire özelliğini gecikmeli ayarla (ör. form gönderildikten sonra pencereyi kapat)
     Alpine.magic('setLater', (el) => (prop, value, ms) => setTimeout(() => livewireOf(el)?.set(prop, value), ms || 0));
@@ -440,6 +444,39 @@ document.addEventListener('alpine:init', () => {
     }));
 
     // "i" bilgi baloncuğu (#143): tıklayınca açılır/kapanır, fareyle üzerine gelince de görünür
+    // Açılır kutular (bildirim zili, rehber): kayıtlı bileşen; Livewire her yenilemede kökü yeniden
+    // işlediğinde satır içi x-data nesnesi "Undefined variable: open" uyarısı verebiliyordu (0.1.8)
+    Alpine.data('npOpen', () => ({
+        open: false,
+        init() { this.open = this.$root.dataset.open === '1'; },
+        toggle() { this.open = !this.open; },
+        close() { this.open = false; },
+    }));
+
+    // Metin düzenleyici (x-md-editor): seçimi Markdown işaretleriyle sarar, satır başına ekler
+    Alpine.data('npMdEditor', () => ({
+        ta() { return document.getElementById(this.$root.dataset.target); },
+        put(el, v, s, e) { el.value = v; el.focus(); el.setSelectionRange(s, e); el.dispatchEvent(new Event('input', { bubbles: true })); },
+        wrap(a, b) {
+            const el = this.ta(); if (!el) return;
+            const s = el.selectionStart, e = el.selectionEnd, sel = el.value.slice(s, e) || '';
+            this.put(el, el.value.slice(0, s) + a + sel + b + el.value.slice(e), s + a.length, s + a.length + sel.length);
+        },
+        line(p) {
+            const el = this.ta(); if (!el) return;
+            const s = el.selectionStart, e = el.selectionEnd, v = el.value;
+            const from = v.lastIndexOf('\n', s - 1) + 1, to = e;
+            const block = v.slice(from, to).split('\n').map((l, i) => (p === '1. ' ? (i + 1) + '. ' : p) + l).join('\n');
+            this.put(el, v.slice(0, from) + block + v.slice(to), from, from + block.length);
+        },
+        link() {
+            const el = this.ta(); if (!el) return;
+            const s = el.selectionStart, e = el.selectionEnd, sel = el.value.slice(s, e) || 'metin';
+            const ins = '[' + sel + '](https://)';
+            this.put(el, el.value.slice(0, s) + ins + el.value.slice(e), s + sel.length + 3, s + ins.length - 1);
+        },
+    }));
+
     Alpine.data('npInfoTip', () => ({
         open: false, pinned: false,
         toggle() { this.pinned = !this.pinned; this.open = this.pinned; },
@@ -587,11 +624,23 @@ document.addEventListener('alpine:init', () => {
     }));
 
     // ---- küçük araçlar
+    // Kopyalanacak değer kökteki data-value'dan okunur (tıklama anında this.$el düğmedir — 0.1.8 düzeltmesi).
+    // Pano API'si yoksa (eski tarayıcı, güvensiz bağlam) gizli metin alanıyla kopyalanır.
+    const copyText = (text) => {
+        if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+        return new Promise((ok, fail) => {
+            const ta = document.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy') ? ok() : fail(); } catch (e) { fail(e); } finally { ta.remove(); }
+        });
+    };
     Alpine.data('npCopyField', () => ({
-        done: false,
+        done: false, value: '',
+        init() { this.value = this.$root.dataset.value || ''; },
         copy() {
-            if (!navigator.clipboard) return;
-            navigator.clipboard.writeText(this.$el.dataset.value || '').then(() => { this.done = true; setTimeout(() => { this.done = false; }, 1600); });
+            const v = this.$root.dataset.value || this.value;
+            copyText(v).then(() => { this.done = true; setTimeout(() => { this.done = false; }, 1600); }).catch(() => {});
         },
     }));
 

@@ -30,6 +30,8 @@ Her paketin adı, açıklaması, sınırları ve kaç hesabın kullandığı gö
 | Varsayılan paket | Yeni hesap formunda önceden seçili gelir. |
 | Bu paketi kullanan n hesaba da uygula | İşaretlersen yeni sınırlar o hesaplara hemen uygulanır. |
 
+**Sınırsız:** Disk, RAM, CPU, Dosya sayısı ve İşlem sınırı alanlarının yanındaki **Sınırsız** kutusu o sınırı kaldırır; **Disk, RAM, CPU, dosya ve işlem sınırını kaldır** beşini birden kaldırır. Sınırsız hesapta disk kotası konmaz ve hesap sunucunun bütün işlemcisini ve belleğini kullanabilir; bir hesabın sorunu (ör. kontrolden çıkan bir betik) bu durumda öteki sitelere de yansır. PHP işçisi ve disk G/Ç önceliği her zaman sayıdır. Hesap formundaki özel sınırlarda sınırsız için `-1` yazılır.
+
 > Disk kotasını hesabın şu an kullandığından küçük yaparsan hesap yeni dosya yazamaz. Önce kullanımı kontrol et.
 
 Kaydettikten sonra kaç hesaba uygulandığı yazılır; uygulanamayan hesap olursa adları listelenir.

@@ -29,6 +29,7 @@ The list gathers everything you need to look at in one place, most important fir
 - **The hostname doesn't point to this server in DNS:** the hostname doesn't resolve to this server's IP on the internet; the panel won't open with the hostname, no SSL can be issued for it, and mail may land in spam. The check uses public DNS servers (1.1.1.1, 8.8.8.8); the server's own `/etc/hosts` is ignored. If the zone is on this server, **Add the record** adds the A record in one click; otherwise it says where to create it and with which IP. **Check again** refreshes the result right away.
 - **The last backup failed, had warnings or is older than 2 days** ([Backup](yedekleme)).
 - **Security updates pending:** **Install security updates** opens the confirmation.
+- **Email sending is not set up:** no SMTP server has been entered; notification, welcome and order emails can't be sent ([Notifications](bildirimler)).
 - **Reboot required**, **new NonePanel version**, **mail queue building up** (20 or more), **CPU / memory above 90%**.
 
 Use an item's clock icon to hide it for **24 hours** or **7 days** (snooze). It comes back on its own when the time is up and doesn't count toward the score meanwhile. Snoozing only changes your view; notifications are still sent.

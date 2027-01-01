@@ -37,6 +37,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/bildirimler', \App\Livewire\Notifications::class)->name('notifications');
         Route::get('/bildirimler/eposta', \App\Livewire\Notifications::class)->name('notifications.settings');
         Route::get('/bildirimler/sablonlar', \App\Livewire\MailTemplates::class)->name('notifications.templates');
+        Route::get('/bildirimler/tema', \App\Livewire\MailTheme::class)->name('notifications.theme');
         Route::get('/hesaplar', Accounts\Index::class)->name('accounts.index');
         Route::get('/hesaplar/yeni', Accounts\Create::class)->name('accounts.create');
         Route::post('/hesaplar/{username}/musteri-paneli', \App\Http\Controllers\CustomerPanelController::class)->where('username', '[a-z][a-z0-9]{0,15}')->middleware('throttle:20,1,accounts.customer-panel')->name('accounts.customer-panel');

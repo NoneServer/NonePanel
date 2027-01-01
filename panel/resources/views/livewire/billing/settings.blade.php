@@ -9,6 +9,10 @@
         <h1 class="text-[30px] font-bold tracking-[-0.6px]">{{ __('Faturalama ayarları') }}</h1>
         <p class="mt-1.5 max-w-[780px] text-[15px] np-muted">{{ __('Paket fiyatlarını Paketler sayfasında girersin. Burada KDV, ödeme yöntemleri, firma bilgileri ve sözleşmeler ayarlanır. Kart bilgisi bu sunucuya hiç gelmez; ödeme, ödeme kuruluşunun sayfasında alınır.') }}</p>
     </section>
+    @unless (\App\Services\Alerts::mailConfigured())
+        <div class="np-card flex items-center gap-3 !py-4 text-[14px]" style="border-color:var(--warning)"><span style="color:var(--warning)"><x-icon name="alert" :size="20" /></span>
+            <p>{{ __('SMTP sunucusu girilmediği için müşterilere sipariş, ödeme ve hesap açılış e-postaları gitmiyor; sana da e-posta bildirimi gelmiyor.') }} <a href="{{ route('notifications.settings') }}" wire:navigate class="font-semibold underline">{{ __('E-posta ayarları') }}</a></p></div>
+    @endunless
     <form wire:submit="save" class="flex flex-col gap-5">
         <div role="tablist" class="flex flex-wrap gap-1.5">
             @foreach ($tabs as $k => $l)<button type="button" role="tab" aria-selected="{{ $tab === $k ? 'true' : 'false' }}" wire:click="$set('tab', '{{ $k }}')" class="np-btn !py-2 text-[13px] {{ $tab === $k ? 'np-btn-primary' : '' }}">{{ $l }}</button>@endforeach
@@ -74,9 +78,13 @@
         <section class="np-card flex flex-col gap-4 !p-6">
             <p class="text-[13px] np-muted">{{ __('Sipariş sırasında müşteri bu metinleri onaylar. Metinleri hukuki danışmanına hazırlatmanı öneririz; panel örnek metin içermez. İngilizcesi boşsa Türkçesi gösterilir.') }}</p>
             <div class="flex gap-1.5">@foreach (['tr' => 'Türkçe', 'en' => 'English'] as $k => $l)<button type="button" wire:click="$set('termsLang', '{{ $k }}')" class="np-btn !py-1.5 text-[13px] {{ $termsLang === $k ? 'np-btn-primary' : '' }}">{{ $l }}</button>@endforeach</div>
-            @foreach (['preinfo' => __('Ön bilgilendirme formu'), 'distance' => __('Mesafeli satış sözleşmesi'), 'privacy' => __('Gizlilik ve kişisel verilerin korunması (KVKK aydınlatma)')] as $k => $l)
-                <div class="flex flex-col gap-1.5" wire:key="t-{{ $termsLang }}-{{ $k }}"><label for="tm-{{ $k }}" class="{{ $lbl }}">{{ $l }}</label><textarea id="tm-{{ $k }}" wire:model="s.terms.{{ $termsLang }}.{{ $k }}" rows="8" class="np-input text-[13px]"></textarea></div>
+            @foreach (['preinfo' => __('Ön bilgilendirme formu'), 'distance' => __('Mesafeli satış sözleşmesi'), 'privacy' => __('Gizlilik Politikası (KVKK aydınlatma metni)')] as $k => $l)
+                @php $eid = 'tm-'.$termsLang.'-'.$k; @endphp
+                <div class="flex flex-col gap-1.5" wire:key="t-{{ $termsLang }}-{{ $k }}"><label for="{{ $eid }}" class="{{ $lbl }}">{{ $l }}</label>
+                    <x-md-editor :id="$eid" :model="'s.terms.'.$termsLang.'.'.$k" :rows="10" :label="$l"
+                        :preview="($previewing[$eid] ?? false) ? (\App\Support\SafeMarkdown::html($s['terms'][$termsLang][$k] ?? '') ?: '<p>'.e(__('Bu metin henüz eklenmedi.')).'</p>') : false" /></div>
             @endforeach
+            <p class="text-[12px] np-muted">{{ __('Düğmelerle kalın, başlık, liste ve bağlantı ekleyebilirsin; metin sipariş sayfasında biçimli görünür. HTML kodu çalıştırılmaz.') }}</p>
         </section>
         @endif
 

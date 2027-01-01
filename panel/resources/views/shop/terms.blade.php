@@ -3,6 +3,6 @@
     @if ($text === '')
         <p class="mt-4 text-[14px] np-muted">{{ __('Bu metin henüz eklenmedi.') }}</p>
     @else
-        <div class="np-card mt-6 whitespace-pre-line !p-6 text-[14px] leading-relaxed">{{ $text }}</div>
+        <div class="np-card np-prose mt-6 !p-6 text-[14px] leading-relaxed">{!! \App\Support\SafeMarkdown::html($text) !!}</div>
     @endif
 </x-layouts.shop>

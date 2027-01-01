@@ -25,6 +25,52 @@ class LimitHelp
         'io_weight' => 'Disk yoğunken hesabın okuma/yazma payı. 100 normaldir; daha yüksek değer bu hesaba öncelik verir, düşük değer onu geri plana atar. Sınır değil, paylaşım önceliğidir.',
     ];
 
+    /** Sınırsız olabilen alanlar (-1 = sınırsız, 0.1.8). PHP işçisi ve disk önceliği her zaman sayıdır. */
+    public const UNLIMITABLE = ['disk_mb', 'memory_mb', 'cpu_percent', 'inodes', 'tasks'];
+
+    /** İzin verilen aralıklar (NoneCore ile aynı) */
+    public const RANGE = [
+        'disk_mb' => [50, 4000000], 'inodes' => [1000, 50000000], 'cpu_percent' => [10, 6400], 'memory_mb' => [64, 262144],
+        'tasks' => [16, 10000], 'io_weight' => [1, 10000], 'fpm_children' => [1, 500],
+    ];
+
+    /** Doğrulama kuralı: aralıktaki tam sayı ya da (izinliyse) -1 */
+    public static function rule(string $f): array
+    {
+        [$lo, $hi] = self::RANGE[$f];
+
+        return ['required', 'integer', function ($attr, $v, $fail) use ($f, $lo, $hi) {
+            $v = (int) $v;
+            if ($v === -1 && in_array($f, self::UNLIMITABLE, true)) {
+                return;
+            }
+            if ($v < $lo || $v > $hi) {
+                $fail(__(':lo ile :hi arasında olmalı.', ['lo' => \App\Support\Locale::num($lo), 'hi' => \App\Support\Locale::num($hi)]));
+            }
+        }];
+    }
+
+    public static function unlimited(mixed $v): bool
+    {
+        return (int) $v === -1;
+    }
+
+    /** Sınırı okunur yazar: 2 GB, 1,5 çekirdek, 150.000 … ya da Sınırsız */
+    public static function fmt(string $f, mixed $v): string
+    {
+        $v = (int) $v;
+        if ($v < 0) {
+            return __('Sınırsız');
+        }
+
+        return match ($f) {
+            'disk_mb', 'memory_mb' => $v >= 1024 ? rtrim(rtrim(Locale::num($v / 1024, 1), '0'), ',.').' GB' : $v.' MB',
+            'cpu_percent' => __(':n çekirdek', ['n' => rtrim(rtrim(Locale::num($v / 100, 2), '0'), ',.')]),
+            'inodes', 'tasks' => Locale::num($v),
+            default => (string) $v,
+        };
+    }
+
     public static function text(string $f): string
     {
         return __(self::TEXT[$f] ?? '');

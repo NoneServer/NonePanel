@@ -131,16 +131,29 @@
 <li><strong>Şablonlar:</strong> Yönetici bildirimi, Müşteri: süre doluyor, Yönetici: yeni cihazdan giriş, Müşteri: yeni cihazdan giriş, Müşteri: destek talebine yanıt, Müşteri: hesap bilgileri (hoş geldin e-postası), Müşteri: hesap etkinleştirme (API ile ödeme sonrası açılan hesaplarda parola yerine tek kullanımlık parola belirleme bağlantısı), Deneme e-postası. Düzenlenmiş şablonlar <strong>düzenlendi</strong> etiketlidir. Her şablonda <strong>Kime</strong> gideceği yazar.</li>
 <li><strong>Konu</strong> (tek satır), <strong>Metin</strong> (düz metin; boş satır yeni paragraf; HTML kullanılamaz, tasarım otomatik uygulanır), <strong>Düğme yazısı</strong> (boşsa düğme gösterilmez).</li>
 <li><strong>Değişkenler:</strong> tıklayınca imlecin olduğu yere eklenir, ör. <code>{alan_adi}</code>, <code>{kalan}</code>, <code>{bitis_tarihi}</code>, <code>{mesaj}</code>, <code>{sunucu}</code>, <code>{tarih}</code>. Şablonda olmayan bir değişken yazarsan kaydederken uyarı alırsın.</li>
-<li><strong>Ortak görünüm</strong> (tüm şablonlar): <strong>Marka adı</strong>, <strong>Vurgu rengi</strong> (#RRGGBB), <strong>Alt bilgi</strong> (<code>{sunucu}</code> ve <code>{tarih}</code> kullanılabilir), <strong>Sunucu adını başlıkta göster</strong>.</li>
+<li><strong>Ortak görünüm:</strong> logo, renkler ve alt bilgi <strong>E-posta teması</strong> sayfasında ayarlanır (aşağıda).</li>
 <li><strong>Önizleme</strong> örnek değerlerle sağda güncellenir.</li>
 <li><strong>Bana deneme gönder:</strong> kaydedilmemiş değişiklikler dahil bu şablonla deneme gönderir.</li>
 <li><strong>Varsayılana dön:</strong> şablonun konu ve metni ilk hâline döner; ortak görünüm değişmez.</li>
 </ul>
-<p><strong>Tümünü temizle</strong> okunmamışlar dahil bütün bildirimleri siler (onay istenir); <strong>30 günden eskileri temizle</strong> yalnızca eski ve okunmuş olanları siler.</p></article>
+<p><strong>Tümünü temizle</strong> okunmamışlar dahil bütün bildirimleri siler (onay istenir); <strong>30 günden eskileri temizle</strong> yalnızca eski ve okunmuş olanları siler.</p>
+<h2 id="e-posta-temasi">E-posta teması</h2>
+<p><strong>Bildirimler → E-posta teması</strong> panelin gönderdiği bütün e-postaların ortak görünümüdür: yönetici bildirimleri, hesap açılış ve etkinleştirme, süre hatırlatma, sipariş ve ödeme e-postaları. Sağdaki <strong>Önizleme</strong> her değişiklikte güncellenir; üstteki listeden örnek e-posta seçebilirsin.</p>
+<ul>
+<li><strong>Marka adı</strong> ve <strong>Logo adresi</strong> (isteğe bağlı): herkese açık bir <code>https://</code> adresindeki PNG ya da JPG, yaklaşık 36 px yükseklikte gösterilir. Boşsa marka adı yazılır. Bazı e-posta uygulamaları görselleri alıcı izin verene kadar göstermez; o zaman marka adı görünür.</li>
+<li><strong>Sunucu adını göster.</strong></li>
+<li><strong>Renkler:</strong> vurgu rengi (başlık, düğme, bağlantılar), arka plan ve düğme/bant yazısı rengi.</li>
+<li><strong>Başlık:</strong> ince renkli çizgi, renkli bant ya da sade. <strong>Hizalama:</strong> sola ya da ortaya. <strong>Yazı tipi:</strong> modern, klasik (serifli) ya da teknik (eş aralıklı). <strong>Köşe yuvarlaklığı:</strong> 0–24 px.</li>
+<li><strong>Alt bilgi:</strong> her e-postanın altında görünür; adres, iletişim bilgisi ya da yasal not yazabilirsin. Düğmelerle kalın, başlık, liste ve bağlantı eklenir; HTML kodu çalıştırılmaz. <code>{sunucu}</code> ve <code>{tarih}</code> kullanılabilir. Türkçe ve İngilizce alt bilgi ayrı kaydedilir (üstten dil seç).</li>
+<li><strong>Bana deneme gönder</strong> kaydedilmemiş değişikliklerle deneme e-postası gönderir. <strong>Varsayılan tema</strong> ilk ayarları yükler; kaydedince uygulanır.</li>
+</ul>
+<blockquote class="note">
+<p>SMTP sunucusu girilmemişse hiçbir e-posta gitmez; genel bakışta <strong>E-posta gönderimi ayarlı değil</strong> uyarısı çıkar.</p>
+</blockquote></article>
     <p class="src"><a href="https://github.com/NoneServer/NonePanel/blob/main/panel/resources/docs/tr/root/bildirimler.md" target="_blank" rel="noopener"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg>Bu sayfayı GitHub'da gör</a></p>
     <nav class="pn"><a class="prev" href="/kilavuz/root/terminal/"><small>Önceki</small>Terminal ve hazır komutlar</a><a class="next" href="/kilavuz/root/api-mcp/"><small>Sonraki</small>API anahtarları ve MCP</a></nav>
   </main>
-  <aside class="toc"><div class="side-h">Bu sayfada</div><a href="#bildirimler" class="l2">Bildirimler</a><a href="#olay-turleri" class="l3">Olay türleri</a><a href="#e-posta-ayarlari-smtp" class="l2">E-posta ayarları (SMTP)</a><a href="#e-posta-sablonlari" class="l2">E-posta şablonları</a></aside>
+  <aside class="toc"><div class="side-h">Bu sayfada</div><a href="#bildirimler" class="l2">Bildirimler</a><a href="#olay-turleri" class="l3">Olay türleri</a><a href="#e-posta-ayarlari-smtp" class="l2">E-posta ayarları (SMTP)</a><a href="#e-posta-sablonlari" class="l2">E-posta şablonları</a><a href="#e-posta-temasi" class="l2">E-posta teması</a></aside>
 </div>
 <footer class="foot">
   <div class="wrap foot-in">

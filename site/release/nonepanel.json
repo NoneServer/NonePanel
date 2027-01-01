@@ -1,14 +1,14 @@
 {
   "product": "nonepanel",
-  "version": "0.1.7",
-  "date": "2026-12-29T17:40:36Z",
-  "url": "https://github.com/NoneServer/NonePanel/releases/download/v0.1.7/nonepanel-0.1.7.tar.gz",
-  "file": "nonepanel-0.1.7.tar.gz",
-  "sha256": "4497e09382ebb7ee89a7bb650de551ddaf7df99174ed42dc4f8c8a136feb5167",
-  "size": 11452543,
+  "version": "0.1.8",
+  "date": "2027-01-01T13:25:54Z",
+  "url": "https://github.com/NoneServer/NonePanel/releases/download/v0.1.8/nonepanel-0.1.8.tar.gz",
+  "file": "nonepanel-0.1.8.tar.gz",
+  "sha256": "83ba5e32ac3303758a741c60a3f6f6e4283882f9075d71419a006c922b6b6710",
+  "size": 11468327,
   "security": false,
   "notes": {
-    "en": "Major update: built-in billing.\n\n• Order page: pick a package, pay, the account is created automatically\n• iyzico, PayTR, Stripe and bank transfer; VAT shown separately\n• Payments in the customer panel: renewals and receipts\n• API: orders, package descriptions, account connection details\n• Security: 7-day wait for API deletions, hourly bulk limit\n• Network now lives inside the Server card on the overview",
-    "tr": "Büyük güncelleme: yerleşik faturalama.\n\n• Sipariş sayfası: paket seç, öde, hesap kendiliğinden açılsın\n• iyzico, PayTR, Stripe ve havale / EFT; KDV ayrı gösterilir\n• Müşteri panelinde Ödemeler: süre uzatma ve makbuzlar\n• API: siparişler, paket açıklaması, hesap bağlantı bilgileri\n• Güvenlik: API ile silmede 7 gün bekleme, saatlik toplu işlem sınırı\n• Genel bakışta Ağ, Sunucu kartının içinde"
+    "en": "Fixes and improvements from testing.\n\n• Unlimited packages: disk, RAM, CPU, file and process limits can be removed\n• Email theme: logo, colours, font and a formatted footer\n• Editor for agreement texts; \"Privacy Policy\"\n• New order notification and open order count in the menu\n• Clear warning when SMTP isn't set up; an email problem is a \"warning\", not an \"error\"\n• Copy button and the Server pulse card in light theme fixed",
+    "tr": "Testlerden gelen düzeltmeler ve yenilikler.\n\n• Sınırsız paket: disk, RAM, CPU, dosya ve işlem sınırı kaldırılabilir\n• E-posta teması: logo, renkler, yazı tipi ve biçimli alt bilgi\n• Sözleşme metinleri için düzenleyici; \"Gizlilik Politikası\"\n• Yeni sipariş bildirimi ve menüde bekleyen sipariş sayısı\n• SMTP ayarlı değilse açık uyarı; e-posta sorunu artık \"hata\" değil \"uyarı\"\n• Kopyala düğmesi ve açık temada Sunucu nabzı kartı düzeltildi"
   }
 }

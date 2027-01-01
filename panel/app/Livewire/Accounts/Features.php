@@ -76,6 +76,25 @@ class Features extends Component
         }
     }
 
+    /** Pakette bütün özellikleri açar ve sınırları sınırsız yapar (kaydetmeden önce gözden geçirilir).
+     *  Saatlik e-posta gönderim sınırları bilerek korunur: parolası çalınan kutu sunucunun IP'sini kara listeye sokabilir. */
+    public const KEEP_ON_BULK = ['mail_send_hour', 'php_mail_hour'];
+
+    public function packageAllOpen(int $id): void
+    {
+        if (! isset($this->matrix[$id])) {
+            return;
+        }
+        foreach (F::all() as $k => $d) {
+            if ($d[2] === 'bool') {
+                $this->matrix[$id][$k] = true;
+            } elseif ($d[2] === 'int' && ! in_array($k, self::KEEP_ON_BULK, true)) {
+                $this->matrix[$id][$k] = -1;
+            }
+        }
+        $this->dispatch('toast', type: 'ok', message: __('Bütün özellikler açıldı ve sınırsız yapıldı; e-posta gönderim sınırları korundu. Kaydetmeyi unutma.'));
+    }
+
     public function savePackages(NoneCore $core): void
     {
         $changedPkgs = [];

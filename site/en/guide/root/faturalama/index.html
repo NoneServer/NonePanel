@@ -45,10 +45,10 @@
 <li><strong>Billing → Billing settings → General:</strong> tick <strong>Billing on</strong>; choose the currency, the <strong>VAT rate</strong> (e.g. 20) and how prices are entered (below).</li>
 <li><strong>Payment methods:</strong> turn on the methods you'll use and enter their keys (below).</li>
 <li><strong>Company details:</strong> company name, address, tax office and number, MERSİS (optional), phone and email. Shown as seller details on the receipt, order page and agreements.</li>
-<li><strong>Agreements:</strong> paste the distance sales agreement, preliminary information form and privacy (KVKK) texts (Turkish and optional English; if the English is empty, the Turkish is shown). The customer accepts them when ordering.</li>
+<li><strong>Agreements:</strong> write or paste the preliminary information form, distance sales agreement and Privacy Policy (KVKK notice). The editor buttons add bold text, headings, lists and links, and <strong>Preview</strong> shows the result; HTML code is not run (Turkish and optional English; if the English is empty, the Turkish is shown). The customer accepts them when ordering.</li>
 <li><strong>Accounts → Packages:</strong> edit the package you'll sell, tick <strong>For sale on the order page</strong> under <strong>Sales (billing)</strong> and enter the monthly and/or yearly price (<a href="/en/guide/root/paketler/">Packages</a>). The package description is shown on the order page.</li>
 <li>If you changed payment methods or keys, saving asks for a two-factor code.</li>
-<li>SMTP must be set up for emails to go out (<a href="/en/guide/root/bildirimler/">Notifications</a>).</li>
+<li>SMTP must be set up for emails to go out (<a href="/en/guide/root/bildirimler/">Notifications</a>). If it isn't, the Orders and Billing settings pages show a warning; orders still complete, but the customer gets no email and the order shows a <strong>warning</strong> tag. The look of the emails: Notifications → Email theme.</li>
 </ol>
 <p>If no usable payment method is left when you save, you get a warning; the order page then takes no payments.</p>
 <h2 id="vat-and-prices">VAT and prices</h2>
@@ -100,8 +100,9 @@
 <li>They land on the order page (its link is also emailed) and pay. After a card payment is confirmed, the page updates by itself.</li>
 <li>The account is created and the customer gets a <strong>set your password</strong> link; the order page shows <strong>Your account is ready</strong> and a receipt link.</li>
 </ol>
-<p>The <strong>TR / EN</strong> buttons at the top switch the page to English. An order can't be placed for a domain already in use on this server, and a second order for the same domain isn't opened within 2 hours (the customer continues from the link in their email). Order and payment attempts are rate-limited per IP. Unpaid orders are cancelled automatically after 3 days.</p>
+<p>Links to the agreements and the <strong>Privacy Policy</strong> are at the bottom of the page. The <strong>TR / EN</strong> buttons at the top switch the page to English. An order can't be placed for a domain already in use on this server, and a second order for the same domain isn't opened within 2 hours (the customer continues from the link in their email). Order and payment attempts are rate-limited per IP. Unpaid orders are cancelled automatically after 3 days.</p>
 <h2 id="orders">Orders</h2>
+<p>When a new order arrives you get a <strong>New order</strong> notification, and a <strong>New payment</strong> notification once it is paid (also by email if SMTP is set up). The number next to <strong>Billing → Orders</strong> in the menu counts orders awaiting payment and paid orders that couldn't be completed.</p>
 <p><strong>Billing → Orders</strong> lists every order: number, type (new / renewal), domain, package and period, customer, amount, method, status and date. Filter by status and type, search by number, domain or email. Click a row for details.</p>
 <div class="tbl"><table>
 <thead>
@@ -129,6 +130,7 @@
 </tr>
 </tbody>
 </table></div>
+<p>An <strong>error</strong> tag next to the order number marks an order that couldn't be completed; a <strong>warning</strong> tag marks a completed order with a note (e.g. the email to the customer couldn't be sent). The details window shows it.</p>
 <ul>
 <li><strong>Mark as paid</strong> (for bank transfers; asks for a two-factor code): the account is created or extended at once and the customer gets an email.</li>
 <li><strong>Retry:</strong> retries creating or extending the account for a paid order that couldn't be completed (e.g. after fixing the problem).</li>

@@ -30,6 +30,8 @@ Each package shows its name, description, limits and how many accounts use it. T
 | Default package | Preselected in the new account form. |
 | Also apply to the n accounts using this package | If ticked, the new limits are applied to those accounts immediately. |
 
+**Unlimited:** the **Unlimited** box next to Disk, RAM, CPU, File count and Process limit removes that limit; **Remove the disk, RAM, CPU, file and process limits** removes all five at once. An unlimited account gets no disk quota and can use all of the server's CPU and memory, so a problem in one account (e.g. a runaway script) also affects the other sites. PHP workers and disk I/O priority are always numbers. In custom limits on the account form, use `-1` for unlimited.
+
 > If you set the disk quota below what an account already uses, the account can't write new files. Check usage first.
 
 After saving, the number of accounts it was applied to is shown; any accounts it couldn't be applied to are listed.

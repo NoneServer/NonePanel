@@ -29,6 +29,7 @@ Liste, ilgilenmen gereken her şeyi önem sırasıyla tek yerde toplar ve her ma
 - **Sunucu adı DNS'te bu sunucuyu göstermiyor:** sunucu adı internette bu sunucunun IP'sine çözülmüyor; panel sunucu adıyla açılmaz, sunucu adına SSL alınamaz, e-postalar spama düşebilir. Denetim herkese açık DNS sunucularıyla (1.1.1.1, 8.8.8.8) yapılır; sunucunun kendi `/etc/hosts` dosyası hesaba katılmaz. Bölge bu sunucudaysa **Kaydı ekle** A kaydını tek tıkla ekler; değilse kaydın nereye, hangi IP ile açılacağı yazar. **Yeniden denetle** sonucu hemen yeniler.
 - **Son yedek başarısız / uyarılı ya da 2 günden eski** ([Yedekleme](yedekleme)).
 - **Güvenlik güncellemesi bekliyor:** **Güvenlik güncellemelerini kur** onay penceresini açar.
+- **E-posta gönderimi ayarlı değil:** SMTP sunucusu girilmemiş; bildirim, hesap açılış ve sipariş e-postaları gitmez ([Bildirimler](bildirimler)).
 - **Yeniden başlatma gerekiyor**, **yeni NonePanel sürümü**, **posta kuyruğu birikti** (20 ve üstü), **işlemci %90 / bellek %90 üstünde**.
 
 Her maddenin saat simgesiyle onu **24 saat** ya da **7 gün** gizleyebilirsin (erteleme). Ertelenen madde süre dolunca kendiliğinden geri gelir; bu sürede puana da sayılmaz. Erteleme yalnızca senin görünümünü etkiler, bildirimler yine gider.

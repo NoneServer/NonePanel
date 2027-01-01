@@ -162,7 +162,7 @@ class Billing
         $s = self::settings();
         $q = self::quote($price, $s);
 
-        return DB::transaction(function () use ($kind, $p, $period, $c, $domain, $a, $ip, $source, $q, $s) {
+        $o = DB::transaction(function () use ($kind, $p, $period, $c, $domain, $a, $ip, $source, $q, $s) {
             $o = Order::create(['number' => 'tmp-'.Str::random(16), 'token' => Str::random(48), 'kind' => $kind, 'account_id' => $a?->id, 'package_id' => $p->id,
                 'package_name' => $p->name, 'period' => $period, 'domain' => $domain, 'customer' => $c, 'net' => $q['net'], 'vat_rate' => $q['vat_rate'],
                 'vat' => $q['vat'], 'total' => $q['total'], 'currency' => $q['currency'], 'status' => 'pending', 'ip' => $ip, 'terms_accepted_at' => now(), 'source' => $source]);
@@ -171,6 +171,36 @@ class Billing
 
             return $o;
         });
+        // yöneticiye haber (0.1.8): yönetici kendi oluşturduğu ödeme bağlantısı için bildirim almaz
+        if ($source !== 'admin') {
+            Alerts::raise('order_created', 'order-new:'.$o->number, Alerts::tr('Yeni sipariş: :n (:t)', ['n' => $o->number, 't' => self::money($o->total, $o->currency)]),
+                Alerts::tr(':k · :p · :d', ['k' => $kind === 'renew' ? 'yenileme' : 'yeni hesap', 'p' => $p->name, 'd' => (string) ($domain ?? '')]), '/faturalama/siparisler?durum=pending');
+        }
+
+        return $o;
+    }
+
+    /** Siparişe uyarı notu ekler (hata değildir; sipariş durumu değişmez). Ör. e-posta gönderilemedi. */
+    public static function note(Order $o, ?string $msg): void
+    {
+        if ($msg === null || $msg === '') {
+            return;
+        }
+        $cur = (string) $o->fresh()?->notice;
+        if (str_contains($cur, $msg)) {
+            return;
+        }
+        $o->forceFill(['notice' => mb_substr(trim($cur.($cur !== '' ? ' · ' : '').$msg), 0, 500)])->save();
+    }
+
+    /** Siparişler menüsündeki sayaç: ödeme bekleyen ve ödenip tamamlanamayan siparişler */
+    public static function attentionCount(): int
+    {
+        if (! self::enabled()) {
+            return 0;
+        }
+
+        return Order::whereIn('status', ['pending', 'paid'])->count();
     }
 
     /**
@@ -227,8 +257,9 @@ class Billing
                     'notify' => 'activation', 'billing_cycle' => $o->period], $core);
                 $o->account_id = $p['account']->id;
                 if ($p['warnings']) {
-                    $o->error = mb_substr(implode(' · ', $p['warnings']), 0, 500);
+                    $o->notice = mb_substr(implode(' · ', $p['warnings']), 0, 500); // hesap açıldı; uyarı hata değildir
                 }
+                $o->error = null;
             }
             $o->status = 'completed';
             $o->completed_at = now();
@@ -242,7 +273,7 @@ class Billing
 
             return;
         }
-        BillingMail::paymentReceived($o->fresh());
+        self::note($o, BillingMail::paymentReceived($o->fresh()));
         Alerts::raise('order_paid', 'order-paid:'.$o->number, Alerts::tr('Yeni ödeme: :n (:t)', ['n' => $o->number, 't' => self::money($o->total, $o->currency)]),
             Alerts::tr(':k · :p · :d', ['k' => $o->kind === 'renew' ? 'yenileme' : 'yeni hesap', 'p' => $o->package_name, 'd' => $o->domain ?? $o->account?->domain ?? '']), '/faturalama/siparisler');
     }

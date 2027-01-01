@@ -11,7 +11,7 @@ Sayfanın iki sekmesi var: **Paketler** ve **Hesap bazında**.
 
 ## Paketler sekmesi
 
-Her satır bir özellik, her sütun bir pakettir. Açık/Kapalı özellikler için anahtar, sayı sınırları için kutu vardır. Sayı sınırlarında **-1 sınırsız**, **0 yok** demektir.
+Her satır bir özellik, her sütun bir pakettir. Açık/Kapalı özellikler için anahtar, sayı sınırları için kutu vardır. Sayı sınırlarında **-1 sınırsız**, **0 yok** demektir. Paket adının altındaki **Tümünü aç / sınırsız** o paketin bütün özelliklerini açar ve sayı sınırlarını sınırsız yapar; saatlik e-posta gönderim sınırları (kutu başına ve PHP mail()) bilerek korunur, çünkü parolası çalınan bir kutu sunucunun IP'sini kara listeye sokabilir. Değişiklik **Kaydet**'e basınca uygulanır.
 
 **Kaydet**'e basınca değişen paketlerdeki hesaplara hemen uygulanır. Hesap bazında farklı ayarlanmış özellikler etkilenmez.
 

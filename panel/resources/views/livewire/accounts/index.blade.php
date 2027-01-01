@@ -1,6 +1,6 @@
 @php
     $pct = fn ($u, $m) => $m > 0 ? min(100, round($u / $m * 100)) : 0;
-    $mb = fn ($v) => $v >= 1024 ? \App\Support\Locale::num($v / 1024, 1).' GB' : $v.' MB';
+    $mb = fn ($v) => $v < 0 ? '∞' : ($v >= 1024 ? \App\Support\Locale::num($v / 1024, 1).' GB' : $v.' MB');
 @endphp
 <div @if (! $pending && ! $revealed) wire:poll.15s="load" @endif class="flex flex-col gap-6">
 

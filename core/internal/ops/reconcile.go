@@ -253,9 +253,15 @@ func collect(ctx context.Context) (*rcRun, error) {
 					}})
 			}
 		}
-		if q, ok := quotas[s.UID]; !ok || q[0] != int64(s.Limits.DiskMB)*1024 || q[1] != int64(s.Limits.Inodes) {
+		if qb, qi := quotaWant(s.Limits); func() bool {
+			q, ok := quotas[s.UID]
+			if !ok {
+				return qb != 0 || qi != 0
+			}
+			return q[0] != int64(qb)*1024 || q[1] != int64(qi)
+		}() {
 			l := s.Limits
-			rc.add(Issue{ID: "quota:" + u, Account: u, Area: "kaynak", Severity: "warning", Message: T(ctx, "disk kotası paketle aynı değil (olması gereken %d MB / %d dosya)", l.DiskMB, l.Inodes)},
+			rc.add(Issue{ID: "quota:" + u, Account: u, Area: "kaynak", Severity: "warning", Message: T(ctx, "disk kotası paketle aynı değil (olması gereken %d MB / %d dosya)", qb, qi)},
 				&fixPlan{fn: func(ctx context.Context) error { return setQuota(ctx, u, l) }})
 		}
 

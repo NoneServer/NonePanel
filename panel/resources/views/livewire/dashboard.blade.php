@@ -161,11 +161,11 @@
                         </div>
                     </article>
                 @endforeach
-                <article class="flex flex-col gap-2 rounded-2xl p-4" style="background:var(--ink);color:#fff">
-                    <div class="flex items-center justify-between"><span class="text-[13px] font-semibold" style="color:#B9B5CC">{{ __('Sunucu nabzı') }}</span><span class="text-xs font-bold" style="color:{{ $pulseOk ? '#3DD68C' : '#F5B83D' }}">● {{ $pulseOk ? __('İyi') : __('Yoğun') }}</span></div>
-                    <div class="font-mono text-[26px] font-bold">{{ number_format($load[0], 2) }} <span class="text-[13px] font-normal" style="color:#B9B5CC">{{ __('yük ort.') }}</span></div>
-                    <svg viewBox="0 0 240 56" width="100%" height="56" preserveAspectRatio="none" aria-hidden="true">@if ($pulse)<polyline points="{{ $pulse }}" fill="none" stroke="#F0353D" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>@endif</svg>
-                    <div class="text-xs" style="color:#B9B5CC">{{ __('1 · 5 · 15 dk:') }} {{ number_format($load[0], 2) }} · {{ number_format($load[1], 2) }} · {{ number_format($load[2], 2) }}</div>
+                <article class="flex flex-col gap-2 rounded-2xl border p-4" style="border-color:var(--border)">
+                    <div class="flex items-center justify-between"><span class="text-[13px] font-semibold np-muted">{{ __('Sunucu nabzı') }}</span><span class="text-xs font-bold" style="color:{{ $pulseOk ? 'var(--success)' : 'var(--warning)' }}">● {{ $pulseOk ? __('İyi') : __('Yoğun') }}</span></div>
+                    <div class="font-mono text-[26px] font-bold">{{ number_format($load[0], 2) }} <span class="text-[13px] font-normal np-muted">{{ __('yük ort.') }}</span></div>
+                    <svg viewBox="0 0 240 56" width="100%" height="56" preserveAspectRatio="none" aria-hidden="true">@if ($pulse)<polyline points="{{ $pulse }}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>@endif</svg>
+                    <div class="text-xs np-muted">{{ __('1 · 5 · 15 dk:') }} {{ number_format($load[0], 2) }} · {{ number_format($load[1], 2) }} · {{ number_format($load[2], 2) }}</div>
                 </article>
             </div>
         </x-dash.card>

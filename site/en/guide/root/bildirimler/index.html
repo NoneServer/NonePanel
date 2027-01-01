@@ -131,16 +131,29 @@
 <li><strong>Templates:</strong> Admin notification, Customer: expiring, Admin: login from a new device, Customer: login from a new device, Customer: reply to support ticket, Customer: account details (welcome email), Customer: account activation (a one-time set-password link instead of a password, for accounts created through the API after payment), Test email. Edited templates are labelled <strong>edited</strong>. Each template shows <strong>To</strong> whom it goes.</li>
 <li><strong>Subject</strong> (one line), <strong>Text</strong> (plain text; a blank line starts a new paragraph; HTML can't be used, the design is applied automatically), <strong>Button text</strong> (if empty no button is shown).</li>
 <li><strong>Variables:</strong> click to insert at the cursor, e.g. <code>{alan_adi}</code>, <code>{kalan}</code>, <code>{bitis_tarihi}</code>, <code>{mesaj}</code>, <code>{sunucu}</code>, <code>{tarih}</code>. If you type a variable the template doesn't have, you get a warning when saving.</li>
-<li><strong>Shared appearance</strong> (all templates): <strong>Brand name</strong>, <strong>Accent color</strong> (#RRGGBB), <strong>Footer</strong> (<code>{sunucu}</code> and <code>{tarih}</code> can be used), <strong>Show the server name in the header</strong>.</li>
+<li><strong>Shared appearance:</strong> the logo, colours and footer are set on the <strong>Email theme</strong> page (below).</li>
 <li><strong>Preview</strong> on the right updates with sample values.</li>
 <li><strong>Send me a test:</strong> sends a test with this template, unsaved changes included.</li>
 <li><strong>Restore default:</strong> the template's subject and text return to the original; the shared appearance doesn't change.</li>
 </ul>
-<p><strong>Clear all</strong> deletes every notification, including unread ones (asks for confirmation); <strong>Clear older than 30 days</strong> deletes only old, read ones.</p></article>
+<p><strong>Clear all</strong> deletes every notification, including unread ones (asks for confirmation); <strong>Clear older than 30 days</strong> deletes only old, read ones.</p>
+<h2 id="email-theme">Email theme</h2>
+<p><strong>Notifications → Email theme</strong> is the shared look of every email the panel sends: admin notifications, account welcome and activation, expiry reminders, order and payment emails. The <strong>Preview</strong> on the right updates with every change; pick a sample email from the list above it.</p>
+<ul>
+<li><strong>Brand name</strong> and <strong>Logo URL</strong> (optional): a PNG or JPG at a public <code>https://</code> address, shown about 36 px tall. If empty, the brand name is shown. Some email apps don't show images until the recipient allows them; the brand name is shown then.</li>
+<li><strong>Show the server name.</strong></li>
+<li><strong>Colours:</strong> accent colour (heading, button, links), background, and button/band text colour.</li>
+<li><strong>Header:</strong> thin coloured line, coloured band or plain. <strong>Alignment:</strong> left or centre. <strong>Font:</strong> modern, classic (serif) or technical (monospace). <strong>Corner radius:</strong> 0–24 px.</li>
+<li><strong>Footer:</strong> shown at the bottom of every email; add an address, contact details or a legal note. The buttons add bold text, headings, lists and links; HTML code is not run. <code>{sunucu}</code> and <code>{tarih}</code> can be used. Turkish and English footers are saved separately (choose the language at the top).</li>
+<li><strong>Send me a test</strong> sends a test email with unsaved changes included. <strong>Default theme</strong> loads the original settings; they apply once you save.</li>
+</ul>
+<blockquote class="note">
+<p>If no SMTP server is entered, no email is sent; the overview shows an <strong>Email sending is not set up</strong> item.</p>
+</blockquote></article>
     <p class="src"><a href="https://github.com/NoneServer/NonePanel/blob/main/panel/resources/docs/en/root/bildirimler.md" target="_blank" rel="noopener"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></svg>View this page on GitHub</a></p>
     <nav class="pn"><a class="prev" href="/en/guide/root/terminal/"><small>Previous</small>Terminal and ready commands</a><a class="next" href="/en/guide/root/api-mcp/"><small>Next</small>API keys and MCP</a></nav>
   </main>
-  <aside class="toc"><div class="side-h">On this page</div><a href="#notifications" class="l2">Notifications</a><a href="#event-types" class="l3">Event types</a><a href="#email-settings-smtp" class="l2">Email settings (SMTP)</a><a href="#email-templates" class="l2">Email templates</a></aside>
+  <aside class="toc"><div class="side-h">On this page</div><a href="#notifications" class="l2">Notifications</a><a href="#event-types" class="l3">Event types</a><a href="#email-settings-smtp" class="l2">Email settings (SMTP)</a><a href="#email-templates" class="l2">Email templates</a><a href="#email-theme" class="l2">Email theme</a></aside>
 </div>
 <footer class="foot">
   <div class="wrap foot-in">

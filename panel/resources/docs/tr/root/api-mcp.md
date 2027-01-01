@@ -60,7 +60,7 @@ Sayfadaki **API belgeleri** bölümünde adres ve uç noktalar yazar.
 | POST /accounts/{kullanıcı}/package | accounts:write | Paket değiştir (`package`). |
 | DELETE /accounts/{kullanıcı} | accounts:delete | Hesabı sil (`confirm` = kullanıcı adı). Bekleme süresi açıksa (varsayılan 7 gün) hesap hemen silinmez: askıya alınır, yanıt `202` ve `delete_at` döner; bu sürede `unsuspend` silmeyi iptal eder. |
 | POST /accounts/{kullanıcı}/login | accounts:login | Müşteri paneline 60 sn geçerli tek kullanımlık giriş adresi. |
-| GET /packages | packages:read | Paket listesi: ad, açıklama (`description`, `description_en`) ve sınırlar. |
+| GET /packages | packages:read | Paket listesi: ad, açıklama (`description`, `description_en`) ve sınırlar (`-1` = sınırsız). |
 | GET /server | server:read | Sunucu özeti. |
 | GET /accounts/{kullanıcı}/domains | domains:read | Hesabın alan adları. |
 | POST /accounts/{kullanıcı}/domains | domains:write | Alan adı ekle: `name`, `kind` (`addon` \| `sub`), `www`, `docroot`. |

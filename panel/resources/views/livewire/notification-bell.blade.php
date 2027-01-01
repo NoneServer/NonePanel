@@ -1,6 +1,6 @@
 @php $lv = ['critical' => ['var(--accent-text)', 'var(--accent-soft)', 'alert'], 'warning' => ['var(--warning)', 'var(--warning-soft)', 'alert'], 'info' => ['var(--info)', 'var(--info-soft)', 'refresh']]; @endphp
-<div class="relative" wire:poll.30s x-data="{ open: false }" x-on:keydown.escape.window="open = false" x-on:click.outside="open = false">
-    <button type="button" x-on:click="open = !open" class="relative grid {{ $mobile ? 'h-11 w-11' : 'h-[46px] w-[46px]' }} place-items-center rounded-[14px] border" style="background:var(--surface);border-color:var(--border)"
+<div class="relative" wire:poll.30s x-data="npOpen" x-on:keydown.escape.window="close()" x-on:click.outside="close()">
+    <button type="button" x-on:click="toggle()" class="relative grid {{ $mobile ? 'h-11 w-11' : 'h-[46px] w-[46px]' }} place-items-center rounded-[14px] border" style="background:var(--surface);border-color:var(--border)"
         aria-label="{{ __('Bildirimler') }}{{ $unread ? ': '.__(':n okunmamış', ['n' => $unread]) : '' }}" x-bind:aria-expanded="open">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
         @if ($unread)<span class="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-bold" style="background:var(--signal);color:#fff">{{ $unread > 99 ? '99+' : $unread }}</span>@endif

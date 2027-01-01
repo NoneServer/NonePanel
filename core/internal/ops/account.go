@@ -53,6 +53,9 @@ const (
 // acctMu hesap işlemlerini sıraya sokar: iki işlem aynı anda nft/nginx dosyası üretmesin.
 var acctMu sync.Mutex
 
+// Unlimited sınır değeri: -1 = sınırsız (0 "belirtilmedi, varsayılanı kullan" anlamında kalır)
+const Unlimited = -1
+
 type Limits struct {
 	DiskMB      int `json:"disk_mb"`
 	Inodes      int `json:"inodes"`
@@ -85,12 +88,19 @@ func (l Limits) check() *Error {
 		}
 		return nil
 	}
+	// -1 = sınırsız (0.1.8): disk/dosya kotası, CPU, bellek ve işlem sayısı sınırı konmaz
+	inU := func(name string, v, lo, hi int) *Error {
+		if v == Unlimited {
+			return nil
+		}
+		return in(name, v, lo, hi)
+	}
 	for _, e := range []*Error{
-		in("disk_mb", l.DiskMB, 50, 4_000_000),
-		in("inodes", l.Inodes, 1000, 50_000_000),
-		in("cpu_percent", l.CPUPercent, 10, 6400),
-		in("memory_mb", l.MemoryMB, 64, 262_144),
-		in("tasks", l.Tasks, 16, 10_000),
+		inU("disk_mb", l.DiskMB, 50, 4_000_000),
+		inU("inodes", l.Inodes, 1000, 50_000_000),
+		inU("cpu_percent", l.CPUPercent, 10, 6400),
+		inU("memory_mb", l.MemoryMB, 64, 262_144),
+		inU("tasks", l.Tasks, 16, 10_000),
 		in("io_weight", l.IOWeight, 1, 10_000),
 		in("fpm_children", l.FPMChildren, 1, 500),
 	} {
@@ -313,8 +323,29 @@ func renderFPMDropIn(s AccountState) string {
 }
 
 func renderSlice(l Limits) string {
-	return fmt.Sprintf("# NonePanel: hesap kaynak sınırları\n[Slice]\nCPUQuota=%d%%\nMemoryMax=%dM\nMemorySwapMax=0\nTasksMax=%d\nIOWeight=%d\n",
-		l.CPUPercent, l.MemoryMB, l.Tasks, l.IOWeight)
+	return "# NonePanel: hesap kaynak sınırları\n[Slice]\n" + strings.Join(sliceProps(l), "\n") + "\n"
+}
+
+// systemd değerleri; sınırsızda CPUQuota boş (kaldırılır), bellek ve işlem "infinity"
+func cpuQuotaProp(l Limits) string {
+	if l.CPUPercent == Unlimited {
+		return "CPUQuota="
+	}
+	return fmt.Sprintf("CPUQuota=%d%%", l.CPUPercent)
+}
+
+func memMaxProp(l Limits) string {
+	if l.MemoryMB == Unlimited {
+		return "MemoryMax=infinity"
+	}
+	return fmt.Sprintf("MemoryMax=%dM", l.MemoryMB)
+}
+
+func tasksMaxProp(l Limits) string {
+	if l.Tasks == Unlimited {
+		return "TasksMax=infinity"
+	}
+	return fmt.Sprintf("TasksMax=%d", l.Tasks)
 }
 
 // vhostListen özel IP'li hesap yalnızca kendi IP'sinde dinler; diğerleri tüm adreslerde
@@ -581,8 +612,21 @@ func reloadNginx(ctx context.Context) error {
 }
 
 func setQuota(ctx context.Context, u string, l Limits) error {
+	b, i := quotaWant(l)
 	return run(ctx, "/usr/sbin/xfs_quota", "-x", "-c",
-		fmt.Sprintf("limit -u bsoft=%dm bhard=%dm isoft=%d ihard=%d %s", l.DiskMB, l.DiskMB, l.Inodes, l.Inodes, u), homeRoot)
+		fmt.Sprintf("limit -u bsoft=%dm bhard=%dm isoft=%d ihard=%d %s", b, b, i, i, u), homeRoot)
+}
+
+// quotaWant xfs_quota değerleri (MB, dosya); sınırsız = 0 (xfs'te 0 sınır yok demektir)
+func quotaWant(l Limits) (int, int) {
+	b, i := l.DiskMB, l.Inodes
+	if b == Unlimited {
+		b = 0
+	}
+	if i == Unlimited {
+		i = 0
+	}
+	return b, i
 }
 
 // fcontextSpec hesabın web klasörlerine yazma izni veren SELinux kuralı: public_html, tmp, logs
@@ -1189,10 +1233,10 @@ type updateParams struct {
 // sınırlarını canlı cgroup'a uygulamaz; set-property --runtime uygular (dosya kalıcılık içindir).
 func sliceProps(l Limits) []string {
 	return []string{
-		fmt.Sprintf("CPUQuota=%d%%", l.CPUPercent),
-		fmt.Sprintf("MemoryMax=%dM", l.MemoryMB),
+		cpuQuotaProp(l),
+		memMaxProp(l),
 		"MemorySwapMax=0",
-		fmt.Sprintf("TasksMax=%d", l.Tasks),
+		tasksMaxProp(l),
 		fmt.Sprintf("IOWeight=%d", l.IOWeight),
 	}
 }

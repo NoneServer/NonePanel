@@ -11,7 +11,7 @@ The page has two tabs: **Packages** and **Per account**.
 
 ## Packages tab
 
-Each row is a feature and each column a package. On/off features have a switch, count limits a box. In count limits **-1 means unlimited** and **0 means none**.
+Each row is a feature and each column a package. On/off features have a switch, count limits a box. In count limits **-1 means unlimited** and **0 means none**. **Enable all / unlimited** under a package name turns on all of that package's features and sets count limits to unlimited; the hourly email sending limits (per mailbox and PHP mail()) are kept on purpose, because a mailbox with a stolen password could get the server's IP blacklisted. The change applies when you press **Save**.
 
 **Save** applies the changes to accounts in the changed packages immediately. Features set differently per account are not affected.
 

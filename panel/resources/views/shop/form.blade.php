@@ -46,7 +46,7 @@
             <span>{!! \App\Support\Locale::html(':a ve :b metinlerini okudum, kabul ediyorum. :c kapsamında bilgilendirildim.', [
                 'a' => '<a href="'.e(route('u.shop.terms', 'on-bilgilendirme')).'" target="_blank" rel="noopener" class="font-semibold underline">'.e(__('Ön bilgilendirme formu')).'</a>',
                 'b' => '<a href="'.e(route('u.shop.terms', 'mesafeli-satis')).'" target="_blank" rel="noopener" class="font-semibold underline">'.e(__('Mesafeli satış sözleşmesi')).'</a>',
-                'c' => '<a href="'.e(route('u.shop.terms', 'gizlilik')).'" target="_blank" rel="noopener" class="font-semibold underline">'.e(__('Gizlilik ve kişisel verilerin korunması')).'</a>']) !!}</span></label>
+                'c' => '<a href="'.e(route('u.shop.terms', 'gizlilik')).'" target="_blank" rel="noopener" class="font-semibold underline">'.e(__('Gizlilik Politikası')).'</a>']) !!}</span></label>
         {!! $err('accept') !!}
         <button type="submit" class="np-btn np-btn-primary h-[50px] text-base">{{ __('Siparişi oluştur') }}</button>
         <p class="text-[12px] np-muted">{{ __('Kart bilgilerin bu sayfaya girilmez; ödeme, seçtiğin ödeme kuruluşunun güvenli sayfasında alınır.') }}</p>

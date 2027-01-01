@@ -207,7 +207,7 @@ class ShopController
         $key = ['mesafeli-satis' => 'distance', 'on-bilgilendirme' => 'preinfo', 'gizlilik' => 'privacy'][$kind];
         $loc = app()->getLocale() === 'en' ? 'en' : 'tr';
         $text = trim((string) ($s['terms'][$loc][$key] ?? '')) ?: trim((string) ($s['terms']['tr'][$key] ?? ''));
-        $titles = ['distance' => __('Mesafeli satış sözleşmesi'), 'preinfo' => __('Ön bilgilendirme formu'), 'privacy' => __('Gizlilik ve kişisel verilerin korunması')];
+        $titles = ['distance' => __('Mesafeli satış sözleşmesi'), 'preinfo' => __('Ön bilgilendirme formu'), 'privacy' => __('Gizlilik Politikası')];
 
         return $this->noStore(response()->view('shop.terms', ['title' => $titles[$key], 'text' => $text, 's' => $s]));
     }

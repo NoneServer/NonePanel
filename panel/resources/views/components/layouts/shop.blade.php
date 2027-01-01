@@ -25,7 +25,7 @@
         <span>{{ $seller }}@if ($bs['company']['address']) · {{ $bs['company']['address'] }}@endif</span>
         <a href="{{ route('u.shop.terms', 'mesafeli-satis') }}" class="hover:underline">{{ __('Mesafeli satış sözleşmesi') }}</a>
         <a href="{{ route('u.shop.terms', 'on-bilgilendirme') }}" class="hover:underline">{{ __('Ön bilgilendirme formu') }}</a>
-        <a href="{{ route('u.shop.terms', 'gizlilik') }}" class="hover:underline">{{ __('Gizlilik') }}</a>
+        <a href="{{ route('u.shop.terms', 'gizlilik') }}" class="hover:underline">{{ __('Gizlilik Politikası') }}</a>
     </div>
 </footer>
 </body>

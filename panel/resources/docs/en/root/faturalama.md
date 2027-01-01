@@ -16,10 +16,10 @@ Card details never reach this server: card payments are taken on the payment pro
 1. **Billing → Billing settings → General:** tick **Billing on**; choose the currency, the **VAT rate** (e.g. 20) and how prices are entered (below).
 2. **Payment methods:** turn on the methods you'll use and enter their keys (below).
 3. **Company details:** company name, address, tax office and number, MERSİS (optional), phone and email. Shown as seller details on the receipt, order page and agreements.
-4. **Agreements:** paste the distance sales agreement, preliminary information form and privacy (KVKK) texts (Turkish and optional English; if the English is empty, the Turkish is shown). The customer accepts them when ordering.
+4. **Agreements:** write or paste the preliminary information form, distance sales agreement and Privacy Policy (KVKK notice). The editor buttons add bold text, headings, lists and links, and **Preview** shows the result; HTML code is not run (Turkish and optional English; if the English is empty, the Turkish is shown). The customer accepts them when ordering.
 5. **Accounts → Packages:** edit the package you'll sell, tick **For sale on the order page** under **Sales (billing)** and enter the monthly and/or yearly price ([Packages](paketler)). The package description is shown on the order page.
 6. If you changed payment methods or keys, saving asks for a two-factor code.
-7. SMTP must be set up for emails to go out ([Notifications](bildirimler)).
+7. SMTP must be set up for emails to go out ([Notifications](bildirimler)). If it isn't, the Orders and Billing settings pages show a warning; orders still complete, but the customer gets no email and the order shows a **warning** tag. The look of the emails: Notifications → Email theme.
 
 If no usable payment method is left when you save, you get a warning; the order page then takes no payments.
 
@@ -54,9 +54,11 @@ The address is shown on the **General** tab: `https://server:4644/satin-al`. Lin
 3. They land on the order page (its link is also emailed) and pay. After a card payment is confirmed, the page updates by itself.
 4. The account is created and the customer gets a **set your password** link; the order page shows **Your account is ready** and a receipt link.
 
-The **TR / EN** buttons at the top switch the page to English. An order can't be placed for a domain already in use on this server, and a second order for the same domain isn't opened within 2 hours (the customer continues from the link in their email). Order and payment attempts are rate-limited per IP. Unpaid orders are cancelled automatically after 3 days.
+Links to the agreements and the **Privacy Policy** are at the bottom of the page. The **TR / EN** buttons at the top switch the page to English. An order can't be placed for a domain already in use on this server, and a second order for the same domain isn't opened within 2 hours (the customer continues from the link in their email). Order and payment attempts are rate-limited per IP. Unpaid orders are cancelled automatically after 3 days.
 
 ## Orders
+
+When a new order arrives you get a **New order** notification, and a **New payment** notification once it is paid (also by email if SMTP is set up). The number next to **Billing → Orders** in the menu counts orders awaiting payment and paid orders that couldn't be completed.
 
 **Billing → Orders** lists every order: number, type (new / renewal), domain, package and period, customer, amount, method, status and date. Filter by status and type, search by number, domain or email. Click a row for details.
 
@@ -66,6 +68,8 @@ The **TR / EN** buttons at the top switch the page to English. An order can't be
 | **Paid** | The payment was verified but the account couldn't be created or extended (the error is in the details; you get a critical notification). |
 | **Completed** | The account was created or its term extended. |
 | **Cancelled** | You cancelled it, or it wasn't paid within 3 days. |
+
+An **error** tag next to the order number marks an order that couldn't be completed; a **warning** tag marks a completed order with a note (e.g. the email to the customer couldn't be sent). The details window shows it.
 
 - **Mark as paid** (for bank transfers; asks for a two-factor code): the account is created or extended at once and the customer gets an email.
 - **Retry:** retries creating or extending the account for a paid order that couldn't be completed (e.g. after fixing the problem).

@@ -1,4 +1,4 @@
-@php $mb = fn ($v) => $v >= 1024 ? rtrim(rtrim(\App\Support\Locale::num($v / 1024, 1), '0'), ',.').' GB' : $v.' MB'; @endphp
+@php $L = \App\Support\LimitHelp::class; $mb = fn ($v) => $v >= 1024 ? rtrim(rtrim(\App\Support\Locale::num($v / 1024, 1), '0'), ',.').' GB' : $v.' MB'; @endphp
 <div class="flex flex-col gap-6">
     <section class="np-rise flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -19,7 +19,7 @@
                     </div>
                 </div>
                 <dl class="grid grid-cols-3 gap-2 text-sm">
-                    @foreach ([['Disk', $mb($p->disk_mb)], ['RAM', $mb($p->memory_mb)], ['CPU', __(':n çk', ['n' => $p->cpu_percent / 100])], [__('Dosya'), __(':n B', ['n' => \App\Support\Locale::num($p->inodes / 1000, 0)])], [__('İşlem sınırı'), $p->tasks], ['PHP', $p->php_versions ? implode(', ', $p->php_versions) : __('tümü')]] as [$k, $v])
+                    @foreach ([['Disk', $L::fmt('disk_mb', $p->disk_mb)], ['RAM', $L::fmt('memory_mb', $p->memory_mb)], ['CPU', $p->cpu_percent < 0 ? __('Sınırsız') : __(':n çk', ['n' => $p->cpu_percent / 100])], [__('Dosya'), $p->inodes < 0 ? __('Sınırsız') : __(':n B', ['n' => \App\Support\Locale::num($p->inodes / 1000, 0)])], [__('İşlem sınırı'), $L::fmt('tasks', $p->tasks)], ['PHP', $p->php_versions ? implode(', ', $p->php_versions) : __('tümü')]] as [$k, $v])
                         <div class="np-tile !p-3"><dt class="text-[12px] np-muted">{{ $k }}</dt><dd class="mt-0.5 font-mono font-semibold">{{ $v }}</dd></div>
                     @endforeach
                 </dl>
@@ -50,7 +50,7 @@
                     </div>
                 </div>
                 <dl class="grid grid-cols-3 gap-2 text-sm">
-                    @foreach ([['Disk', $mb($p->disk_mb)], ['RAM', $mb($p->memory_mb)], ['CPU', __(':n çk', ['n' => $p->cpu_percent / 100])], [__('Dosya'), __(':n B', ['n' => \App\Support\Locale::num($p->inodes / 1000, 0)])], [__('İşlem sınırı'), $p->tasks], ['PHP', $p->php_versions ? implode(', ', $p->php_versions) : __('tümü')]] as [$k, $v])
+                    @foreach ([['Disk', $L::fmt('disk_mb', $p->disk_mb)], ['RAM', $L::fmt('memory_mb', $p->memory_mb)], ['CPU', $p->cpu_percent < 0 ? __('Sınırsız') : __(':n çk', ['n' => $p->cpu_percent / 100])], [__('Dosya'), $p->inodes < 0 ? __('Sınırsız') : __(':n B', ['n' => \App\Support\Locale::num($p->inodes / 1000, 0)])], [__('İşlem sınırı'), $L::fmt('tasks', $p->tasks)], ['PHP', $p->php_versions ? implode(', ', $p->php_versions) : __('tümü')]] as [$k, $v])
                         <div class="np-tile !p-3"><dt class="text-[12px] np-muted">{{ $k }}</dt><dd class="mt-0.5 font-mono font-semibold">{{ $v }}</dd></div>
                     @endforeach
                 </dl>
@@ -94,10 +94,21 @@
                         <p class="mt-2 text-[12px] np-muted">{{ __('Boş bırakılan dönem satılmaz.') }}</p>
                     </details>
                     @endunless
+                    <div class="flex flex-wrap items-center justify-between gap-2 sm:col-span-2">
+                        <p class="text-[13px] font-semibold">{{ __('Kaynak sınırları') }}</p>
+                        <button type="button" wire:click="allUnlimited" class="text-[13px] font-semibold hover:underline" style="color:var(--accent-text)">{{ __('Disk, RAM, CPU, dosya ve işlem sınırını kaldır') }}</button>
+                    </div>
                     @foreach (\App\Support\LimitHelp::FIELDS as $f => [$label, $hint])
-                        <div class="flex flex-col gap-2">
-                            <div class="flex items-center gap-1.5"><label for="pf-{{ $f }}" class="text-[13px] font-semibold">{{ __($label) }}</label><x-info-tip :label="__($label)" :text="\App\Support\LimitHelp::text($f)" /></div>
-                            <input id="pf-{{ $f }}" type="number" inputmode="numeric" wire:model="form.{{ $f }}" class="np-input font-mono">
+                        @php $unl = in_array($f, \App\Support\LimitHelp::UNLIMITABLE, true); $isUnl = $unl && \App\Support\LimitHelp::unlimited($form[$f] ?? 0); @endphp
+                        <div class="flex flex-col gap-2" wire:key="pf-{{ $f }}-{{ $isUnl ? 'u' : 'n' }}">
+                            <div class="flex items-center gap-1.5"><label for="pf-{{ $f }}" class="text-[13px] font-semibold">{{ __($label) }}</label><x-info-tip :label="__($label)" :text="\App\Support\LimitHelp::text($f)" />
+                                @if ($unl)<label class="ml-auto flex items-center gap-1.5 text-[12px] font-semibold np-muted"><input type="checkbox" class="h-4 w-4" style="accent-color:var(--accent)" wire:click="toggleUnlimited('{{ $f }}')" @checked($isUnl)> {{ __('Sınırsız') }}</label>@endif
+                            </div>
+                            @if ($isUnl)
+                                <input id="pf-{{ $f }}" type="text" value="{{ __('Sınırsız') }}" disabled class="np-input font-mono" style="opacity:.7">
+                            @else
+                                <input id="pf-{{ $f }}" type="number" inputmode="numeric" wire:model="form.{{ $f }}" class="np-input font-mono">
+                            @endif
                             @error('form.'.$f)<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@else<p class="text-[12px] np-muted">{{ __($hint) }}</p>@enderror
                         </div>
                     @endforeach

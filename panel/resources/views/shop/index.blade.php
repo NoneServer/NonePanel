@@ -11,9 +11,9 @@
             <article class="np-card flex flex-col gap-4 !p-6">
                 <div><h2 class="text-xl font-bold">{{ $p->label() }}</h2>@if ($p->blurb())<p class="mt-1 text-[13.5px] np-muted">{{ $p->blurb() }}</p>@endif</div>
                 <ul class="flex flex-col gap-1.5 text-[13.5px]">
-                    <li class="flex justify-between"><span class="np-muted">{{ __('Disk') }}</span><span class="font-mono">{{ $L['disk_mb'] >= 1024 ? round($L['disk_mb'] / 1024, 1).' GB' : $L['disk_mb'].' MB' }}</span></li>
-                    <li class="flex justify-between"><span class="np-muted">RAM</span><span class="font-mono">{{ $L['memory_mb'] }} MB</span></li>
-                    <li class="flex justify-between"><span class="np-muted">CPU</span><span class="font-mono">%{{ $L['cpu_percent'] }}</span></li>
+                    <li class="flex justify-between"><span class="np-muted">{{ __('Disk') }}</span><span class="font-mono">{{ \App\Support\LimitHelp::fmt('disk_mb', $L['disk_mb']) }}</span></li>
+                    <li class="flex justify-between"><span class="np-muted">RAM</span><span class="font-mono">{{ \App\Support\LimitHelp::fmt('memory_mb', $L['memory_mb']) }}</span></li>
+                    <li class="flex justify-between"><span class="np-muted">CPU</span><span class="font-mono">{{ \App\Support\LimitHelp::fmt('cpu_percent', $L['cpu_percent']) }}</span></li>
                 </ul>
                 <div class="mt-auto flex flex-col gap-2.5">
                     @foreach (['monthly' => __('Aylık'), 'yearly' => __('Yıllık')] as $per => $lbl)

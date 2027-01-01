@@ -470,6 +470,10 @@ class Dashboard extends Component
         if (! empty($mt['np']['available'])) {
             $add('npupd:'.($mt['np']['latest'] ?? ''), 'info', __('NonePanel :v çıktı', ['v' => $mt['np']['latest']]), __('Tek tıkla kurulur; sorun çıkarsa kendiliğinden geri döner.'), ['link' => route('updates.index'), 'linkText' => __('Güncellemeler')]);
         }
+        if (! \App\Services\Alerts::mailConfigured()) { // 0.1.8: bildirim, hesap açılışı ve sipariş e-postaları gidemez
+            $add('smtp', \App\Services\Billing::enabled() ? 'warning' : 'info', __('E-posta gönderimi ayarlı değil'),
+                __('Panel bildirimleri, hesap açılış ve sipariş e-postaları gönderilemiyor. SMTP sunucusunu gir.'), ['link' => route('notifications.settings'), 'linkText' => __('E-posta ayarları')]);
+        }
         if (($this->extra['mail_queue'] ?? 0) >= 20) {
             $add('mailq', 'warning', __('Posta kuyruğunda :n ileti bekliyor', ['n' => $this->extra['mail_queue']]), __('Giden postalar teslim edilemiyor olabilir.'), ['link' => route('mail.index'), 'linkText' => __('E-posta')]);
         }

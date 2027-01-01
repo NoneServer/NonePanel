@@ -1,0 +1,8 @@
+Testlerden gelen düzeltmeler ve yenilikler.
+
+• Sınırsız paket: disk, RAM, CPU, dosya ve işlem sınırı kaldırılabilir
+• E-posta teması: logo, renkler, yazı tipi ve biçimli alt bilgi
+• Sözleşme metinleri için düzenleyici; "Gizlilik Politikası"
+• Yeni sipariş bildirimi ve menüde bekleyen sipariş sayısı
+• SMTP ayarlı değilse açık uyarı; e-posta sorunu artık "hata" değil "uyarı"
+• Kopyala düğmesi ve açık temada Sunucu nabzı kartı düzeltildi

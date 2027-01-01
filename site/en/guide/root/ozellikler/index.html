@@ -38,7 +38,7 @@
     <article class="md"><p>Features decide what an account can use: SFTP, file manager, terminal, number of databases and so on. The <strong>package</strong> sets each feature's default; it can be set differently for <strong>a single account</strong>.</p>
 <p>The page has two tabs: <strong>Packages</strong> and <strong>Per account</strong>.</p>
 <h2 id="packages-tab">Packages tab</h2>
-<p>Each row is a feature and each column a package. On/off features have a switch, count limits a box. In count limits <strong>-1 means unlimited</strong> and <strong>0 means none</strong>.</p>
+<p>Each row is a feature and each column a package. On/off features have a switch, count limits a box. In count limits <strong>-1 means unlimited</strong> and <strong>0 means none</strong>. <strong>Enable all / unlimited</strong> under a package name turns on all of that package's features and sets count limits to unlimited; the hourly email sending limits (per mailbox and PHP mail()) are kept on purpose, because a mailbox with a stolen password could get the server's IP blacklisted. The change applies when you press <strong>Save</strong>.</p>
 <p><strong>Save</strong> applies the changes to accounts in the changed packages immediately. Features set differently per account are not affected.</p>
 <h2 id="per-account-tab">Per account tab</h2>
 <ol>

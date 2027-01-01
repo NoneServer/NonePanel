@@ -84,16 +84,40 @@ class Packages extends Component
             'form.description' => ['nullable', 'string', 'max:200'],
             'form.name_en' => ['nullable', 'string', 'max:64'],
             'form.description_en' => ['nullable', 'string', 'max:200'],
-            'form.disk_mb' => ['required', 'integer', 'between:50,4000000'],
-            'form.inodes' => ['required', 'integer', 'between:1000,50000000'],
-            'form.cpu_percent' => ['required', 'integer', 'between:10,6400'],
-            'form.memory_mb' => ['required', 'integer', 'between:64,262144'],
-            'form.tasks' => ['required', 'integer', 'between:16,10000'],
-            'form.io_weight' => ['required', 'integer', 'between:1,10000'],
-            'form.fpm_children' => ['required', 'integer', 'between:1,500'],
+            'form.disk_mb' => \App\Support\LimitHelp::rule('disk_mb'),
+            'form.inodes' => \App\Support\LimitHelp::rule('inodes'),
+            'form.cpu_percent' => \App\Support\LimitHelp::rule('cpu_percent'),
+            'form.memory_mb' => \App\Support\LimitHelp::rule('memory_mb'),
+            'form.tasks' => \App\Support\LimitHelp::rule('tasks'),
+            'form.io_weight' => \App\Support\LimitHelp::rule('io_weight'),
+            'form.fpm_children' => \App\Support\LimitHelp::rule('fpm_children'),
             'form.is_default' => ['boolean'],
             'form.for_sale' => ['boolean'],
         ];
+    }
+
+    /** Alanı sınırsız yapar ya da sınırı geri getirir (paketin önceki değeri, yoksa varsayılan) */
+    public function toggleUnlimited(string $f): void
+    {
+        if (! in_array($f, \App\Support\LimitHelp::UNLIMITABLE, true)) {
+            return;
+        }
+        if (\App\Support\LimitHelp::unlimited($this->form[$f] ?? 0)) {
+            $prev = $this->editing ? (int) (Package::find($this->editing)?->{$f} ?? 0) : 0;
+            $this->form[$f] = $prev > 0 ? $prev : self::BLANK[$f];
+        } else {
+            $this->form[$f] = -1;
+        }
+        $this->resetErrorBag('form.'.$f);
+    }
+
+    /** Sınırsız olabilen bütün alanları sınırsız yapar */
+    public function allUnlimited(): void
+    {
+        foreach (\App\Support\LimitHelp::UNLIMITABLE as $f) {
+            $this->form[$f] = -1;
+            $this->resetErrorBag('form.'.$f);
+        }
     }
 
     protected function validationAttributes(): array

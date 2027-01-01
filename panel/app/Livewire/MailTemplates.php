@@ -76,7 +76,7 @@ class MailTemplates extends Component
 
     public function updated(string $prop): void
     {
-        if (str_starts_with($prop, 'tpl') || str_starts_with($prop, 'layout')) {
+        if (str_starts_with($prop, 'tpl')) {
             $this->dirty = true;
         }
     }
@@ -87,17 +87,13 @@ class MailTemplates extends Component
             'tpl.subject' => ['required', 'string', 'max:200', 'not_regex:/[\r\n]/'],
             'tpl.body' => ['required', 'string', 'max:5000'],
             'tpl.button' => ['nullable', 'string', 'max:40'],
-            'layout.color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
-            'layout.brand' => ['required', 'string', 'max:60'],
-            'layout.footer' => ['nullable', 'string', 'max:300'],
-            'layout.show_server' => ['boolean'],
         ];
     }
 
     private function check(): bool
     {
-        $this->validate($this->rules(), ['layout.color.regex' => __('Renk #RRGGBB biçiminde olmalı.'), 'tpl.subject.not_regex' => __('Konu tek satır olmalı.')],
-            ['tpl.subject' => __('konu'), 'tpl.body' => __('metin'), 'tpl.button' => __('düğme yazısı'), 'layout.brand' => __('marka adı'), 'layout.footer' => __('alt bilgi')]);
+        $this->validate($this->rules(), ['tpl.subject.not_regex' => __('Konu tek satır olmalı.')],
+            ['tpl.subject' => __('konu'), 'tpl.body' => __('metin'), 'tpl.button' => __('düğme yazısı')]);
         $unknown = T::unknownVars($this->key, $this->tpl['subject'].' '.$this->tpl['body'].' '.($this->tpl['button'] ?? ''));
         if ($unknown) {
             $this->addError('tpl.body', __('Bu şablonda olmayan değişken: ').implode(', ', array_map(fn ($v) => '{'.$v.'}', $unknown)));
@@ -115,9 +111,7 @@ class MailTemplates extends Component
         }
         $all = T::saved();
         $all[$this->lang][$this->key] = ['subject' => trim($this->tpl['subject']), 'body' => rtrim(str_replace("\r", '', $this->tpl['body'])), 'button' => trim($this->tpl['button'] ?? '')];
-        Setting::put('mail.templates', $all);
-        $saved = array_diff_key((array) Setting::get('mail.layout', []), ['footer' => 1]);
-        Setting::put('mail.layout', array_merge($saved, ['color' => strtoupper($this->layout['color']), 'brand' => trim($this->layout['brand']), 'footer_'.$this->lang => trim($this->layout['footer'] ?? ''), 'show_server' => (bool) $this->layout['show_server']]));
+        Setting::put('mail.templates', $all); // ortak görünüm (tema) ayrı sayfada: Bildirimler → E-posta teması (0.1.8)
         $this->dirty = false;
         $this->dispatch('toast', type: 'ok', message: __('Şablon kaydedildi.'));
     }
@@ -185,10 +179,7 @@ class MailTemplates extends Component
                 'panel_adresi' => 'https://srv.ornek.net:4644', 'paket' => __('Başlangıç')],
             'test' => [],
         ][$this->key] ?? [];
-        $layout = array_merge(T::LAYOUT, $this->layout);
-        if (! preg_match('/^#[0-9a-fA-F]{6}$/', (string) $layout['color'])) {
-            $layout['color'] = T::LAYOUT['color'];
-        }
+        $layout = T::layout($this->lang);
 
         return T::render($this->key, $sample, ($this->key === 'customer_activation' ? 'https://srv.ornek.net:4644/_np/parola/…' : (in_array($this->key, ['admin_alert', 'customer_welcome', 'customer_ticket_reply', 'login_new_device'], true) ? route('dashboard') : null)), [
             'subject' => (string) $this->tpl['subject'], 'body' => (string) $this->tpl['body'], 'button' => (string) ($this->tpl['button'] ?? ''),

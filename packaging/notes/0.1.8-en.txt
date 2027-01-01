@@ -1,0 +1,8 @@
+Fixes and improvements from testing.
+
+• Unlimited packages: disk, RAM, CPU, file and process limits can be removed
+• Email theme: logo, colours, font and a formatted footer
+• Editor for agreement texts; "Privacy Policy"
+• New order notification and open order count in the menu
+• Clear warning when SMTP isn't set up; an email problem is a "warning", not an "error"
+• Copy button and the Server pulse card in light theme fixed

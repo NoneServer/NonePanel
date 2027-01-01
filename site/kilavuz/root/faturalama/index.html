@@ -45,10 +45,10 @@
 <li><strong>Faturalama → Faturalama ayarları → Genel:</strong> <strong>Faturalama açık</strong> kutusunu işaretle; para birimini, <strong>KDV oranını</strong> (ör. 20) ve fiyatları nasıl gireceğini seç (aşağıda).</li>
 <li><strong>Ödeme yöntemleri:</strong> kullanacağın yöntemleri aç ve anahtarlarını gir (aşağıda).</li>
 <li><strong>Firma bilgileri:</strong> ünvan, adres, vergi dairesi ve numarası, MERSİS (isteğe bağlı), telefon ve e-posta. Makbuzda, sipariş sayfasında ve sözleşmelerde satıcı bilgisi olarak görünür.</li>
-<li><strong>Sözleşmeler:</strong> mesafeli satış sözleşmesi, ön bilgilendirme formu ve gizlilik (KVKK) metinlerini yapıştır (Türkçe ve isteğe bağlı İngilizce; İngilizcesi boşsa Türkçesi gösterilir). Müşteri sipariş verirken bunları onaylar.</li>
+<li><strong>Sözleşmeler:</strong> ön bilgilendirme formu, mesafeli satış sözleşmesi ve Gizlilik Politikası (KVKK aydınlatma) metinlerini yaz ya da yapıştır. Düzenleyicideki düğmelerle kalın, başlık, liste ve bağlantı eklenir, <strong>Önizle</strong> sonucu gösterir; HTML kodu çalıştırılmaz (Türkçe ve isteğe bağlı İngilizce; İngilizcesi boşsa Türkçesi gösterilir). Müşteri sipariş verirken bunları onaylar.</li>
 <li><strong>Hesaplar → Paketler:</strong> satacağın paketi düzenle, <strong>Satış (faturalama)</strong> bölümünde <strong>Sipariş sayfasında satışta</strong> kutusunu işaretle ve aylık ve/veya yıllık fiyatı gir (<a href="/kilavuz/root/paketler/">Paketler</a>). Paket açıklaması sipariş sayfasında görünür.</li>
 <li>Ödeme yöntemlerini veya anahtarları değiştirdiysen kaydederken iki adımlı doğrulama kodu istenir.</li>
-<li>E-postaların gitmesi için SMTP ayarlı olmalı (<a href="/kilavuz/root/bildirimler/">Bildirimler</a>).</li>
+<li>E-postaların gitmesi için SMTP ayarlı olmalı (<a href="/kilavuz/root/bildirimler/">Bildirimler</a>). Ayarlı değilse Siparişler ve Faturalama ayarları sayfalarında uyarı çıkar; sipariş yine tamamlanır ama müşteriye e-posta gitmez ve siparişte <strong>uyarı</strong> etiketi görünür. E-postaların görünümü: Bildirimler → E-posta teması.</li>
 </ol>
 <p>Kaydettiğinde kullanılabilir ödeme yöntemi yoksa uyarı çıkar; bu durumda sipariş sayfası ödeme almaz.</p>
 <h2 id="kdv-ve-fiyatlar">KDV ve fiyatlar</h2>
@@ -100,8 +100,9 @@
 <li>Sipariş sayfasına gider (bağlantısı e-postasına da gelir) ve ödemeyi yapar. Kartla ödeme onaylanınca sayfa kendiliğinden güncellenir.</li>
 <li>Hesap açılır, müşteriye <strong>parolanı belirle</strong> bağlantısı gider; sipariş sayfasında <strong>Hesabın hazır</strong> ve makbuz bağlantısı görünür.</li>
 </ol>
-<p>Sayfa üstteki <strong>TR / EN</strong> düğmesiyle İngilizceye geçer. Bu sunucuda zaten kullanılan bir alan adıyla sipariş verilemez; aynı alan adı için 2 saat içinde ikinci sipariş açılmaz (müşteri e-postasındaki bağlantıdan devam eder). Sipariş oluşturma ve ödeme denemeleri IP başına sınırlıdır. Ödenmeyen siparişler 3 gün sonra kendiliğinden iptal olur.</p>
+<p>Sayfanın altında sözleşmeler ve <strong>Gizlilik Politikası</strong> bağlantıları vardır. Sayfa üstteki <strong>TR / EN</strong> düğmesiyle İngilizceye geçer. Bu sunucuda zaten kullanılan bir alan adıyla sipariş verilemez; aynı alan adı için 2 saat içinde ikinci sipariş açılmaz (müşteri e-postasındaki bağlantıdan devam eder). Sipariş oluşturma ve ödeme denemeleri IP başına sınırlıdır. Ödenmeyen siparişler 3 gün sonra kendiliğinden iptal olur.</p>
 <h2 id="siparisler">Siparişler</h2>
+<p>Yeni bir sipariş gelince sana <strong>Yeni sipariş</strong>, ödemesi alınınca <strong>Yeni ödeme</strong> bildirimi düşer (SMTP ayarlıysa e-postayla da). Menüde <strong>Faturalama → Siparişler</strong>'in yanındaki sayı, ödeme bekleyen ve ödenip tamamlanamayan siparişleri gösterir.</p>
 <p><strong>Faturalama → Siparişler</strong> bütün siparişleri gösterir: numara, tür (yeni / yenileme), alan adı, paket ve dönem, müşteri, tutar, yöntem, durum ve tarih. Durum ve tür ile süz, numara, alan adı ya da e-postayla ara. Satıra tıklayınca ayrıntı açılır.</p>
 <div class="tbl"><table>
 <thead>
@@ -129,6 +130,7 @@
 </tr>
 </tbody>
 </table></div>
+<p>Sipariş numarasının yanındaki <strong>hata</strong> etiketi tamamlanamayan siparişi, <strong>uyarı</strong> etiketi ise tamamlanmış ama bir notu olan siparişi gösterir (ör. müşteriye e-posta gönderilemedi). Ayrıntı pencerede yazar.</p>
 <ul>
 <li><strong>Ödendi olarak işaretle</strong> (havale için; iki adımlı doğrulama kodu ister): hesap hemen açılır ya da süre uzar, müşteriye e-posta gider.</li>
 <li><strong>Yeniden dene:</strong> ödenmiş ama tamamlanamamış siparişte hesap açmayı ya da süre uzatmayı yeniden dener (ör. sorunu giderdikten sonra).</li>

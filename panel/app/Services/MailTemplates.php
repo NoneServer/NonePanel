@@ -12,7 +12,34 @@ use App\Models\Setting;
 class MailTemplates
 {
     /** Ortak görünüm. Alt bilgi dile özeldir (footer_tr, footer_en…); varsayılanı defaultFooter() */
-    public const LAYOUT = ['color' => '#E5383B', 'brand' => 'NonePanel', 'footer' => '', 'show_server' => true];
+    /** Ortak e-posta teması (0.1.8: logo, arka plan, başlık stili, köşe, yazı tipi, düğme yazı rengi) */
+    public const LAYOUT = ['color' => '#E5383B', 'brand' => 'NonePanel', 'footer' => '', 'show_server' => true,
+        'logo' => '', 'bg' => '#F3F3F6', 'header' => 'bar', 'radius' => 14, 'font' => 'sans', 'button_text' => '#FFFFFF', 'align' => 'left'];
+
+    public const FONTS = [
+        'sans' => "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif",
+        'serif' => "Georgia,'Times New Roman',Times,serif",
+        'mono' => "Menlo,Consolas,'Courier New',monospace",
+    ];
+
+    /** Tema değerlerini güvenli hale getirir (e-posta HTML'ine girer) */
+    public static function cleanLayout(array $l): array
+    {
+        $l = array_merge(self::LAYOUT, $l);
+        foreach (['color', 'bg', 'button_text'] as $k) {
+            if (! preg_match('/^#[0-9a-fA-F]{6}$/', (string) $l[$k])) {
+                $l[$k] = self::LAYOUT[$k];
+            }
+        }
+        $l['header'] = in_array($l['header'], ['bar', 'band', 'none'], true) ? $l['header'] : 'bar';
+        $l['font'] = isset(self::FONTS[$l['font']]) ? $l['font'] : 'sans';
+        $l['align'] = in_array($l['align'], ['left', 'center'], true) ? $l['align'] : 'left';
+        $l['radius'] = max(0, min(24, (int) $l['radius']));
+        $l['logo'] = preg_match('#^https://[^\s"\'<>]{4,500}$#', (string) $l['logo']) ? (string) $l['logo'] : '';
+        $l['show_server'] = (bool) $l['show_server'];
+
+        return $l;
+    }
 
     public static function defaultFooter(): string
     {
@@ -127,6 +154,14 @@ class MailTemplates
      * E-postayı hazırlar. $tpl verilirse kayıtlı yerine o kullanılır (önizleme).
      * Döner: subject, html, text
      */
+    /** Alt bilgi: güvenli Markdown (kalın, bağlantı, satır sonu), e-posta için satır içi stilli */
+    public static function footerHtml(string $footer, string $color): string
+    {
+        $h = \App\Support\SafeMarkdown::html($footer);
+
+        return str_replace(['<p>', '<a '], ['<p style="margin:0 0 6px">', '<a style="color:'.$color.';text-decoration:underline" '], $h);
+    }
+
     public static function render(string $key, array $vars, ?string $url = null, ?array $tpl = null, ?array $layout = null): array
     {
         $vars += ['sunucu' => gethostname(), 'tarih' => now()->translatedFormat('j F Y H:i')];
@@ -137,17 +172,19 @@ class MailTemplates
         $body = self::fill($t['body'], $vars);
         $button = $url && trim($t['button'] ?? '') !== '' ? self::fill($t['button'], $vars) : null;
         $footer = self::fill($l['footer'], $vars);
-        $color = preg_match('/^#[0-9a-fA-F]{6}$/', $l['color']) ? $l['color'] : self::LAYOUT['color'];
+        $l = self::cleanLayout($l);
+        $color = $l['color'];
         $paragraphs = array_values(array_filter(array_map('trim', preg_split("/\n\s*\n/", str_replace("\r", '', $body))), 'strlen'));
         // gövde başlığında konudaki "[sunucu]" gibi ön ek tekrar edilmez
         $heading = trim(preg_replace('/^\[[^\]]{1,80}\]\s*/u', '', $subject)) ?: $subject;
         $data = ['subject' => $subject, 'heading' => $heading, 'paragraphs' => $paragraphs, 'button' => $button, 'url' => $url, 'footer' => $footer,
-            'color' => $color, 'brand' => $l['brand'], 'server' => $l['show_server'] ? $vars['sunucu'] : null, 'level' => $vars['seviye'] ?? null, 'levelCode' => $vars['_level'] ?? null];
+            'color' => $color, 'brand' => $l['brand'], 'server' => $l['show_server'] ? $vars['sunucu'] : null, 'level' => $vars['seviye'] ?? null, 'levelCode' => $vars['_level'] ?? null,
+            'theme' => $l, 'fontStack' => self::FONTS[$l['font']], 'footerHtml' => self::footerHtml($footer, $color)];
 
         return [
             'subject' => mb_substr($subject, 0, 200),
             'html' => view('mail.np', $data)->render(),
-            'text' => $body.($button ? "\n\n{$button}: {$url}" : '')."\n\n--\n".$footer,
+            'text' => $body.($button ? "\n\n{$button}: {$url}" : '')."\n\n--\n".strip_tags(str_replace(['**', '__'], '', $footer)),
         ];
     }
 }

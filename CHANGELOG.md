@@ -3,6 +3,26 @@
 Sürümler [anlamsal sürümleme](https://semver.org/lang/tr/) ile numaralanır. Panel, yeni sürümü ve bu notları
 Güncellemeler sayfasında gösterir.
 
+## 0.1.8 — 2027-01-01
+
+**Yeni**
+- **Sınırsız paket.** Paket formunda Disk, RAM, CPU, Dosya sayısı ve İşlem sınırı için **Sınırsız** seçeneği ve beşini birden kaldıran düğme. Sınırsız hesapta disk kotası konmaz, CPU/bellek/işlem sınırı kaldırılır. Özellikler sayfasında her paket için **Tümünü aç / sınırsız** (saatlik e-posta gönderim sınırları güvenlik için korunur).
+- **E-posta teması** (Bildirimler → E-posta teması): bütün e-postalar için marka adı, logo, vurgu/arka plan/düğme yazısı rengi, başlık stili (çizgi, bant, sade), hizalama, yazı tipi, köşe yuvarlaklığı ve biçimli alt bilgi; canlı önizleme ve deneme gönderme.
+- **Sözleşme metinleri için düzenleyici:** Faturalama ayarları → Sözleşmeler'de kalın, başlık, liste, bağlantı düğmeleri ve önizleme; metinler sipariş sayfasında biçimli görünür (HTML çalıştırılmaz).
+- **Yeni sipariş bildirimi:** sipariş oluşunca yöneticiye **Yeni sipariş** bildirimi (SMTP ayarlıysa e-posta). Menüde Faturalama → Siparişler yanında bekleyen sipariş sayısı.
+- Genel bakışta SMTP girilmemişse **E-posta gönderimi ayarlı değil** uyarısı; Siparişler ve Faturalama ayarlarında da aynı uyarı.
+
+**Değişiklikler**
+- Sipariş sayfasında "Gizlilik" bağlantısı ve sayfa başlığı **Gizlilik Politikası** oldu.
+- Tamamlanan siparişte e-posta gönderilememesi gibi durumlar artık **hata** değil **uyarı** olarak gösterilir; eski kayıtlar güncellemede düzeltilir.
+- Genel bakıştaki **Sunucu nabzı** kartı açık temada da temaya uyuyor.
+- Ortak e-posta görünümü şablonlar sayfasından ayrı **E-posta teması** sayfasına taşındı.
+
+**Düzeltmeler**
+- Sipariş ayrıntısındaki (ve diğer) kopyala düğmeleri değeri panoya kopyalamıyordu.
+- Bildirim zili yenilenirken tarayıcı konsolunda "Undefined variable: open" uyarısı çıkabiliyordu.
+- Tamamlanan siparişte hem **tamamlandı** hem **hata** etiketi görünüyordu.
+
 ## 0.1.7 — 2026-12-29
 
 **Yeni: yerleşik faturalama**

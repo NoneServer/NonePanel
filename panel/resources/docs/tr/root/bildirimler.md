@@ -2,7 +2,7 @@
 title: Bildirimler, e-posta ayarları ve şablonlar
 section: Araçlar
 order: 102
-routes: notifications, notifications.settings, notifications.templates
+routes: notifications, notifications.settings, notifications.templates, notifications.theme
 summary: Panel bildirimleri, SMTP ayarı, hangi olayların e-postayla geleceği ve e-posta şablonları.
 ---
 Panel sunucuyu 10 dakikada bir tarar ve sorunları bildirim olarak gösterir: süresi dolan hesaplar, dolan diskler, çöken servisler, güvenlik güncellemeleri ve daha fazlası. Sayfanın sekmeleri: **Bildirimler**, **E-posta ayarları**, **E-posta şablonları**.
@@ -54,9 +54,23 @@ Bildirim e-postalarının konusu, metni ve görünümü. Tüm e-postalar aynı t
 - **Şablonlar:** Yönetici bildirimi, Müşteri: süre doluyor, Yönetici: yeni cihazdan giriş, Müşteri: yeni cihazdan giriş, Müşteri: destek talebine yanıt, Müşteri: hesap bilgileri (hoş geldin e-postası), Müşteri: hesap etkinleştirme (API ile ödeme sonrası açılan hesaplarda parola yerine tek kullanımlık parola belirleme bağlantısı), Deneme e-postası. Düzenlenmiş şablonlar **düzenlendi** etiketlidir. Her şablonda **Kime** gideceği yazar.
 - **Konu** (tek satır), **Metin** (düz metin; boş satır yeni paragraf; HTML kullanılamaz, tasarım otomatik uygulanır), **Düğme yazısı** (boşsa düğme gösterilmez).
 - **Değişkenler:** tıklayınca imlecin olduğu yere eklenir, ör. `{alan_adi}`, `{kalan}`, `{bitis_tarihi}`, `{mesaj}`, `{sunucu}`, `{tarih}`. Şablonda olmayan bir değişken yazarsan kaydederken uyarı alırsın.
-- **Ortak görünüm** (tüm şablonlar): **Marka adı**, **Vurgu rengi** (#RRGGBB), **Alt bilgi** (`{sunucu}` ve `{tarih}` kullanılabilir), **Sunucu adını başlıkta göster**.
+- **Ortak görünüm:** logo, renkler ve alt bilgi **E-posta teması** sayfasında ayarlanır (aşağıda).
 - **Önizleme** örnek değerlerle sağda güncellenir.
 - **Bana deneme gönder:** kaydedilmemiş değişiklikler dahil bu şablonla deneme gönderir.
 - **Varsayılana dön:** şablonun konu ve metni ilk hâline döner; ortak görünüm değişmez.
 
 **Tümünü temizle** okunmamışlar dahil bütün bildirimleri siler (onay istenir); **30 günden eskileri temizle** yalnızca eski ve okunmuş olanları siler.
+
+## E-posta teması
+
+**Bildirimler → E-posta teması** panelin gönderdiği bütün e-postaların ortak görünümüdür: yönetici bildirimleri, hesap açılış ve etkinleştirme, süre hatırlatma, sipariş ve ödeme e-postaları. Sağdaki **Önizleme** her değişiklikte güncellenir; üstteki listeden örnek e-posta seçebilirsin.
+
+- **Marka adı** ve **Logo adresi** (isteğe bağlı): herkese açık bir `https://` adresindeki PNG ya da JPG, yaklaşık 36 px yükseklikte gösterilir. Boşsa marka adı yazılır. Bazı e-posta uygulamaları görselleri alıcı izin verene kadar göstermez; o zaman marka adı görünür.
+- **Sunucu adını göster.**
+- **Renkler:** vurgu rengi (başlık, düğme, bağlantılar), arka plan ve düğme/bant yazısı rengi.
+- **Başlık:** ince renkli çizgi, renkli bant ya da sade. **Hizalama:** sola ya da ortaya. **Yazı tipi:** modern, klasik (serifli) ya da teknik (eş aralıklı). **Köşe yuvarlaklığı:** 0–24 px.
+- **Alt bilgi:** her e-postanın altında görünür; adres, iletişim bilgisi ya da yasal not yazabilirsin. Düğmelerle kalın, başlık, liste ve bağlantı eklenir; HTML kodu çalıştırılmaz. `{sunucu}` ve `{tarih}` kullanılabilir. Türkçe ve İngilizce alt bilgi ayrı kaydedilir (üstten dil seç).
+- **Bana deneme gönder** kaydedilmemiş değişikliklerle deneme e-postası gönderir. **Varsayılan tema** ilk ayarları yükler; kaydedince uygulanır.
+
+> SMTP sunucusu girilmemişse hiçbir e-posta gitmez; genel bakışta **E-posta gönderimi ayarlı değil** uyarısı çıkar.
+

@@ -23,7 +23,8 @@
                 <table class="w-full min-w-[640px] border-collapse text-sm">
                     <thead><tr class="text-left">
                         <th class="px-5 py-3.5 font-semibold np-muted">{{ __('Özellik') }}</th>
-                        @foreach ($packages as $p)<th class="px-4 py-3.5 text-center font-bold">{{ $p->label() }}</th>@endforeach
+                        @foreach ($packages as $p)<th class="px-4 py-3.5 text-center font-bold">{{ $p->label() }}
+                            <button type="button" wire:click="packageAllOpen({{ $p->id }})" class="mt-1 block w-full text-[11px] font-semibold hover:underline" style="color:var(--accent-text)">{{ __('Tümünü aç / sınırsız') }}</button></th>@endforeach
                     </tr></thead>
                     <tbody>
                         @foreach ($groups as $group => $items)

@@ -1,4 +1,4 @@
-@php $mb = fn ($v) => $v >= 1024 ? rtrim(rtrim(\App\Support\Locale::num($v / 1024, 1), '0'), ',.').' GB' : $v.' MB'; @endphp
+@php $mb = fn ($v) => $v < 0 ? __('Sınırsız') : ($v >= 1024 ? rtrim(rtrim(\App\Support\Locale::num($v / 1024, 1), '0'), ',.').' GB' : $v.' MB'); @endphp
 <div class="flex flex-col gap-6">
     <section class="np-rise flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -98,11 +98,11 @@
                         @foreach ($limF as [$k, $l, $u])
                             <div class="flex flex-col gap-1.5">
                                 <label for="lim-{{ $k }}" class="text-[12px] font-semibold">{{ $l }} @if ($u)<span class="font-normal np-muted">{{ $u }}</span>@endif</label>
-                                <input id="lim-{{ $k }}" type="number" inputmode="numeric" wire:model.live.blur="lim.{{ $k }}" class="np-input font-mono">
+                                <input id="lim-{{ $k }}" type="number" inputmode="numeric" wire:model.live.blur="lim.{{ $k }}" class="np-input font-mono" @if (in_array($k, \App\Support\LimitHelp::UNLIMITABLE, true)) min="-1" title="{{ __('-1 = sınırsız') }}" @endif>
                                 @error('lim.'.$k)<p class="text-[12px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@enderror
                             </div>
                         @endforeach
-                        <p class="text-[12px] np-muted sm:col-span-2 lg:col-span-4">{{ __('Diğer özellikler (e-posta, SFTP, yedek…) varsayılan paketten kopyalanır. Sonradan Paketler sayfasında "Hesaba özel" bölümünden değiştirebilirsin.') }}</p>
+                        <p class="text-[12px] np-muted sm:col-span-2 lg:col-span-4">{{ __('Disk, RAM, CPU, dosya ve işlem sınırında -1 sınırsız demektir.') }} {{ __('Diğer özellikler (e-posta, SFTP, yedek…) varsayılan paketten kopyalanır. Sonradan Paketler sayfasında "Hesaba özel" bölümünden değiştirebilirsin.') }}</p>
                     </div>
                 @endif
                 @error('packageId')<p class="text-[13px] font-semibold" style="color:var(--accent-text)" role="alert">{{ $message }}</p>@enderror
@@ -190,7 +190,7 @@
             <section class="np-card">
                 <h2 class="text-lg font-bold">{{ $selected ? $selected->label() : __('Özel sınırlar') }}</h2>
                 <dl class="mt-3 grid grid-cols-2 gap-2.5 text-sm">
-                    @foreach ([['Disk', $mb($sl['disk_mb'])], [__('Dosya sayısı'), \App\Support\Locale::num($sl['inodes'], 0)], ['RAM', $mb($sl['memory_mb'])], ['CPU', __(':n çekirdek', ['n' => $sl['cpu_percent'] / 100])], [__('İşlem sınırı'), $sl['tasks']], [__('PHP işçisi'), $sl['fpm_children']]] as [$k, $v])
+                    @foreach ([['Disk', $mb($sl['disk_mb'])], [__('Dosya sayısı'), \App\Support\LimitHelp::fmt('inodes', $sl['inodes'])], ['RAM', $mb($sl['memory_mb'])], ['CPU', \App\Support\LimitHelp::fmt('cpu_percent', $sl['cpu_percent'])], [__('İşlem sınırı'), \App\Support\LimitHelp::fmt('tasks', $sl['tasks'])], [__('PHP işçisi'), $sl['fpm_children']]] as [$k, $v])
                         <div class="np-tile !p-3"><dt class="text-[12px] np-muted">{{ $k }}</dt><dd class="mt-0.5 font-mono font-semibold">{{ $v }}</dd></div>
                     @endforeach
                 </dl>

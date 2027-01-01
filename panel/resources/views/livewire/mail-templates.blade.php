@@ -67,24 +67,9 @@
                 </div>
             </section>
 
-            <section class="np-card flex flex-col gap-4">
-                <div><h2 class="text-lg font-bold">{{ __('Ortak görünüm') }}</h2><p class="mt-0.5 text-[13px] np-muted">{{ __('Tüm şablonlarda kullanılır.') }}</p></div>
-                <div class="grid gap-3 sm:grid-cols-2">
-                    <div class="flex flex-col gap-2"><label for="mt-brand" class="text-[13px] font-semibold">{{ __('Marka adı') }}</label>
-                        <input id="mt-brand" wire:model.live.debounce.400ms="layout.brand" value="{{ $layout['brand'] }}" maxlength="60" class="np-input">{!! $err('layout.brand') !!}</div>
-                    <div class="flex flex-col gap-2"><label for="mt-color" class="text-[13px] font-semibold">{{ __('Vurgu rengi') }}</label>
-                        <div class="flex gap-2">
-                            <input type="color" wire:model.live="layout.color" value="{{ $layout['color'] }}" class="h-[50px] w-[58px] flex-none cursor-pointer rounded-[var(--radius-lg)] border p-1" style="border-color:var(--border);background:var(--surface-2)" aria-label="{{ __('Renk seç') }}">
-                            <input id="mt-color" wire:model.live.debounce.500ms="layout.color" value="{{ $layout['color'] }}" maxlength="7" class="np-input font-mono uppercase">
-                        </div>{!! $err('layout.color') !!}</div>
-                </div>
-                <div class="flex flex-col gap-2"><label for="mt-footer" class="text-[13px] font-semibold">{{ __('Alt bilgi') }}</label>
-                    <input id="mt-footer" wire:model.live.debounce.400ms="layout.footer" value="{{ $layout['footer'] }}" maxlength="300" class="np-input">
-                    {!! $err('layout.footer') ?: '<p class="text-[12px] np-muted">'.e(__('{sunucu} ve {tarih} kullanılabilir.')).'</p>' !!}</div>
-                <label class="flex cursor-pointer items-center gap-3 rounded-xl px-3.5 py-3 text-sm" style="background:var(--surface-2)">
-                    <input type="checkbox" wire:model.live="layout.show_server" class="h-[18px] w-[18px]" style="accent-color:var(--accent)" @checked($layout['show_server'])>
-                    {{ __('Sunucu adını başlıkta göster') }}
-                </label>
+            <section class="np-card flex flex-wrap items-center justify-between gap-3 !py-4">
+                <div><h2 class="text-[15px] font-bold">{{ __('Ortak görünüm') }}</h2><p class="mt-0.5 text-[13px] np-muted">{{ __('Logo, renkler, yazı tipi ve alt bilgi bütün e-postalarda ortaktır.') }}</p></div>
+                <a href="{{ route('notifications.theme') }}" wire:navigate class="np-btn inline-flex items-center gap-2">{{ __('E-posta teması') }}</a>
             </section>
 
             <div class="flex flex-wrap items-center justify-end gap-2.5">

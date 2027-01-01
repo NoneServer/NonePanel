@@ -6,12 +6,14 @@
             <button type="button" x-on:click="open = open === '{{ $item['key'] }}' ? null : '{{ $item['key'] }}'"
                 x-bind:class="open === '{{ $item['key'] }}' && 'is-open'" x-bind:aria-expanded="open === '{{ $item['key'] }}'">
                 <x-icon :name="$item['icon']" /><span class="flex-1">{{ __($item['label']) }}</span>
+                @if ($item['key'] === 'billing' && auth()->guard('web')->check() && ($gb = \App\Services\Billing::attentionCount()))<span data-np-badge class="rounded-full px-2 py-0.5 text-[11px] font-bold" style="background:var(--accent);color:var(--on-accent)">{{ $gb }}</span>@endif
                 <x-icon name="chevron" :size="16" class="transition-transform duration-200" x-bind:class="open === '{{ $item['key'] }}' && 'rotate-90'" />
             </button>
             <div class="np-sub flex flex-col" x-show="open === '{{ $item['key'] }}' || hits.{{ $item['key'] }}" x-collapse x-cloak>
                 @foreach ($item['children'] as $child)
                     @if (is_array($child) && isset($child['route']))
-                        <a data-np-item="{{ __($child['label']) }}" href="{{ route($child['route']) }}" wire:navigate @class(['is-active' => request()->routeIs($child['route'])])>{{ __($child['label']) }}</a>
+                        @php $cb = ($child['route'] === 'billing.orders' && auth()->guard('web')->check()) ? \App\Services\Billing::attentionCount() : null; @endphp
+                        <a data-np-item="{{ __($child['label']) }}" href="{{ route($child['route']) }}" wire:navigate @class(['is-active' => request()->routeIs($child['route']), 'flex items-center gap-2' => $cb])>@if ($cb)<span class="flex-1">{{ __($child['label']) }}</span><span data-np-badge class="rounded-full px-2 py-0.5 text-[11px] font-bold" style="background:var(--accent);color:var(--on-accent)">{{ $cb }}</span>@else{{ __($child['label']) }}@endif</a>
                     @else
                         <span data-np-item="{{ __(is_array($child) ? $child['label'] : $child) }}" class="np-soon flex cursor-default items-center gap-2 np-muted" aria-disabled="true" title="{{ __('Bu bölüm henüz hazır değil') }}"><span class="min-w-0 flex-1">{{ __(is_array($child) ? $child['label'] : $child) }}</span><span class="flex-none" aria-label="{{ __('yakında') }}"><x-icon name="clock" :size="14" /></span></span>
                     @endif

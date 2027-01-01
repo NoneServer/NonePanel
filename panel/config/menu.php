@@ -94,6 +94,7 @@ return [
         ['label' => 'Tüm bildirimler', 'route' => 'notifications'],
         ['label' => 'E-posta ayarları', 'route' => 'notifications.settings'],
         ['label' => 'E-posta şablonları', 'route' => 'notifications.templates'],
+        ['label' => 'E-posta teması', 'route' => 'notifications.theme'],
     ]],
     ['key' => 'files', 'label' => 'Dosya yöneticisi', 'icon' => 'folder', 'route' => 'files.index'],
     ['key' => 'terminal', 'label' => 'Terminal', 'icon' => 'terminal', 'route' => 'terminal.index'],

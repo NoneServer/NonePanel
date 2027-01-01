@@ -13,7 +13,7 @@ class Order extends Model
     public const METHODS = ['iyzico' => 'iyzico', 'paytr' => 'PayTR', 'stripe' => 'Stripe', 'bank' => 'Havale / EFT', 'api' => 'API'];
 
     protected $fillable = ['number', 'token', 'kind', 'account_id', 'package_id', 'package_name', 'period', 'domain', 'customer', 'net', 'vat_rate', 'vat', 'total',
-        'currency', 'status', 'method', 'provider_ref', 'ip', 'terms_accepted_at', 'paid_at', 'completed_at', 'error', 'source'];
+        'currency', 'status', 'method', 'provider_ref', 'ip', 'terms_accepted_at', 'paid_at', 'completed_at', 'error', 'notice', 'source'];
 
     protected function casts(): array
     {

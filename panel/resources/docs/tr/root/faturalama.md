@@ -16,10 +16,10 @@ Kart bilgisi bu sunucuya hiç gelmez: kartla ödeme, ödeme kuruluşunun (iyzico
 1. **Faturalama → Faturalama ayarları → Genel:** **Faturalama açık** kutusunu işaretle; para birimini, **KDV oranını** (ör. 20) ve fiyatları nasıl gireceğini seç (aşağıda).
 2. **Ödeme yöntemleri:** kullanacağın yöntemleri aç ve anahtarlarını gir (aşağıda).
 3. **Firma bilgileri:** ünvan, adres, vergi dairesi ve numarası, MERSİS (isteğe bağlı), telefon ve e-posta. Makbuzda, sipariş sayfasında ve sözleşmelerde satıcı bilgisi olarak görünür.
-4. **Sözleşmeler:** mesafeli satış sözleşmesi, ön bilgilendirme formu ve gizlilik (KVKK) metinlerini yapıştır (Türkçe ve isteğe bağlı İngilizce; İngilizcesi boşsa Türkçesi gösterilir). Müşteri sipariş verirken bunları onaylar.
+4. **Sözleşmeler:** ön bilgilendirme formu, mesafeli satış sözleşmesi ve Gizlilik Politikası (KVKK aydınlatma) metinlerini yaz ya da yapıştır. Düzenleyicideki düğmelerle kalın, başlık, liste ve bağlantı eklenir, **Önizle** sonucu gösterir; HTML kodu çalıştırılmaz (Türkçe ve isteğe bağlı İngilizce; İngilizcesi boşsa Türkçesi gösterilir). Müşteri sipariş verirken bunları onaylar.
 5. **Hesaplar → Paketler:** satacağın paketi düzenle, **Satış (faturalama)** bölümünde **Sipariş sayfasında satışta** kutusunu işaretle ve aylık ve/veya yıllık fiyatı gir ([Paketler](paketler)). Paket açıklaması sipariş sayfasında görünür.
 6. Ödeme yöntemlerini veya anahtarları değiştirdiysen kaydederken iki adımlı doğrulama kodu istenir.
-7. E-postaların gitmesi için SMTP ayarlı olmalı ([Bildirimler](bildirimler)).
+7. E-postaların gitmesi için SMTP ayarlı olmalı ([Bildirimler](bildirimler)). Ayarlı değilse Siparişler ve Faturalama ayarları sayfalarında uyarı çıkar; sipariş yine tamamlanır ama müşteriye e-posta gitmez ve siparişte **uyarı** etiketi görünür. E-postaların görünümü: Bildirimler → E-posta teması.
 
 Kaydettiğinde kullanılabilir ödeme yöntemi yoksa uyarı çıkar; bu durumda sipariş sayfası ödeme almaz.
 
@@ -54,9 +54,11 @@ Adres **Genel** sekmesinde yazar: `https://sunucu:4644/satin-al`. Kendi sitenden
 3. Sipariş sayfasına gider (bağlantısı e-postasına da gelir) ve ödemeyi yapar. Kartla ödeme onaylanınca sayfa kendiliğinden güncellenir.
 4. Hesap açılır, müşteriye **parolanı belirle** bağlantısı gider; sipariş sayfasında **Hesabın hazır** ve makbuz bağlantısı görünür.
 
-Sayfa üstteki **TR / EN** düğmesiyle İngilizceye geçer. Bu sunucuda zaten kullanılan bir alan adıyla sipariş verilemez; aynı alan adı için 2 saat içinde ikinci sipariş açılmaz (müşteri e-postasındaki bağlantıdan devam eder). Sipariş oluşturma ve ödeme denemeleri IP başına sınırlıdır. Ödenmeyen siparişler 3 gün sonra kendiliğinden iptal olur.
+Sayfanın altında sözleşmeler ve **Gizlilik Politikası** bağlantıları vardır. Sayfa üstteki **TR / EN** düğmesiyle İngilizceye geçer. Bu sunucuda zaten kullanılan bir alan adıyla sipariş verilemez; aynı alan adı için 2 saat içinde ikinci sipariş açılmaz (müşteri e-postasındaki bağlantıdan devam eder). Sipariş oluşturma ve ödeme denemeleri IP başına sınırlıdır. Ödenmeyen siparişler 3 gün sonra kendiliğinden iptal olur.
 
 ## Siparişler
+
+Yeni bir sipariş gelince sana **Yeni sipariş**, ödemesi alınınca **Yeni ödeme** bildirimi düşer (SMTP ayarlıysa e-postayla da). Menüde **Faturalama → Siparişler**'in yanındaki sayı, ödeme bekleyen ve ödenip tamamlanamayan siparişleri gösterir.
 
 **Faturalama → Siparişler** bütün siparişleri gösterir: numara, tür (yeni / yenileme), alan adı, paket ve dönem, müşteri, tutar, yöntem, durum ve tarih. Durum ve tür ile süz, numara, alan adı ya da e-postayla ara. Satıra tıklayınca ayrıntı açılır.
 
@@ -66,6 +68,8 @@ Sayfa üstteki **TR / EN** düğmesiyle İngilizceye geçer. Bu sunucuda zaten k
 | **Ödendi** | Ödeme doğrulandı ama hesap açılamadı ya da süre uzatılamadı (hata ayrıntıda yazar; sana kritik bildirim gelir). |
 | **Tamamlandı** | Hesap açıldı ya da süre uzadı. |
 | **İptal** | Sen iptal ettin ya da 3 gün içinde ödenmedi. |
+
+Sipariş numarasının yanındaki **hata** etiketi tamamlanamayan siparişi, **uyarı** etiketi ise tamamlanmış ama bir notu olan siparişi gösterir (ör. müşteriye e-posta gönderilemedi). Ayrıntı pencerede yazar.
 
 - **Ödendi olarak işaretle** (havale için; iki adımlı doğrulama kodu ister): hesap hemen açılır ya da süre uzar, müşteriye e-posta gider.
 - **Yeniden dene:** ödenmiş ama tamamlanamamış siparişte hesap açmayı ya da süre uzatmayı yeniden dener (ör. sorunu giderdikten sonra).

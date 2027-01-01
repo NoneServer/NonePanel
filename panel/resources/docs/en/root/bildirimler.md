@@ -2,7 +2,7 @@
 title: Notifications, email settings and templates
 section: Tools
 order: 102
-routes: notifications, notifications.settings, notifications.templates
+routes: notifications, notifications.settings, notifications.templates, notifications.theme
 summary: Panel notifications, SMTP setup, which events are emailed and email templates.
 ---
 The panel scans the server every 10 minutes and shows problems as notifications: expiring accounts, full disks, crashed services, security updates and more. The page's tabs: **Notifications**, **Email settings**, **Email templates**.
@@ -54,9 +54,23 @@ Subject, text and look of notification emails. All emails share one design.
 - **Templates:** Admin notification, Customer: expiring, Admin: login from a new device, Customer: login from a new device, Customer: reply to support ticket, Customer: account details (welcome email), Customer: account activation (a one-time set-password link instead of a password, for accounts created through the API after payment), Test email. Edited templates are labelled **edited**. Each template shows **To** whom it goes.
 - **Subject** (one line), **Text** (plain text; a blank line starts a new paragraph; HTML can't be used, the design is applied automatically), **Button text** (if empty no button is shown).
 - **Variables:** click to insert at the cursor, e.g. `{alan_adi}`, `{kalan}`, `{bitis_tarihi}`, `{mesaj}`, `{sunucu}`, `{tarih}`. If you type a variable the template doesn't have, you get a warning when saving.
-- **Shared appearance** (all templates): **Brand name**, **Accent color** (#RRGGBB), **Footer** (`{sunucu}` and `{tarih}` can be used), **Show the server name in the header**.
+- **Shared appearance:** the logo, colours and footer are set on the **Email theme** page (below).
 - **Preview** on the right updates with sample values.
 - **Send me a test:** sends a test with this template, unsaved changes included.
 - **Restore default:** the template's subject and text return to the original; the shared appearance doesn't change.
 
 **Clear all** deletes every notification, including unread ones (asks for confirmation); **Clear older than 30 days** deletes only old, read ones.
+
+## Email theme
+
+**Notifications → Email theme** is the shared look of every email the panel sends: admin notifications, account welcome and activation, expiry reminders, order and payment emails. The **Preview** on the right updates with every change; pick a sample email from the list above it.
+
+- **Brand name** and **Logo URL** (optional): a PNG or JPG at a public `https://` address, shown about 36 px tall. If empty, the brand name is shown. Some email apps don't show images until the recipient allows them; the brand name is shown then.
+- **Show the server name.**
+- **Colours:** accent colour (heading, button, links), background, and button/band text colour.
+- **Header:** thin coloured line, coloured band or plain. **Alignment:** left or centre. **Font:** modern, classic (serif) or technical (monospace). **Corner radius:** 0–24 px.
+- **Footer:** shown at the bottom of every email; add an address, contact details or a legal note. The buttons add bold text, headings, lists and links; HTML code is not run. `{sunucu}` and `{tarih}` can be used. Turkish and English footers are saved separately (choose the language at the top).
+- **Send me a test** sends a test email with unsaved changes included. **Default theme** loads the original settings; they apply once you save.
+
+> If no SMTP server is entered, no email is sent; the overview shows an **Email sending is not set up** item.
+

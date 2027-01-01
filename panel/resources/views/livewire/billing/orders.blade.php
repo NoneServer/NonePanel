@@ -18,6 +18,10 @@
     @unless ($enabled)
         <div class="np-card text-[14px]" style="border-color:var(--warning)">{!! \App\Support\Locale::html('Faturalama kapalı. Açmak, ödeme yöntemlerini ve KDV\'yi ayarlamak için :link.', ['link' => '<a href="'.e(route('billing.settings')).'" wire:navigate class="font-semibold underline">'.e(__('Faturalama ayarları')).'</a>']) !!}</div>
     @endunless
+    @unless (\App\Services\Alerts::mailConfigured())
+        <div class="np-card flex items-center gap-3 !py-4 text-[14px]" style="border-color:var(--warning)"><span style="color:var(--warning)"><x-icon name="alert" :size="20" /></span>
+            <p>{{ __('SMTP sunucusu girilmediği için müşterilere sipariş, ödeme ve hesap açılış e-postaları gitmiyor; sana da e-posta bildirimi gelmiyor.') }} <a href="{{ route('notifications.settings') }}" wire:navigate class="font-semibold underline">{{ __('E-posta ayarları') }}</a></p></div>
+    @endunless
 
     <section class="flex flex-wrap items-center gap-2">
         <button type="button" wire:click="$set('status', '')" class="np-btn !py-1.5 text-[13px] {{ $status === '' ? 'np-btn-primary' : '' }}">{{ __('Tümü') }}</button>
@@ -34,7 +38,7 @@
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2"><button type="button" wire:click="$set('viewing', {{ $o->id }})" class="font-mono font-semibold hover:underline">{{ $o->number }}</button>
                         <span class="np-badge {{ $badge[$o->status] ?? '' }}">{{ __(\App\Models\Order::STATUSES[$o->status] ?? $o->status) }}</span>
-                        @if ($o->error)<span class="np-badge np-badge-accent" title="{{ $o->error }}">{{ __('hata') }}</span>@endif</div>
+                        @if ($o->error)<span class="np-badge np-badge-accent" title="{{ $o->error }}">{{ __('hata') }}</span>@elseif ($o->notice)<span class="np-badge np-badge-warn" title="{{ $o->notice }}">{{ __('uyarı') }}</span>@endif</div>
                     <div class="mt-0.5 text-[13px] np-muted">{{ $o->kind === 'renew' ? __('Yenileme') : __('Yeni hesap') }} · {{ $o->package_name }} · {{ $o->period === 'yearly' ? __('yıllık') : __('aylık') }} · <span class="font-mono">{{ $o->domain }}</span> · {{ $o->customer['email'] ?? '' }} · {{ $fmt($o->created_at) }}</div>
                 </div>
                 <div class="text-right"><div class="font-mono font-bold">{{ \App\Services\Billing::money($o->total, $o->currency) }}</div><div class="text-[12px] np-muted">{{ \App\Models\Order::METHODS[$o->method] ?? '—' }}</div></div>
@@ -60,6 +64,7 @@
                 <h2 id="ov-t" class="text-xl font-bold">{{ $view->number }}</h2>
                 <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 text-[13.5px]">
                     <dt class="np-muted">{{ __('Durum') }}</dt><dd>{{ __(\App\Models\Order::STATUSES[$view->status] ?? $view->status) }}@if ($view->error) · <span style="color:var(--accent-text)">{{ $view->error }}</span>@endif</dd>
+                    @if ($view->notice)<dt class="np-muted">{{ __('Uyarı') }}</dt><dd style="color:var(--warning)">{{ $view->notice }}</dd>@endif
                     <dt class="np-muted">{{ __('Müşteri') }}</dt><dd>{{ $c['name'] ?? '' }}@if (! empty($c['company'])) · {{ $c['company'] }}@endif<br><span class="np-muted">{{ $c['email'] ?? '' }} · {{ $c['phone'] ?? '' }}</span></dd>
                     <dt class="np-muted">{{ __('Adres') }}</dt><dd>{{ $c['address'] ?? '' }} {{ $c['city'] ?? '' }} {{ $c['country'] ?? '' }}</dd>
                     @if (! empty($c['tax_id']))<dt class="np-muted">{{ __('TC/VKN') }}</dt><dd class="font-mono">{{ $c['tax_id'] }} {{ $c['tax_office'] ?? '' }}</dd>@endif

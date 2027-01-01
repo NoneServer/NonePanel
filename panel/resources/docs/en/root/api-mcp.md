@@ -60,7 +60,7 @@ The **API documentation** section on the page lists the address and endpoints.
 | POST /accounts/{username}/package | accounts:write | Change package (`package`). |
 | DELETE /accounts/{username} | accounts:delete | Delete the account (`confirm` = username). If a waiting period is set (7 days by default) the account is not deleted at once: it is suspended and the response is `202` with `delete_at`; `unsuspend` during that time cancels the deletion. |
 | POST /accounts/{username}/login | accounts:login | One-time customer panel login URL valid for 60 s. |
-| GET /packages | packages:read | Package list: name, description (`description`, `description_en`) and limits. |
+| GET /packages | packages:read | Package list: name, description (`description`, `description_en`) and limits (`-1` = unlimited). |
 | GET /server | server:read | Server summary. |
 | GET /accounts/{user}/domains | domains:read | The account's domains. |
 | POST /accounts/{user}/domains | domains:write | Add a domain: `name`, `kind` (`addon` \| `sub`), `www`, `docroot`. |

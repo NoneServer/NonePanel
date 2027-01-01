@@ -3,6 +3,26 @@
 Versions follow [semantic versioning](https://semver.org/). The panel shows new versions and these notes on the Updates page.
 Türkçe: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.1.8 — 2027-01-01
+
+**New**
+- **Unlimited packages.** The package form has an **Unlimited** option for Disk, RAM, CPU, File count and Process limit, plus a button that removes all five. An unlimited account gets no disk quota and no CPU/memory/process limit. The Features page has **Enable all / unlimited** for each package (hourly email sending limits are kept for safety).
+- **Email theme** (Notifications → Email theme): brand name, logo, accent/background/button text colours, header style (line, band, plain), alignment, font, corner radius and a formatted footer for every email; live preview and test send.
+- **Editor for agreement texts:** Billing settings → Agreements has bold, heading, list and link buttons and a preview; the texts appear formatted on the order page (HTML is not run).
+- **New order notification:** the admin gets a **New order** notification when an order is placed (by email if SMTP is set up). The menu shows the number of open orders next to Billing → Orders.
+- The overview shows **Email sending is not set up** when no SMTP server is entered; the Orders and Billing settings pages show the same warning.
+
+**Changes**
+- On the order page, the "Privacy" link and page title are now **Privacy Policy**.
+- Issues such as an email that couldn't be sent on a completed order are now shown as a **warning**, not an **error**; existing records are corrected during the update.
+- The **Server pulse** card on the overview now follows the light theme too.
+- The shared email look moved from the templates page to its own **Email theme** page.
+
+**Fixes**
+- Copy buttons (in order details and elsewhere) didn't copy the value to the clipboard.
+- The browser console could show "Undefined variable: open" when the notification bell refreshed.
+- A completed order showed both a **completed** and an **error** tag.
+
 ## 0.1.7 — 2026-12-29
 
 **New: built-in billing**

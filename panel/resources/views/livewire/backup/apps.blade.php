@@ -20,10 +20,10 @@
     @endif
 
     {{-- Google --}}
-    <section class="np-card np-rise flex flex-col gap-5 !p-6" x-data="{ open: {{ $ok('gdrive') ? 'false' : 'true' }} }">
+    <section class="np-card np-rise flex flex-col gap-5 !p-6" x-data="npOpen" data-open="{{ $ok('gdrive') ? '0' : '1' }}">
         <div class="flex flex-wrap items-center gap-3">
             <h2 class="text-lg font-bold">Google Drive</h2>{!! $badge('gdrive') !!}
-            <button type="button" class="ml-auto text-[13px] underline" x-on:click="open = !open" x-text="open ? @js(__('Rehberi gizle')) : @js(__('Rehberi göster'))"></button>
+            <button type="button" class="ml-auto text-[13px] underline" x-on:click="toggle()" x-text="open ? @js(__('Rehberi gizle')) : @js(__('Rehberi göster'))"></button>
         </div>
         <ol x-show="open" class="flex list-decimal flex-col gap-3 pl-5 text-sm leading-relaxed">
             <li>{!! \App\Support\Locale::html(':link adresini aç. Üstteki proje seçiciden “Yeni proje” → ad :name → “Oluştur”. Sonraki her adımda üstte bu projenin seçili olduğundan emin ol.', ['link' => '<a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener" class="underline">console.cloud.google.com</a>', 'name' => $val('NonePanel')]) !!}</li>
@@ -63,10 +63,10 @@
     </section>
 
     {{-- Microsoft --}}
-    <section class="np-card np-rise flex flex-col gap-5 !p-6" x-data="{ open: {{ $ok('onedrive') ? 'false' : 'true' }} }">
+    <section class="np-card np-rise flex flex-col gap-5 !p-6" x-data="npOpen" data-open="{{ $ok('onedrive') ? '0' : '1' }}">
         <div class="flex flex-wrap items-center gap-3">
             <h2 class="text-lg font-bold">OneDrive</h2>{!! $badge('onedrive') !!}
-            <button type="button" class="ml-auto text-[13px] underline" x-on:click="open = !open" x-text="open ? @js(__('Rehberi gizle')) : @js(__('Rehberi göster'))"></button>
+            <button type="button" class="ml-auto text-[13px] underline" x-on:click="toggle()" x-text="open ? @js(__('Rehberi gizle')) : @js(__('Rehberi göster'))"></button>
         </div>
         <ol x-show="open" class="flex list-decimal flex-col gap-3 pl-5 text-sm leading-relaxed">
             <li>{!! \App\Support\Locale::html(':link adresine gir. Kişisel Microsoft hesabıyla giriyorsan ve "dizin yok / kiracı yok" uyarısı çıkarsa önce ücretsiz bir Azure hesabı açman gerekir; açtıktan sonra bu adresten devam et.', ['link' => '<a href="https://entra.microsoft.com/" target="_blank" rel="noopener" class="underline">entra.microsoft.com</a>']) !!}</li>

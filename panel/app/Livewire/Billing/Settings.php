@@ -29,6 +29,9 @@ class Settings extends Component
 
     public string $termsLang = 'tr';
 
+    /** önizlemesi açık düzenleyiciler (x-md-editor kimlikleri) */
+    public array $previewing = [];
+
     public function mount(): void
     {
         $this->fill_();
@@ -43,6 +46,11 @@ class Settings extends Component
         }
         $this->s = $full;
         $this->vat = rtrim(rtrim(number_format($full['vat_rate'] / 100, 2, '.', ''), '0'), '.');
+    }
+
+    public function togglePreview(string $id): void
+    {
+        $this->previewing[$id] = ! ($this->previewing[$id] ?? false);
     }
 
     public function save(): void

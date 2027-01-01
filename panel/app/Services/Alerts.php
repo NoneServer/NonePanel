@@ -23,6 +23,7 @@ class Alerts
         'account_expired' => ['Hesap süresi doldu', 'critical', true],
         'account_delete_scheduled' => ['Hesap API ile silinmek üzere işaretlendi', 'warning', true], // 0.1.7
         'api_bulk_limit' => ['API toplu işlem sınırı aşıldı', 'critical', true],
+        'order_created' => ['Yeni sipariş (faturalama)', 'info', true], // 0.1.8
         'order_paid' => ['Yeni ödeme (faturalama)', 'info', true],
         'order_failed' => ['Ödenen sipariş tamamlanamadı', 'critical', true],
         'account_disk' => ['Hesap disk kotası doluyor', 'warning', false],
